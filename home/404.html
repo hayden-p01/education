@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found</title>
+<style>
+:root{
+  --bg:#0B0A1F;--surface:#131233;--fg:#E9E7FF;--muted:#A3A0CF;--line:#2A2858;
+  --accent:#22D3EE;--heat:#F43F9E;--dot:rgba(163,160,207,.16);--glow:rgba(34,211,238,.28);
+  --sans:"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme:light){
+  :root{
+    --bg:#F7F6FF;--surface:#FFFFFF;--fg:#1E1B4B;--muted:#55528A;--line:#D8D6F0;
+    --accent:#0891B2;--heat:#C0267A;--dot:rgba(30,27,75,.12);--glow:rgba(8,145,178,.22);
+    color-scheme:light;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;
+  background-color:var(--bg);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1px);
+  background-size:24px 24px;
+  color:var(--fg);font-family:var(--sans);line-height:1.55;
+}
+main{width:100%;max-width:520px;padding:32px 24px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.code{font-family:var(--mono);font-size:.85rem;letter-spacing:.12em;color:var(--heat);margin:0 0 8px}
+h1{font-size:clamp(1.8rem,7vw,2.4rem);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+p{margin:0 0 24px;color:var(--muted)}
+a.back{
+  display:inline-block;color:var(--accent);border:1px solid var(--accent);border-radius:8px;
+  padding:8px 16px;text-decoration:none;font-weight:500;transition:box-shadow .2s;
+}
+a.back:hover,a.back:focus-visible{box-shadow:0 0 16px var(--glow);outline:none}
+a.back:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){a.back{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <p class="code">404</p>
+  <h1>Page not found</h1>
+  <p>This page does not exist or has moved.</p>
+  <a class="back" href="/education/">Back to the courses</a>
+</main>
+</body>
+</html>

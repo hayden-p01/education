@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="From SISD to Silicon: high-performance computing for AI engineers, from one scalar core to GPU clusters, Triton kernels and custom inference chips." />
+    <meta name="color-scheme" content="dark light" />
+    <title>From SISD to Silicon</title>
+    <script>
+      // Apply the stored theme before first paint (default: dark).
+      try {
+        var t = localStorage.getItem('hpc-course-theme');
+        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

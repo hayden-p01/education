@@ -1,0 +1,7 @@
+/* Area CSS for course-a (modules 00-05). Scope rules to a class on your page root so areas never collide. */
+.m00 .timeline li { transition: transform 0.15s; }
+.m00 .timeline li:hover .yr { text-shadow: var(--glow-accent); }
+
+/* shared helpers for modules 02-05 */
+.m02 .small-note, .m03 .small-note, .m04 .small-note, .m05 .small-note { font-size: 14px; color: var(--muted); }
+.m02 .formula { font-family: var(--mono); font-size: 15px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; display: inline-block; }

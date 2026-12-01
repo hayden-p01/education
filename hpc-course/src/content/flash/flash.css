@@ -1,0 +1,25 @@
+/* Area CSS for the FlashAttention deep dive. Every rule is scoped under .fl. */
+.fl .fl-eq { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 14px 0; max-width: 760px; overflow-x: auto; font-family: var(--mono); font-size: 14px; line-height: 1.9; }
+.fl .fl-eq i { font-style: italic; }
+.fl .fl-eq .cm { color: var(--muted); font-size: 12px; }
+.fl .fl-osrow { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin: 8px 0 12px; }
+.fl .fl-osrow .c { border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 2px; text-align: center; font-family: var(--mono); font-size: 12px; background: var(--surface); }
+.fl .fl-osrow .c small { display: block; color: var(--muted); font-size: 10.5px; }
+.fl .fl-osrow .c.cur { background: var(--accent-soft); border-color: var(--accent); box-shadow: var(--glow-accent); }
+.fl .fl-osrow .c.past { background: var(--sunk); }
+@media (max-width: 560px) { .fl .fl-osrow .c { font-size: 10.5px; } .fl .fl-osrow .c small { font-size: 9.5px; } }
+.fl .fl-ostbl th { letter-spacing: 0; text-transform: none; font-size: 12px; }
+.fl .chipmv { transition: transform 0.55s ease; }
+@media (prefers-reduced-motion: reduce) { .fl .chipmv { transition: none; } }
+.fl .fl-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+.fl .fl-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 5px; border: 1px solid var(--line-strong); }
+.fl .fl-legend i.a { background: var(--accent-soft); border-color: var(--accent); }
+.fl .fl-legend i.h { background: var(--heat-soft); border-color: var(--heat); }
+.fl .fl-legend i.f { background: var(--accent); border-color: var(--accent); }
+.fl .fl-legend i.s { background: var(--sunk); }
+.fl .fl-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 12px; font-size: 14px; }
+.fl .fl-ctl label { display: inline-flex; align-items: center; gap: 8px; }
+.fl .fl-ctl input[type="range"] { width: 170px; max-width: 100%; accent-color: var(--accent); }
+.fl .fl-ctl input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+.fl .fl-ctl select { font-family: var(--mono); font-size: 12.5px; padding: 5px 10px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); }
+.fl .fl-ctl .val { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 60px; display: inline-block; }

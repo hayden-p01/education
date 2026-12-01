@@ -1,0 +1,10 @@
+[
+  {
+    "slug": "hpc-course",
+    "title": "From SISD to Silicon",
+    "tagline": "High-performance computing for AI engineers, in C++.",
+    "description": "From one scalar core to GPU clusters: caches and the roofline, SIMD, threads, MPI, CUDA, Triton and AI silicon, plus deep dives on the thread/warp/tile mindset, matmul kernel by kernel, and FlashAttention.",
+    "tags": ["C++", "SIMD", "CUDA", "Triton", "TPU"],
+    "status": "live"
+  }
+]

@@ -1,0 +1,103 @@
+# education
+
+Interactive web courses for engineers. Each course is a small static web app in its own folder, and one build assembles them into a single GitHub Pages site.
+
+Live site: <https://hayden-p01.github.io/education/>
+
+## Courses
+
+| Course | Link | Description | Status |
+| --- | --- | --- | --- |
+| `hpc-course`: From SISD to Silicon | [/education/hpc-course/](https://hayden-p01.github.io/education/hpc-course/) | HPC for AI engineers in a C++ context. Ten modules (the map, single core, memory and the roofline, SIMD, threads, MPI, CUDA, Triton, AI silicon, putting it together) plus three deep dives: Thinking in Threads and Tiles, Matmul Kernel by Kernel, and FlashAttention Step by Step. 47 pages with animated widgets, progress tracking, ⌘K search and a dark "Neon silicon" theme with a light "Daylight" toggle. | live |
+
+The CUDA and Triton snippets in `hpc-course` are teaching code. They are not compiled or tested on a GPU.
+
+## Repo layout
+
+```
+education/
+  README.md            this guide
+  courses.json         manifest: which courses exist, and the cards on the landing page
+  home/                landing page sources (index.html, 404.html), copied to the site root
+  scripts/build-site.mjs   builds every course in courses.json and assembles _site/
+  .github/workflows/deploy.yml   on push to main: run build-site, deploy _site to Pages
+  hpc-course/          course 1: "From SISD to Silicon" (Vite + React + TS app)
+```
+
+`courses.json` is an array of entries like this:
+
+```json
+{
+  "slug": "hpc-course",
+  "title": "From SISD to Silicon",
+  "tagline": "...",
+  "description": "...",
+  "tags": ["C++", "CUDA", "Triton", "TPU"],
+  "status": "live"
+}
+```
+
+The `slug` must equal the folder name. Only `"live"` courses are built and get a card. The build skips `"draft"` courses entirely.
+
+## How hosting works
+
+The site is a GitHub Pages project site. Each course lives at `/education/<slug>/` and the landing page at `/education/`.
+
+1. A push to `main` triggers `.github/workflows/deploy.yml`.
+2. The workflow runs `node scripts/build-site.mjs`.
+3. For each live course, the script runs `npm ci` in the course folder, then `npm run build` with `VITE_BASE=/<repo>/<slug>/`. It reads the repo prefix from `SITE_BASE` (default `/education/`).
+4. The script copies `<slug>/dist` to `_site/<slug>/`.
+5. The script copies `home/*` to `_site/` and replaces the `<!--COURSES-->` marker in `_site/index.html` with one card per live course.
+6. The workflow deploys `_site` to Pages.
+
+**Base paths.** Every course must build for a sub-path, so no asset URL may start with a hardcoded `/`.
+
+**Deep links.** GitHub Pages cannot rewrite SPA routes. Each course emits one HTML copy per route so every URL returns a real 200. `hpc-course/scripts/postbuild.mjs` writes `dist/<route>.html` and `dist/<route>/index.html` for every route. The site-wide 404 is `home/404.html`, which uses absolute `/education/` links because GitHub serves it at any depth.
+
+**Shared origin.** All courses share one origin, so they also share `localStorage`. Prefix every key with the course slug.
+
+## Adding a new course
+
+1. Copy the `hpc-course` skeleton, or run `npm create vite@latest <slug> -- --template react-ts` from the repo root.
+2. Meet the course contract below.
+3. Add an entry to `courses.json` with `"status": "draft"`.
+4. Develop with `npm run dev` inside the course folder.
+5. Run the quality gates and a whole-site preview (see Local development).
+6. Change the status to `"live"` and push to `main`.
+
+## The course contract
+
+A course folder must provide the following.
+
+1. **Own build.** The folder `education/<slug>/` has its own `package.json` and lockfile. `npm ci && npm run build` produces a static site in `dist/`.
+2. **Base path.** The build respects the `VITE_BASE` env var. In Vite, set `base: process.env.VITE_BASE ?? '/'`. In React Router, set `basename={import.meta.env.BASE_URL}` without the trailing slash. Every asset URL is relative to the base.
+3. **Deep links.** The build emits one HTML copy per route, as `hpc-course/scripts/postbuild.mjs` does, so every URL returns a real 200.
+4. **Prefixed storage.** Every `localStorage` key starts with the slug, for example `hpc-course-progress-v1` and `hpc-course-theme`.
+5. **Self-contained.** The course has its own dependencies and imports nothing from other course folders. Copying theme tokens or components from `hpc-course` is encouraged: see `src/styles/tokens.css`, `src/components/` and `docs/CONTENT_GUIDE.md`. Extract a shared package only when a third course needs the same code.
+6. **Quality gates.** The same gates as `hpc-course`: typecheck, lint, tests and build.
+
+## Local development
+
+Work on one course:
+
+```sh
+cd <slug>
+npm ci
+npm run dev
+```
+
+Preview the whole site. The default base is `/education/`, which a local static server does not match, so set `SITE_BASE=/`:
+
+```sh
+SITE_BASE=/ node scripts/build-site.mjs
+npx serve _site
+```
+
+The preview builds every live course. Add `SKIP_INSTALL=1` to reuse each course's existing `node_modules` instead of running `npm ci`.
+
+## Conventions
+
+- **Slugs.** Use lowercase-kebab-case, and match the folder name exactly.
+- **Storage keys.** Prefix every `localStorage` key with the slug.
+- **Writing style.** Plain, active voice. No filler, no marketing tone.
+- **Isolation.** Keep each course self-contained. A change in one course must never break another.

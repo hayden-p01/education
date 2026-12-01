@@ -1,0 +1,12 @@
+/* Area CSS for the matmul deep dive. Every rule is scoped under .mm. */
+.mm .mm-formula { font-family: var(--mono); font-size: 15px; }
+.mm .s-done { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+.mm .t-xs { font-size: 9.5px; fill: var(--muted); }
+.mm .mm-modes { margin-bottom: 8px; }
+.mm .mm-bars rect.mm-bar { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.mm .mm-bars rect.mm-bar.mm-top { fill: var(--heat-soft); stroke: var(--heat); }
+.mm .mm-calc { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px 16px; }
+.mm .mm-calc label { display: grid; gap: 4px; font-size: 13px; }
+.mm .mm-calc select { font-family: var(--mono); font-size: 12.5px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); }
+.mm .mm-calc select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mm p code, .mm li code, .mm td code, .mm summary code { overflow-wrap: anywhere; }
