@@ -1,0 +1,16 @@
+/* Scoped styles for module 04 and 05 widgets. Token variables only. */
+.m04 svg.drag, .m05 svg.drag { touch-action: none; }
+.m04 .dim, .m05 .dim { opacity: 0.38; }
+.m04 .lbl, .m05 .lbl { font-family: var(--mono); font-size: 12px; fill: var(--fg); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+.m04 .clickable { cursor: pointer; }
+.m05 .tag-g { cursor: grab; outline: none; }
+.m05 .tag-g:active { cursor: grabbing; }
+.m05 .tag-g:focus-visible rect { stroke: var(--fg); stroke-width: 2.4; }
+.m05 .tag-txt { font-family: var(--mono); font-size: 11px; font-weight: 600; fill: var(--fg); pointer-events: none; }
+.m05 .tag-txt.on { fill: var(--surface); }
+.m04 .rf-table, .m05 .rf-table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+.m04 .rf-table td, .m04 .rf-table th { padding: 1px 8px 1px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+.m04 .rf-table th { color: var(--muted); }
+.m04 .layer-row { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13px; margin-bottom: 4px; }
+.m04 .layer-row .lname { font-family: var(--mono); min-width: 2.2em; color: var(--accent); }
+.m04 .layer-row .inp { gap: 4px; }

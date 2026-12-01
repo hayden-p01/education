@@ -9,6 +9,7 @@ Live site: <https://hayden-p01.github.io/education/>
 | Course | Link | Description | Status |
 | --- | --- | --- | --- |
 | `hpc-course`: From SISD to Silicon | [/education/hpc-course/](https://hayden-p01.github.io/education/hpc-course/) | HPC for AI engineers in a C++ context. Ten modules (the map, single core, memory and the roofline, SIMD, threads, MPI, CUDA, Triton, AI silicon, putting it together) plus three deep dives: Thinking in Threads and Tiles, Matmul Kernel by Kernel, and FlashAttention Step by Step. 47 pages with animated widgets, progress tracking, ⌘K search and a dark "Neon silicon" theme with a light "Daylight" toggle. | live |
+| `cv-course`: Pixels to Worlds | [/education/cv-course/](https://hayden-p01.github.io/education/cv-course/) | Computer vision for AI engineers in Python. Twelve modules (the map, image formation, classical vision, multi-view geometry, learning to see, detection and counting, segmentation, video and pose, depth and 3D, vision-language models, generative and world models, shipping) plus three case studies: shelf product counting, fall detection and food portion estimation. 28 pages with KaTeX math, runnable Python examples and 23 interactive widgets. | live |
 
 The CUDA and Triton snippets in `hpc-course` are teaching code. They are not compiled or tested on a GPU.
 
@@ -22,6 +23,7 @@ education/
   scripts/build-site.mjs   builds every course in courses.json and assembles _site/
   .github/workflows/deploy.yml   on push to main: run build-site, deploy _site to Pages
   hpc-course/          course 1: "From SISD to Silicon" (Vite + React + TS app)
+  cv-course/           course 2: "Pixels to Worlds" (Vite + React + TS app)
 ```
 
 `courses.json` is an array of entries like this:

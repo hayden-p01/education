@@ -1,0 +1,33 @@
+/* Scoped styles for modules 06 and 07 widgets. Token variables only. */
+.m06 .cl-t, .m06 .cl-pd { fill: var(--sunk); }
+.m06 .cl-p { fill: var(--accent-soft); }
+.m06 .cl-a { fill: var(--heat-soft); }
+.m06 .cl-b { fill: var(--ok-soft); }
+.m06 .cl-mask { fill: var(--warn); fill-opacity: 0.62; }
+.m06 .cl-front { fill: var(--fg); fill-opacity: 0.85; }
+.m06 .cl-edge { stroke: var(--fg); stroke-width: 1.5; fill: none; }
+.m06 .pt-pos { fill: var(--ok); stroke: var(--fg); stroke-width: 1.6; }
+.m06 .pt-neg { fill: var(--heat); stroke: var(--fg); stroke-width: 1.6; }
+.m06 .cursor { fill: none; stroke: var(--accent); stroke-width: 2; }
+.m06 svg.grid-svg { touch-action: none; cursor: crosshair; width: 100%; height: auto; display: block; }
+.m06 svg.grid-svg:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.m06 .lbl { font-family: var(--mono); font-size: 13px; fill: var(--fg); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 3px; }
+
+.m07 .tk0 { stroke: var(--accent); } .m07 .tkt0 { fill: var(--accent); }
+.m07 .tk1 { stroke: var(--heat); } .m07 .tkt1 { fill: var(--heat); }
+.m07 .tk2 { stroke: var(--ok); } .m07 .tkt2 { fill: var(--ok); }
+.m07 .tk3 { stroke: var(--warn); } .m07 .tkt3 { fill: var(--warn); }
+.m07 .tk4 { stroke: var(--syn-type); } .m07 .tkt4 { fill: var(--syn-type); }
+.m07 .tk5 { stroke: var(--fg); } .m07 .tkt5 { fill: var(--fg); }
+.m07 .trk { fill: none; stroke-width: 2.2; }
+.m07 .det-hi { fill: none; stroke: var(--fg); stroke-width: 1.2; }
+.m07 .det-lo { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.m07 .gt { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 1 3; }
+.m07 .pred { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 3; opacity: 0.9; }
+.m07 .cell-hit { fill: var(--heat); }
+.m07 .cell-pick { fill: none; stroke: var(--ok); stroke-width: 2.4; }
+.m07 .bad { color: var(--heat); font-weight: 600; }
+.m07 .good { color: var(--ok); font-weight: 600; }
+.m07 svg.fluid { width: 100%; height: auto; display: block; }
+
+.m06 svg.fluid, .m06 .fluid { width: 100%; height: auto; display: block; }

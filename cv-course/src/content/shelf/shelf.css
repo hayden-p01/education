@@ -1,0 +1,13 @@
+.shelf .sh-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--muted); margin: 6px 0 0; }
+.shelf .sh-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1.4px solid var(--line-strong); background: var(--surface); }
+.shelf .sh-legend i.a { border-color: var(--accent); background: var(--accent-soft); }
+.shelf .sh-legend i.h { border-color: var(--heat); background: var(--heat-soft); }
+.shelf .sh-legend i.o { border-color: var(--ok); background: var(--ok-soft); }
+.shelf .sh-legend i.p { border-style: dashed; background: none; }
+.shelf svg.drag { touch-action: none; cursor: crosshair; max-width: 100%; height: auto; }
+.shelf svg.drag circle.handle { cursor: grab; }
+.shelf .readout table { border-collapse: collapse; margin: 4px 0; }
+.shelf .readout td, .shelf .readout th { padding: 1px 12px 1px 0; text-align: left; font-weight: 400; }
+.shelf .readout .tag-ok { color: var(--ok); font-weight: 600; }
+.shelf .sh-calc { display: grid; gap: 8px 22px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 12px; }
+.shelf .sh-mat { display: block; white-space: pre; margin: 2px 0 6px 14px; }

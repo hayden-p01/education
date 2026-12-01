@@ -1,0 +1,97 @@
+/* Design tokens. "Neon" (dark, default) and "Daylight" (light).
+   Token names match the source pages so ported SVG classes work unchanged.
+   Semantics: --accent = geometry / structure, --heat = data / emphasis, --ok = success.
+   Only this file contains literal colors. */
+
+:root {
+  /* fonts */
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* layout */
+  --sidebar-w: 288px;
+  --topbar-h: 56px;
+  --col-text: 760px;
+  --col-wide: 880px;
+  --radius: 10px;
+
+  /* derived (re-evaluated per theme because they reference the base tokens) */
+  --accent-soft: color-mix(in oklab, var(--accent) 14%, var(--surface));
+  --heat-soft: color-mix(in oklab, var(--heat) 14%, var(--surface));
+  --ok-soft: color-mix(in oklab, var(--ok) 16%, var(--surface));
+  --warn-soft: color-mix(in oklab, var(--warn) 14%, var(--surface));
+  --glow-accent: 0 0 0.5px var(--accent), 0 0 12px color-mix(in oklab, var(--accent) 45%, transparent);
+  --glow-heat: 0 0 0.5px var(--heat), 0 0 12px color-mix(in oklab, var(--heat) 45%, transparent);
+  --glow-ok: 0 0 0.5px var(--ok), 0 0 12px color-mix(in oklab, var(--ok) 40%, transparent);
+  --svg-glow-accent: drop-shadow(0 0 3px color-mix(in oklab, var(--accent) var(--glow-strength), transparent));
+  --svg-glow-heat: drop-shadow(0 0 3px color-mix(in oklab, var(--heat) var(--glow-strength), transparent));
+  --svg-glow-ok: drop-shadow(0 0 3px color-mix(in oklab, var(--ok) var(--glow-strength), transparent));
+  --focus-ring: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent), 0 0 14px color-mix(in oklab, var(--accent) 50%, transparent);
+  --grad-line: linear-gradient(90deg, var(--accent), var(--syn-type) 55%, var(--heat));
+  --scrim: color-mix(in oklab, var(--bg) 70%, transparent);
+  --topbar-bg: color-mix(in oklab, var(--bg) 94%, transparent);
+}
+
+/* ---------- Neon (default) ---------- */
+:root,
+:root[data-theme="dark"] {
+  --shadow-ink: #000;
+  --bg: #0b0a1f;
+  --surface: #131233;
+  --sunk: #1a1940;
+  --fg: #e9e7ff;
+  --muted: #a3a0cf;
+  --line: #2a2858;
+  --line-strong: #5552a0;
+  --accent: #22d3ee;
+  --heat: #f43f9e;
+  --ok: #a3e635;
+  --warn: #fbbf24;
+  --code-bg: #08071a;
+  --on-accent: #04121a;
+  --syn-kw: #22d3ee;
+  --syn-type: #a78bfa;
+  --syn-str: #a3e635;
+  --syn-num: #fbbf24;
+  --syn-com: #8f8cc0;
+  --syn-meta: #f43f9e;
+  --glow-strength: 55%;
+  --grid-dot: color-mix(in oklab, var(--accent) 22%, transparent);
+  --bg-wash-a: color-mix(in oklab, var(--syn-type) 20%, transparent);
+  --bg-wash-b: color-mix(in oklab, var(--heat) 11%, transparent);
+  --bg-wash-c: color-mix(in oklab, var(--accent) 12%, transparent);
+  --shadow: 0 1px 0 color-mix(in oklab, var(--fg) 5%, transparent) inset, 0 10px 30px -14px var(--shadow-ink);
+  color-scheme: dark;
+}
+
+/* ---------- Daylight ---------- */
+:root[data-theme="light"] {
+  --shadow-ink: color-mix(in oklab, var(--fg) 55%, transparent);
+  --bg: #f4f3ff;
+  --surface: #ffffff;
+  --sunk: #eceafb;
+  --fg: #16133d;
+  --muted: #55527f;
+  --line: #dcd9f1;
+  --line-strong: #8d89c6;
+  --accent: #086a85;
+  --heat: #c0267a;
+  --ok: #426b0c;
+  --warn: #b45309;
+  --code-bg: #f0eefc;
+  --on-accent: #ffffff;
+  --syn-kw: #086a85;
+  --syn-type: #6d3fd1;
+  --syn-str: #3f6b0a;
+  --syn-num: #a84e06;
+  --syn-com: #625f8e;
+  --syn-meta: #c0267a;
+  --glow-strength: 28%;
+  --grid-dot: color-mix(in oklab, var(--accent) 16%, transparent);
+  --bg-wash-a: color-mix(in oklab, var(--syn-type) 10%, transparent);
+  --bg-wash-b: color-mix(in oklab, var(--heat) 6%, transparent);
+  --bg-wash-c: color-mix(in oklab, var(--accent) 9%, transparent);
+  --shadow: 0 1px 2px color-mix(in oklab, var(--fg) 8%, transparent), 0 8px 24px -14px color-mix(in oklab, var(--fg) 30%, transparent);
+  color-scheme: light;
+}

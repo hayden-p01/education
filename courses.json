@@ -6,5 +6,13 @@
     "description": "From one scalar core to GPU clusters: caches and the roofline, SIMD, threads, MPI, CUDA, Triton and AI silicon, plus deep dives on the thread/warp/tile mindset, matmul kernel by kernel, and FlashAttention.",
     "tags": ["C++", "SIMD", "CUDA", "Triton", "TPU"],
     "status": "live"
+  },
+  {
+    "slug": "cv-course",
+    "title": "Pixels to Worlds",
+    "tagline": "Computer vision for AI engineers, from the camera matrix to world models.",
+    "description": "Image formation, classical and multi-view geometry, detection, segmentation, video and pose, depth and 3D, vision-language models, generative and world models, and shipping vision systems, plus three case studies: shelf product counting, fall detection and food portion estimation.",
+    "tags": ["Python", "PyTorch", "OpenCV", "3D", "VLMs"],
+    "status": "live"
   }
 ]
