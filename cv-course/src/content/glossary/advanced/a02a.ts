@@ -1,0 +1,105 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in advanced lesson 02a. Owned by the writer of that lesson. */
+export const terms: GlossaryTerm[] = [
+  {
+    id: 'sig-light-field',
+    term: 'Light field',
+    aka: ['plenoptic function', 'two-plane parameterization'],
+    def: 'The function that gives the light travelling along every ray in space. In free space a ray can be named by where it crosses two parallel planes, giving a 4D function L(u, v, s, t) of which one pinhole image is a 2D slice.',
+    where: '/course/02a-signals-and-frequency#images-as-signals-and-as-light-field-samples',
+  },
+  {
+    id: 'sig-sinusoid',
+    term: 'Sinusoid',
+    aka: ['sine wave', 'grating', 'cosine wave'],
+    def: 'A smooth repeating wave A cos(2 pi f x + phase), described by its amplitude, frequency and phase. In 2D it is a pattern of parallel stripes.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-spatial-frequency',
+    term: 'Spatial frequency',
+    aka: ['frequency', 'cycles per pixel'],
+    def: 'How many full cycles of a pattern fit in one pixel (or in the image width). Stripes with a 5 pixel period have a frequency of 0.2 cycles per pixel. Fine detail means high frequency.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-phase',
+    term: 'Phase',
+    def: 'Where a sinusoid is in its cycle at the origin, or how far the whole wave is slid sideways. In an image the phases of its gratings decide where edges and shapes sit.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-dft',
+    term: 'Discrete Fourier transform',
+    aka: ['DFT', 'Fourier transform'],
+    def: 'A change of basis that rewrites an image as a sum of sinusoids, giving for each frequency a complex number whose magnitude is the amount and whose angle is the phase. The FFT is a fast way to compute it.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-spectrum',
+    term: 'Spectrum',
+    aka: ['magnitude spectrum', 'frequency domain'],
+    def: 'The picture of how much of each frequency an image contains, usually the log magnitude of its DFT with zero frequency in the middle. Edges show up as streaks and regular textures as dots.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-low-pass',
+    term: 'Low-pass filter',
+    aka: ['blur'],
+    def: 'A filter that keeps frequencies below a cutoff and removes those above it. Blurring is low-pass filtering.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-high-pass',
+    term: 'High-pass filter',
+    aka: ['band-pass filter'],
+    def: 'A filter that keeps frequencies above a cutoff and removes the smooth part. Edge and detail extraction is high-pass filtering. A band-pass keeps a ring of frequencies in between.',
+    where: '/course/02a-signals-and-frequency#the-fourier-basis',
+  },
+  {
+    id: 'sig-frequency-response',
+    term: 'Frequency response',
+    aka: ['transfer function'],
+    def: 'The number by which a filter scales each frequency. It equals the DFT of the kernel, so you can read off what a kernel keeps and what it removes.',
+    where: '/course/02a-signals-and-frequency#the-convolution-theorem',
+  },
+  {
+    id: 'sig-convolution-theorem',
+    term: 'Convolution theorem',
+    def: 'Convolving two signals multiplies their spectra pointwise. It follows from sinusoids being the eigenvectors of every shift-invariant linear filter.',
+    where: '/course/02a-signals-and-frequency#the-convolution-theorem',
+  },
+  {
+    id: 'sig-nyquist',
+    term: 'Nyquist frequency',
+    aka: ['Nyquist rate', 'sampling theorem'],
+    def: 'Half the sampling rate: the finest pattern a sampling grid can hold. One sample per pixel gives 0.5 cycles per pixel. Content above it cannot be recovered and aliases.',
+    where: '/course/02a-signals-and-frequency#sampling-and-aliasing',
+  },
+  {
+    id: 'sig-aliasing',
+    term: 'Aliasing',
+    aka: ['alias'],
+    def: 'The effect of sampling a signal with frequencies above half the sampling rate: they reappear as lower, false frequencies. Frequency f at sampling rate fs looks like the folded value in the range 0 to fs/2.',
+    where: '/course/02a-signals-and-frequency#sampling-and-aliasing',
+  },
+  {
+    id: 'sig-moire',
+    term: 'Moire pattern',
+    def: 'Slow false bands that appear when a fine regular pattern, such as a barcode, fabric or screen, is sampled on a grid with a slightly different period.',
+    where: '/course/02a-signals-and-frequency#sampling-and-aliasing',
+  },
+  {
+    id: 'sig-gaussian-pyramid',
+    term: 'Gaussian pyramid',
+    def: 'A stack of images made by blurring and keeping every second pixel, repeatedly. Each level holds a lower band of frequencies at half the size.',
+    where: '/course/02a-signals-and-frequency#gaussian-and-laplacian-pyramids',
+  },
+  {
+    id: 'sig-laplacian-pyramid',
+    term: 'Laplacian pyramid',
+    def: 'A set of band-pass images, each the difference between a Gaussian level and the upsampled next level, plus the coarsest Gaussian level. Adding them back from the top rebuilds the image exactly.',
+    where: '/course/02a-signals-and-frequency#gaussian-and-laplacian-pyramids',
+  },
+]

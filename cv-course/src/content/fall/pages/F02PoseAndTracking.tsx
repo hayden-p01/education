@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { SkeletonTimeline } from '../widgets/SkeletonTimeline'
 import '../fall.css'
 
@@ -226,7 +226,7 @@ print("track ids ever created:", nid)
         Pose models are accurate to a few pixels, and that error is independent frame to frame. A fall feature is a derivative, and derivatives amplify noise. Suppose the hip keypoint jitters by 1.5 px (one standard deviation) and the person is 190 px tall. A central difference at 20 fps has standard deviation <M>{String.raw`\sqrt{2}\,\sigma \cdot 20 / 2 \approx 21`}</M> px/s, which is 0.11 body heights per second. A fall threshold of 0.8 body heights per second is well above that, but the same jitter is twice as large at twice the distance, and several keypoints entering a feature at once make it worse. Smooth before you differentiate.
       </p>
       <p>
-        A fixed-cutoff filter has a lag problem: strong smoothing removes jitter but also delays a real fall. The One Euro filter adapts. It low-pass filters the signal and also filters its derivative, then sets the cutoff from the speed:
+        A fixed-cutoff filter has a lag problem: strong <Term id="keypoint-smoothing">smoothing</Term> removes jitter but also delays a real fall. The One Euro filter adapts. It low-pass filters the signal and also filters its derivative, then sets the cutoff from the speed:
       </p>
       <Math>{String.raw`f_c = f_\text{min} + \beta\,|\dot{\hat{x}}|, \qquad \tau = \frac{1}{2\pi f_c}, \qquad \alpha = \frac{1}{1 + \tau / T_e}, \qquad \hat{x}_t = \alpha\,x_t + (1-\alpha)\,\hat{x}_{t-1}`}</Math>
       <p>
@@ -343,7 +343,7 @@ print("filled gap x:", filled[19:25, 0])
       </p>
       <ul>
         <li><strong>Motion before the lying pose.</strong> A fall has a fast hip descent of roughly 1 body height per second or more. Lying down on purpose is slower, and a sit-then-lie sequence descends in two gentle stages.</li>
-        <li><strong>Location.</strong> A hip height of 0.35 body heights in a room where a sofa is marked in the zone map is a very different statement from the same posture at 0.2 on open floor. Falls into a bed or sofa zone use a different rule.</li>
+        <li><strong>Location.</strong> A hip height of 0.35 body heights in a room where a sofa is marked in the <Term id="zone-map">zone map</Term> is a very different statement from the same posture at 0.2 on open floor. Falls into a bed or sofa zone use a different rule.</li>
         <li><strong>What happens after.</strong> Getting up within seconds cancels a fall. Staying exactly where you are, completely still, increases suspicion. The inactivity logic of <Link to="/deep/fall/03-temporal-classifier">chapter 03</Link> uses this.</li>
       </ul>
       <p>

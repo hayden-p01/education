@@ -6,8 +6,10 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 
 - Audience: an AI engineer who ships CV projects (retail shelf counting, fall detection, food portion estimation) and wants the whole picture.
 - Code: Python (PyTorch, OpenCV, NumPy). C++ only for deployment notes.
-- Status: fill phase complete. Every page is written in full, and every "Planned" item below is built (widgets as working interactives, figures, tables and code that runs). The "Planned ..." lines now record what each page contains. Geometry and notation follow `docs/CONVENTIONS.md`, which overrides any formula here.
-- Links: "Prerequisites" / "Builds on" come from each entry's `prereqs`. "Used in" is derived: the deep-dive chapters whose prereqs include the page.
+- Status: fill phase complete for the core course and the case studies. Every core page is written in full, and every "Planned" item below is built (widgets as working interactives, figures, tables and code that runs). The "Planned ..." lines now record what each page contains. Geometry and notation follow `docs/CONVENTIONS.md`, which overrides any formula here.
+- Links: "Prerequisites" / "Builds on" come from each entry's `prereqs`. "Used in" is derived: the deep-dive chapters whose prereqs include the page, plus advanced pages when advanced mode is on (an advanced page always lists its advanced dependants).
+- Advanced track: eleven optional lessons modeled on MIT 6.8300 Advances in Computer Vision (Spring 2025 and Spring 2026). They are written in full and specified in the "Advanced track" section at the end of this file, which also describes advanced mode and the glossary.
+- Go deeper: a `> Go deeper (advanced mode)` line under a core H3 records a callout at the end of that section, pointing to one H3 of an advanced page. It renders only in advanced mode.
 - Style: plain, active voice, no em-dash asides, no filler.
 
 ## Routes
@@ -18,14 +20,25 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 | `/course/00-the-map` | Module 00 | The map |
 | `/course/01-image-formation` | Module 01 | Image formation |
 | `/course/02-classical-vision` | Module 02 | Classical vision |
+| `/course/02a-signals-and-frequency` | Advanced 02A | Signals and frequency |
 | `/course/03-multi-view-geometry` | Module 03 | Multi-view geometry |
 | `/course/04-learning-to-see` | Module 04 | Learning to see |
+| `/course/04a-symmetry-and-equivariance` | Advanced 04A | Symmetry and equivariance |
+| `/course/04b-representation-learning` | Advanced 04B | Representation learning |
 | `/course/05-detection-counting` | Module 05 | Detection and counting |
 | `/course/06-segmentation` | Module 06 | Segmentation |
 | `/course/07-video-motion-pose` | Module 07 | Video, motion and pose |
+| `/course/07a-optical-flow` | Advanced 07A | Optical flow |
+| `/course/07b-tracking-and-3d-from-motion` | Advanced 07B | Tracking and 3D from motion |
 | `/course/08-depth-and-3d` | Module 08 | Depth and 3D |
+| `/course/08a-differentiable-rendering` | Advanced 08A | Differentiable rendering |
 | `/course/09-vision-language-models` | Module 09 | Vision-language models |
 | `/course/10-generative-world-models` | Module 10 | Generative vision and world models |
+| `/course/10a-diffusion-and-flow-matching` | Advanced 10A | Diffusion and flow matching |
+| `/course/10b-diffusion-at-scale` | Advanced 10B | Diffusion at scale |
+| `/course/10c-sequence-generation` | Advanced 10C | Sequence generation |
+| `/course/10d-3d-from-generative-priors` | Advanced 10D | 3D from generative priors |
+| `/course/10e-embodied-vision` | Advanced 10E | Vision for embodied agents |
 | `/course/11-shipping-vision` | Module 11 | Shipping vision |
 | `/deep/shelf/01-problem-and-data` | Shelf 01 | The problem and the data |
 | `/deep/shelf/02-dense-detection` | Shelf 02 | Detecting dense, small products |
@@ -113,6 +126,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Perspective consequences: far objects shrink, parallel lines meet at vanishing points, and depth Z is lost in the division.
 - Thin-lens reality: focus, aperture and depth of field, and why the pinhole model holds for a focused camera.
 - Central equation: `X_world → [R | t] → (Xc, Yc, Zc) → (Xc/Zc, Yc/Zc) → distortion → K → (u, v)`
+> Go deeper (advanced mode): **02A Signals and frequency**, "Images as signals and as light-field samples". The advanced page recasts the image as a sampled slice of the light field, which explains what the pinhole model throws away.
 
 #### Homogeneous coordinates
 - Append a 1: `(u, v) → (u, v, 1)`, and treat `(u, v, 1)` and `(w u, w v, w)` as the same point. Projective equality is written `≃`.
@@ -184,6 +198,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 #### Separable kernels, borders and the FFT
 - Separable kernels: a 2D kernel that is an outer product of two 1D kernels costs `2k` instead of `k²` per pixel.
 - Borders (zero, reflect, replicate), output size, and the FFT view for large kernels.
+> Go deeper (advanced mode): **02A Signals and frequency**, "The convolution theorem". The advanced page proves why convolution becomes multiplication in the Fourier domain and what that implies for filter design.
 
 #### Filters: blur, sharpen, denoise
 - Box and Gaussian blur: the Gaussian is separable, and its sigma sets the scale. `cv2.GaussianBlur`.
@@ -197,6 +212,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Laplacian and zero crossings, and why second derivatives amplify noise.
 - What edges are still used for: document and shelf-edge lines, Hough lines, preprocessing for contour finding.
 > Planned figure: **Canny in five panels.** The same image after smoothing, gradient magnitude, non-maximum suppression, double threshold and hysteresis, side by side.
+> Go deeper (advanced mode): **02A Signals and frequency**, "Gaussian and Laplacian pyramids". The advanced page builds Gaussian and Laplacian pyramids and shows how they split an image into frequency bands.
 
 #### Corners and keypoints
 - The aperture problem: edges are ambiguous along their direction, corners are not. A good keypoint changes in every direction.
@@ -211,6 +227,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - ORB: oriented FAST keypoints plus rotated BRIEF, a 256-bit binary string compared with Hamming distance (XOR and popcount). Much faster, a little less robust.
 - Matching: brute-force or FLANN, and Lowe's ratio test (best distance below about 0.75 times second best) plus cross-check. `cv2.SIFT_create`, `cv2.ORB_create`, `cv2.BFMatcher`.
 - Where learned features (SuperPoint, LightGlue) improve on this, pointing to module 03.
+> Go deeper (advanced mode): **07B Tracking and 3D from motion**, "Sparse correspondence and invariant descriptors". The advanced page explains what makes a descriptor invariant and connects sparse matching to dense motion estimation.
 
 #### Homography
 - A plane seen by two cameras, or a rotating camera, relates by `x′ ≃ H x` with a 3×3 matrix `H`, defined up to scale: 8 degrees of freedom.
@@ -263,6 +280,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Triangulation: linear DLT from two projection matrices, then nonlinear refinement of reprojection error. `cv2.triangulatePoints`. Poor with small baseline, good with wide baseline but harder matching.
 - Perspective-n-Point to localize a camera against known 3D points: `cv2.solvePnPRansac`.
 > Planned code: **Two-view pose and sparse cloud.** Match SIFT features in two images, estimate E with RANSAC, recoverPose, triangulate inliers and print the reprojection error and the number of points with positive depth.
+> Go deeper (advanced mode): **07B Tracking and 3D from motion**, "Infinitesimal versus finite triangulation". The advanced page compares triangulation from small motions with the finite two-view case used here.
 
 #### Stereo and disparity
 - Rectification warps both images so epipolar lines are horizontal scanlines. `cv2.stereoRectify`.
@@ -289,6 +307,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Feed-forward 3D: DUSt3R, MASt3R and VGGT regress pointmaps, poses and depth in one pass. What they replace and what they still need, in module 08.
 - Practical rule: use learned matches plus classical geometry for accuracy you can audit, and feed-forward models for speed and robustness.
 > Planned figure: **Classical versus learned reconstruction.** Two stacked pipelines: features, matching, RANSAC, BA on top; a feed-forward network on the bottom; shared outputs (poses, depth, points) marked.
+> Go deeper (advanced mode): **08A Differentiable rendering**, "Learned structure from motion: scene coordinate regression". The advanced page shows how scene coordinate regression replaces matching with a network that predicts 3D points directly.
 
 **Check yourself**
 1. Given E, why are there four candidate poses and how does the cheirality test pick one? What remains unknown about t?
@@ -308,6 +327,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Layers compose from edges and textures to parts and objects. Pooling and strided convs give approximate invariance.
 - Training in one page: cross-entropy loss, SGD or AdamW, data augmentation, batch norm, weight decay, schedule. `nn.Conv2d` and its shapes in NCHW.
 - Why convnets beat hand-built features: features and classifier are optimized together on the task.
+> Go deeper (advanced mode): **04A Symmetry and equivariance**, "Equivariance and invariance". The advanced page explains equivariance and invariance, why convolution is translation-equivariant, and when building in rotation equivariance pays off.
 
 #### Receptive fields and feature pyramids
 - Receptive field recursion: `r_out = r_in + (k − 1) · j_in` and `j_out = j_in · s`, with kernel `k`, stride `s` and cumulative jump `j`. Dilation multiplies `k − 1`. Effective receptive field is smaller and Gaussian-shaped.
@@ -338,6 +358,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Self-distillation: DINO matches a student to a momentum teacher on different crops, with centering and sharpening to avoid collapse. DINOv2 scales this with curated data; DINOv3 scales further and improves dense features.
 - What you get: frozen features with strong kNN, linear and dense (segmentation, depth, correspondence) performance. Patch features as a per-pixel descriptor.
 > Planned code: **Frozen DINOv2 features with a linear probe.** Load a pretrained DINOv2 ViT from torch.hub, extract CLS and patch features for a small labeled set, train a logistic regression, and visualize the first three PCA components of the patch features as an image.
+> Go deeper (advanced mode): **04B Representation learning**, "Self-distillation and the DINO family". The advanced page derives self-distillation and explains how DINO avoids collapse without negative pairs.
 
 #### CLIP and image-text embeddings
 - Two encoders map images and captions to one space. Contrastive InfoNCE loss over a batch: maximize the diagonal of the similarity matrix, softmax across rows and columns, with a learned temperature.
@@ -493,6 +514,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Uses and limits: motion cues, stabilization, background motion, occlusion, large displacement and lighting change.
 - Central equation: `Ix u + Iy v + It = 0`
 > Planned figure: **Flow field rendering.** A pair of frames, the sparse LK arrows and the dense flow color wheel image for the same motion.
+> Go deeper (advanced mode): **07A Optical flow**, "RAFT and learned flow". The advanced page derives flow from brightness constancy and shows how RAFT refines it with a cost volume and recurrent updates.
 
 #### Multi-object tracking
 - Tracking-by-detection: detect each frame, then associate detections to tracks over time to keep identities.
@@ -577,6 +599,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Practical setup: COLMAP poses, hours of training for the original recipe, minutes with Instant-NGP style hash grids.
 - Limits: needs many posed views, static scenes, floaters, noisy extracted geometry, slow rendering for the original method.
 > Key equation: `C = Σᵢ Tᵢ (1 − exp(−σᵢ δᵢ)) cᵢ,   Tᵢ = exp(−Σⱼ<ᵢ σⱼ δⱼ)`
+> Go deeper (advanced mode): **08A Differentiable rendering**, "Volume rendering from first principles". The advanced page derives the volume rendering integral that NeRF optimizes.
 
 #### 3D Gaussian Splatting
 - The scene is millions of anisotropic 3D Gaussians, each with a mean, a covariance (scale and rotation), an opacity and view-dependent color.
@@ -584,12 +607,14 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Training: initialize from the COLMAP sparse points, optimize all parameters with a photometric loss, then densify and prune Gaussians adaptively.
 - Compared with NeRF: real-time rendering and fast training, larger storage, and surfaces that are harder to extract. Why it is a view-synthesis tool first and a measuring tool second.
 > Planned figure: **From 3D Gaussians to pixels.** Diagram of one Gaussian projected to a screen-space ellipse, then a column of overlapping ellipses sorted by depth and blended into one pixel color.
+> Go deeper (advanced mode): **08A Differentiable rendering**, "Gaussian splatting as differentiable rasterization". The advanced page shows how a 3D Gaussian projects to a screen-space ellipse and why the rasterizer can be trained by gradient descent.
 
 #### Feed-forward 3D: DUSt3R, MASt3R and VGGT
 - DUSt3R takes two images and outputs a pointmap: a 3D point per pixel in a shared frame, with no known intrinsics or poses. Global alignment merges more than two views.
 - MASt3R adds dense local features for matching on top of pointmaps, which improves correspondences and SfM-style pipelines.
 - VGGT predicts camera parameters, depth, pointmaps and tracks for many views in one forward pass. Depth Anything 3 targets any-view depth and pose, with metric variants.
 - Compared with COLMAP: no iterative bundle adjustment, tolerant of few views and low texture, but memory grows with view count and scale is often not metric. Output as initialization for splatting.
+> Go deeper (advanced mode): **10D 3D from generative priors**, "Global inference: feed-forward reconstruction". The advanced page explains how a single forward pass infers a whole scene and where learned priors fill the gaps.
 
 #### Choosing a 3D method
 - Decide by input (one image, a few images, a video, a sensor), required output (depth, cloud, mesh, novel views) and whether you need real units.
@@ -627,6 +652,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Referring expressions and phrase grounding: from a phrase to boxes. Contrast with detectors like Grounding DINO that have a dedicated box head.
 - Pointing as a counting aid: ask for one point per instance and count the points. Where this beats asking for a number, and where it still misses.
 - Scoring grounding with IoU and point-in-mask tests, see module 05.
+> Go deeper (advanced mode): **10E Vision for embodied agents**, "Vision-language-action models". The advanced page shows how grounding and pointing extend to vision-language-action models that output robot actions.
 
 #### OCR-free reading
 - Donut and its successors read documents straight from pixels, with no separate OCR engine. Modern VLMs inherit the skill from OCR-heavy instruction data.
@@ -671,12 +697,14 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Other targets exist (x₀, velocity); they are reparameterizations of the same idea.
 > Key equation: `x_t = √ᾱ_t · x₀ + √(1 − ᾱ_t) · ε,    loss = ‖ε − ε_θ(x_t, t)‖²`
 > Planned widget: **Denoising stepper.** Slide through diffusion timesteps on a 2D toy distribution and watch samples move from noise to data.
+> Go deeper (advanced mode): **10A Diffusion and flow matching**, "Score matching and denoising". The advanced page derives the denoising objective from score matching and links it to the reverse process.
 
 #### Flow matching and diffusion transformers
 - Flow matching and rectified flow: define a straight path between noise and data and train the network to predict the velocity along it. Sampling integrates an ODE, often in fewer steps.
 - DiT: replace the U-Net with a transformer over latent patches. It scales predictably with model size and data.
 - Stable Diffusion 3 and FLUX.1 are examples of recent image generators built from these parts.
 - Why this matters for a vision engineer: same patch-token machinery as ViT, and the same hardware tradeoffs.
+> Go deeper (advanced mode): **10A Diffusion and flow matching**, "Flow matching". The advanced page explains flow matching as regression onto a velocity field and how it relates to diffusion.
 
 #### Conditioning and control
 - Text conditioning through a text encoder and cross-attention. Image conditioning for img2img, inpainting and outpainting.
@@ -684,12 +712,14 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - ControlNet adds a trainable copy of the encoder that reads a control image (edges, depth, pose, segmentation) so layout stays fixed.
 - Personalization with LoRA or other small adapters.
 > Key equation: `ε̂ = ε_∅ + w (ε_c − ε_∅)`
+> Go deeper (advanced mode): **10A Diffusion and flow matching**, "Classifier-free guidance". The advanced page derives classifier-free guidance from Bayes' rule on scores, in a few lines.
 
 #### Video generation
 - Add a time axis: a spatiotemporal latent from a 3D VAE, attention across frames, a DiT over space-time patches.
 - Examples to name generically and by name: Sora, Veo and open models such as Wan and HunyuanVideo.
 - Hard parts: temporal consistency, physical plausibility, long clips, camera control, compute.
 - Evaluation is weak. Visual quality metrics miss physics errors, so human review remains common.
+> Go deeper (advanced mode): **10C Sequence generation**, "Diffusion Forcing". The advanced page shows how Diffusion Forcing trains per-frame noise levels so long videos stay stable.
 
 #### Generative models as data engines
 - Use generators to create rare cases (an unusual fall, a cluttered shelf) and background variety for training.
@@ -704,6 +734,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Pixel prediction versus latent prediction: fidelity and cost against what the model is forced to represent.
 - Questions to ask of any claim: is it action-conditioned, how long is the rollout, is it tested against held-out physics or just judged by eye.
 > Planned figure: **Pixel versus latent prediction.** Two diagrams of the same video context: one decodes future frames, one predicts the next latent state. Callouts mark what each forces the model to represent and what each costs.
+> Go deeper (advanced mode): **10E Vision for embodied agents**, "Video generation as policy". The advanced page shows how a video generator can act as a policy by predicting the frames that lead to a goal.
 
 #### Open problems
 - Physical consistency and object permanence over long horizons.
@@ -1422,3 +1453,555 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 1. Your pipeline's volume error is 12% and density spread is 15%. What is the expected mass error, and which would you work on first?
 2. When would direct regression beat the geometric pipeline, and what data would you need to find out?
 3. A user retakes the same meal from a different distance and the grams differ by 25%. Which stage do you suspect first, and what test confirms it?
+
+## Advanced track
+
+An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer Vision (Spring 2025 and Spring 2026, scenerepresentations.org). Each lesson sits right after the core module it builds on and goes one level deeper, for an engineer rather than a researcher: the main intuitions first, the math only where it carries the insight, and a closing "In practice" section on what the idea changes about how you build or choose systems.
+
+- Status: fill phase complete. Every advanced lesson is written in full, with its widgets built as working interactives, its figures and tables, and Python that runs (blocks that need downloaded weights are compile-checked and marked as such on the page). No entry carries `status: 'outline'` any more. The "Planned ..." lines in each entry now record what the page contains.
+- Lesson elements: every advanced lesson opens with a Refresher (what it assumes from the core course, with links), uses the shelf, fall and food case studies as running examples, and contains at least one "In the wild" callout, at least one "How this goes wrong" box (symptom, cause, fix), a "Reading the paper" guide for one key paper (what to read, what to skip, a notation map from the paper to the lesson, the one figure to study, and claims against evidence), a short "Further reading" list of one to three links, and three check-yourself questions. Brief refreshers (probability, softmax, Fourier) appear at first use.
+- Glossary: `/glossary` lists every core and advanced term with a one-line definition and a link to where it is introduced, and the search palette (Cmd+K) finds terms. Advanced terms are listed and searchable only with advanced mode on. Pages link terms with `<Term id>`; core pages never link advanced terms. The "Glossary:" line of each entry below names the terms that lesson defines.
+- Lesson budget: one sitting, about 20 to 30 minutes with widgets. One or two planned derivations per lesson, the ones that make the idea click; every other result is stated as "Result: ... Intuition: ...". Two to four widgets per lesson, with shared setups merged into one widget with modes. One or two "In the wild" callouts. Three check-yourself questions.
+- Advanced mode: a setting, off by default, stored in `localStorage` under `cv-course-advanced-mode`. The toggle is the star button in the top bar and a switch in the settings menu, and the home page explains it. Off: the course behaves as before, and advanced lessons are hidden from the sidebar, prev/next, search, the home course map and progress totals. On: they appear nested after their parent module with an "Adv" badge, and prev/next, search and progress include them.
+- Direct URLs always work. With the mode off, an advanced lesson shows a banner with a button that turns the mode on.
+- Core pages carry "Go deeper" callouts (rendered only with the mode on) at the sections listed as `> Go deeper (advanced mode)` in the core entries above.
+- Links: "Builds on" (the entry's `prereqs`) lists only what a lesson truly needs; "Related (optional)" (`related`) lists helpful context. Both point only at earlier pages, and no core page lists an advanced lesson. A test enforces this. "Used in" is derived from "Builds on" only.
+- Linear algebra background names lessons of the sibling Linear Algebra course (`linear-algebra`, numbered there as LA 00 to LA 17 and deep dives LA D1 to D3). They are optional reading and not linked yet.
+- Lesson plan:
+
+| Lesson | After module | Builds on | Related (optional) |
+| --- | --- | --- | --- |
+| 02A Signals and frequency | 02 | 02 | 01 |
+| 04A Symmetry and equivariance | 04 | 04 | 02A |
+| 04B Representation learning | 04 | 04 | none |
+| 07A Optical flow | 07 | 07 | 02A, 03 |
+| 07B Tracking and 3D from motion | 07 | 03, 07A | 04A |
+| 08A Differentiable rendering | 08 | 08 | 03 |
+| 10A Diffusion and flow matching | 10 | 10 | 04B |
+| 10B Diffusion at scale | 10 | 10A | 02A, 04A |
+| 10C Sequence generation | 10 | 10A | 07A, 07B |
+| 10D 3D from generative priors | 10 | 08A, 10A | 10B |
+| 10E Vision for embodied agents | 10 | 09, 10A | 04B, 10C, 10D |
+
+### 02A Signals and frequency
+`/course/02a-signals-and-frequency` · Part 1 · Advanced, follows 02 · chips: light field, Fourier transform, convolution theorem, aliasing, pyramids
+**Goal:** See an image as a sampled signal and a slice of the light field, and use the frequency view to reason about filtering, resizing and aliasing.
+**Question:** When I resize, filter or subsample an image, what happens to its frequencies, and how do I avoid aliasing?
+**Refresher:** Sliding-window filtering and the FFT note from 02; pinhole and sensor from 01. No signal processing assumed.
+**Builds on:** 02 Classical vision
+**Related (optional):** 01 Image formation
+**Linear algebra background (Linear Algebra course, optional):** LA 09 Change of basis (the DFT is a change of basis); LA D2 Fourier as a change of basis; LA 10 Eigenvectors (Fourier modes are the eigenvectors of every convolution)
+**Used in:** none
+
+#### Images as signals and as light-field samples
+- Signal, samples, pixel as box-filtered sample; plenoptic function; two-plane light field L(u, v, s, t); one image is a 2D slice; parallax and refocusing as resampling.
+> Planned figure: **Two-plane light field.** Side view of rays through two planes and a 3 by 3 array of views with parallax (built).
+
+#### The Fourier basis
+- Sinusoid, amplitude, frequency in cycles per pixel, phase (figure); 2D gratings and spectrum dots (figure); DFT as change of basis; complex-number refresher; spectrum; low/high/band-pass (figure); phase carries structure.
+- Central equation: `\hat f(k_x,k_y)=\sum f(u,v)e^{-2\pi i(k_xu+k_yv)/N}`
+> Planned widget: **Frequency playground.** Four modes on a synthetic price tag: One sinusoid (kx, ky, amplitude, phase), Build the image (add conjugate pairs, largest magnitude or lowest frequency first), Filter the spectrum (low, high, band-pass radius), Phase versus magnitude (blend phase toward a plate).
+
+#### The convolution theorem
+- Eigenvector derivation, theorem, frequency response; kernel response figure (box sidelobes, Gaussian, derivative); FFT cost.
+> Planned derivation: **Fourier modes diagonalize convolution.** Three steps (shift, convolve, expand).
+> Planned code: **Convolution theorem check.** Direct vs FFT, eigenvalue H[5], gains of three kernels.
+
+#### Sampling and aliasing
+- Nyquist, derivation that 0.9 aliases to 0.1, spectral replicas, moire, anti-alias before sampling.
+> Planned derivation: **A finer wave hides inside a coarser one.**
+> Planned figure: **Spectral replicas.** Three rows: copies fit, overlap, low-pass first (built).
+> Widget (built in the skeleton phase, kept): **Aliasing explorer.**
+> Planned how this goes wrong: **Shrinking without a blur, so price tags shimmer.**
+
+#### Gaussian and Laplacian pyramids
+- Blur and halve; L_i = G_i - up(G_{i+1}); exact reconstruction; 4/3 storage; band figure; scale space.
+> Planned widget: **Pyramid explorer.** Select a band (L0, L1, L2, G3) and a gain; rebuilt image, its spectrum and the reconstruction error (zero at gain 1).
+> Planned code: **Pyramid.** cv2.pyrDown/pyrUp, exact reconstruction.
+> Planned in the wild: **Pyramid blending stitches mosaics without seams.** Burt and Adelson 1983; multi-band blending in panoramas.
+
+#### In practice: resizing, aliasing and filtering
+- Shrink with INTER_AREA or anti-aliased resize; table of methods with measured residual contrast; strided layers alias (BlurPool); resolution by smallest object; food photos; masks use nearest; FFT for kernels above about 11 by 11.
+> Planned widget: **Shrink a barcode.** 1D barcode row, stripe period, shrink factor, four methods (nearest, bilinear, area, blur then pick), sine or bars; contrast left.
+> Planned code: **Resize ablation.** Period-6 stripes shrunk 8x, six methods.
+> Planned in the wild: **Resizing alone moves a published metric.** Parmar, Zhang, Zhu.
+> Planned how this goes wrong: **Trained with one resize, served with another.**
+> Planned reading the paper: **BlurPool (Zhang, ICML 2019).**
+**Further reading:** Burt and Adelson 1983; Parmar et al. 2021; Dieleman 2024.
+**Glossary:** light field, sinusoid, spatial frequency, phase, DFT, spectrum, low-pass, high-pass, frequency response, convolution theorem, Nyquist frequency, aliasing, moire, Gaussian pyramid, Laplacian pyramid.
+
+**Check yourself**
+1. Show that a complex exponential is an eigenvector of any circular convolution and name the eigenvalue.
+2. A sensor row has 200 pixels. What is the highest horizontal frequency it can record, in cycles per frame width, and what do you do before halving the resolution?
+3. Your detector misses 12 pixel objects after you resize 4096 pixel images to 1024. Estimate their size after resizing and give two fixes.
+
+### 04A Symmetry and equivariance
+`/course/04a-symmetry-and-equivariance` · Part 2 · Advanced, follows 04 · chips: equivariance, invariance, group convolutions, steerable filters, augmentation
+**Goal:** Understand why convolution is translation-equivariant, how to build in other symmetries such as rotation, and when that beats data augmentation.
+**Question:** Why is a CNN translation-equivariant, and when should I build in rotation equivariance instead of augmenting?
+**Refresher:** Weight sharing and kernel sliding from 04 and 02; stride as sampling from 02A (optional).
+**Builds on:** 04 Learning to see
+**Related (optional):** 02A Signals and frequency
+**Linear algebra background (Linear Algebra course, optional):** LA 08 Orthogonal matrices (rotations form a group); LA 09 Change of basis; LA 10 Eigenvectors (circular harmonics as eigenfunctions of rotation)
+**Used in:** none
+
+#### Equivariance and invariance
+- Definitions, commuting square, convolution equivariant (derivation, and converse: equivariant linear maps are convolutions), what breaks it (padding, stride; odd-shift test), built in versus learned, when it pays (food, shelf, fall).
+- Central equation: `(T_s f) * h = T_s (f * h)`
+> Planned derivation: **Convolution is translation-equivariant.** Three steps including the converse.
+> Planned figure: **Equivariance versus invariance.** Commuting square and invariance triangle (built).
+> Planned code: **Shift equivariance.** Stride 1 versus 2, even versus odd shifts, pooled invariance.
+> Planned how this goes wrong: **A shift test that only tries even shifts.**
+
+#### Groups and representations: the minimum vocabulary
+- Group (C4, D4), action, representation as feature type (scalar, vector, orientation channels); rotation-matrix refresher.
+> Planned figure: **C4 and D4 on a glyph**; **Feature types under a quarter turn** (built).
+
+#### Group convolutions
+- Lifting layer, rotation axis shifts under rotation, deeper layers, cost counting (4x activations, 4x params, 16x MACs at equal width; half width gives 2x memory, 4x compute), pooling over the group axis.
+> Planned figure: **Rotation axis in feature maps.** Real C4 maps from the lifting layer (built).
+> Widget (built in the skeleton phase, kept): **Equivariance checker.**
+> Planned code: **C4 lifting.** Channel roll check.
+> Planned reading the paper: **Group Equivariant Convolutional Networks (Cohen and Welling, 2016).**
+
+#### Steerable filters
+- G_alpha = cos a Gx + sin a Gy; steering code; derivation: harmonics turn by a phase; steerable CNNs; pixel-grid caveat.
+> Planned derivation: **Turning a harmonic filter multiplies it by a phase.**
+> Planned widget: **Steerable filter playground.** Harmonic order k = 1, 2, 3, filter angle sweep, edge direction; response curve and steering error.
+> Planned code: **Steering check.** Steered vs direct, edge at 30 degrees.
+> Planned in the wild: **Rotation-equivariant CNNs in digital pathology.** Veeling et al., MICCAI 2018, PCam.
+
+#### In practice: augment or build in
+- Default to augmentation; build in when no canonical up and data is scarce; budget 2x memory and 4x compute at equal parameters; escnn; numeric equivariance tests including odd shifts.
+> Planned widget: **Which symmetry is right?** Scene (food plate, shelf, person), rotation sweep, mirror toggle; label change and whether the view occurs.
+> Planned table: **Augment or build in.** Aerial, microscopy, histology, food, natural photos, shelf, documents, fall detection.
+> Planned how this goes wrong: **Rotation invariance on the fall detector.**
+**Further reading:** Cohen and Welling 2016; Veeling et al. 2018; Weiler and Cesa 2019.
+**Glossary:** equivariance, invariance, group, C4 and D4, group action, representation, lifting layer, steerable filter, circular harmonics.
+
+**Check yourself**
+1. Derive the one-line argument that shifting the input to a convolution shifts the output.
+2. You train a satellite-image segmenter with C4 filters. Roughly how much more memory per layer, and what do you do to keep the budget?
+3. A pedestrian detector on dashcam images: should you build in rotation equivariance? Give a reason and what you would do instead.
+
+### 04B Representation learning
+`/course/04b-representation-learning` · Part 2 · Advanced, follows 04 · chips: surrogate tasks, InfoNCE, DINO family, JEPA, probing
+**Goal:** Know what makes a representation good, how the main self-supervised objectives work, and how to measure and pick a pretrained encoder.
+**Question:** Which self-supervised objective produced my encoder, and how do I test and choose one for my task?
+**Refresher:** Module 04 (self-supervised pretraining, CLIP contrastive loss) and the shelf SKU gallery idea; this lesson explains why those objectives work and how each avoids collapse.
+**Builds on:** 04 Learning to see
+**Related (optional):** none
+**Linear algebra background (Linear Algebra course, optional):** LA 06 Dot products and projection (similarity scores); LA 12 The SVD; LA 13 PCA and low rank (linear autoencoders, effective rank)
+**Used in:** none
+
+#### What makes a good representation
+- Keeps what the task needs, drops nuisance, readable by a simple head. Running example: shelf SKU gallery with kNN, a new SKU needs 3 photos and no retraining.
+- Failure modes: forgetting, and collapse. Quality is judged by kNN and linear probes, not the pretext loss.
+> Planned figure: **Gallery retrieval.** 2D scatter of four SKU clusters plus a new SKU added by three gallery points, with a query and its three neighbours (built: GalleryFig).
+
+#### Surrogate tasks: compression, denoising, imputation
+- Result: a linear autoencoder learns the PCA subspace. Intuition: reconstruction keeps high-variance directions.
+- Result: Tweedie, `E[x_0 | x_t] = (x_t + σ_t² ∇log p(x_t)) / α_t`, so denoising learns the score (link to module 10).
+- MAE (He et al., 2022): mask 75 percent, reconstruct pixels, strong for fine-tuning, weaker for linear probes.
+> Planned table: **Objectives at a glance.** Rows autoencoder, denoising, MAE, contrastive, DINO, JEPA; columns target, negatives, collapse risk, best use (built).
+
+#### Contrastive learning and InfoNCE
+- Refreshers: softmax and cross-entropy (numeric example), mutual information (coin example).
+- InfoNCE as N-way classification; temperature sets how hard the negatives are; SimCLR batches, MoCo queue.
+- `L = -log exp(s(z,z+)/τ) / Σ_j exp(s(z,z_j)/τ)`
+> Planned derivation: **InfoNCE bounds mutual information.** Optimal critic is the density ratio, loss ≈ log N − I (CPC Section 2.3, Appendix A.1, approximation flagged); ceiling log N follows exactly from L ≥ 0.
+> Planned widget: **InfoNCE explorer.** 2D embeddings on a circle; sliders N, tau, view noise; Step sweeps tau; readout loss, log N, bound, hardest-negative gradient share (built: InfoNceExplorer).
+> Planned code: **infonce_ceiling.py.** Loss and bound against N and tau on random embeddings.
+> Planned how this goes wrong: **Judging a run by the pretext loss.** Collapse gives a perfect loss and a useless encoder; log entropy of the mean output or effective rank plus a kNN probe.
+
+#### Self-distillation and the DINO family
+- Student matches EMA teacher on different crops, no negatives; the loss alone is minimised by collapse.
+- Planned derivation (built): why centering and sharpening stop constant and uniform collapse (cross-entropy split, running mean, first-order softmax expansion); reading as high marginal entropy minus low conditional entropy.
+- Lineage: iBOT, DINOv2 (2023), DINOv3 (Aug 2025, Gram anchoring), Web-SSL (ICCV 2025).
+> Planned widget: **Collapse sandbox.** Toy self-distillation with toggles centering, sharpening, stop-gradient, a momentum slider and a training-step slider; plots both entropies, the cluster-by-output heat map and the singular-value bars; verdict readout (built: CollapseSandbox).
+> Planned code: **dino_collapse.py.** The core update in about twenty lines of NumPy.
+> Planned wild: **One frozen backbone for many tasks.** DINOv3 abstract claims: no fine-tuning, dense features, suite of sizes.
+> Planned reading the paper: **DINO (Caron et al., 2021).** Read Section 3.1 with Figure 2, Algorithm 1, Section 5.3 with Figure 7, Figure 1 and Section 4.2; skip related work, the SOTA table, appendices.
+
+#### Latent prediction for images and video: JEPA
+- I-JEPA (CVPR 2023): predict embeddings of target blocks from a context block; EMA target encoder; L2 in representation space.
+- V-JEPA (ICLR 2025), V-JEPA 2 (arXiv June 2025), V-JEPA 2-AC; VideoMAE is the pixel version. Bridge to predictive world models in module 10.
+> Planned figure: **Where the loss lives.** MAE, contrastive and JEPA rows with the target and the stop-gradient marked (built: WhereLossLivesFig).
+> Planned wild: **Planning on a robot from video.** V-JEPA 2-AC post-trained on under 62 hours of DROID video, zero-shot on Franka arms.
+
+#### In practice: measuring and choosing a representation
+- Probe order: kNN on your gallery, linear probe, per-patch dense probe; compare to a baseline before fine-tuning.
+- Freeze with little data, fine-tune with low learning rate and layer-wise decay with plenty of in-domain data.
+- Red flags: low effective rank, kNN far below linear, features that change with resolution.
+> Planned table: **Choosing an encoder.** Rows dense task, retrieval, zero-shot, video, small data (built).
+> Planned code: **gallery_probe.py.** kNN gallery, adding a new SKU with 3 photos, effective rank of a healthy and a squeezed encoder.
+> Planned how this goes wrong: **Un-normalised features in the kNN probe.** Linear 80 percent against kNN 40 percent: normalise, same preprocessing.
+
+**Further reading:** DINO paper; CPC paper (InfoNCE and the log N bound); I-JEPA paper.
+**Glossary:** representation collapse, kNN probe, pretext task, mutual information, InfoNCE, contrastive temperature, self-distillation, EMA teacher, stop-gradient, centering, sharpening, latent prediction, effective rank.
+
+**Check yourself**
+1. Show that the mutual information InfoNCE can certify with N candidates never exceeds log N, and say what that means for batch size.
+2. Your DINOv2 features give a linear probe of 80 percent but kNN of 40 percent. What do you check, and what does it suggest?
+3. You need depth-aware features for a robot with a small labeled set. Which encoder and which probe do you run first, and why?
+
+### 07A Optical flow
+`/course/07a-optical-flow` · Part 2 · Advanced, follows 07 · chips: brightness constancy, motion field, cost volumes, RAFT
+**Goal:** Derive optical flow from brightness constancy and camera motion, and see how cost volumes and RAFT turn it into a robust learned estimator.
+**Question:** How does a pixel-level motion estimate follow from brightness constancy, and when can you trust it?
+**Refresher:** Module 07 optical flow, module 02 structure tensor, 02A pyramids and aliasing, module 03 pure-rotation homography. Running examples: fall detection flow spike, video stabilization.
+**Builds on:** 07 Video, motion and pose
+**Related (optional):** 02A Signals and frequency; 03 Multi-view geometry
+**Linear algebra background (Linear Algebra course, optional):** LA 07 Least squares (Lucas-Kanade normal equations); LA 11 Symmetric matrices (structure tensor eigenvalues); LA 14 The derivative is a linear map (the brightness Jacobian)
+**Used in:** 07B Tracking and 3D from motion
+
+#### Brightness constancy and the motion field
+- 1D picture of I_t = −I_x u, then the 2D constraint `I_x u + I_y v + I_t = 0` as a line in the (u, v) plane; normal flow; the aperture problem.
+- Lucas-Kanade as least squares, structure tensor eigenvalues decide flat, edge, corner.
+- Result: camera translation scaled by 1/Z plus depth-free rotation (equations in the OpenCV camera frame); flow versus motion field.
+> Planned derivation: **Optical flow constraint** (built) and **Lucas-Kanade as least squares** (built, short).
+> Planned figure: **Brightness constancy in 1D**; **Gradient scatter for flat, edge, corner** (real gradients); **Translation versus pan flow fields** (built).
+> Planned widget: **Aperture problem and Lucas-Kanade.** Select jumps to corner, edge or flat; sliders for window position and size, true speed and direction; Step sweeps the window along the top edge of a moving square; constraint lines, eigenvalues and recovered flow update (built: ApertureLk).
+> Planned code: **structure_tensor.py** (built; matches the widget and cv2 LK).
+> Planned wild: **Motion vectors inside every video file.** H.264 and HEVC block motion vectors at quarter-pixel precision, FFmpeg export_mvs and codecview.
+
+#### Coarse-to-fine flow and cost volumes
+- Taylor limit, pyramid algorithm (estimate, double, warp, residual), blur before subsampling (02A).
+- Cost volume `C(x, d) = <F1(x), F2(x + d)>`, soft-argmax, memory estimate; reach R 2^(L−1); failures: small fast objects vanish, coarse errors propagate.
+> Planned figure: **Displacement per pyramid level** (built).
+> Planned widget: **Cost volume slice.** Single level radius 4 versus coarse-to-fine over three levels; sliders for true shift and query pixel; Step sweeps dx (built: CostVolumeSlice).
+> Planned how this goes wrong: **Shrinking frames by striding before flow.** Aliased coarse levels.
+> Planned how this goes wrong: **Warping with the flow in the wrong direction.** Ghosted edges.
+
+#### RAFT and learned flow
+- RAFT: features at 1/8 resolution, all-pairs volume with 4-level pooled pyramid, lookup radius r, GRU update, convex upsampling, loss with gamma 0.8; result `(HW)^2` entries.
+- RAFT as a learned Gauss-Newton loop `f_{k+1} = f_k + Δf_k`. SEA-RAFT (ECCV 2024).
+> Planned figure: **RAFT in one picture** (built).
+> Planned widget: **RAFT-style iterations (toy).** Hand-made update on a 16 by 16 grid; Step advances the iteration; sliders for lookup radius, object motion and the inspected cell; toggle for neighbour sharing; EPE curve and lookup window (built: RaftIterations).
+> Planned reading the paper: **RAFT (Teed and Deng, ECCV 2020).** Read Section 3 (3.1 to 3.4), Figures 1, 2, 5, 10, Section 4.3; skip related work, benchmark tables, appendices.
+
+#### In practice: choosing a flow method
+- Table of Lucas-Kanade, Farneback, RAFT, SEA-RAFT; stabilizer recipe (track corners, RANSAC, smooth path); fall detector motion gate; forward-backward check; resolution and iteration budget.
+> Planned figure: **Flow magnitude during a synthetic fall** (built, values from fall_flow.py).
+> Planned code: **fall_flow.py** (ran) and **raft_forward_backward.py** (compile-checked only).
+> Planned how this goes wrong: **Auto-exposure and lights break brightness constancy.**
+
+**Further reading:** RAFT paper; SEA-RAFT paper; FFmpeg extract_mvs example.
+**Glossary:** optical flow constraint, normal flow, motion field, motion vector (video codec), coarse-to-fine flow, warping by flow, all-pairs correlation volume, recurrent flow update, end-point error, forward-backward consistency check.
+
+**Check yourself**
+1. Within a 7 by 7 window an image edge has gradient (1, 0) everywhere. Which component of flow can you recover, and what do the structure-tensor eigenvalues look like?
+2. Estimate the all-pairs correlation memory for a 1088 by 1920 image at 1/8 resolution in float16, and name one design choice that keeps it affordable.
+3. You must track motion in a night-time dashcam stream at 30 fps on an embedded GPU. Pick a method, an input resolution and a rejection test, and say why.
+
+### 07B Tracking and 3D from motion
+`/course/07b-tracking-and-3d-from-motion` · Part 2 · Advanced, follows 07 · chips: invariant descriptors, point tracking, scene flow, FlowMap, triangulation
+**Goal:** Connect sparse matches, long-term point tracks and dense flow, and see how pixel motion turns into camera poses and depth.
+**Question:** How do sparse matches, long-term tracks and dense flow relate, and how does pixel motion turn into pose and depth?
+**Refresher:** Keypoints, SIFT, ratio test and RANSAC (core 02); two-view geometry and triangulation (core 03); optical flow (07A).
+**Builds on:** 03 Multi-view geometry; 07A Optical flow
+**Related (optional):** 04A Symmetry and equivariance
+**Linear algebra background (Linear Algebra course, optional):** LA D1 The camera matrix (back-project, move, reproject); LA 07 Least squares; LA 08 Orthogonal matrices (relative rotations)
+**Used in:** none
+
+#### Sparse correspondence and invariant descriptors
+- The sparse pipeline from first principles: detect keypoints, describe patches (SIFT, 128 numbers), match with the ratio test, verify with RANSAC; RANSAC trial count `N \ge \log(1-p)/\log(1-w^s)` (72 trials at w = 0.5, s = 4, p = 0.99).
+- Result: normalizing a patch to its dominant gradient orientation makes the descriptor invariant to in-plane rotation. Intuition: rotation only shifts the orientation histogram cyclically, and aligning to the peak cancels the shift.
+- Invariance versus equivariance (refresher note, link to 04A); learned descriptors trade hand-built invariances for training data.
+> Planned figure: **The sparse pipeline.** Four stages.
+> Planned figure: **The ratio test in descriptor space.** Distinctive versus ambiguous match.
+> Planned figure: **Aligning to the dominant orientation.** Histogram, rotated histogram, aligned histograms.
+> Planned code: **SIFT matching with OpenCV.** Rotated and scaled synthetic image, ratio test, RANSAC; prints 596/596 inliers, 30.00 degrees, scale 0.800.
+> Planned in the wild: **SIFT matches anchor poses in COLMAP.** SIFT by default, matching followed by geometric verification, ALIKED and LoMa as options.
+
+#### Point tracking
+- Flow links two frames; point tracking follows a query through a video with a visibility flag (TAP-Vid, NeurIPS 2022 Datasets and Benchmarks).
+- TAPIR (ICCV 2023), CoTracker (ECCV 2024) and CoTracker3 (ICCV 2025), TAPNext (ICCV 2025).
+- Chained flow drifts: random error grows as `\sigma\sqrt{n}`, bias as `n\beta`, and occlusion breaks the chain. Refresher note: variance of a sum.
+> Planned widget: **Drift of chained flow.** Sequence over 60 frames; sliders for flow noise, flow bias and occlusion length; toggle for the re-anchored track; chained versus re-anchored error and visibility flag.
+> Planned table: **Trackers compared.** Chained flow, TAPIR, CoTracker/CoTracker3, TAPNext.
+> Planned how this goes wrong: **Integrating flow over a long clip.** Points slide off the person and stay on the sofa; use a tracker and the visibility flag.
+
+#### Scene flow and flow-based reconstruction
+- Scene flow, optical flow and induced flow; depth, pose and flow are tied together.
+- Central equation: `\mathbf x' = \pi\big(K R K^{-1}\tilde{\mathbf x} + K\mathbf t / Z\big)`, flow `\mathbf x' - \mathbf x`.
+- Pure rotation carries no depth; a 1 degree rotation error equals the flow of a 5 cm move at 3 m (f = 1000).
+- FlowMap (3DV 2025): depth network as the only free variable, pose by closed-form Procrustes, intrinsics by softmin.
+> Planned derivation: **Induced flow from depth and pose.** Back-project, move, reproject, subtract; rotation term is depth-free.
+> Planned widget: **Flow from camera motion.** Yaw sweep; sliders for yaw, move right, move forward, nearest and farthest depth; modes: total flow, rotation part, translation part, depth error from a wrong rotation (with yaw-error slider).
+> Planned reading the paper: **FlowMap (Smith, Charatan, Tewari, Sitzmann).** Read Fig. 1, Sections 3 and 4 (Eq. 1 to 3, Figs. 2 to 4), Section 7 and Table 1; skip Sections 2, 5, 6.3, supplement; key figure Fig. 3 with Eq. 1.
+
+#### Infinitesimal versus finite triangulation
+- Flow is `f b / Z`; finite triangulation uses two distant views.
+- Result: `\sigma_Z \approx Z^2\sigma_u/(f b)`. Small baseline gives easy matching and poor depth; wide baseline gives precise depth and a large search range. Food sweep: 0.8 mm at 10 cm, 8 mm at 1 cm.
+> Planned derivation: **Flow noise to depth error.** Differentiate `Z = f b / d`.
+> Planned code: **Triangulation numbers.** Simulated sigma_Z at 2 cm and 20 cm, induced flow, drift with bias.
+> Planned widget: **Baseline versus precision.** Log baseline sweep; sliders for depth, flow noise, matcher window; depth error and search range curves.
+> Planned how this goes wrong: **Depth from a phone that only rotates.** No parallax.
+
+#### In practice: flow, tracks or matches
+- Dense flow for short-range motion, tracks for objects and 4D reconstruction, sparse matches for pose and mapping; never integrate flow; check parallax; fall back to COLMAP or a feed-forward model.
+> Planned table: **Decision table.**
+> Planned how this goes wrong: **Repeated shelf packs give a confident wrong homography.**
+
+**Further reading:** FlowMap (arXiv 2404.15259); COLMAP tutorial; TAP-Vid (arXiv 2211.03726).
+**Glossary:** keypoint, local descriptor, rotation-invariant descriptor, geometric verification, point tracking, track drift, scene flow, induced flow, parallax, baseline (ratio test is defined in core).
+
+**Check yourself**
+1. A camera moves 2 cm sideways, f = 1000 px, and a point sits 2 m away. Predict the flow, then the depth error for 0.1 px flow noise, and compare with a 20 cm baseline.
+2. Chained flow has a per-frame random error of 0.3 px and the clip has 60 frames. Estimate the drift, and say what you would use instead.
+3. Derive why the induced flow from a pure camera rotation does not depend on depth, and say what that means for recovering depth.
+
+### 08A Differentiable rendering
+`/course/08a-differentiable-rendering` · Part 3 · Advanced, follows 08 · chips: fields and surfaces, hash grids, volume rendering, splatting, scene coordinates
+**Goal:** Build scene representations you can render and differentiate, see where the volume rendering and splatting equations come from, and see learning enter structure from motion.
+**Question:** How do you represent a scene so that a renderer can be differentiated, and what does each choice cost?
+**Refresher:** The NeRF sum and Gaussian splatting from core 08; camera poses and SfM from core 03.
+**Builds on:** 08 Depth and 3D
+**Related (optional):** 03 Multi-view geometry
+**Linear algebra background (Linear Algebra course, optional):** LA D1 The camera matrix (rays from pixels); LA 14 The derivative is a linear map (the projection Jacobian in splatting); LA 11 Symmetric matrices (Gaussian covariances)
+**Used in:** 10D 3D from generative priors
+
+#### Surfaces versus fields
+- Surfaces (meshes, SDF zero level set) versus fields (density): fields give gradients at every pixel, meshes give exact surfaces but silhouette discontinuities.
+- Ray: `\mathbf r(s) = -R^\top\mathbf t + s R^\top K^{-1}\tilde{\mathbf u}`. NeRF codebases store OpenGL camera-to-world matrices (y up, look along -z); flip y and z, then invert.
+- Result: sphere tracing steps by `f(\mathbf x)/L`. Intuition: the ball of that radius cannot contain the surface.
+> Planned figure: **The same camera in two conventions.**
+> Planned figure: **Sphere tracing in 2D.**
+> Planned code: **OpenGL to OpenCV.** Conversion, centre check, projection with and without the flip.
+> Planned how this goes wrong: **The OpenGL versus OpenCV frame flip.**
+
+#### Grids, neural fields and hybrids
+- Spectral bias and positional encoding `\gamma(x) = (\sin(2^k\pi x), \cos(2^k\pi x))_{k=0}^{L-1}`.
+- Instant-NGP hash grids: `N_\ell = \lfloor N_{\min} b^\ell\rfloor`, fixed table of T slots per level, collisions resolved by training. Triplanes (EG3D), Plenoxels, TensoRF.
+> Planned widget: **Encoding capacity.** Modes: positional-encoding levels L (fit and covered frequencies); hash table size T (shared slots and error). Sweep drives the active slider.
+
+#### Volume rendering from first principles
+- Absorption `dT/ds = -\sigma T`, `T = \exp(-\int\sigma)`, emission integral, exact per-interval integration to `C = \sum T_i\alpha_i\mathbf c_i`; weights sum to `1 - T_{N+1}`.
+- Gradient `\partial C/\partial\alpha_i = T_i(\mathbf c_i - \mathbf c_{\text{behind }i})`.
+> Planned derivation: **From the absorption ODE to the quadrature.**
+> Planned widget: **One ray, step by step.** Sweep over N; sliders for N, front bump position, width, density; jitter toggle; density, transmittance, weights, brightness against a 2000-sample reference.
+> Planned code: **Quadrature versus integral with autograd.** PyTorch, erf closed form, gradient check.
+
+#### Gaussian splatting as differentiable rasterization
+- `\Sigma = Q S S^\top Q^\top`, `\Sigma' = J W \Sigma W^\top J^\top`; alpha compositing has the form of the volume sum, so gradients reach opacity, colour, mean, covariance.
+> Planned widget: **Projected ellipse and compositing order.** Modes: project a 3D Gaussian (depth, sideways, focal length, size, yaw; coverage of the 2-sigma ellipse); composite three splats (order select, opacity sliders, per-splat gradients).
+> Planned reading the paper: **3D Gaussian Splatting (Kerbl et al., TOG 2023).** Read Fig. 2, Sections 3 to 6, 7.2, 7.4; skip Section 2, appendices, ablations; key figure Fig. 2; Table 1 numbers.
+> Planned in the wild: **Phone capture apps that ship splats.** Scaniverse (SPZ and PLY export), Polycam Object Mode and Reconstruction API.
+> Planned how this goes wrong: **Wrong poses make floaters.**
+> Planned how this goes wrong: **A splat of the plate in the wrong units.**
+
+#### Learned structure from motion: scene coordinate regression
+- Network maps a patch to a 3D scene point; pose by PnP with RANSAC; DSAC makes hypothesis selection differentiable. Loss `\|\mathbf u - \pi(K(R\mathbf Y + \mathbf t))\|`.
+- ACE (CVPR 2023), ACE0 (ECCV 2024), ACE-G (ICCV 2025).
+> Planned figure: **Scene coordinate regression pipeline.**
+> Planned table: **Matching versus regression SfM.** COLMAP-style, ACE, ACE0, feed-forward.
+
+#### In practice: choosing a scene representation
+- Pick by deliverable; default to 3DGS for viewing, fields for compact differentiable components, meshes and SDFs for measuring; check poses, scale, staticness.
+> Planned table: **Decision table.** NeRF-style fields, 3DGS, meshes and SDFs, feed-forward models.
+
+**Further reading:** 3D Gaussian Splatting (arXiv 2308.04079); NeRF (arXiv 2003.08934); ACE (arXiv 2305.14059).
+**Glossary:** signed distance function, sphere tracing, spectral bias, positional encoding, multiresolution hash grid, transmittance, Gaussian splat, scene coordinate regression.
+
+**Check yourself**
+1. A learned SDF has gradient norm 1.4 near the surface. Can plain sphere tracing overshoot? Give the step that fixes it.
+2. Compute the weights for N = 3 samples with sigma = (0.5, 2, 1) and delta = 1, and check that they sum to 1 minus T_4.
+3. A Gaussian with isotropic standard deviation 0.1 m sits 4 m away, f = 800 px. Estimate its projected radius in pixels, and say what changes at 2 m.
+
+### 10A Diffusion and flow matching
+`/course/10a-diffusion-and-flow-matching` · Part 3 · Advanced, follows 10 · chips: score matching, SDE and ODE sampling, flow matching, guidance
+**Goal:** Understand diffusion and flow matching as learning a score or a velocity, why sampling is solving an equation, and what guidance does.
+**Question:** How do diffusion and flow matching turn a learned score or velocity into samples, and which knobs (target, steps, guidance) should I set?
+**Refresher:** Core 10 (diffusion in one picture, flow matching, conditioning), notation x_t = alpha_t x_0 + sigma_t eps with alpha_t = sqrt(abar_t), flow time t (core 10 writes tau); 04B denoising.
+**Builds on:** 10 Generative vision and world models
+**Related (optional):** 04B Representation learning
+**Linear algebra background (Linear Algebra course, optional):** LA 14 The derivative is a linear map (scores are gradients); LA 11 Symmetric matrices (Gaussian covariances); LA 15 Matrix calculus and backprop
+**Used in:** 10B Diffusion at scale; 10C Sequence generation; 10D 3D from generative priors; 10E Vision for embodied agents
+
+#### The generative zoo
+- Fit p_theta to p_data; refresher on conditional expectation. Result: MSE-optimal predictor is the conditional mean, with the variance plus bias decomposition and a numeric hedge example (predicting 0 costs 1, predicting +1 costs 2).
+- Refresher on what a gradient of log-density means (Gaussian score -x). Result: the score does not need Z_theta.
+> Planned widget: **Mean versus samples.** (built) Two-mode toy, sliders for mode separation and P(upper), select regressor/sampler/both, Draw again; readout of regressor output, distance to nearest mode, irreducible MSE.
+> Planned table: **The generative zoo.** (built) VAE, GAN, autoregressive, normalizing flow, diffusion, flow matching by objective, exact likelihood, sampling cost, coverage, failure mode.
+> Planned figure: **Score of a two-bump density.** (built, 1D arrows)
+> Planned code: `mean_vs_samples.py` (torch regressor, loss floor 1.003, output -0.062).
+
+#### Score matching and denoising
+- Refreshers: Gaussian and sampling; Bayes' rule (P(+1 | x_t=0.3) = 0.79). Forward noising, SNR (alpha 0.8, sigma 0.6 gives 1.78). Conditional score -eps/sigma, denoising score matching.
+> Planned derivation: **Denoising equals score estimation (Tweedie).** (built, 3 steps)
+> Planned code: `tweedie_check.py` (Bayes 0.5828 equals Tweedie 0.5828).
+> Planned widget: **Two-moons lab.** (built, one widget, five modes; Gaussian-mixture approximation of two moons with exact closed-form score; 400 points) (1) forward noising with schedule select (linear, cosine, variance exploding) and log-SNR curve; (2) score field, probe point set by sliders (not clicks), Tweedie estimate; (3) SDE versus ODE, steps slider, trajectories; (4) flow matching paths, independent versus reflowed pairs, Euler steps slider, crossings per 100 segments, on-moon fraction (kernel-regression stand-in for a network); (5) guidance weight w, share in requested class, spread. Each mode has a progress slider driven by Play/Step/Reset.
+
+#### Sampling: reverse SDE and probability-flow ODE
+- Result: reverse-time SDE; intuition. Result: probability-flow ODE same marginals (Fokker-Planck). Worked case: data a point at 0, one step sigma 1 to 0.5: ODE exact (variance 0.25), SDE Euler variance 0.81. DDIM as Euler step; Heun in EDM. Lab mode 3 numbers: 5 steps ODE 88% on the moons versus SDE 68%.
+
+#### Flow matching
+- Straight path, target eps - x_0, marginal velocity E[eps - x_0 | x_t]; velocity affine in x and score (equals PF-ODE); reflow with lab mode 4 numbers (crossings 3920 versus 55 per 100 segments; one step 27% versus 84%).
+> Planned code: `flow_matching.py` (MLP, 1 step 0.04, 2 steps 0.33, 4 steps 0.64, 20 steps 0.72 near the data).
+> Planned reading the paper: **Flow Matching for Generative Modeling (Lipman et al., ICLR 2023).** Read 1, 2, 3 (3.1, 3.2), 4.1, 6.2; skip appendices; notation map including reversed time; key figure Fig 3 with Fig 2 and Eq 9, 22; claims Theorem 2, Table 1, Sec 6.2.
+> Planned wild: **Stable Diffusion 3 trains with rectified flow** (Esser et al., ICML 2024).
+
+#### Classifier-free guidance
+> Planned derivation: **CFG from Bayes on scores.** (built, 3 steps) Guided density p(x)(p(x|c)/p(x))^w; velocity form identical; numeric ratio 5.7, 32, over 1000.
+- Lab mode 5 numbers: in-class share 50, 83, 96, 100 percent at w = 0, 1, 2, 4; spread 1.40, 1.24, 1.14, 0.98, 0.79 at w = 8.
+> Planned how this goes wrong: **Guidance weight too high.** Burnt colours, same layout; spread collapses.
+
+#### In practice: targets, samplers and guidance
+- Target as clothes (epsilon, x_0, v / flow velocity), conditioning of each end; steps times 2 cost; default flow matching.
+> Planned table: **Decision table.** (built)
+> Planned wild: **Flow matching outside images: pi-zero** (Black et al., 2024).
+> Planned how this goes wrong: **Time direction mixed up when porting a flow checkpoint.** Lipman has t = 0 at noise.
+
+**Further reading:** Lipman et al. (flow matching); Dieleman, Perspectives on diffusion; Esser et al. (SD3 paper).
+**Glossary:** conditional-mean, score-function, diffusion-snr, denoising-score-matching, tweedie-formula, reverse-sde, probability-flow-ode, ddim-sampler, flow-velocity-field, rectified-flow, reflow, guidance-weight, v-prediction.
+
+**Check yourself**
+1. Starting from `x_t=\alpha_t x_0+\sigma_t\epsilon` and Tweedie's formula, write `\epsilon`-prediction as a function of the score, and say what this means for how you would initialize or weight the loss.
+2. A sampler uses 30 steps with guidance weight 5. How many network evaluations per image, and which single change cuts the cost most without retraining?
+3. You train a regressor to predict the next frame of a street scene and the output is blurry at intersections. Explain why in one sentence and name what you would change.
+
+### 10B Diffusion at scale
+`/course/10b-diffusion-at-scale` · Part 3 · Advanced, follows 10 · chips: DiT and MMDiT, latent video, spectral view, generalization, memorization
+**Goal:** See how image and video diffusion models are built at scale, why diffusion works coarse to fine, and why these models generalize instead of copying their data.
+**Question:** What does a diffusion network cost on video, why does it generate coarse to fine, and why does it not simply copy its training set?
+**Refresher:** 10A objects (noised sample, SNR, Tweedie denoiser, flow samplers); core 10 latent diffusion and DiT; 02A spectra (recap inside the spectral section).
+**Builds on:** 10A Diffusion and flow matching
+**Related (optional):** 02A Signals and frequency; 04A Symmetry and equivariance
+**Linear algebra background (Linear Algebra course, optional):** LA D2 Fourier as a change of basis (power spectra); LA D3 A neural network as linear maps (attention cost)
+**Used in:** 10D 3D from generative priors
+
+#### Architectures for images and video
+- U-Net, DiT (adaLN-Zero), MMDiT; latent VAE; token count N = T/c_t * H/(c_s p) * W/(c_s p) = 108,000 for 5 s, 24 fps, 720p, 8x/4x/patch 2 (rechecked); N^2 attention (1.17e10 pairs, 23 GB in fp16); refresher on attention shapes and einsum.
+> Planned table: **Architecture comparison.** (built) U-Net, DiT, MMDiT.
+> Planned figure: **Pixels to tokens shapes.** (built)
+> Planned widget: **Token budget.** (built) clip length sweep, resolution, VAE spatial, temporal, patch; log-scale bars; tokens, pairs, GB, ratio to baseline.
+> Planned code: `video_tokens.py`.
+
+#### A spectral view of diffusion
+- Refresher on spectrum (link to 02A); 1/f^2 law; flat noise; cutoff; coarse to fine (spectral autoregression, inverse heat dissipation); resolution shift (SD3 Sec 5.3.2, Eq. 23): same scene at 4x side, t = 0.5 matches t = 0.8.
+> Planned derivation: **Cutoff frequency per noise level.** (built) k_c = sqrt(A) alpha/sigma.
+> Planned widget: **Spectrum meets noise.** (built) noise slider, image side select, shaded recoverable band, shift readout.
+> Planned code: `spectrum_cutoff.py` (predicted 25.4 vs measured 23 at sigma 1).
+> Planned how this goes wrong: **Sampling at a new resolution with the old schedule.**
+
+#### Why diffusion models generalize
+- Refresher on softmax; empirical denoiser; Kadkhodaie et al.; Kamb and Ganguli; Bonnaire et al.
+> Planned widget: **Memorize or generalize.** (built) 12 training points, smoothing width slider, exact toggle, ODE samples; near-training fraction, distance, ring error.
+> Planned reading the paper: **Generalization in diffusion models arises from geometry-adaptive harmonic representations (Kadkhodaie et al., ICLR 2024).**
+> Planned wild: **Extracting training images from diffusion models** (Carlini et al., USENIX Security 2023). Dropped: the "mostly duplicated ones" claim could not be verified.
+
+#### In practice: resolution, data and memorization
+- Shift schedule, compute is token count, deduplicate and keep faces out (link to fall 05 privacy by design), test the tail of nearest-neighbour distances.
+> Planned code: `nn_memorization.py`.
+> Planned how this goes wrong: **A good mean hides copies of real faces.**
+
+**Further reading:** Kadkhodaie et al.; Dieleman, Diffusion is spectral autoregression; Carlini et al.
+**Glossary:** mmdit, adaln-conditioning, latent-token-count, quadratic-attention-cost, natural-image-power-law, diffusion-cutoff-frequency, spectral-autoregression, schedule-shift, empirical-denoiser, diffusion-memorization, geometry-adaptive-basis, nn-memorization-test.
+
+**Check yourself**
+1. Estimate the token count and the relative attention cost when you double the clip length and double both image sides, with the same VAE and patch size.
+2. Given `S(f)=Af^{-2}`, how does the cutoff frequency change when the noise standard deviation doubles, and what does it say about spending steps at high versus low noise?
+3. Samples from your model have nearly zero nearest-neighbour distance to the training set. Name two changes to data or training and say which you try first.
+
+### 10C Sequence generation
+Route: /course/10c-sequence-generation. Goal: compare autoregressive and full-sequence generators, see why long rollouts drift, and how Diffusion Forcing and history guidance keep video stable.
+**Question:** how should a model produce 48 frames that agree (synthetic fall clips for a rare-event set), and how long can it run?
+**Refresher:** 10A zoo and CFG; module 10 video generation.
+Builds on: 10A. Related: 07A, 07B. Linear algebra background: LA 10 eigenvectors, LA 17 numerics. Used in: 10E (related).
+**Autoregressive and full-sequence models** (chain rule, teacher forcing, exposure bias)
+> Planned figure: chain versus joint denoiser. > Planned table: three ways to generate a clip. Refresher note: chain rule.
+**Compounding errors and stability** e_T <= eps (rho^T-1)/(rho-1)
+> Planned derivation: error growth over a rollout. > Planned widget: Rollout drift (sweep over steps; sliders per-step error, gain, contraction; worst-case toggle). > Planned code: drift_bound.py.
+> Planned how this goes wrong: **Clips perfect for 2 seconds and melted by 4.**
+**Diffusion Forcing** per-frame noise levels
+> Planned derivation: one objective, two limits. > Planned widget: Noise-level matrix (schedules: full, autoregressive, pyramid, noised past; Step moves the call).
+> Planned reading the paper: **Diffusion Forcing (Chen et al., NeurIPS 2024).**
+**History guidance** eps~ = eps_0 + w(eps_h - eps_0)
+> Planned widget: History guidance in 1D (sweep over w; history noise slider).
+**Long rollouts and memory** sum L_f/lambda^j <= L_f lambda/(lambda-1)
+> Planned figure: FramePack token halving. > Planned wild: **Genie 3 and the memory problem.**
+**In practice: evaluating and choosing a sequence model**
+> Planned code: warp_error.py. > Planned how this goes wrong: **A good FVD and a bad training set.** > Planned table: choosing a sequence generator.
+**Further reading:** Diffusion Forcing; History-Guided Video Diffusion; Ge et al. FVD content bias.
+**Glossary:** autoregressive generation, teacher forcing, exposure bias, compounding error, spectral radius, Diffusion Forcing, noise-level matrix, history guidance, FramePack, FVD, flow warp error.
+Check yourself: (1) error 0.02, gain 1.05, 100 steps; gain for under 0.5. (2) noise levels for autoregressive sampling and evaluation count. (3) FVD better after shuffle: what and which metric.
+
+### 10D 3D from generative priors
+Route: /course/10d-3d-from-generative-priors. Goal: reconstruct 3D and synthesize views from few images by adding learned priors.
+**Question:** where do the hidden back side of a food portion and its grams come from?
+**Refresher:** 08A volume rendering; 10A zoo; core 08 feed-forward 3D.
+Builds on: 08A, 10A. Related: 10B. Linear algebra background unchanged. Used in: 10E (related).
+**Why few-view 3D needs priors** -log p(S|I) = sum ||I-R||^2/(2 sigma^2) - log p(S)
+> Planned derivation: photometric loss as NLL plus prior. > Planned widget: Views versus prior (sweep over number of views; length scale slider).
+**Global inference: feed-forward reconstruction**
+> Planned table: pixelSplat, MVSplat, LRM, DUSt3R, MASt3R, VGGT. Result: confidence C*l - alpha log C minimized at alpha/l.
+**Light field inference**
+> Planned figure: Plucker ray invariance.
+**Generative novel view synthesis**
+> Planned widget: Camera relative to the inputs (sweep over target azimuth; spread slider). > Planned reading the paper: **CAT3D (Gao et al., NeurIPS 2024).**
+**Score distillation**
+> Planned derivation: SDS from the diffusion loss. > Planned code: sds_mixture.py. > Planned how this goes wrong: **A distilled scene that is bright, flat and the same from every side.**
+**In practice: uncertainty, evaluation and choosing a method**
+> Planned code: mean_vs_sample.py. > Planned widget: Mean versus samples (sweep over N). > Planned wild: **CAT3D.** > Planned how this goes wrong: **Reading grams off a hallucinated back side.** > Planned table: choosing a method.
+**Further reading:** CAT3D; DUSt3R.
+**Glossary:** scene prior, MAP estimate, posterior sampling, pointmap, light field inference, Plucker ray, score distillation sampling, Janus problem.
+Check yourself: (1) two back sides, MSE-optimal prediction; (2) 3 photos, 2 percent dimension: which method; (3) effect of sigma^2.
+Cut from the old outline: Stable Virtual Camera (not verified). ReconFusion is cited as CVPR 2024 (verified). "independent sample costs about 3 dB" kept as exact 2x MSE.
+
+### 10E Vision for embodied agents
+`/course/10e-embodied-vision` · Part 3 · Advanced, follows 10 · chips: closed loop, behavior cloning, diffusion policy, VLA models, video as policy
+**Goal:** See what changes when vision drives actions, and how behavior cloning, diffusion policies, vision-language-action models and video generators turn pixels into control.
+**Question:** What changes when vision drives actions, and which policy head and training recipe should you start with?
+**Refresher:** VLM wiring (09), flow-matching path and velocity (10A), regression predicts the average (10A, The generative zoo).
+**Builds on:** 09 Vision-language models; 10A Diffusion and flow matching
+**Related (optional):** 04B Representation learning; 10C Sequence generation; 10D 3D from generative priors
+**Linear algebra background (Linear Algebra course, optional):** LA 10 Eigenvectors (stability of a delayed controller); LA 06 Dot products and projection; LA 08 Orthogonal matrices (end-effector rotations)
+**Used in:** none
+
+#### What changes when the camera acts
+- Closed loop, partial observability (frame stacks, proprioception), delayed proportional control with stability bound `\kappa < 2\sin(\pi/(2(2d+1)))`, period `4d+2` at the limit; per-second gain barely depends on frame rate.
+> Planned figure: **The closed loop.** Camera, policy, arm, scene, with the delay and the feedback arrow.
+> Planned widget: **Delayed visual servoing.** Sliders for gain and delay, step response, gauge with the bound.
+> Planned code: `a10e_delay.py` confirms the bound at 0.9x and 1.1x for d = 0, 1, 3, 6.
+> Planned how this goes wrong: **The gains were tuned without the camera delay.** Smooth in sim, rocking on the real arm.
+
+#### Behavior cloning from pixels
+- BC as maximum likelihood (Gaussian policy = MSE), random crops, covariate shift, DAgger, visual front ends (R3M, VC-1, DINO, from-scratch ResNet-18), spatial softmax.
+- Central equation: `J(\pi_\theta) \le J(\pi^*) + T^2 \epsilon` (BC), `+ uT\epsilon` (DAgger).
+> Planned derivation: **Why the cost grows with the square of the horizon.** Union bound, cost after first mistake, sum to `T^2 \epsilon`.
+> Planned widget: **Compounding error.** Sliders for T, error per step and DAgger rounds; exact two-state chain, both bounds.
+> Planned code: `a10e_bc.py` exact versus Monte Carlo.
+
+#### Multimodal actions: diffusion policy and action chunking
+- Regression averages modes (10A), flow policy samples one, one Euler step collapses to the mean; Diffusion Policy (receding horizon, DDIM 10 steps); ACT (chunks, temporal ensembling, CVAE); chunking cuts error by about `k`.
+> Planned widget: **Regression versus flow policy.** Select head, steps slider, share-left slider; histogram from the exact velocity of a Gaussian mixture.
+> Planned figure: **Action chunking** with overlapping chunks.
+> Planned table: **Policy heads.**
+> Planned in the wild: **ALOHA with ACT.**
+> Planned how this goes wrong: **A chunk that is too long ignores what happens next.**
+> Planned reading the paper: **Diffusion Policy (Chi et al., RSS 2023; IJRR 2024).**
+> Planned code: `a10e_flow.py`.
+
+#### Vision-language-action models
+- Tokens versus continuous heads; RT-2, OpenVLA, π0 (flow-matching expert), π0.5, Gemini Robotics, GR00T N1; flow direction differs between papers.
+> Planned table: **VLA models.**
+> Planned in the wild: **π0 checkpoints you can fine-tune (openpi).**
+> Planned how this goes wrong: **The flow direction was swapped when porting a head.**
+
+#### Video generation as policy
+- UniPi, inverse dynamics, VPP, UVA, DreamGen, Cosmos Policy; trade-offs.
+> Planned figure: **A video policy.**
+
+#### In practice: evaluating and choosing a policy
+- Wilson interval, 14/20 vs 17/20, trials needed (121 per policy at 70 vs 85 percent; about 1,250 at 70 vs 75), matched initial conditions, logging.
+> Planned widget: **Trials versus confidence.**
+> Planned table: **Choosing a policy head.**
+
+**Further reading:** Diffusion Policy (2303.04137); ALOHA/ACT (2304.13705); π0 (2410.24164).
+**Glossary:** closed-loop policy, proprioception, behavior cloning, covariate shift in imitation, DAgger, spatial softmax, diffusion policy, action chunking, receding-horizon control, vision-language-action model, inverse dynamics model, Wilson interval.
+
+**Check yourself**
+1. A controller sees images 3 frames old (`d = 3`). What is the largest stable gain, and how does it change at twice the frame rate with the same delay in seconds?
+2. A BC policy has 1 percent error per step over a horizon of 100. Bound its cost with and without DAgger, and say when the bound is vacuous.
+3. Policy A succeeds 14 of 20 trials and policy B 17 of 20. Can you claim B is better? How many trials, and what would you change in the test setup?

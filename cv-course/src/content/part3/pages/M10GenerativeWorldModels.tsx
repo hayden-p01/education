@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import M10Denoise from '../widgets/m10DenoiseWidget'
 
 function PixelVsLatent() {
@@ -61,7 +61,7 @@ export default function M10GenerativeWorldModels() {
     <div className="m10">
       <H3>Diffusion in one picture</H3>
       <p>
-        A diffusion model is a denoiser trained at every noise level at once. You pick a clean sample <M>{String.raw`\mathbf{x}_0`}</M> (an image, a latent, a 2D point), mix it with Gaussian noise on a fixed schedule, and ask a network to say what noise was added. If the network can do that at all noise levels, you can start from pure noise and subtract noise a little at a time until a sample from the data distribution is left.
+        A <Term id="diffusion-model">diffusion</Term> model is a denoiser trained at every noise level at once. You pick a clean sample <M>{String.raw`\mathbf{x}_0`}</M> (an image, a <Term id="latent-diffusion">latent</Term>, a 2D point), mix it with Gaussian noise on a fixed schedule, and ask a network to say what noise was added. If the network can do that at all noise levels, you can start from pure noise and subtract noise a little at a time until a sample from the data distribution is left.
       </p>
       <p>
         The forward process has a closed form, so you never simulate it step by step. With <M>{String.raw`\bar\alpha_t`}</M> the cumulative product of <M>{String.raw`1-\beta_s`}</M>, a noisy sample at time <M>t</M> is drawn directly:
@@ -235,16 +235,18 @@ print(f"trained in {time.time() - t0:.1f}s")
         Running diffusion on pixels is expensive, because every denoising step is a full network pass over every pixel. Latent diffusion (the idea behind Stable Diffusion) first trains a VAE that compresses an image into a smaller latent, then runs diffusion in that latent space and decodes once at the end. A typical VAE downsamples 8x per side with 4 channels, so a 512 x 512 x 3 image (786,432 values) becomes a 64 x 64 x 4 latent (16,384 values), 48 times fewer. The denoiser runs on 16 thousand values per step instead of 786 thousand, which is what makes high resolution and many sampling steps affordable.
       </p>
 
+      <GoDeeper to="/course/10a-diffusion-and-flow-matching#score-matching-and-denoising">The advanced page derives the denoising objective from score matching and links it to the reverse process.</GoDeeper>
+
       <H3>Flow matching and diffusion transformers</H3>
       <p>
-        Flow matching starts from the observation that you do not need the noise schedule at all. Choose a path between a data sample <M>{String.raw`\mathbf{x}_0`}</M> and a noise sample <M>{String.raw`\boldsymbol\epsilon`}</M>, then train a network to predict the velocity along it. Rectified flow uses the simplest path, a straight line:
+        <Term id="flow-matching">Flow matching</Term> starts from the observation that you do not need the noise schedule at all. Choose a path between a data sample <M>{String.raw`\mathbf{x}_0`}</M> and a noise sample <M>{String.raw`\boldsymbol\epsilon`}</M>, then train a network to predict the velocity along it. Rectified flow uses the simplest path, a straight line:
       </p>
       <Math label="(4)">{String.raw`\mathbf{x}_\tau=(1-\tau)\,\mathbf{x}_0+\tau\,\boldsymbol\epsilon,\qquad \frac{d\mathbf{x}_\tau}{d\tau}=\boldsymbol\epsilon-\mathbf{x}_0,\qquad \mathcal L=\big\|\mathbf{v}_\theta(\mathbf{x}_\tau,\tau)-(\boldsymbol\epsilon-\mathbf{x}_0)\big\|^2`}</Math>
       <p>
         Sampling integrates the ODE from <M>{String.raw`\tau=1`}</M> (noise) down to <M>{String.raw`\tau=0`}</M> (data). With an Euler solver and <M>N</M> steps, each step is <M>{String.raw`\mathbf{x}\leftarrow\mathbf{x}-\Delta\tau\,\mathbf{v}_\theta`}</M> with <M>{String.raw`\Delta\tau=1/N`}</M>. If the learned flow were perfectly straight, a single step would land on the data. In practice paths bend because many data points could pair with one noise sample, so you still use tens of steps, but often fewer than a diffusion model of similar quality. Conventions differ between papers (which end is <M>\tau=0</M>, the sign of the velocity), so always check which direction a codebase integrates.
       </p>
       <p>
-        The second change is the backbone. A diffusion transformer (DiT) drops the U-Net and processes the latent as a sequence of patch tokens, exactly like a ViT. With a 64 x 64 latent and 2 x 2 patches you get 32 x 32 = 1,024 tokens, each carrying the timestep and the conditioning through modulation or extra tokens. Transformers scale predictably with parameters and data, and they reuse everything you know from <Link to="/course/04-learning-to-see">module 04</Link>: patch embedding, attention cost that grows with the square of the token count, and kernels tuned for matrix multiplies.
+        The second change is the backbone. A <Term id="diffusion-transformer">diffusion transformer</Term> (DiT) drops the U-Net and processes the latent as a sequence of patch tokens, exactly like a ViT. With a 64 x 64 latent and 2 x 2 patches you get 32 x 32 = 1,024 tokens, each carrying the timestep and the conditioning through modulation or extra tokens. Transformers scale predictably with parameters and data, and they reuse everything you know from <Link to="/course/04-learning-to-see">module 04</Link>: patch embedding, attention cost that grows with the square of the token count, and kernels tuned for matrix multiplies.
       </p>
       <p>
         Stable Diffusion 3 and FLUX.1 are recent image generators built from these pieces (a latent space, a transformer denoiser trained with a rectified-flow objective, text encoders for conditioning). For a vision engineer the takeaway is practical: the same token machinery and the same hardware tradeoffs apply. The snippet shows how you would call them with the diffusers library.
@@ -269,9 +271,11 @@ img.save("flux.png")
 `}</Code>
       <Note kind="warn" label="Not run here">
         <p>
-          This needs a GPU, gated model licenses and tens of gigabytes of downloads, so it was only compile-checked here, against the current diffusers documentation (<code>StableDiffusion3Pipeline</code> and <code>FluxPipeline</code>). The current docs use <code>dtype=</code>; older diffusers versions spell it <code>torch_dtype=</code>. FLUX.1 schnell is a timestep-distilled variant that uses no guidance and 4 steps; the dev variant uses guidance and more steps. Check the model card for the current license terms before you use outputs commercially.
+          This needs a GPU, gated model licenses and tens of gigabytes of downloads, so it was only compile-checked here, against the current diffusers documentation (<code>StableDiffusion3Pipeline</code> and <code>FluxPipeline</code>). The current docs use <code>dtype=</code>; older diffusers versions spell it <code>torch_dtype=</code>. FLUX.1 schnell is a timestep-distilled variant that uses no <Term id="classifier-free-guidance">guidance</Term> and 4 steps; the dev variant uses guidance and more steps. Check the model card for the current license terms before you use outputs commercially.
         </p>
       </Note>
+
+      <GoDeeper to="/course/10a-diffusion-and-flow-matching#flow-matching">The advanced page explains flow matching as regression onto a velocity field and how it relates to diffusion.</GoDeeper>
 
       <H3>Conditioning and control</H3>
       <p>
@@ -305,12 +309,14 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
       </Walk>
       <h4>ControlNet and adapters</h4>
       <p>
-        When a prompt cannot fix layout, ControlNet adds a trainable copy of the denoiser encoder that reads a control image (edges, depth, pose, a segmentation map) and feeds residuals into the frozen base model through zero-initialized layers. The generated image then respects the geometry of the control image, which is what makes it useful for data work (next section). LoRA personalizes a model cheaply: for a weight matrix <M>{String.raw`W\in\mathbb R^{d\times d}`}</M> you train <M>{String.raw`\Delta W=BA`}</M> with rank <M>r</M>. For <M>d=4096</M> and <M>r=16</M> that is 2 x 4096 x 16 = 131,072 parameters instead of 16.8 million, under 1% of the layer.
+        When a prompt cannot fix layout, <Term id="controlnet">ControlNet</Term> adds a trainable copy of the denoiser encoder that reads a control image (edges, depth, pose, a segmentation map) and feeds residuals into the frozen base model through zero-initialized layers. The generated image then respects the geometry of the control image, which is what makes it useful for data work (next section). LoRA personalizes a model cheaply: for a weight matrix <M>{String.raw`W\in\mathbb R^{d\times d}`}</M> you train <M>{String.raw`\Delta W=BA`}</M> with rank <M>r</M>. For <M>d=4096</M> and <M>r=16</M> that is 2 x 4096 x 16 = 131,072 parameters instead of 16.8 million, under 1% of the layer.
       </p>
+
+      <GoDeeper to="/course/10a-diffusion-and-flow-matching#classifier-free-guidance">The advanced page derives classifier-free guidance from Bayes' rule on scores, in a few lines.</GoDeeper>
 
       <H3>Video generation</H3>
       <p>
-        A video generator adds a time axis to everything above. A 3D VAE compresses frames in space and time (for example 8x per side and 4x in time), the denoiser is a transformer over space-time patches, and attention is spread across frames so objects can stay consistent. Token counts grow fast. An 832 x 480 clip with 96 frames, 8x8x4 compression and 2 x 2 patches gives 24 x 30 x 52 = 37,440 tokens, so full attention costs about 1.4 billion token pairs per head per layer. That is why video models lean on efficient attention, lower resolution plus upsampling, and shorter clips.
+        A <Term id="video-generation">video generator</Term> adds a time axis to everything above. A 3D VAE compresses frames in space and time (for example 8x per side and 4x in time), the denoiser is a transformer over space-time patches, and attention is spread across frames so objects can stay consistent. Token counts grow fast. An 832 x 480 clip with 96 frames, 8x8x4 compression and 2 x 2 patches gives 24 x 30 x 52 = 37,440 tokens, so full attention costs about 1.4 billion token pairs per head per layer. That is why video models lean on efficient attention, lower resolution plus upsampling, and shorter clips.
       </p>
       <p>
         Sora (OpenAI) and Veo (Google) are closed video generators; Wan and HunyuanVideo are open models you can run and study. The hard parts are the same across them: temporal consistency (identity and appearance staying put), physical plausibility, long clips, camera control, and compute. Evaluation is weak. Metrics of visual quality miss physics errors, such as an object passing through another, so human review remains the common check.
@@ -320,6 +326,8 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
           A clip that looks right is not evidence the model has a correct model of the world. Treat claims about physics from generated video as hypotheses to test, not as findings.
         </p>
       </Note>
+
+      <GoDeeper to="/course/10c-sequence-generation#diffusion-forcing">The advanced page shows how Diffusion Forcing trains per-frame noise levels so long videos stay stable.</GoDeeper>
 
       <H3>Generative models as data engines</H3>
       <p>
@@ -337,18 +345,18 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
         </tbody>
       </Table>
       <p>
-        Risks to plan for. The domain gap: generated images are cleaner and more canonical than your camera, and a detector can learn generator artifacts instead of the object. Narrow diversity: prompts collapse to a few typical looks. Leakage: a generator trained on public images may reproduce test content. So the rule is simple. Train on whatever helps, but evaluate only on real data from your deployment, and measure the effect of synthetic data with an ablation (with and without it, same real validation set). Compare with classical augmentation and with simulators in <Link to="/course/11-shipping-vision">module 11</Link>.
+        Risks to plan for. The domain gap: generated images are cleaner and more canonical than your camera, and a detector can learn generator artifacts instead of the object. Narrow diversity: prompts collapse to a few typical looks. Leakage: a generator trained on public images may reproduce test content. So the rule is simple. Train on whatever helps, but evaluate only on real data from your deployment, and measure the effect of <Term id="synthetic-data">synthetic data</Term> with an ablation (with and without it, same real validation set). Compare with classical augmentation and with simulators in <Link to="/course/11-shipping-vision">module 11</Link>.
       </p>
 
       <H3>Predictive world models</H3>
       <p>
-        The term is used broadly, so start with a working definition: a world model predicts how a scene changes, possibly in response to an action. Under that definition many different systems qualify, and the evidence behind them is uneven. A lot of it is demos rather than held-out benchmarks. Read each claim for what was actually tested.
+        The term is used broadly, so start with a working definition: a <Term id="world-model">world model</Term> predicts how a scene changes, possibly in response to an action. Under that definition many different systems qualify, and the evidence behind them is uneven. A lot of it is demos rather than held-out benchmarks. Read each claim for what was actually tested.
       </p>
       <Fig caption="The same video context, two training targets. A: a generator predicts future pixels. B: a predictor outputs a latent that is compared with the encoded future. What each forces the model to represent, and what it costs, is written under each row." wide>
         <PixelVsLatent />
       </Fig>
       <ul>
-        <li><b>V-JEPA 2</b> (Meta, 2025) pretrains a video encoder by predicting masked parts of a video in a learned latent space instead of in pixels, on over a million hours of video. An action-conditioned variant (V-JEPA 2-AC) was used for planning in robotics. It is a model for understanding and planning, not one you look at.</li>
+        <li><b><Term id="jepa">V-JEPA 2</Term></b> (Meta, 2025) pretrains a video encoder by predicting masked parts of a video in a learned latent space instead of in pixels, on over a million hours of video. An action-conditioned variant (V-JEPA 2-AC) was used for planning in robotics. It is a model for understanding and planning, not one you look at.</li>
         <li><b>Genie 2 and Genie 3</b> (Google DeepMind) generate interactive environments you can steer. Genie 3 runs in real time and keeps a scene consistent for minutes, with promptable world events. It is not publicly released, so you cannot run your own tests on it.</li>
         <li><b>NVIDIA Cosmos</b> is a platform of world foundation models for physical AI: Cosmos Predict (future video), Cosmos Transfer (controlled generation from simulator or spatial inputs) and Cosmos Reason (a vision-language model for physical reasoning). Newer generations exist.</li>
         <li><b>DreamerV3</b> learns a latent dynamics model and trains a reinforcement-learning agent inside its imagined rollouts.</li>
@@ -364,6 +372,8 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
           <li>Is the model available, or only a demo?</li>
         </ul>
       </Note>
+
+      <GoDeeper to="/course/10e-embodied-vision#video-generation-as-policy">The advanced page shows how a video generator can act as a policy by predicting the frames that lead to a goal.</GoDeeper>
 
       <H3>Open problems</H3>
       <ul>

@@ -1,0 +1,17 @@
+import type { GlossaryTerm } from '../types'
+
+const P = '/course/07b-tracking-and-3d-from-motion'
+
+/** Terms first defined in advanced lesson 07b. Owned by the writer of that lesson. */
+export const terms: GlossaryTerm[] = [
+  { id: 'sparse-keypoint', term: 'Keypoint', aka: ['interest point', 'feature point'], def: 'A pixel location whose neighbourhood is distinctive enough to be found again in another photo, such as a corner or a blob. A keypoint says where to look, not what it looks like.', where: `${P}#sparse-correspondence-and-invariant-descriptors` },
+  { id: 'local-descriptor', term: 'Local descriptor', aka: ['feature descriptor', 'SIFT descriptor'], def: 'A fixed-length vector that summarises the patch around a keypoint, so that the same physical point gets similar vectors in two photos. SIFT uses 128 numbers built from gradient directions.', where: `${P}#sparse-correspondence-and-invariant-descriptors` },
+  { id: 'geometric-verification', term: 'Geometric verification', aka: ['RANSAC verification', 'inlier matches'], def: 'Checking matches against a geometric model, such as a homography or the epipolar constraint, fitted robustly with RANSAC. Matches that agree with the model are inliers and the rest are discarded.', where: `${P}#sparse-correspondence-and-invariant-descriptors` },
+  { id: 'rotation-invariant-descriptor', term: 'Rotation-invariant descriptor', aka: ['orientation normalisation'], def: 'A descriptor that does not change when the image rotates in its plane. It is built by measuring the dominant gradient direction of the patch and rotating the patch to it first.', where: `${P}#sparse-correspondence-and-invariant-descriptors` },
+  { id: 'point-tracking', term: 'Point tracking', aka: ['tracking any point', 'TAP'], def: 'Following a queried point on a surface through a whole video, and predicting for each frame whether it is visible or hidden. It is different from optical flow, which only links two frames.', where: `${P}#point-tracking` },
+  { id: 'track-drift', term: 'Track drift', aka: ['drift'], def: 'The growing error of a track built by chaining frame-to-frame motion. Random errors add up as the square root of the number of frames, and a small bias adds up linearly.', where: `${P}#point-tracking` },
+  { id: 'scene-flow', term: 'Scene flow', def: 'The 3D motion of surface points between two moments. Optical flow is its projection into the image, so scene flow, depth and camera motion together determine optical flow.', where: `${P}#scene-flow-and-flow-based-reconstruction` },
+  { id: 'induced-flow', term: 'Induced flow', aka: ['camera-induced flow'], def: 'The optical flow predicted from depth and relative camera pose for a rigid scene: back-project each pixel, move it by the pose, reproject, and subtract the starting pixel.', where: `${P}#scene-flow-and-flow-based-reconstruction` },
+  { id: 'parallax', term: 'Parallax', aka: ['motion parallax'], def: 'The apparent shift of a point between two viewpoints, larger for nearer points. It is the signal that carries depth, and a pure camera rotation produces none.', where: `${P}#infinitesimal-versus-finite-triangulation` },
+  { id: 'stereo-baseline', term: 'Baseline', aka: ['stereo baseline', 'triangulation baseline'], def: 'The distance between two camera centres. A longer baseline gives more parallax and so more precise depth, but harder matching.', where: `${P}#infinitesimal-versus-finite-triangulation` },
+]

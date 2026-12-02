@@ -1,0 +1,5 @@
+/* Shared by the 02A widgets and figures. Token variables only. */
+.a02a .gp-bg { fill: var(--sunk); }
+.a02a .gp-img { fill: var(--accent); stroke: none; }
+.a02a .gp-spec { fill: var(--heat); stroke: none; }
+.a02a .gp-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }

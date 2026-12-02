@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { KernelPlayground } from '../widgets/m02KernelPlayground'
 import { HomographyLab } from '../widgets/m02HomographyLab'
 import { CannyFig, ConvWorkedFig, DescriptorFig, HarrisFig, MorphFig, UnsharpFig } from '../widgets/m02Figures'
@@ -12,7 +12,7 @@ export default function M02ClassicalVision() {
         A digital image is a sampled, quantized measurement of light. Sampling puts the scene on a grid of <M>{String.raw`H \times W`}</M> pixels, and quantization rounds each measurement to one of 256 levels (8 bits). In code the image is an array of shape <M>{String.raw`(H, W)`}</M> for gray or <M>{String.raw`(H, W, C)`}</M> for color, indexed <code>img[v, u]</code> (row first, as in the conventions of <Link to="/course/00-the-map">module 00</Link>). A 4032 × 3024 photo with three channels is a <code>uint8</code> array of 4032 × 3024 × 3 = 36.6 MB, which is why the first thing a pipeline usually does is shrink it.
       </p>
       <p>
-        A <em>neighborhood</em> is the small window of pixels around one pixel, and most of classical vision is a function of neighborhoods. The simplest family is linear filtering: replace each pixel by a weighted sum of its neighborhood. The weights form a small array called the <em>kernel</em>. For a 3 × 3 kernel <M>k</M>, the output at pixel <M>(u, v)</M> is
+        A <em>neighborhood</em> is the small window of pixels around one pixel, and most of classical vision is a function of neighborhoods. The simplest family is linear filtering: replace each pixel by a weighted sum of its neighborhood. The weights form a small array called the <em><Term id="kernel">kernel</Term></em>. For a 3 × 3 kernel <M>k</M>, the output at pixel <M>(u, v)</M> is
       </p>
       <Math label="(1)">{String.raw`(I \star k)(u, v) = \sum_{i=-1}^{1} \sum_{j=-1}^{1} k(i, j)\, I(u + j,\; v + i)`}</Math>
       <p>
@@ -23,7 +23,7 @@ export default function M02ClassicalVision() {
       </Fig>
       <H3>Correlation versus convolution</H3>
       <p>
-        Equation (1) is <em>correlation</em>: the kernel is used as written. True <em>convolution</em> rotates the kernel by 180 degrees (flips rows and columns) first. For symmetric kernels such as a box or a Gaussian the two are identical. For an asymmetric kernel such as Sobel the sign flips, as the figure shows.
+        Equation (1) is <em><Term id="cross-correlation">correlation</Term></em>: the kernel is used as written. True <em><Term id="convolution">convolution</Term></em> rotates the kernel by 180 degrees (flips rows and columns) first. For symmetric kernels such as a box or a Gaussian the two are identical. For an asymmetric kernel such as Sobel the sign flips, as the figure shows.
       </p>
       <Note kind="warn" label="Name trap">
         <p><code>cv2.filter2D</code> computes correlation, despite the name. Deep learning layers (<code>torch.nn.Conv2d</code>) compute correlation too: the "convolution" in a CNN is correlation with learned weights. If you port a textbook convolution to OpenCV, flip the kernel with <code>k[::-1, ::-1]</code> yourself.</p>
@@ -37,13 +37,13 @@ export default function M02ClassicalVision() {
       </p>
       <H3>Separable kernels, borders and the FFT</H3>
       <p>
-        A 2D kernel that is an outer product of two 1D kernels, <M>{String.raw`k = g\, h^\top`}</M>, is called <em>separable</em>. Filtering with it equals filtering the rows with <M>h</M> and then the columns with <M>g</M>. A <M>{String.raw`k \times k`}</M> kernel then costs <M>2k</M> multiplies per pixel instead of <M>{String.raw`k^2`}</M>. For the 11 × 11 Gaussian that <code>cv2.GaussianBlur</code> builds at <M>{String.raw`\sigma = 1.5`}</M>, that is 22 multiplies instead of 121. The 3 × 3 Gaussian <M>{String.raw`\tfrac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}`}</M> is <M>{String.raw`\tfrac14[1,2,1]^\top \cdot \tfrac14[1,2,1]`}</M>. In the playground, the readout says "separable: yes" for it and for the box, and "no" for the Laplacian: that matrix has rank 2, so it cannot be written as one outer product (a rank-2 kernel is a sum of two separable ones).
+        A 2D kernel that is an outer product of two 1D kernels, <M>{String.raw`k = g\, h^\top`}</M>, is called <em><Term id="separable-kernel">separable</Term></em>. Filtering with it equals filtering the rows with <M>h</M> and then the columns with <M>g</M>. A <M>{String.raw`k \times k`}</M> kernel then costs <M>2k</M> multiplies per pixel instead of <M>{String.raw`k^2`}</M>. For the 11 × 11 Gaussian that <code>cv2.GaussianBlur</code> builds at <M>{String.raw`\sigma = 1.5`}</M>, that is 22 multiplies instead of 121. The 3 × 3 Gaussian <M>{String.raw`\tfrac{1}{16}\begin{bmatrix}1&2&1\\2&4&2\\1&2&1\end{bmatrix}`}</M> is <M>{String.raw`\tfrac14[1,2,1]^\top \cdot \tfrac14[1,2,1]`}</M>. In the playground, the readout says "separable: yes" for it and for the box, and "no" for the Laplacian: that matrix has rank 2, so it cannot be written as one outer product (a rank-2 kernel is a sum of two separable ones).
       </p>
       <p>
         The kernel hangs off the image at the edge, so you must decide what the missing pixels are. <code>BORDER_CONSTANT</code> (zero) darkens the border of a blur. <code>BORDER_REFLECT_101</code> mirrors the image without repeating the edge pixel and is the OpenCV default for most filters. <code>BORDER_REPLICATE</code> repeats the last pixel. With any of them the output keeps the input size ("same"). A "valid" output without padding shrinks to <M>{String.raw`(H-k+1) \times (W-k+1)`}</M>, which is how <code>Conv2d</code> behaves with <code>padding=0</code>.
       </p>
       <p>
-        For very large kernels, the convolution theorem turns the sliding sum into a pointwise product of Fourier transforms, with a cost that does not depend on the kernel size. The OpenCV documentation says <code>filter2D</code> switches to a DFT-based algorithm for sufficiently large kernels, roughly 11 × 11 and up. You rarely write the FFT yourself, but you should know that a big blur is not <M>{String.raw`k^2`}</M> expensive.
+        For very large kernels, the convolution theorem turns the sliding sum into a pointwise product of Fourier transforms, with a cost that does not depend on the kernel size. The OpenCV documentation says <code>filter2D</code> switches to a DFT-based algorithm for sufficiently large kernels, roughly 11 × 11 and up. You rarely write the <Term id="fft">FFT</Term> yourself, but you should know that a big blur is not <M>{String.raw`k^2`}</M> expensive.
       </p>
       <Code lang="python" file="conv_demo.py">{String.raw`
 import cv2
@@ -90,15 +90,17 @@ for name, mode in [("zero", cv2.BORDER_CONSTANT), ("reflect", cv2.BORDER_REFLECT
         <Walk.Step>The border loop shows that the border mode changes only pixels within <M>{String.raw`k//2`}</M> of the edge. The corner pixel is 70.22 with zero padding, 162.56 with reflect and 165.56 with replicate. The interior pixel is 91.89 in all three.</Walk.Step>
       </Walk>
 
+      <GoDeeper to="/course/02a-signals-and-frequency#the-convolution-theorem">The advanced page proves why convolution becomes multiplication in the Fourier domain and what that implies for filter design.</GoDeeper>
+
       <H3>Filters: blur, sharpen, denoise</H3>
       <p>
         Filters answer one of two questions: <em>remove what is small</em> (noise) or <em>keep what is edge</em> (structure). The box filter averages a window: simple, but it leaks and rings. The Gaussian filter weights the window by <M>{String.raw`e^{-(x^2+y^2)/2\sigma^2}`}</M>, which is smooth in both space and frequency and separable. Its single parameter <M>{String.raw`\sigma`}</M> (in pixels) sets the scale: features much smaller than <M>{String.raw`\sigma`}</M> vanish. A kernel of half-width <M>{String.raw`\lceil 3\sigma \rceil`}</M> captures 99.7 percent of the weights, so <code>cv2.GaussianBlur(img, (0, 0), 1.5)</code> builds an 11 × 11 kernel for you.
       </p>
       <p>
-        Linear filters spread noise instead of removing it. Salt-and-pepper noise is not small: a stuck pixel at 255 among pixels at 60 drags a 3 × 3 mean up by 22. The <em>median filter</em> replaces each pixel by the median of its window. An isolated outlier can never be the median, so it disappears, while a straight edge survives because half the window sits on each side. It is nonlinear, so it has no kernel and no convolution form. <code>cv2.medianBlur(img, 3)</code> needs odd sizes, and sizes above 5 are slow on large images.
+        Linear filters spread noise instead of removing it. Salt-and-pepper noise is not small: a stuck pixel at 255 among pixels at 60 drags a 3 × 3 mean up by 22. The <em><Term id="median-filter">median filter</Term></em> replaces each pixel by the median of its window. An isolated outlier can never be the median, so it disappears, while a straight edge survives because half the window sits on each side. It is nonlinear, so it has no kernel and no convolution form. <code>cv2.medianBlur(img, 3)</code> needs odd sizes, and sizes above 5 are slow on large images.
       </p>
       <p>
-        The <em>bilateral filter</em> weights each neighbor by both its distance and its intensity difference:
+        The <em><Term id="bilateral-filter">bilateral filter</Term></em> weights each neighbor by both its distance and its intensity difference:
       </p>
       <Math label="(2)">{String.raw`w(p, q) = \exp\!\Big(-\frac{\lVert p - q \rVert^2}{2\sigma_s^2}\Big) \exp\!\Big(-\frac{(I_p - I_q)^2}{2\sigma_r^2}\Big)`}</Math>
       <p>
@@ -108,13 +110,13 @@ for name, mode in [("zero", cv2.BORDER_CONSTANT), ("reflect", cv2.BORDER_REFLECT
         <thead><tr><th>Filter</th><th>Linear</th><th>Best for</th><th>Edges</th><th>OpenCV call</th></tr></thead>
         <tbody>
           <tr><td>Box</td><td>yes</td><td>fast approximate blur</td><td>smears</td><td><code>cv2.blur</code></td></tr>
-          <tr><td>Gaussian</td><td>yes, separable</td><td>Gaussian noise, scale space, pre-smoothing</td><td>smears</td><td><code>cv2.GaussianBlur</code></td></tr>
+          <tr><td>Gaussian</td><td>yes, separable</td><td>Gaussian noise, <Term id="scale-space">scale space</Term>, pre-smoothing</td><td>smears</td><td><code>cv2.GaussianBlur</code></td></tr>
           <tr><td>Median</td><td>no</td><td>salt-and-pepper, speckle</td><td>keeps well</td><td><code>cv2.medianBlur</code></td></tr>
           <tr><td>Bilateral</td><td>no</td><td>smoothing flat areas, cartoon look</td><td>keeps, can halo</td><td><code>cv2.bilateralFilter</code></td></tr>
         </tbody>
       </Table>
       <p>
-        <em>Sharpening</em> adds back detail. The unsharp mask takes the difference between the image and a blurred copy (a high-pass: the detail the blur removed) and adds a multiple of it:
+        <em>Sharpening</em> adds back detail. The <Term id="unsharp-masking">unsharp mask</Term> takes the difference between the image and a blurred copy (a high-pass: the detail the blur removed) and adds a multiple of it:
       </p>
       <Math label="(3)">{String.raw`I_{\text{sharp}} = I + a\,(I - G_\sigma * I)`}</Math>
       <p>
@@ -172,14 +174,14 @@ print("edge after :", sharp[64, 24:34].tolist(), "(overshoot on both sides of th
 
       <H3>Gradients and edges</H3>
       <p>
-        An edge is a place where intensity changes fast, so edge detection is derivative estimation. Finite differences approximate <M>{String.raw`\partial I/\partial u`}</M> and <M>{String.raw`\partial I/\partial v`}</M>. The Sobel kernels do that with built-in smoothing across the other direction (the <M>[1,2,1]</M> column in Sobel x), which makes them less noise-sensitive than a plain difference. The two responses <M>{String.raw`G_x, G_y`}</M> give the gradient vector at every pixel:
+        An edge is a place where intensity changes fast, so edge detection is derivative estimation. Finite differences approximate <M>{String.raw`\partial I/\partial u`}</M> and <M>{String.raw`\partial I/\partial v`}</M>. The Sobel kernels do that with built-in smoothing across the other direction (the <M>[1,2,1]</M> column in Sobel x), which makes them less noise-sensitive than a plain difference. The two responses <M>{String.raw`G_x, G_y`}</M> give the <Term id="image-gradient">gradient</Term> vector at every pixel:
       </p>
       <Math label="(4)">{String.raw`\lVert \nabla I \rVert = \sqrt{G_x^2 + G_y^2}, \qquad \theta = \operatorname{atan2}(G_y, G_x)`}</Math>
       <p>
         The magnitude says how strong the edge is, and the direction points across it toward the brighter side. On a step of height <M>h</M>, Sobel's magnitude is <M>4h</M>, so raw Sobel values are 4 times the gray jump (a jump from 60 to 180 gives 480). For the left edge of the rectangle in the code below the response is <M>{String.raw`G_x = 396,\; G_y = 0`}</M>, angle 0 degrees: the gradient points right, toward the bright rectangle.
       </p>
       <p>
-        <strong>Canny</strong> turns the gradient into thin, connected, binary edges in five steps. (1) Smooth with a Gaussian to suppress noise. (2) Compute the gradient magnitude and direction. (3) <em>Non-maximum suppression</em>: keep a pixel only if its magnitude is at least that of its two neighbors along the gradient direction, which thins a band of strong pixels to a one-pixel ridge. (4) <em>Double threshold</em>: pixels above the high threshold are strong edges, pixels between low and high are weak candidates, the rest are dropped. (5) <em>Hysteresis</em>: keep a weak pixel only if a chain of weak pixels connects it to a strong one. This keeps faint stretches of a real contour and rejects isolated noise.
+        <strong><Term id="canny-edge-detector">Canny</Term></strong> turns the gradient into thin, connected, binary edges in five steps. (1) Smooth with a Gaussian to suppress noise. (2) Compute the gradient magnitude and direction. (3) <em>Non-maximum suppression</em>: keep a pixel only if its magnitude is at least that of its two neighbors along the gradient direction, which thins a band of strong pixels to a one-pixel ridge. (4) <em>Double threshold</em>: pixels above the high threshold are strong edges, pixels between low and high are weak candidates, the rest are dropped. (5) <em><Term id="hysteresis-thresholding">Hysteresis</Term></em>: keep a weak pixel only if a chain of weak pixels connects it to a strong one. This keeps faint stretches of a real contour and rejects isolated noise.
       </p>
       <Fig wide caption={<><strong>Canny in five panels</strong>, computed in your browser on a 36 × 36 synthetic image (rectangle, disk, noise). The strong pixels (cyan) seed the final edges. The weak pixels (magenta) survive only where they touch a strong chain.</>}>
         <CannyFig />
@@ -237,16 +239,18 @@ for x1, y1, x2, y2 in (lines.reshape(-1, 4) if lines is not None else [])[:6]:
         <Walk.Step><code>HoughLinesP</code> with 30 votes and a minimum length of 30 returns five segments along the rectangle sides.</Walk.Step>
       </Walk>
 
+      <GoDeeper to="/course/02a-signals-and-frequency#gaussian-and-laplacian-pyramids">The advanced page builds Gaussian and Laplacian pyramids and shows how they split an image into frequency bands.</GoDeeper>
+
       <H3>Corners and keypoints</H3>
       <p>
-        To match a point across two images you need a point that can be found again. Slide a small window around an image and ask how much its content changes. In a flat region, nothing changes in any direction. On an edge, nothing changes when you slide <em>along</em> the edge: this is the <em>aperture problem</em>, an edge pins down its position in only one direction. At a corner, the window changes whichever way it slides. Corners make good keypoints.
+        To match a point across two images you need a point that can be found again. Slide a small window around an image and ask how much its content changes. In a flat region, nothing changes in any direction. On an edge, nothing changes when you slide <em>along</em> the edge: this is the <em><Term id="aperture-problem">aperture problem</Term></em>, an edge pins down its position in only one direction. At a corner, the window changes whichever way it slides. Corners make good <Term id="keypoint">keypoints</Term>.
       </p>
       <p>
-        The <em>structure tensor</em> measures this. Sum the products of gradients over a window <M>w</M>:
+        The <em><Term id="structure-tensor">structure tensor</Term></em> measures this. Sum the products of gradients over a window <M>w</M>:
       </p>
       <Math label="(5)">{String.raw`M = \sum_{(u,v) \in w} \begin{bmatrix} I_u^2 & I_u I_v \\ I_u I_v & I_v^2 \end{bmatrix}`}</Math>
       <p>
-        The eigenvalues <M>{String.raw`\lambda_1 \ge \lambda_2`}</M> of <M>M</M> are the squared gradient strengths along the two principal directions. Flat: both small. Edge: one large, one near zero. Corner: both large. Harris avoids the eigen-decomposition with the response
+        The eigenvalues <M>{String.raw`\lambda_1 \ge \lambda_2`}</M> of <M>M</M> are the squared gradient strengths along the two principal directions. Flat: both small. Edge: one large, one near zero. Corner: both large. <Term id="harris-corner">Harris</Term> avoids the eigen-decomposition with the response
       </p>
       <Math label="(6)">{String.raw`R = \det(M) - k\,\operatorname{trace}(M)^2 = \lambda_1 \lambda_2 - k(\lambda_1 + \lambda_2)^2, \qquad k \approx 0.04 \text{ to } 0.06`}</Math>
       <p>
@@ -256,10 +260,10 @@ for x1, y1, x2, y2 in (lines.reshape(-1, 4) if lines is not None else [])[:6]:
         <HarrisFig />
       </Fig>
       <p>
-        <code>cv2.goodFeaturesToTrack</code> implements Shi-Tomasi, with a quality level relative to the best corner and a minimum distance between corners. <em>FAST</em> skips derivatives entirely: a pixel is a corner if 9 or more contiguous pixels on a 16-pixel circle around it are all brighter or all darker than it by a threshold. It is extremely cheap, which is why ORB builds on it.
+        <code>cv2.goodFeaturesToTrack</code> implements Shi-Tomasi, with a quality level relative to the best corner and a minimum distance between corners. <em>FAST</em> skips derivatives entirely: a pixel is a corner if 9 or more contiguous pixels on a 16-pixel circle around it are all brighter or all darker than it by a threshold. It is extremely cheap, which is why <Term id="orb">ORB</Term> builds on it.
       </p>
       <p>
-        These detectors are not scale-invariant: a corner at one zoom level is a smooth curve at another. SIFT detects keypoints in <em>scale space</em>: blur the image with a ladder of Gaussians <M>{String.raw`\sigma, k\sigma, k^2\sigma, \ldots`}</M> and subtract neighbors to get the difference of Gaussians, <M>{String.raw`D = G_{k\sigma} * I - G_\sigma * I`}</M>. This approximates the scale-normalized Laplacian of Gaussian, a band-pass filter that responds to blobs of one particular size. Keypoints are the extrema of <M>D</M> across both space and scale, so each keypoint comes with a scale.
+        These detectors are not scale-invariant: a corner at one zoom level is a smooth curve at another. <Term id="sift">SIFT</Term> detects keypoints in <em>scale space</em>: blur the image with a ladder of Gaussians <M>{String.raw`\sigma, k\sigma, k^2\sigma, \ldots`}</M> and subtract neighbors to get the difference of Gaussians, <M>{String.raw`D = G_{k\sigma} * I - G_\sigma * I`}</M>. This approximates the scale-normalized Laplacian of Gaussian, a band-pass filter that responds to blobs of one particular size. Keypoints are the extrema of <M>D</M> across both space and scale, so each keypoint comes with a scale.
       </p>
       <Code lang="python" file="harris_demo.py">{String.raw`
 import cv2
@@ -298,7 +302,7 @@ print("Shi-Tomasi corners:", sorted(map(tuple, pts.reshape(-1, 2).astype(int).to
 
       <H3>Descriptors: SIFT and ORB</H3>
       <p>
-        A keypoint says <em>where</em>. A descriptor says <em>what it looks like</em>, as a fixed-length vector, so that the same physical point gets similar vectors in two photos. Good descriptors are invariant to the things that change between photos (scale, in-plane rotation, brightness) and discriminative enough that different points get different vectors.
+        A keypoint says <em>where</em>. A <Term id="feature-descriptor">descriptor</Term> says <em>what it looks like</em>, as a fixed-length vector, so that the same physical point gets similar vectors in two photos. Good descriptors are invariant to the things that change between photos (scale, in-plane rotation, brightness) and discriminative enough that different points get different vectors.
       </p>
       <p>
         <strong>SIFT</strong> takes the patch at the keypoint's scale, estimates a dominant orientation from a histogram of gradient directions, and rotates the patch to it. It then splits the patch into a 4 × 4 grid and, in each cell, builds an 8-bin histogram of gradient orientations weighted by magnitude. That is <M>{String.raw`4 \times 4 \times 8 = 128`}</M> numbers, normalized to resist brightness changes. Descriptors are compared with L2 distance. Gradients, not raw intensities, make it robust to brightness shifts, and the histograms tolerate small misregistration.
@@ -321,7 +325,7 @@ print("Shi-Tomasi corners:", sorted(map(tuple, pts.reshape(-1, 2).astype(int).to
         </tbody>
       </Table>
       <p>
-        <strong>Matching.</strong> The brute-force matcher (<code>cv2.BFMatcher</code>) compares every descriptor in image 1 with every one in image 2. FLANN replaces it with an approximate nearest-neighbor index for large sets. Taking the nearest neighbor alone produces many false matches, because a keypoint in image 1 may simply not exist in image 2. <em>Lowe's ratio test</em> asks whether the best match is clearly better than the second best: keep it only if <code>best.distance &lt; 0.75 * second.distance</code>. A true match has one good neighbor; a false one has several equally mediocre ones. Alternatively, <code>crossCheck=True</code> keeps pairs that are each other's nearest neighbor, but then you cannot use <code>knnMatch</code> with <M>{String.raw`k = 2`}</M>.
+        <strong>Matching.</strong> The brute-force matcher (<code>cv2.BFMatcher</code>) compares every descriptor in image 1 with every one in image 2. FLANN replaces it with an approximate nearest-neighbor index for large sets. Taking the nearest neighbor alone produces many false matches, because a keypoint in image 1 may simply not exist in image 2. <em>Lowe's <Term id="lowe-ratio-test">ratio test</Term></em> asks whether the best match is clearly better than the second best: keep it only if <code>best.distance &lt; 0.75 * second.distance</code>. A true match has one good neighbor; a false one has several equally mediocre ones. Alternatively, <code>crossCheck=True</code> keeps pairs that are each other's nearest neighbor, but then you cannot use <code>knnMatch</code> with <M>{String.raw`k = 2`}</M>.
       </p>
       <Code lang="python" file="descriptors.py">{String.raw`
 import cv2
@@ -378,9 +382,11 @@ for name, det, norm in [("SIFT", sift, cv2.NORM_L2), ("ORB", orb, cv2.NORM_HAMMI
         Learned features (SuperPoint with LightGlue) beat both when the view changes a lot or the lighting differs; <Link to="/course/03-multi-view-geometry#where-learning-takes-over">module 03</Link> covers where.
       </p>
 
+      <GoDeeper to="/course/07b-tracking-and-3d-from-motion#sparse-correspondence-and-invariant-descriptors">The advanced page explains what makes a descriptor invariant and connects sparse matching to dense motion estimation.</GoDeeper>
+
       <H3>Homography</H3>
       <p>
-        A <em>homography</em> is the 3 × 3 matrix that maps pixels of one image to pixels of another when the two images see the same <em>plane</em>, or when the camera only rotates. In homogeneous coordinates, <M>{String.raw`\mathbf{x}' \simeq H \mathbf{x}`}</M>, with <M>{String.raw`\simeq`}</M> meaning equal up to a nonzero scale. Scale does not matter, so <M>H</M> has 9 − 1 = 8 degrees of freedom. Setting <M>{String.raw`H_{33} = 1`}</M> fixes the scale when that entry is nonzero.
+        A <em><Term id="homography">homography</Term></em> is the 3 × 3 matrix that maps pixels of one image to pixels of another when the two images see the same <em>plane</em>, or when the camera only rotates. In homogeneous coordinates, <M>{String.raw`\mathbf{x}' \simeq H \mathbf{x}`}</M>, with <M>{String.raw`\simeq`}</M> meaning equal up to a nonzero scale. Scale does not matter, so <M>H</M> has 9 − 1 = 8 degrees of freedom. Setting <M>{String.raw`H_{33} = 1`}</M> fixes the scale when that entry is nonzero.
       </p>
       <Math label="(7)">{String.raw`\begin{bmatrix} u' \\ v' \\ 1 \end{bmatrix} \simeq \begin{bmatrix} h_1 & h_2 & h_3 \\ h_4 & h_5 & h_6 \\ h_7 & h_8 & h_9 \end{bmatrix} \begin{bmatrix} u \\ v \\ 1 \end{bmatrix}, \qquad u' = \frac{h_1 u + h_2 v + h_3}{h_7 u + h_8 v + h_9}, \quad v' = \frac{h_4 u + h_5 v + h_6}{h_7 u + h_8 v + h_9}`}</Math>
       <p>
@@ -394,7 +400,7 @@ for name, det, norm in [("SIFT", sift, cv2.NORM_L2), ("ORB", orb, cv2.NORM_HAMMI
         <p>Equation (8) is the course convention: points map from image 1 to image 2, <M>{String.raw`X_2 = R X_1 + t`}</M>, and the plane is <M>{String.raw`n^\top X_1 = d`}</M>. Some references write <M>{String.raw`R - t n^\top/d`}</M> because they define the plane as <M>{String.raw`n^\top X + d = 0`}</M>. The sign follows the plane convention, so check which one a source uses.</p>
       </Note>
       <p>
-        <strong>Estimating H: the DLT.</strong> Each correspondence <M>{String.raw`(x, y) \to (u, v)`}</M> gives two linear equations in the 9 entries of <M>H</M>, after clearing the denominator:
+        <strong>Estimating H: the <Term id="dlt">DLT</Term>.</strong> Each correspondence <M>{String.raw`(x, y) \to (u, v)`}</M> gives two linear equations in the 9 entries of <M>H</M>, after clearing the denominator:
       </p>
       <Math>{String.raw`\begin{bmatrix} -x & -y & -1 & 0 & 0 & 0 & ux & uy & u \\ 0 & 0 & 0 & -x & -y & -1 & vx & vy & v \end{bmatrix} \mathbf{h} = \mathbf{0}`}</Math>
       <p>
@@ -452,7 +458,7 @@ print("rectified mean value:", round(float(rect.mean()), 1), "(180 means the qua
         <Walk.Step>Warping with <M>{String.raw`H^{-1}`}</M> maps the photo back to an upright 100 × 60 rectangle. The mean of the output is 179.4, so the quadrilateral fills almost the whole output.</Walk.Step>
       </Walk>
       <p>
-        Now try it yourself. In the first mode the photo shows a shelf whose product rectangles are drawn in perspective. Drag the four corner handles onto the corners of the bay: the rectified view on the right updates through the DLT, and the dashed boxes are the target. The sliders and the arrow keys do the same without a mouse. Play glides the handles to the true corners. In the second mode the lab generates matches between two views related by a known <M>H</M>, adds the outlier fraction you choose, and runs RANSAC step by step (more on that in the next section).
+        Now try it yourself. In the first mode the photo shows a shelf whose product rectangles are drawn in perspective. Drag the four corner handles onto the corners of the bay: the rectified view on the right updates through the DLT, and the dashed boxes are the target. The sliders and the arrow keys do the same without a mouse. Play glides the handles to the true corners. In the second mode the lab generates matches between two views related by a known <M>H</M>, adds the outlier fraction you choose, and runs <Term id="ransac">RANSAC</Term> step by step (more on that in the next section).
       </p>
       <HomographyLab />
       <p>
@@ -471,7 +477,7 @@ print("rectified mean value:", round(float(rect.mean()), 1), "(180 means the qua
         <Walk.Step>After the loop, <strong>refit</strong> on all inliers of the best model with least squares.</Walk.Step>
       </Walk>
       <p>
-        How many iterations? One random sample of size <M>s</M> is all inliers with probability <M>{String.raw`w^s`}</M>, where <M>w</M> is the inlier ratio. After <M>N</M> iterations, the chance that every sample contained at least one outlier is <M>{String.raw`(1 - w^s)^N`}</M>. Demanding that this be at most <M>{String.raw`1 - p`}</M> gives
+        How many iterations? One random sample of size <M>s</M> is all <Term id="inlier">inliers</Term> with probability <M>{String.raw`w^s`}</M>, where <M>w</M> is the inlier ratio. After <M>N</M> iterations, the chance that every sample contained at least one outlier is <M>{String.raw`(1 - w^s)^N`}</M>. Demanding that this be at most <M>{String.raw`1 - p`}</M> gives
       </p>
       <Math label="(9)">{String.raw`N = \frac{\log(1 - p)}{\log(1 - w^s)}`}</Math>
       <p>
@@ -609,16 +615,16 @@ print("refit error on all true inliers (px): ", round(float(transfer_error(H_ref
 
       <H3>Morphology and connected components</H3>
       <p>
-        Many pipelines end up with a <em>binary mask</em>: from a threshold, a background subtractor or a segmentation network. Masks have specks and pinholes. <em>Morphology</em> cleans them with a small shape called a structuring element (a 3 × 3 square, a 5 × 5 ellipse). <em>Erosion</em> keeps a pixel only if the whole structuring element fits inside the foreground. It shrinks objects and removes specks. <em>Dilation</em> sets a pixel if the element touches any foreground pixel. It grows objects and fills holes. Combinations: <em>opening</em> (erode, then dilate) removes specks and thin bridges while keeping the size of big objects. <em>Closing</em> (dilate, then erode) fills pinholes and small gaps. The <em>gradient</em> (dilate minus erode) outlines objects, and the <em>top-hat</em> (image minus opening) extracts small bright features.
+        Many pipelines end up with a <em>binary mask</em>: from a threshold, a background subtractor or a segmentation network. Masks have specks and pinholes. <em><Term id="morphology">Morphology</Term></em> cleans them with a small shape called a structuring element (a 3 × 3 square, a 5 × 5 ellipse). <em><Term id="erosion-dilation">Erosion</Term></em> keeps a pixel only if the whole structuring element fits inside the foreground. It shrinks objects and removes specks. <em>Dilation</em> sets a pixel if the element touches any foreground pixel. It grows objects and fills holes. Combinations: <em>opening</em> (erode, then dilate) removes specks and thin bridges while keeping the size of big objects. <em>Closing</em> (dilate, then erode) fills pinholes and small gaps. The <em>gradient</em> (dilate minus erode) outlines objects, and the <em>top-hat</em> (image minus opening) extracts small bright features.
       </p>
       <Fig caption={<><strong>Opening versus closing</strong> with a 3 × 3 element on a block that has a one-pixel hole, a one-pixel speck and a two-pixel speck. Opening removes both specks and keeps the hole. Closing fills the hole and keeps the specks.</>}>
         <MorphFig />
       </Fig>
       <p>
-        You need a binary mask first. A <em>global</em> threshold picks one level for the whole image. <em>Otsu's method</em> chooses it automatically by maximizing the variance between the foreground and background classes (<code>cv2.THRESH_OTSU</code>). <em>Adaptive</em> thresholding compares each pixel to its local mean, which survives uneven lighting (a shelf lit from one side, a page with a shadow).
+        You need a binary mask first. A <em>global</em> threshold picks one level for the whole image. <em><Term id="otsu-threshold">Otsu</Term>'s method</em> chooses it automatically by maximizing the variance between the foreground and background classes (<code>cv2.THRESH_OTSU</code>). <em>Adaptive</em> thresholding compares each pixel to its local mean, which survives uneven lighting (a shelf lit from one side, a page with a shadow).
       </p>
       <p>
-        <em>Connected components</em> then labels each separate blob. <code>cv2.connectedComponentsWithStats</code> returns, per label, the bounding box, the area in pixels and the centroid. Connectivity matters: with 8-connectivity, diagonal neighbors join, with 4-connectivity they do not, so two squares touching at a corner are one object or two. <code>cv2.findContours</code> goes one step further and returns each blob's boundary as a polygon you can measure (<code>contourArea</code>, <code>arcLength</code>, <code>minAreaRect</code>). Typical uses: counting blobs, dropping regions below an area, and turning a semantic mask into separate instances with measurements (see <Link to="/course/06-segmentation">module 06</Link>).
+        <em><Term id="connected-components">Connected components</Term></em> then labels each separate blob. <code>cv2.connectedComponentsWithStats</code> returns, per label, the bounding box, the area in pixels and the centroid. Connectivity matters: with 8-connectivity, diagonal neighbors join, with 4-connectivity they do not, so two squares touching at a corner are one object or two. <code>cv2.findContours</code> goes one step further and returns each blob's boundary as a polygon you can measure (<code>contourArea</code>, <code>arcLength</code>, <code>minAreaRect</code>). Typical uses: counting blobs, dropping regions below an area, and turning a semantic mask into separate instances with measurements (see <Link to="/course/06-segmentation">module 06</Link>).
       </p>
       <Code lang="python" file="morphology_blobs.py">{String.raw`
 import cv2

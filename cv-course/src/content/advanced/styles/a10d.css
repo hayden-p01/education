@@ -1,0 +1,37 @@
+/* Styles for advanced lesson 10D. Scoped under .a10d, tokens only. */
+.a10d svg { width: 100%; height: auto; display: block; }
+.a10d .vp-t, .a10d .cr-t, .a10d .ms-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a10d .cr-t-heat { fill: var(--heat); }
+.a10d .vp-axis, .a10d .ms-axis { stroke: var(--line-strong); stroke-width: 1; }
+.a10d .vp-band { fill: var(--accent-soft); stroke: none; }
+.a10d .vp-truth { fill: none; stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.a10d .vp-mean { fill: none; stroke: var(--accent); stroke-width: 2.6; }
+.a10d .vp-sample { fill: none; stroke-width: 1.4; }
+.a10d .vp-s0 { stroke: var(--heat); }
+.a10d .vp-s1 { stroke: var(--ok); }
+.a10d .vp-s2 { stroke: var(--muted); }
+.a10d .vp-obs { fill: var(--fg); stroke: var(--bg); stroke-width: 1; }
+.a10d .cr-ring { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+.a10d .cr-obj { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1.2; }
+.a10d .cr-ray { stroke: var(--line); stroke-width: 1; }
+.a10d .cr-ray-t { stroke: var(--heat); stroke-dasharray: 4 3; }
+.a10d .cr-in { fill: var(--accent); }
+.a10d .cr-tg { fill: none; stroke: var(--heat); stroke-width: 2.4; }
+.a10d .cr-link { stroke: var(--accent); stroke-width: 1.6; }
+.a10d .cr-bar-bg { fill: var(--sunk); stroke: var(--line); }
+.a10d .cr-bar { fill: var(--heat); }
+.a10d .ms-mode { fill: var(--accent-soft); stroke: var(--line); stroke-width: 0.8; }
+.a10d .ms-sample { fill: var(--heat); }
+.a10d .ms-mean { stroke: var(--accent); stroke-width: 2.4; }
+.a10d .ms-truth { fill: var(--fg); }
+.a10d .ms-b-mean { fill: var(--accent); }
+.a10d .ms-b-sample { fill: var(--heat); }
+.a10d .ms-b-best { fill: var(--ok); }
+.a10d .pl-t { font-family: var(--mono); font-size: 12px; fill: var(--muted); }
+.a10d .pl-th { fill: var(--accent); }
+.a10d .pl-line { stroke: var(--line-strong); stroke-width: 2; }
+.a10d .pl-perp { stroke: var(--heat); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.a10d .pl-w { fill: var(--fg); }
+.a10d .pl-o { fill: var(--accent); }
+.a10d .pl-d { stroke: var(--accent); stroke-width: 2; }
+.a10d .pl-arrow { fill: var(--accent); }

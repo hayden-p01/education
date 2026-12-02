@@ -10,18 +10,20 @@ export type SliderProps = {
   /** Format the shown value; default: fixed to the precision of `step`. */
   format?: (v: number) => string
   unit?: string
+  /** Grey the slider out when it has no effect in the current mode. */
+  disabled?: boolean
 }
 
 const decimals = (step: number) => (String(step).split('.')[1] ?? '').length
 
 /** Labelled range input with a mono readout of the current value. */
-export function Slider({ label, min, max, step, value, onChange, format, unit }: SliderProps) {
+export function Slider({ label, min, max, step, value, onChange, format, unit, disabled }: SliderProps) {
   const id = useId()
   const text = (format ? format(value) : value.toFixed(decimals(step))) + (unit ? ` ${unit}` : '')
   return (
     <div className="inp inp-slider">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} onChange={(e) => onChange(Number(e.target.value))} />
+      <input id={id} type="range" min={min} max={max} step={step} value={value} aria-valuetext={text} disabled={disabled} onChange={(e) => onChange(Number(e.target.value))} />
       <span className="val" aria-hidden="true">
         {text}
       </span>

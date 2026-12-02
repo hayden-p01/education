@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, Note, Table, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, H3, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import '../shelf.css'
 
 function PipelineFigure() {
@@ -55,8 +55,8 @@ export default function S01ProblemAndData() {
         "How many products are on the shelf?" sounds like one question. It is at least three, and a CV system can answer each of them with a different accuracy.
       </p>
       <ul>
-        <li><strong>Facings.</strong> The number of product fronts you can see on the shelf. A shelf with 12 cola bottles in a row has 12 facings if they are side by side and 1 facing if they are stacked behind each other.</li>
-        <li><strong>SKUs.</strong> The number of distinct products (stock keeping units). Those 12 bottles could be 3 SKUs: 6 classic, 4 zero, 2 cherry.</li>
+        <li><strong><Term id="facing">Facings</Term>.</strong> The number of product fronts you can see on the shelf. A shelf with 12 cola bottles in a row has 12 facings if they are side by side and 1 facing if they are stacked behind each other.</li>
+        <li><strong><Term id="sku">SKUs</Term>.</strong> The number of distinct products (stock keeping units). Those 12 bottles could be 3 SKUs: 6 classic, 4 zero, 2 cherry.</li>
         <li><strong>Gaps.</strong> Empty shelf space, measured in millimetres or in slots. A gap is where a product should be and is not.</li>
       </ul>
       <p>
@@ -66,7 +66,7 @@ export default function S01ProblemAndData() {
         <p>If the contract says "count products", you have agreed to count units, which no front photo can do. Pin the word to facings, SKUs or gaps in writing, and state the accuracy target for each.</p>
       </Note>
       <p>
-        The business questions map onto those three counts. <strong>On-shelf availability</strong> needs gaps against the planogram. <strong>Share of shelf</strong> against a competitor needs facings per brand, or linear width per brand (<Link to="/deep/shelf/05-planogram-compliance">chapter 05</Link>). <strong>Planogram compliance</strong> needs SKU per slot. <strong>Price-tag presence</strong> needs a second object class. Each has a different tolerance: a category manager can live with share of shelf within 2 points, but an on-shelf-availability alert for a single missing facing needs near-perfect gap detection.
+        The business questions map onto those three counts. <strong><Term id="on-shelf-availability">On-shelf availability</Term></strong> needs gaps against the <Term id="planogram">planogram</Term>. <strong><Term id="share-of-shelf">Share of shelf</Term></strong> against a competitor needs facings per brand, or linear width per brand (<Link to="/deep/shelf/05-planogram-compliance">chapter 05</Link>). <strong><Term id="planogram-compliance">Planogram compliance</Term></strong> needs SKU per slot. <strong>Price-tag presence</strong> needs a second object class. Each has a different tolerance: a category manager can live with share of shelf within 2 points, but an on-shelf-availability alert for a single missing facing needs near-perfect gap detection.
       </p>
       <p>
         Turn the ask into a spec before you write any model code. A workable output record is one row per facing: <code>bay_id, row, slot, sku_id, facing_count, confidence</code>, plus a bay-level summary. Write the accuracy target per bay ("count within ±5 percent on 90 percent of bays"), the turnaround ("report within 10 minutes of upload") and what happens when confidence is low ("route to a human"). This is the task framing from <Link to="/course/00-the-map">module 00</Link>: you pick the lowest rung of the task ladder that answers the question. Counting facings is detection. Naming the SKU adds recognition. Telling a gap from a missed box adds geometry.
@@ -174,10 +174,10 @@ print(f"count disagreement for this bay: {abs(len(A) - len(B))} facings ({abs(le
 
       <H3>Datasets and data volume</H3>
       <p>
-        <strong>SKU-110K</strong> is the public benchmark for dense retail detection: shelf images with class-agnostic boxes, many per image and very crowded. It is good for pretraining the box head, because it teaches the detector what a facing looks like. It says nothing about SKU identity, and it is not your stores, your lighting or your packaging. Treat it as a warm start, not as a test set.
+        <strong><Term id="sku-110k">SKU-110K</Term></strong> is the public benchmark for dense retail detection: shelf images with class-agnostic boxes, many per image and very crowded. It is good for pretraining the box head, because it teaches the detector what a facing looks like. It says nothing about SKU identity, and it is not your stores, your lighting or your packaging. Treat it as a warm start, not as a test set.
       </p>
       <p>
-        You need an in-domain set. For the test split, <strong>hold out whole stores</strong>, not random images. Photos from the same store share lighting, fixtures and often the same bays on consecutive visits, so a random split leaks: the model looks good because it has memorized store-specific appearance. The snippet makes the leak visible with a model that can only memorize the store.
+        You need an in-domain set. For the test split, <strong><Term id="store-level-split">hold out whole stores</Term></strong>, not random images. Photos from the same store share lighting, fixtures and often the same bays on consecutive visits, so a random split leaks: the model looks good because it has memorized store-specific appearance. The snippet makes the leak visible with a model that can only memorize the store.
       </p>
       <Code lang="python" file="store_split.py">{String.raw`
 import numpy as np

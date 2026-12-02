@@ -1,0 +1,22 @@
+/* Aliasing explorer styles. Token variables only. */
+.alx .alx-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.alx .alx-grid { stroke: var(--line); stroke-width: 0.8; fill: none; }
+.alx .alx-true { stroke: var(--accent); stroke-width: 2; fill: none; }
+.alx .alx-alias { stroke: var(--heat); stroke-width: 1.8; fill: none; stroke-dasharray: 5 3; }
+.alx .alx-dot { fill: var(--fg); stroke: var(--bg); stroke-width: 1; }
+.alx .alx-band { fill: var(--accent-soft); stroke: none; }
+.alx .alx-rep { stroke: var(--muted); stroke-width: 2; }
+.alx .alx-spec-true { stroke: var(--accent); stroke-width: 3; }
+.alx .alx-spec-alias { stroke: var(--heat); stroke-width: 3; }
+.alx .alx-aliased { color: var(--heat); font-weight: 600; }
+.alx .alx-cap { margin: 0.25rem 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.alx svg { width: 100%; height: auto; display: block; }
+.alx .alx-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.fpl svg, .pyx svg, .rsl svg { width: 100%; height: auto; display: block; }
+.fpl .fpl-t, .pyx .pyx-t, .rsl .rsl-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.fpl .fpl-axis { stroke: var(--fg); stroke-width: 1; }
+.pyx .pyx-hi { fill: none; stroke: var(--heat); stroke-width: 1.5; }
+.rsl .rsl-px { fill: var(--accent); }
+.rsl .rsl-track { fill: var(--sunk); stroke: var(--line); }
+.rsl .rsl-bar { fill: var(--ok); }
+.rsl .rsl-bad { fill: var(--heat); }

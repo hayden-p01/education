@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { ContrastiveFigure, FpnFigure, ResidualFigure } from '../widgets/M04Figures'
 import { PatchifyFigure } from '../widgets/M04Patchify'
 import { ReceptiveFieldWidget } from '../widgets/M04ReceptiveField'
@@ -31,7 +31,7 @@ export default function M04LearningToSee() {
       </p>
       <p>
         Training fits on one page. You pick a loss (cross-entropy for classification), an optimizer (SGD with momentum, or AdamW), and a schedule (a short warmup, then cosine decay).
-        Batch normalization keeps activations well scaled so you can use large learning rates. Weight decay and data augmentation (random crops, flips, color jitter) regularize.
+        Batch normalization keeps activations well scaled so you can use large learning rates. Weight decay and <Term id="data-augmentation">data augmentation</Term> (random crops, flips, color jitter) regularize.
         The snippet below builds a three-layer CNN, prints the shape after each layer, and trains it for 60 steps on a synthetic task: is the bright bar horizontal or vertical?
       </p>
       <Code lang="python" file="tiny_cnn.py">{String.raw`
@@ -132,10 +132,12 @@ held-out accuracy: 1.00
         </p>
       </Note>
 
+      <GoDeeper to="/course/04a-symmetry-and-equivariance#equivariance-and-invariance">The advanced page explains equivariance and invariance, why convolution is translation-equivariant, and when building in rotation equivariance pays off.</GoDeeper>
+
       <H3>Receptive fields and feature pyramids</H3>
       <p>
-        The receptive field of a unit is the patch of the input image it can depend on. Two numbers per layer track it: the receptive field size <M>{String.raw`r`}</M> (in input pixels) and the jump <M>{String.raw`j`}</M>,
-        the distance in input pixels between two neighbouring units of that layer. Start at the input with <M>{String.raw`r_0 = 1`}</M>, <M>{String.raw`j_0 = 1`}</M>. A layer with kernel <M>{String.raw`k`}</M>, stride <M>{String.raw`s`}</M> and dilation <M>{String.raw`d`}</M> gives
+        The <Term id="receptive-field">receptive field</Term> of a unit is the patch of the input image it can depend on. Two numbers per layer track it: the receptive field size <M>{String.raw`r`}</M> (in input pixels) and the jump <M>{String.raw`j`}</M>,
+        the distance in input pixels between two neighbouring units of that layer. Start at the input with <M>{String.raw`r_0 = 1`}</M>, <M>{String.raw`j_0 = 1`}</M>. A layer with kernel <M>{String.raw`k`}</M>, <Term id="stride">stride</Term> <M>{String.raw`s`}</M> and dilation <M>{String.raw`d`}</M> gives
       </p>
       <Math label="(1)">{String.raw`r_l = r_{l-1} + (k_l - 1)\, d_l\, j_{l-1}, \qquad j_l = j_{l-1}\, s_l`}</Math>
       <p>
@@ -203,7 +205,7 @@ output size: (1, 1, 17, 17)  measured receptive field: 9
         </p>
       </Note>
       <p>
-        A feature pyramid makes both available at once. The backbone is a bottom-up pyramid: stages <M>{String.raw`C_2`}</M> to <M>{String.raw`C_5`}</M> at strides 4, 8, 16 and 32. Its problem is that the high-resolution maps are semantically weak
+        A <Term id="feature-pyramid">feature pyramid</Term> makes both available at once. The <Term id="backbone">backbone</Term> is a bottom-up pyramid: stages <M>{String.raw`C_2`}</M> to <M>{String.raw`C_5`}</M> at strides 4, 8, 16 and 32. Its problem is that the high-resolution maps are semantically weak
         (they are shallow) and the strong maps are coarse. A feature pyramid network (FPN) adds a top-down path: upsample the deepest map by 2, add a 1 x 1-projected copy of the next-shallower stage (the lateral connection),
         smooth with a 3 x 3 conv, and repeat. The result <M>{String.raw`P_2`}</M> to <M>{String.raw`P_5`}</M> has the same channel count at every level and strong semantics at every stride. Detection heads attach to those levels in
         module <Link to="/course/05-detection-counting">05</Link>, and segmentation decoders reuse them in module <Link to="/course/06-segmentation">06</Link>.
@@ -214,7 +216,7 @@ output size: (1, 1, 17, 17)  measured receptive field: 9
       <p>
         By 2015 people had noticed something odd: a 56-layer plain network trained <em>worse</em> than a 20-layer one, even on the training set. That is not overfitting. It is the degradation problem:
         extra layers should be able to copy their input and do no harm, but stacked nonlinear layers find the identity function hard to learn and gradients through many of them shrink.
-        ResNet's answer is to make the identity the default. A residual block computes
+        ResNet's answer is to make the identity the default. A <Term id="residual-connection">residual block</Term> computes
       </p>
       <Math label="(2)">{String.raw`y = x + F(x), \qquad \frac{\partial L}{\partial x} = \frac{\partial L}{\partial y}\left(I + \frac{\partial F}{\partial x}\right)`}</Math>
       <p>
@@ -336,7 +338,7 @@ torchvision BasicBlock(64) params: 73984  ours: 73984
 
       <H3>Vision transformers</H3>
       <p>
-        A vision transformer (ViT) throws away convolution's built-in locality and treats the image as a sequence. The pipeline is: cut the image into <M>{String.raw`P \times P`}</M> patches, flatten each patch into a vector of length <M>{String.raw`3P^2`}</M>,
+        A <Term id="vision-transformer">vision transformer</Term> (ViT) throws away convolution's built-in locality and treats the image as a sequence. The pipeline is: cut the image into <M>{String.raw`P \times P`}</M> <Term id="vit-patch">patches</Term>, flatten each patch into a vector of length <M>{String.raw`3P^2`}</M>,
         project it with one linear layer to <M>{String.raw`D`}</M> dimensions, prepend a learned class (CLS) token, add a learned position embedding, and run the sequence through a stack of transformer encoder blocks.
         With <M>{String.raw`P = 16`}</M> on a 224 px image there are <M>{String.raw`(224/16)^2 = 196`}</M> patches, each a vector of <M>{String.raw`16 \cdot 16 \cdot 3 = 768`}</M> numbers, plus the CLS token: 197 tokens. The figure lets you change both numbers.
       </p>
@@ -422,15 +424,15 @@ side 896: N =  3137 tokens, N^2 = 9,840,769 entries per head, 253.6x the 224 px 
 
       <H3>Self-supervised pretraining</H3>
       <p>
-        Labels are expensive and images are not. Self-supervised learning makes up a task that needs no labels and uses the learned features afterward. Two families dominate vision.
+        Labels are expensive and images are not. <Term id="self-supervised-learning">Self-supervised learning</Term> makes up a task that needs no labels and uses the learned features afterward. Two families dominate vision.
       </p>
       <p>
-        <strong>Masked autoencoders (MAE)</strong> hide about 75 percent of the patches, encode only the visible 25 percent with a ViT, and have a small decoder reconstruct the missing pixels.
+        <strong><Term id="masked-autoencoder">Masked autoencoders</Term> (MAE)</strong> hide about 75 percent of the patches, encode only the visible 25 percent with a ViT, and have a small decoder reconstruct the missing pixels.
         Skipping the masked tokens makes the encoder about 4x cheaper per image, and the high masking ratio forces the model to learn object structure instead of interpolating textures.
         MAE features fine-tune very well, but they are less useful frozen.
       </p>
       <p>
-        <strong>Self-distillation (DINO)</strong> feeds two different crops of one image to a student and a teacher network and asks the student to match the teacher's output distribution.
+        <strong><Term id="dino">Self-distillation</Term> (DINO)</strong> feeds two different crops of one image to a student and a teacher network and asks the student to match the teacher's output distribution.
         The teacher is an exponential moving average of the student. Centering and sharpening the teacher's outputs prevents the trivial collapsed solution where everything maps to one vector.
         DINOv2 scales the recipe with a curated, deduplicated dataset and extra losses, and DINOv3 (Meta, 2025) scales the model and data much further and adds a Gram-matrix regularizer that keeps the dense, per-patch features sharp over long training.
       </p>
@@ -494,9 +496,11 @@ def pca_image(pil_image):
         </Walk.Step>
       </Walk>
 
+      <GoDeeper to="/course/04b-representation-learning#self-distillation-and-the-dino-family">The advanced page derives self-distillation and explains how DINO avoids collapse without negative pairs.</GoDeeper>
+
       <H3>CLIP and image-text embeddings</H3>
       <p>
-        CLIP trains two encoders, one for images and one for captions, so that a matching image and caption land close together in a shared embedding space. Take a batch of <M>{String.raw`B`}</M> pairs,
+        <Term id="clip">CLIP</Term> trains two encoders, one for images and one for captions, so that a matching image and caption land close together in a shared <Term id="embedding">embedding space</Term>. Take a batch of <M>{String.raw`B`}</M> pairs,
         normalize the embeddings, and compute the <M>{String.raw`B \times B`}</M> matrix of scaled cosine similarities <M>{String.raw`z_{ij} = s\, \hat{x}_i \cdot \hat{y}_j`}</M> with a learned temperature <M>{String.raw`s`}</M> (started near 14, i.e. 1/0.07).
         The InfoNCE loss is a softmax cross-entropy across each row (given image <M>{String.raw`i`}</M>, find its text) and each column (given text <M>{String.raw`j`}</M>, find its image), with the diagonal as the target:
       </p>
@@ -544,7 +548,7 @@ sigmoid loss: 6.2436   (6 positives, 30 negatives)
 zero-shot probs shape: (6, 4)  row sums: [1. 1. 1. 1. 1. 1.]
 `}</Code>
       <p>
-        Zero-shot classification is the same similarity matrix with your class names as the "captions": embed <em>"a photo of a cereal box"</em> and <em>"a photo of a bottle"</em>, then pick the highest-scoring prompt.
+        <Term id="zero-shot-classification">Zero-shot</Term> classification is the same similarity matrix with your class names as the "captions": embed <em>"a photo of a cereal box"</em> and <em>"a photo of a bottle"</em>, then pick the highest-scoring prompt.
         The same embeddings power text-to-image and image-to-image retrieval, and the CLIP-style vision tower is the eye of many vision-language models (module <Link to="/course/09-vision-language-models">09</Link>)
         and of open-vocabulary detectors (module <Link to="/course/05-detection-counting">05</Link>).
       </p>
@@ -637,7 +641,7 @@ for lab, p in zip(labels, probs[0].tolist()):
           <tr>
             <td>DINOv2 / DINOv3</td>
             <td>Frozen features, dense and retrieval</td>
-            <td>Few labels (linear probe)</td>
+            <td>Few labels (<Term id="linear-probe">linear probe</Term>)</td>
             <td>Excellent</td>
             <td>Small variants only</td>
             <td>SKU retrieval, food segments, matching</td>
@@ -655,7 +659,7 @@ for lab, p in zip(labels, probs[0].tolist()):
       <p>
         Adapt in rungs and climb only when the rung below stops improving on a validation set that looks like deployment. Rung 1: frozen features plus a linear head (minutes, no risk of destroying the features).
         Rung 2: unfreeze the last stage or block. Rung 3: fine-tune everything, with a smaller learning rate for the backbone than for the new head (a factor of 10 is a good start)
-        and layer-wise learning-rate decay so early layers move least. Rung 4: parameter-efficient methods such as LoRA, which freeze the weight <M>{String.raw`W`}</M> and learn a low-rank update <M>{String.raw`W + BA`}</M>
+        and layer-wise learning-rate decay so early layers move least. Rung 4: parameter-efficient methods such as <Term id="lora">LoRA</Term>, which freeze the weight <M>{String.raw`W`}</M> and learn a low-rank update <M>{String.raw`W + BA`}</M>
         with rank 8 instead of 768, or small adapter layers. They train few parameters, store a tiny file per task, and avoid forgetting.
       </p>
       <Code lang="python" file="adapt.py">{String.raw`
@@ -728,7 +732,7 @@ starts identical to base: True
       <p>
         Three more choices matter as much as the model. <strong>Resolution</strong>: train at the size you deploy, and check the smallest object you must find against the receptive field and stride.
         <strong>Augmentation</strong>: match the deployment variation (lighting, blur, camera angle) and avoid augmentations that change the label (a vertical flip of text).
-        <strong>Class imbalance</strong>: sample or weight classes so rare products are seen, and report per-class metrics.
+        <strong><Term id="class-imbalance">Class imbalance</Term></strong>: sample or weight classes so rare products are seen, and report per-class metrics.
         Most of all, evaluate on data that looks like where the model will run. A model validated on clean catalog photos can fail on shelf photos taken at an angle under store lighting.
       </p>
       <p>

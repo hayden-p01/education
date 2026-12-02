@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import ErrorBudgetWidget from '../widgets/ErrorBudgetWidget'
 
 const STEPS = [
@@ -73,7 +73,7 @@ export default function D01ProblemAndErrorBudget() {
 
       <H3>An error budget</H3>
       <p>
-        An error budget turns the list above into numbers. Write the mass as a product of factors, each carrying a relative error. For small independent relative errors, the relative errors of a product add in quadrature:
+        An <Term id="error-budget">error budget</Term> turns the list above into numbers. Write the mass as a product of factors, each carrying a relative error. For small independent relative errors, the relative errors of a product add in quadrature:
       </p>
       <Math label="(1)">{String.raw`\frac{\sigma_m}{m} \approx \sqrt{\sigma_A^2 + \sigma_h^2 + (3\sigma_s)^2 + \sigma_\rho^2}`}</Math>
       <p>
@@ -137,7 +137,7 @@ print(f"scale only, naive independent: {naive:.4f}   correct: {3 * sig['scale']:
 
       <H3>Datasets and ground truth</H3>
       <p>
-        Public data covers parts of the problem and none of it covers your cameras. <strong>Nutrition5k</strong> (Google, CVPR 2021) is the main public resource for portion estimation: its repository lists scans of 5,006 plates from Google cafeterias, with overhead RGB-D images, four side-angle videos per plate, a per-ingredient list with mass, and total mass, calories, fat, protein and carbohydrate labels. <strong>Food-101</strong> has 101 dish classes and only a class label per image, so it trains a namer, not a weigher. <strong>FoodSeg103</strong> has pixel masks for ingredients and no mass. Choose a dataset by which step of the pipeline it can supervise.
+        Public data covers parts of the problem and none of it covers your cameras. <strong><Term id="nutrition5k">Nutrition5k</Term></strong> (Google, CVPR 2021) is the main public resource for portion estimation: its repository lists scans of 5,006 plates from Google cafeterias, with overhead RGB-D images, four side-angle videos per plate, a per-ingredient list with mass, and total mass, calories, fat, protein and carbohydrate labels. <strong><Term id="food-101">Food-101</Term></strong> has 101 dish classes and only a class label per image, so it trains a namer, not a weigher. <strong><Term id="foodseg103">FoodSeg103</Term></strong> has pixel masks for ingredients and no mass. Choose a dataset by which step of the <Term id="food-pipeline">pipeline</Term> it can supervise.
       </p>
       <p>
         Ground truth has its own noise. A kitchen scale is accurate to a gram or so but gives the weight of an item only if you weigh it alone, so ingredient labels come from weighing as the plate is built. Volume ground truth comes from 3D scans or water displacement, each with a few percent of error. Nutrients come from recipe lookup, which carries the density-like spread of the database itself. A model that matches labels to 5% has not necessarily measured the food to 5%.
@@ -151,7 +151,7 @@ print(f"scale only, naive independent: {naive:.4f}   correct: {3 * sig['scale']:
         Set the target from the product, not from the model. People estimate portions by eye with errors that are commonly large, and a tracker that is consistently within 15 to 20% per meal is useful for trends. Clinical dosing, such as insulin from carbohydrates, needs far tighter and calibrated intervals, and a photo estimate alone should not drive it.
       </p>
       <p>
-        <strong>Bias versus variance.</strong> Random error averages out: a 20% per-meal error with independent meals shrinks to about <M>{String.raw`20\%/\sqrt{21} \approx 4.4\%`}</M> on a week of 21 meals. A 10% bias does not shrink at all. For a diet tracker a small constant bias beats nothing but is worse than the same size of noise, because the user sees a drifting trend. Measure bias separately from MAE.
+        <strong><Term id="bias-versus-variance">Bias versus variance</Term>.</strong> Random error averages out: a 20% per-meal error with independent meals shrinks to about <M>{String.raw`20\%/\sqrt{21} \approx 4.4\%`}</M> on a week of 21 meals. A 10% bias does not shrink at all. For a diet tracker a small constant bias beats nothing but is worse than the same size of noise, because the user sees a drifting trend. Measure bias separately from MAE.
       </p>
       <Table label="Metrics to fix before building">
         <thead>

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { AlarmTradeoff } from '../widgets/AlarmTradeoff'
 import '../fall.css'
 
@@ -10,7 +10,7 @@ export default function F04FalseAlarms() {
   return (
     <div className="fall">
       <p>
-        A fall classifier outputs a score. A product outputs an alert. This chapter covers the gap: choosing an operating point against a budget, turning noisy scores into one decision per event, confirming and escalating, and measuring the false-alarm rate with enough footage to trust it. The numbers in the code and in the widget are synthetic and illustrative.
+        A fall classifier outputs a score. A product outputs an alert. This chapter covers the gap: choosing an <Term id="operating-point">operating point</Term> against a budget, turning noisy scores into one decision per event, confirming and escalating, and measuring the false-alarm rate with enough footage to trust it. The numbers in the code and in the widget are synthetic and illustrative.
       </p>
 
       <H3>The operating point</H3>
@@ -32,7 +32,7 @@ export default function F04FalseAlarms() {
         Per-window scores are noisy. One window above the threshold is weak evidence, especially at a 0.5 s stride where neighbouring windows overlap. Three standard moves turn scores into alerts:
       </p>
       <ul>
-        <li><strong>K-of-N confirmation.</strong> Require <M>K</M> of the last <M>N</M> windows to reach the threshold. It tolerates a window that dips (a dropped keypoint) and rejects isolated spikes.</li>
+        <li><strong><Term id="k-of-n-confirmation">K-of-N</Term> confirmation.</strong> Require <M>K</M> of the last <M>N</M> windows to reach the threshold. It tolerates a window that dips (a dropped keypoint) and rejects isolated spikes.</li>
         <li><strong>Refractory period.</strong> After an alert, suppress further alerts from the same track for, say, 60 s, so one event gives one alert.</li>
         <li><strong>Combine signals.</strong> Multiply or gate the fall score with the inactivity evidence of <Link to="/deep/fall/03-temporal-classifier">chapter 03</Link>, the zone of the hip and the track confidence. A fall score of 0.7 in a bed zone is not the same as 0.7 on a kitchen floor.</li>
       </ul>
@@ -246,7 +246,7 @@ for cancel in (5, 60, None):
         </tbody>
       </Table>
       <p>
-        <strong>Shadow mode</strong> means running the full system in a home without alerting anyone, comparing its alerts with a diary or a daily review of flagged clips. It is the only way to measure the false-alarm rate in the target environment before release, and it also exercises the installation and the zone map.
+        <strong><Term id="shadow-mode">Shadow mode</Term></strong> means running the full system in a home without alerting anyone, comparing its alerts with a diary or a daily review of flagged clips. It is the only way to measure the false-alarm rate in the target environment before release, and it also exercises the installation and the zone map.
       </p>
 
       <H3>Testing with real footage</H3>

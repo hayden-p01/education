@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AREAS, PARTS } from '../content/areas'
 import { entriesByGroup } from '../content/registry'
+import { useAdvancedMode } from './advancedMode'
 import type { Group } from '../content/types'
 import { countDone, useProgress } from './progress'
 
@@ -18,7 +19,8 @@ function Tick({ on }: { on: boolean }) {
 function DeepGroup({ group, onNavigate }: { group: Group; onNavigate: () => void }) {
   const { pathname } = useLocation()
   const area = AREAS[group]
-  const items = entriesByGroup(group)
+  const [advancedMode] = useAdvancedMode()
+  const items = entriesByGroup(group, advancedMode)
   const progress = useProgress()
   const inside = pathname.startsWith(area.base)
   const [manual, setManual] = useState<boolean | null>(null)
@@ -59,7 +61,8 @@ function DeepGroup({ group, onNavigate }: { group: Group; onNavigate: () => void
 
 export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
   const progress = useProgress()
-  const course = entriesByGroup('course')
+  const [advancedMode] = useAdvancedMode()
+  const course = entriesByGroup('course', advancedMode)
   const { done, total } = countDone(progress, course.map((e) => e.path))
   return (
     <nav className="sidebar-inner" aria-label="Course outline">
@@ -87,10 +90,13 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
                 Part {e.part} · {PARTS.find((p) => p.part === e.part)?.label}
               </li>
             )}
-          <li>
-            <NavLink to={e.path} className="nav-item" onClick={onNavigate}>
+          <li className={e.track === 'advanced' ? 'is-adv' : undefined}>
+            <NavLink to={e.path} className={e.track === 'advanced' ? 'nav-item nav-adv' : 'nav-item'} onClick={onNavigate}>
               <span className="n">{e.number}</span>
-              <span className="t">{e.short ?? e.title}</span>
+              <span className="t">
+                {e.short ?? e.title}
+                {e.track === 'advanced' && <span className="adv-badge" title="Advanced track">Adv</span>}
+              </span>
               <Tick on={!!progress.done[e.path]} />
             </NavLink>
           </li>
@@ -103,6 +109,15 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
         {DEEP.map((g) => (
           <DeepGroup key={g} group={g} onNavigate={onNavigate} />
         ))}
+      </ul>
+
+      <p className="group-h">Reference</p>
+      <ul className="deeps">
+        <li>
+          <NavLink to="/glossary" className="nav-item nav-ref" onClick={onNavigate}>
+            <span className="t">Glossary</span>
+          </NavLink>
+        </li>
       </ul>
     </nav>
   )

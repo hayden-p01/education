@@ -1,0 +1,3 @@
+/* Lesson 10B: diffusion at scale. Everything is scoped under .a10b and uses token variables only. */
+.a10b svg { max-width: 100%; height: auto; }
+.a10b .a10b-eq-note { color: var(--muted); font-size: 0.95em; }

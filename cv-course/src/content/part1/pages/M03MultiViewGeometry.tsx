@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { EpipolarExplorer } from '../widgets/m03EpipolarExplorer'
 import { ClassicalVsLearnedFig, EpipolarGeometryFig, FourPosesFig, SfmPipelineFig, SlamFig, StereoRigFig } from '../widgets/m03Figures'
 
@@ -8,10 +8,10 @@ export default function M03MultiViewGeometry() {
     <div className="m03">
       <H3>Two views of one point</H3>
       <p>
-        One camera loses depth: every point on a ray through the camera center lands on the same pixel. A second camera at a different position sees that ray as a <em>line</em>. Take a pixel <M>{String.raw`x_1`}</M> in image 1. The 3D point behind it lies somewhere on the ray from camera center <M>{String.raw`C_1`}</M> through <M>{String.raw`x_1`}</M>. Project that ray into image 2 and you get a line. The true match <M>{String.raw`x_2`}</M> must lie on it. That line is the <em>epipolar line</em>.
+        One camera loses depth: every point on a ray through the camera center lands on the same pixel. A second camera at a different position sees that ray as a <em>line</em>. Take a pixel <M>{String.raw`x_1`}</M> in image 1. The 3D point behind it lies somewhere on the ray from camera center <M>{String.raw`C_1`}</M> through <M>{String.raw`x_1`}</M>. Project that ray into image 2 and you get a line. The true match <M>{String.raw`x_2`}</M> must lie on it. That line is the <em><Term id="epipolar-line">epipolar line</Term></em>.
       </p>
       <p>
-        The geometry is simple. The two camera centers and the 3D point span a plane, the <em>epipolar plane</em>. It cuts each image plane in a line. The segment between the camera centers is the <em>baseline</em>. Where the baseline pierces image 2 is the <em>epipole</em> <M>{String.raw`e_2`}</M>, which is the image of camera 1's center; likewise <M>{String.raw`e_1`}</M> in image 1 is the image of camera 2's center. Every epipolar line in an image passes through that image's epipole, because every epipolar plane contains the baseline.
+        The geometry is simple. The two camera centers and the 3D point span a plane, the <em><Term id="epipolar-plane">epipolar plane</Term></em>. It cuts each image plane in a line. The segment between the camera centers is the <em><Term id="baseline">baseline</Term></em>. Where the baseline pierces image 2 is the <em><Term id="epipole">epipole</Term></em> <M>{String.raw`e_2`}</M>, which is the image of camera 1's center; likewise <M>{String.raw`e_1`}</M> in image 1 is the image of camera 2's center. Every epipolar line in an image passes through that image's epipole, because every epipolar plane contains the baseline.
       </p>
       <Fig caption={<><strong>Epipolar geometry.</strong> The page is one epipolar plane (the plane through C1, C2 and X), so each image plane shows edge-on. The epipoles e1 and e2 are where the baseline meets the image planes, possibly outside the picture.</>}>
         <EpipolarGeometryFig />
@@ -36,7 +36,7 @@ export default function M03MultiViewGeometry() {
         <strong>Pure rotation</strong> (<M>{String.raw`t = 0`}</M>). There is no baseline, so no parallax: the two views are related by the same homography <M>{String.raw`H = K_2 R K_1^{-1}`}</M> for every scene point regardless of depth. You can stitch a panorama, but you cannot recover depth. <M>{String.raw`E = [t]_\times R = 0`}</M> carries no information.
       </p>
       <p>
-        <strong>Translation.</strong> With a baseline, points at different depths move by different amounts. That parallax is the depth signal. A <em>planar scene</em> is the special case in between: every point lies on a plane <M>{String.raw`n^\top X_1 = d`}</M>, and the views are related by the plane-induced homography <M>{String.raw`H = K_2 (R + t n^\top/d) K_1^{-1}`}</M> from <Link to="/course/02-classical-vision">module 02</Link>. All the matches obey <M>{String.raw`x_2 \simeq H x_1`}</M>, which satisfies the epipolar constraint for a whole family of matrices <M>{String.raw`F = [e_2]_\times H + e_2 v^\top`}</M> (any 3-vector <M>{String.raw`v`}</M>). So <M>{String.raw`F`}</M> is not determined by planar matches, and the 8-point algorithm returns an arbitrary member of that family. The fix is to estimate <M>{String.raw`H`}</M> instead and decompose it (<code>cv2.decomposeHomographyMat</code>), or to make sure the scene has depth.
+        <strong>Translation.</strong> With a baseline, points at different depths move by different amounts. That parallax is the depth signal. A <em>planar scene</em> is the special case in between: every point lies on a plane <M>{String.raw`n^\top X_1 = d`}</M>, and the views are related by the plane-induced homography <M>{String.raw`H = K_2 (R + t n^\top/d) K_1^{-1}`}</M> from <Link to="/course/02-classical-vision">module 02</Link>. All the matches obey <M>{String.raw`x_2 \simeq H x_1`}</M>, which satisfies the epipolar constraint for a whole family of matrices <M>{String.raw`F = [e_2]_\times H + e_2 v^\top`}</M> (any 3-vector <M>{String.raw`v`}</M>). So <M>{String.raw`F`}</M> is not determined by planar matches, and the <Term id="eight-point-algorithm">8-point algorithm</Term> returns an arbitrary member of that family. The fix is to estimate <M>{String.raw`H`}</M> instead and decompose it (<code>cv2.decomposeHomographyMat</code>), or to make sure the scene has depth.
       </p>
       <Code lang="python" file="plane_homography.py">{String.raw`
 import cv2
@@ -114,10 +114,10 @@ print("pure rotation, any depth: error (px):", np.linalg.norm(q[0, :2] / q[0, 2]
       </p>
       <Math>{String.raw`\begin{bmatrix} u_2 u_1 & u_2 v_1 & u_2 & v_2 u_1 & v_2 v_1 & v_2 & u_1 & v_1 & 1 \end{bmatrix} \mathbf{f} = 0`}</Math>
       <p>
-        The <em>8-point algorithm</em> stacks eight or more rows into <M>{String.raw`A \mathbf f = 0`}</M>, takes the right singular vector of the smallest singular value, and then forces rank 2 by zeroing the smallest singular value of the resulting <M>{String.raw`F`}</M>. Normalize the pixel coordinates first (Hartley normalization, as for the homography); without it the result is useless on real images. With known <M>{String.raw`K`}</M>, the <em>5-point algorithm</em> estimates <M>{String.raw`E`}</M> directly from 5 matches, with up to 10 solutions. Because RANSAC's cost grows as <M>{String.raw`w^{-s}`}</M>, the smaller sample size matters: at <M>{String.raw`w = 0.5`}</M> and 99 percent confidence, 8 points need 1177 iterations and 5 points need only 146. In practice you call <code>cv2.findEssentialMat(..., method=cv2.RANSAC)</code> or <code>cv2.findFundamentalMat</code> and let it run inside RANSAC.
+        The <em>8-point algorithm</em> stacks eight or more rows into <M>{String.raw`A \mathbf f = 0`}</M>, takes the right singular vector of the smallest singular value, and then forces rank 2 by zeroing the smallest singular value of the resulting <M>{String.raw`F`}</M>. Normalize the pixel coordinates first (Hartley normalization, as for the homography); without it the result is useless on real images. With known <M>{String.raw`K`}</M>, the <em><Term id="five-point-algorithm">5-point algorithm</Term></em> estimates <M>{String.raw`E`}</M> directly from 5 matches, with up to 10 solutions. Because RANSAC's cost grows as <M>{String.raw`w^{-s}`}</M>, the smaller sample size matters: at <M>{String.raw`w = 0.5`}</M> and 99 percent confidence, 8 points need 1177 iterations and 5 points need only 146. In practice you call <code>cv2.findEssentialMat(..., method=cv2.RANSAC)</code> or <code>cv2.findFundamentalMat</code> and let it run inside RANSAC.
       </p>
       <p>
-        To score a match against <M>{String.raw`F`}</M>, <M>{String.raw`x_2^\top F x_1`}</M> alone is not in pixels. Use the <em>epipolar distance</em>, the distance from <M>{String.raw`x_2`}</M> to the line <M>{String.raw`F x_1`}</M>, or the <em>Sampson error</em>, the first-order approximation of the geometric reprojection error:
+        To score a match against <M>{String.raw`F`}</M>, <M>{String.raw`x_2^\top F x_1`}</M> alone is not in pixels. Use the <em>epipolar distance</em>, the distance from <M>{String.raw`x_2`}</M> to the line <M>{String.raw`F x_1`}</M>, or the <em><Term id="sampson-error">Sampson error</Term></em>, the first-order approximation of the geometric reprojection error:
       </p>
       <Math label="(3)">{String.raw`e_S = \frac{(x_2^\top F x_1)^2}{(F x_1)_1^2 + (F x_1)_2^2 + (F^\top x_2)_1^2 + (F^\top x_2)_2^2}`}</Math>
       <p>
@@ -185,7 +185,7 @@ print("e1 (pixels):", (e1[:2] / e1[2]).round(1))
         <FourPosesFig />
       </Fig>
       <p>
-        The <em>cheirality check</em> (physical points have positive depth) picks the right one: triangulate a few matches with each candidate and keep the candidate whose points have <M>{String.raw`Z > 0`}</M> in both cameras. <code>cv2.recoverPose</code> does this for you and returns the number of points that passed.
+        The <em><Term id="cheirality-check">cheirality check</Term></em> (physical points have positive depth) picks the right one: triangulate a few matches with each candidate and keep the candidate whose points have <M>{String.raw`Z > 0`}</M> in both cameras. <code>cv2.recoverPose</code> does this for you and returns the number of points that passed.
       </p>
       <Code lang="python" file="four_candidates.py">{String.raw`
 import numpy as np
@@ -251,7 +251,7 @@ print("t / |t|:", best[1].round(4), " true t / |t|:", (t_true / np.linalg.norm(t
         <strong>Scale.</strong> The translation is only a direction: <M>{String.raw`E`}</M> is defined up to scale, and so is <M>{String.raw`t`}</M>. Triangulate with <M>{String.raw`\lVert t \rVert = 1`}</M> and you get a 3D reconstruction that is correct up to one global scale factor. Fix it with any known metric quantity: the baseline of a calibrated rig, a known object length, or a metric depth from a sensor or a monocular depth model (<Link to="/course/08-depth-and-3d">module 08</Link>). The food case study fixes scale this way in <Link to="/deep/food/04-volume">from depth to volume</Link>.
       </p>
       <p>
-        <strong>Triangulation.</strong> Given <M>{String.raw`P_1`}</M>, <M>{String.raw`P_2`}</M> and a match <M>{String.raw`(x_1, x_2)`}</M>, find <M>{String.raw`X`}</M>. Each view gives <M>{String.raw`x \simeq P X`}</M>, which is two linear equations after eliminating the scale: with <M>{String.raw`p_i^\top`}</M> the rows of <M>{String.raw`P`}</M>,
+        <strong><Term id="triangulation">Triangulation</Term>.</strong> Given <M>{String.raw`P_1`}</M>, <M>{String.raw`P_2`}</M> and a match <M>{String.raw`(x_1, x_2)`}</M>, find <M>{String.raw`X`}</M>. Each view gives <M>{String.raw`x \simeq P X`}</M>, which is two linear equations after eliminating the scale: with <M>{String.raw`p_i^\top`}</M> the rows of <M>{String.raw`P`}</M>,
       </p>
       <Math label="(5)">{String.raw`\begin{bmatrix} u_1 p_{1,3}^\top - p_{1,1}^\top \\ v_1 p_{1,3}^\top - p_{1,2}^\top \\ u_2 p_{2,3}^\top - p_{2,1}^\top \\ v_2 p_{2,3}^\top - p_{2,2}^\top \end{bmatrix} X = 0`}</Math>
       <p>
@@ -331,7 +331,7 @@ print("points with positive depth in both cameras:", int(((Xe[:, 2] > 0) & ((Xe 
         <Walk.Step><code>triangulatePoints</code> with <code>x1[good].T</code> (2 × N) returns 4 × N. Dividing by the last row gives 3D points with <M>{String.raw`\lVert t \rVert = 1`}</M>. Multiplying by the true baseline 0.81 m gives metric points: median error 20 cm and 90th percentile 36 cm at 4 to 9 m depth, while the reprojection error is only 0.2 px. Small pixel errors turn into big depth errors at this range, as the stereo section quantifies.</Walk.Step>
       </Walk>
       <p>
-        <strong>Localizing a new camera: PnP.</strong> Once you have 3D points, a new image needs no more two-view geometry. With 2D to 3D correspondences, <em>Perspective-n-Point</em> solves for the pose directly: at least 3 points (with a fourth to disambiguate), in practice a RANSAC loop over minimal sets. <code>cv2.solvePnPRansac(X, x, K, dist)</code> returns <code>rvec</code> (Rodrigues) and <code>tvec</code> with <M>{String.raw`X_c = R X_w + t`}</M>, and the inliers. The camera center is <M>{String.raw`C = -R^\top t`}</M>. This is the step that grows an SfM model image by image.
+        <strong>Localizing a new camera: PnP.</strong> Once you have 3D points, a new image needs no more two-view geometry. With 2D to 3D correspondences, <em><Term id="pnp">Perspective-n-Point</Term></em> solves for the pose directly: at least 3 points (with a fourth to disambiguate), in practice a RANSAC loop over minimal sets. <code>cv2.solvePnPRansac(X, x, K, dist)</code> returns <code>rvec</code> (Rodrigues) and <code>tvec</code> with <M>{String.raw`X_c = R X_w + t`}</M>, and the inliers. The camera center is <M>{String.raw`C = -R^\top t`}</M>. This is the step that grows an SfM model image by image.
       </p>
       <Code lang="python" file="pnp.py">{String.raw`
 import cv2
@@ -356,12 +356,14 @@ print("camera center C = -R^T t:", C.ravel().round(3))
         <Walk.Step><code>solvePnPRansac</code> keeps 48 inliers (exactly the 48 clean points), recovers <code>rvec</code> within 0.001 rad and <code>tvec</code> within 5 mm. The camera center is printed as <M>{String.raw`-R^\top t`}</M>, not <M>{String.raw`t`}</M>.</Walk.Step>
       </Walk>
 
+      <GoDeeper to="/course/07b-tracking-and-3d-from-motion#infinitesimal-versus-finite-triangulation">The advanced page compares triangulation from small motions with the finite two-view case used here.</GoDeeper>
+
       <H3>Stereo and disparity</H3>
       <p>
-        Stereo is two-view geometry with the camera arrangement chosen to make matching easy. <em>Rectification</em> warps both images (with two homographies) so that the optical axes become parallel, the image planes coplanar and the epipolar lines horizontal and at the same row. The epipoles go to infinity (the case from the widget with <M>{String.raw`t_z = 0`}</M> and no yaw). A match then has the same <M>{String.raw`v`}</M> in both images and differs only in <M>{String.raw`u`}</M>. <code>cv2.stereoRectify</code> computes the rectifying rotations and projection matrices from the calibration, and <code>cv2.initUndistortRectifyMap</code> with <code>cv2.remap</code> applies them.
+        Stereo is two-view geometry with the camera arrangement chosen to make matching easy. <em><Term id="stereo-rectification">Rectification</Term></em> warps both images (with two homographies) so that the optical axes become parallel, the image planes coplanar and the epipolar lines horizontal and at the same row. The epipoles go to infinity (the case from the widget with <M>{String.raw`t_z = 0`}</M> and no yaw). A match then has the same <M>{String.raw`v`}</M> in both images and differs only in <M>{String.raw`u`}</M>. <code>cv2.stereoRectify</code> computes the rectifying rotations and projection matrices from the calibration, and <code>cv2.initUndistortRectifyMap</code> with <code>cv2.remap</code> applies them.
       </p>
       <p>
-        The horizontal shift is the <em>disparity</em> <M>{String.raw`d = u_L - u_R`}</M> (positive for points in front of the rig). Similar triangles on the rig give depth directly:
+        The horizontal shift is the <em><Term id="disparity">disparity</Term></em> <M>{String.raw`d = u_L - u_R`}</M> (positive for points in front of the rig). Similar triangles on the rig give depth directly:
       </p>
       <Math label="(6)">{String.raw`Z = \frac{f_x B}{d}`}</Math>
       <Fig caption={<><strong>A rectified rig from above.</strong> The two cameras are B apart and look up the page. A point at depth Z lands at uL in the left image and uR in the right. Similar triangles give d / B = f / Z.</>}>
@@ -387,7 +389,7 @@ print("camera center C = -R^T t:", C.ravel().round(3))
         To double the usable range at a given accuracy, double <M>{String.raw`f_x B`}</M>: a longer baseline or a longer focal length. A longer baseline has the same trade-off as before: more occlusion and a larger disparity search range.
       </p>
       <p>
-        <strong>Finding disparity.</strong> <em>Block matching</em> slides a small window along the row and picks the shift with the lowest cost (sum of absolute differences). It is fast but noisy and fails on flat regions. <em>Semi-global matching</em> (SGM, <code>cv2.StereoSGBM_create</code>) adds a smoothness prior: it aggregates the matching cost along 8 or 16 scanline directions with a small penalty <code>P1</code> for a 1 px disparity change and a larger <code>P2</code> for a jump, then takes the best disparity per pixel. It gives dense, smooth maps at a modest cost. Known failure cases: <em>occlusion</em> (a pixel visible to one camera only has no match), <em>textureless</em> regions (nothing to match) and repeated patterns. The standard check is the <em>left-right consistency</em> test: compute disparity both ways and drop pixels that disagree (<code>disp12MaxDiff</code> in SGBM).
+        <strong>Finding disparity.</strong> <em><Term id="block-matching">Block matching</Term></em> slides a small window along the row and picks the shift with the lowest cost (sum of absolute differences). It is fast but noisy and fails on flat regions. <em><Term id="semi-global-matching">Semi-global matching</Term></em> (SGM, <code>cv2.StereoSGBM_create</code>) adds a smoothness prior: it aggregates the matching cost along 8 or 16 scanline directions with a small penalty <code>P1</code> for a 1 px disparity change and a larger <code>P2</code> for a jump, then takes the best disparity per pixel. It gives dense, smooth maps at a modest cost. Known failure cases: <em>occlusion</em> (a pixel visible to one camera only has no match), <em>textureless</em> regions (nothing to match) and repeated patterns. The standard check is the <em>left-right consistency</em> test: compute disparity both ways and drop pixels that disagree (<code>disp12MaxDiff</code> in SGBM).
       </p>
       <Code lang="python" file="stereo_sgbm.py">{String.raw`
 import cv2
@@ -442,7 +444,7 @@ for Z in (2.0, 6.0):
 
       <H3>Structure from motion</H3>
       <p>
-        <em>Structure from motion</em> (SfM) reconstructs the 3D structure and all camera poses from an unordered collection of photos. The classic incremental pipeline chains the pieces from this module:
+        <em><Term id="structure-from-motion">Structure from motion</Term></em> (SfM) reconstructs the 3D structure and all camera poses from an unordered collection of photos. The classic incremental pipeline chains the pieces from this module:
       </p>
       <Fig wide caption={<><strong>Incremental SfM.</strong> Features and matches are verified geometrically, a good initial pair seeds the model with E and triangulation, and the model then grows one image at a time: PnP registers the image, new points are triangulated and bundle adjustment refines everything.</>}>
         <SfmPipelineFig />
@@ -451,7 +453,7 @@ for Z in (2.0, 6.0):
         Verification matters: each image pair is tested with RANSAC on <M>{String.raw`E`}</M>, <M>{String.raw`F`}</M> or <M>{String.raw`H`}</M>, and pairs without enough inliers are dropped, which removes most false matches before anything is built. The initial pair should have many inliers and a wide enough baseline. The loop then registers the next image (PnP on the points it shares with the model), triangulates points seen in two or more images, and refines.
       </p>
       <p>
-        <strong>Bundle adjustment</strong> is the refinement. It minimizes the total reprojection error over all cameras <M>{String.raw`i`}</M> and 3D points <M>{String.raw`j`}</M> at once:
+        <strong><Term id="bundle-adjustment">Bundle adjustment</Term></strong> is the refinement. It minimizes the total reprojection error over all cameras <M>{String.raw`i`}</M> and 3D points <M>{String.raw`j`}</M> at once:
       </p>
       <Math label="(7)">{String.raw`\min_{\{K_i, R_i, t_i\},\, \{X_j\}} \;\sum_{(i,j)\,\text{observed}} \rho\Big( \big\lVert\, x_{ij} - \pi(K_i, R_i, t_i, X_j) \,\big\rVert^2 \Big)`}</Math>
       <p>
@@ -473,16 +475,16 @@ colmap automatic_reconstructor \
 
       <H3>SLAM in one page</H3>
       <p>
-        SLAM (simultaneous localization and mapping) is SfM run online: images arrive one after another, you must know where the camera is <em>now</em>, and you keep a map as you go. It splits the work across threads of different speed.
+        <Term id="slam">SLAM</Term> (simultaneous localization and mapping) is SfM run online: images arrive one after another, you must know where the camera is <em>now</em>, and you keep a map as you go. It splits the work across threads of different speed.
       </p>
       <Fig wide caption={<><strong>A feature-based SLAM system.</strong> Tracking runs at frame rate. Local mapping and loop closing run in the background and edit a shared map.</>}>
         <SlamFig />
       </Fig>
       <p>
-        The <em>tracking</em> thread (the visual odometry front end) matches the new frame to the map, estimates the pose with PnP and decides when to add a keyframe. <em>Local mapping</em> adds keyframes and points and runs a small bundle adjustment over the recent keyframes. <em>Loop closing</em> uses place recognition (a bag of visual words or a learned global descriptor) to notice a revisited place, computes the transform between the two visits and spreads the correction over the trajectory with a pose-graph optimization. ORB-SLAM3 is the reference open-source design of this kind, with monocular, stereo, RGB-D and visual-inertial modes.
+        The <em>tracking</em> thread (the visual odometry front end) matches the new frame to the map, estimates the pose with PnP and decides when to add a keyframe. <em>Local mapping</em> adds keyframes and points and runs a small bundle adjustment over the recent keyframes. <em><Term id="loop-closing">Loop closing</Term></em> uses place recognition (a bag of visual words or a learned global descriptor) to notice a revisited place, computes the transform between the two visits and spreads the correction over the trajectory with a pose-graph optimization. ORB-SLAM3 is the reference open-source design of this kind, with monocular, stereo, RGB-D and visual-inertial modes.
       </p>
       <p>
-        <strong>Scale.</strong> A single camera cannot recover metric scale: a monocular SLAM map is correct up to one unknown scale, and the scale can also drift along the trajectory. Stereo cameras (known baseline), RGB-D cameras (measured depth) and inertial sensors (gravity and acceleration in metric units) fix it. DROID-SLAM is a learned system: a recurrent network updates dense optical flow and depth, with a differentiable bundle-adjustment layer inside, and it is more robust than hand-built front ends on difficult video, at the cost of GPU compute.
+        <strong>Scale.</strong> A single camera cannot recover metric scale: a monocular SLAM map is correct up to one <Term id="scale-ambiguity">unknown scale</Term>, and the scale can also drift along the trajectory. Stereo cameras (known baseline), RGB-D cameras (measured depth) and inertial sensors (gravity and acceleration in metric units) fix it. DROID-SLAM is a learned system: a recurrent network updates dense optical flow and depth, with a differentiable bundle-adjustment layer inside, and it is more robust than hand-built front ends on difficult video, at the cost of GPU compute.
       </p>
       <Table label="Which tool when">
         <thead><tr><th>Situation</th><th>Use</th><th>Why</th></tr></thead>
@@ -527,7 +529,7 @@ F, inliers = cv2.findFundamentalMat(pts0, pts1, cv2.USAC_MAGSAC, 1.0, 0.999)
 print(f"{len(pts0)} learned matches, {int(inliers.sum())} geometric inliers")
 `}</Code>
       <p>
-        <em>Feed-forward 3D</em> goes further and skips the pipeline. DUSt3R and its successor MASt3R regress a <em>pointmap</em> (a 3D coordinate for every pixel) for a pair of images in one pass, with poses and depth following from it. VGGT extends this to many images at once and outputs camera poses, depth, pointmaps and tracks in a single forward pass. They are fast, robust to low texture and few views, and need no calibration. What they give up is the audit trail (there is no reprojection error to check) and exact metric scale, and they can be slow or memory heavy for very many images. <Link to="/course/08-depth-and-3d">Module 08</Link> covers what they replace and what they still need.
+        <em>Feed-forward 3D</em> goes further and skips the pipeline. DUSt3R and its successor MASt3R regress a <em><Term id="pointmap">pointmap</Term></em> (a 3D coordinate for every pixel) for a pair of images in one pass, with poses and depth following from it. VGGT extends this to many images at once and outputs camera poses, depth, pointmaps and tracks in a single forward pass. They are fast, robust to low texture and few views, and need no calibration. What they give up is the audit trail (there is no reprojection error to check) and exact metric scale, and they can be slow or memory heavy for very many images. <Link to="/course/08-depth-and-3d">Module 08</Link> covers what they replace and what they still need.
       </p>
       <Fig wide caption={<><strong>Classical versus learned reconstruction.</strong> The same outputs (poses, depth, points) from three routes. Geometry (RANSAC, bundle adjustment) can wrap learned matching. A feed-forward network replaces the pipeline altogether.</>}>
         <ClassicalVsLearnedFig />
@@ -543,6 +545,8 @@ print(f"{len(pts0)} learned matches, {int(inliers.sum())} geometric inliers")
         <li>In <code>two_view_pose.py</code> change the pixel noise from 0.3 to 1.5 and the baseline to 0.2. How do the rotation error and the median 3D error change?</li>
         <li>In <code>stereo_sgbm.py</code> change <code>blockSize</code> to 15 and look at the error near the box edges. What are you trading?</li>
       </TryIt>
+
+      <GoDeeper to="/course/08a-differentiable-rendering#learned-structure-from-motion-scene-coordinate-regression">The advanced page shows how scene coordinate regression replaces matching with a network that predicts 3D points directly.</GoDeeper>
 
       <Checks>
         <Check q="Given E, why are there four candidate poses and how does the cheirality test pick one? What remains unknown about t?">

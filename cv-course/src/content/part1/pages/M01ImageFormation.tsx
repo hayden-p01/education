@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math as DMath, Note, Table, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math as DMath, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import { CameraPlayground } from '../widgets/m01CameraPlayground'
 import { DistortionGrid } from '../widgets/m01DistortionGrid'
 
@@ -189,7 +189,7 @@ export default function M01ImageFormation() {
       </Fig>
       <DMath>{String.raw`X_w \xrightarrow{\;[R\mid \mathbf t]\;} (X_c, Y_c, Z_c) \xrightarrow{\;\div Z_c\;} (x, y) \xrightarrow{\;\text{distortion}\;} (x_d, y_d) \xrightarrow{\;K\;} (u, v)`}</DMath>
       <p>
-        The core is the pinhole. Light from a point passes through a single hole and lands on a plane a distance <M>{String.raw`f`}</M> behind it. Similar triangles give the whole story: a point at height <M>{String.raw`Y`}</M> and depth <M>{String.raw`Z`}</M> lands at height <M>{String.raw`y`}</M> on the plane with <M>{String.raw`y / f = Y / Z`}</M>.
+        The core is the <Term id="pinhole-camera">pinhole</Term>. Light from a point passes through a single hole and lands on a plane a distance <M>{String.raw`f`}</M> behind it. Similar triangles give the whole story: a point at height <M>{String.raw`Y`}</M> and depth <M>{String.raw`Z`}</M> lands at height <M>{String.raw`y`}</M> on the plane with <M>{String.raw`y / f = Y / Z`}</M>.
       </p>
       <DMath label="(1)">{String.raw`x = f\,\frac{X}{Z}, \qquad y = f\,\frac{Y}{Z}`}</DMath>
       <Fig
@@ -202,23 +202,25 @@ export default function M01ImageFormation() {
         <PinholeFigure />
       </Fig>
       <p>
-        Equation (1) already explains the main visual effects of perspective. <strong>Far objects shrink</strong>: with <M>{String.raw`f_x = 2912`}</M> px, a 1 m wide object spans 1456 px at <M>{String.raw`Z = 2`}</M> m and 728 px at 4 m. <strong>Parallel lines meet</strong>: lines with direction <M>{String.raw`(a, b, c)`}</M> in camera coordinates converge at the pixel <M>{String.raw`(f_x a / c + c_x,\; f_y b / c + c_y)`}</M>, their vanishing point, and lines parallel to the optical axis (<M>{String.raw`a = b = 0`}</M>) meet exactly at the principal point. <strong>Depth is lost</strong>: dividing by <M>{String.raw`Z`}</M> maps every point on a ray from the pinhole to the same pixel, so one image alone cannot tell you <M>{String.raw`Z`}</M>. The last section of this page returns to that ambiguity.
+        Equation (1) already explains the main visual effects of perspective. <strong>Far objects shrink</strong>: with <M>{String.raw`f_x = 2912`}</M> px, a 1 m wide object spans 1456 px at <M>{String.raw`Z = 2`}</M> m and 728 px at 4 m. <strong>Parallel lines meet</strong>: lines with direction <M>{String.raw`(a, b, c)`}</M> in camera coordinates converge at the pixel <M>{String.raw`(f_x a / c + c_x,\; f_y b / c + c_y)`}</M>, their vanishing point, and lines parallel to the optical axis (<M>{String.raw`a = b = 0`}</M>) meet exactly at the <Term id="principal-point">principal point</Term>. <strong>Depth is lost</strong>: dividing by <M>{String.raw`Z`}</M> maps every point on a ray from the pinhole to the same pixel, so one image alone cannot tell you <M>{String.raw`Z`}</M>. The last section of this page returns to that ambiguity.
       </p>
       <Note label="Why the pinhole model holds for a real lens">
         <p>
-          A real camera replaces the hole with a lens, which gathers far more light. A thin lens focuses points at one distance exactly onto the sensor and slightly blurs the rest: the blur circle grows with the aperture diameter and with the distance from the focus plane. That blur is depth of field. A small aperture (a large f-number such as f/11) shrinks the blur and approaches the pinhole. For a lens focused at <M>{String.raw`Z`}</M>, rays still pass through one effective center, so geometry is unchanged: <em>in focus, the pinhole model with <M>{String.raw`f`}</M> equal to the lens focal length is accurate</em>, and the deviations are the distortions of the next sections. Focusing slightly changes the effective <M>{String.raw`f`}</M>, which is why calibration is only valid for the focus setting it was done at.
+          A real camera replaces the hole with a lens, which gathers far more light. A thin lens focuses points at one distance exactly onto the sensor and slightly blurs the rest: the blur circle grows with the aperture diameter and with the distance from the focus plane. That blur is depth of field. A small aperture (a large f-number such as f/11) shrinks the blur and approaches the pinhole. For a lens focused at <M>{String.raw`Z`}</M>, rays still pass through one effective center, so geometry is unchanged: <em>in focus, the pinhole model with <M>{String.raw`f`}</M> equal to the lens <Term id="focal-length">focal length</Term> is accurate</em>, and the deviations are the distortions of the next sections. Focusing slightly changes the effective <M>{String.raw`f`}</M>, which is why <Term id="camera-calibration">calibration</Term> is only valid for the focus setting it was done at.
         </p>
       </Note>
 
+      <GoDeeper to="/course/02a-signals-and-frequency#images-as-signals-and-as-light-field-samples">The advanced page recasts the image as a sampled slice of the light field, which explains what the pinhole model throws away.</GoDeeper>
+
       <H3>Homogeneous coordinates</H3>
       <p>
-        Division by <M>{String.raw`Z`}</M> is not linear, which makes chains of steps awkward. Homogeneous coordinates fix that. Append a 1: the pixel <M>{String.raw`(u, v)`}</M> becomes <M>{String.raw`(u, v, 1)`}</M>, and the rule is that <M>{String.raw`(u, v, 1)`}</M> and <M>{String.raw`(w u, w v, w)`}</M> are the <em>same point</em> for any nonzero <M>{String.raw`w`}</M>. Equality up to that scale is written <M>{String.raw`\simeq`}</M>. To get back to pixels, divide by the last coordinate.
+        Division by <M>{String.raw`Z`}</M> is not linear, which makes chains of steps awkward. <Term id="homogeneous-coordinates">Homogeneous coordinates</Term> fix that. Append a 1: the pixel <M>{String.raw`(u, v)`}</M> becomes <M>{String.raw`(u, v, 1)`}</M>, and the rule is that <M>{String.raw`(u, v, 1)`}</M> and <M>{String.raw`(w u, w v, w)`}</M> are the <em>same point</em> for any nonzero <M>{String.raw`w`}</M>. Equality up to that scale is written <M>{String.raw`\simeq`}</M>. To get back to pixels, divide by the last coordinate.
       </p>
       <p>
         The payoff is that both projection and rigid motion become matrix products, so any chain of steps collapses into one matrix. Projection of a camera-frame point is <M>{String.raw`\mathbf{x} \simeq K\,\mathbf{X}_c`}</M>: the third row of the product holds <M>{String.raw`Z`}</M>, and dividing by it is exactly the perspective division.
       </p>
       <p>
-        A <strong>point at infinity</strong> has last coordinate 0. It is a direction, not a place: <M>{String.raw`(1, 0, 0)`}</M> is "infinitely far to the right". A <strong>line</strong> <M>{String.raw`au + bv + c = 0`}</M> is the 3-vector <M>{String.raw`(a, b, c)`}</M>, and a point lies on it when their dot product is zero. Two operations then reduce to one cross product each: the line through two points is <M>{String.raw`\mathbf{l} = \mathbf{x}_1 \times \mathbf{x}_2`}</M>, and the intersection of two lines is <M>{String.raw`\mathbf{x} = \mathbf{l}_1 \times \mathbf{l}_2`}</M>. Parallel lines intersect at a point at infinity. The collection of all points at infinity is the <em>line at infinity</em> <M>{String.raw`(0, 0, 1)`}</M>, and the vanishing points of a plane's directions all lie on its image.
+        A <strong><Term id="point-at-infinity">point at infinity</Term></strong> has last coordinate 0. It is a direction, not a place: <M>{String.raw`(1, 0, 0)`}</M> is "infinitely far to the right". A <strong>line</strong> <M>{String.raw`au + bv + c = 0`}</M> is the 3-vector <M>{String.raw`(a, b, c)`}</M>, and a point lies on it when their dot product is zero. Two operations then reduce to one cross product each: the line through two points is <M>{String.raw`\mathbf{l} = \mathbf{x}_1 \times \mathbf{x}_2`}</M>, and the intersection of two lines is <M>{String.raw`\mathbf{x} = \mathbf{l}_1 \times \mathbf{l}_2`}</M>. Parallel lines intersect at a point at infinity. The collection of all points at infinity is the <em>line at infinity</em> <M>{String.raw`(0, 0, 1)`}</M>, and the vanishing points of a plane's directions all lie on its image.
       </p>
       <Code lang="python" file="homogeneous.py">{String.raw`
 import numpy as np
@@ -268,7 +270,7 @@ print("P X =", x.round(2), "-> pixel", (x[:2] / x[2]).round(2), "(divide by the 
         A lens datasheet gives a focal length in millimeters. A pixel focal length divides it by the pixel pitch: <M>{String.raw`f_x = f_{\text{mm}} \cdot W_{\text{px}} / w_{\text{sensor}}`}</M>, where <M>{String.raw`w_{\text{sensor}}`}</M> is the sensor width in mm. For example, a lens with <M>{String.raw`f = 5.2`}</M> mm on a sensor 7.0 mm wide that records 4032 columns has a pixel pitch of 7.0 / 4032 = 1.74 µm and <M>{String.raw`f_x = 5.2 \cdot 4032 / 7.0 \approx 2995`}</M> px.
       </p>
       <p>
-        Phones and cameras rarely publish the sensor width. What they do publish, and write into the EXIF tag <code>FocalLengthIn35mmFilm</code>, is the <strong>35 mm-equivalent focal length</strong>: the focal length a full-frame camera (36 × 24 mm, diagonal 43.27 mm) would need to see the same field of view. It exists because it puts every camera on one scale, so "26 mm" means the same wide angle on any phone. By convention the equivalence matches the <em>diagonal</em> field of view. To get pixels, scale to the image's own aspect ratio <M>{String.raw`a : b`}</M>: the frame with diagonal 43.27 mm and that aspect has width <M>{String.raw`w_{\text{eq}} = 43.27\, a / \sqrt{a^2 + b^2}`}</M>, and
+        Phones and cameras rarely publish the sensor width. What they do publish, and write into the EXIF tag <code>FocalLengthIn35mmFilm</code>, is the <strong><Term id="equivalent-focal-length">35 mm-equivalent focal length</Term></strong>: the focal length a full-frame camera (36 × 24 mm, diagonal 43.27 mm) would need to see the same <Term id="field-of-view">field of view</Term>. It exists because it puts every camera on one scale, so "26 mm" means the same wide angle on any phone. By convention the equivalence matches the <em>diagonal</em> field of view. To get pixels, scale to the image's own aspect ratio <M>{String.raw`a : b`}</M>: the frame with diagonal 43.27 mm and that aspect has width <M>{String.raw`w_{\text{eq}} = 43.27\, a / \sqrt{a^2 + b^2}`}</M>, and
       </p>
       <DMath label="(3)">{String.raw`f_x \;=\; W_{\text{px}}\;\frac{f_{\text{eq}}}{w_{\text{eq}}}, \qquad w_{\text{eq}} = 36\ \text{mm for 3:2},\quad 34.6\ \text{mm for 4:3},\quad 37.7\ \text{mm for 16:9}`}</DMath>
       <p>
@@ -373,7 +375,7 @@ print("pixel before:", u, " after crop+resize:", u_new, " expected:", 2.0 * (u -
 
       <H3>Extrinsics [R|t]</H3>
       <p>
-        The extrinsics place the camera in the world. A world point maps to camera coordinates by a rigid transform with a rotation and a translation:
+        The <Term id="extrinsics">extrinsics</Term> place the camera in the world. A world point maps to camera coordinates by a rigid transform with a rotation and a translation:
       </p>
       <DMath label="(4)">{String.raw`X_c = R\,X_w + \mathbf{t}, \qquad R^\top R = I,\ \det R = +1`}</DMath>
       <p>
@@ -386,7 +388,7 @@ print("pixel before:", u, " after crop+resize:", u_new, " expected:", 2.0 * (u -
         </p>
       </Note>
       <p>
-        <strong>Parametrizing R.</strong> A rotation matrix has 9 numbers and 3 degrees of freedom, so optimizers and APIs use smaller forms. <em>Axis-angle</em> (a vector <M>{String.raw`\omega`}</M> whose direction is the axis and whose length is the angle in radians) is what OpenCV uses in <code>rvec</code>, and <code>cv2.Rodrigues</code> converts both ways. <em>Quaternions</em> (4 numbers, unit length) interpolate smoothly and avoid gimbal lock, which is why graphics and SLAM code use them. <em>Euler angles</em> (yaw, pitch, roll) appear only in the widgets of this course.
+        <strong>Parametrizing R.</strong> A <Term id="rotation-matrix">rotation matrix</Term> has 9 numbers and 3 degrees of freedom, so optimizers and APIs use smaller forms. <em><Term id="axis-angle">Axis-angle</Term></em> (a vector <M>{String.raw`\omega`}</M> whose direction is the axis and whose length is the angle in radians) is what OpenCV uses in <code>rvec</code>, and <code>cv2.Rodrigues</code> converts both ways. <em><Term id="quaternion">Quaternions</Term></em> (4 numbers, unit length) interpolate smoothly and avoid gimbal lock, which is why graphics and SLAM code use them. <em><Term id="euler-angles">Euler angles</Term></em> (yaw, pitch, roll) appear only in the widgets of this course.
       </p>
       <p>
         The full projection multiplies everything into one 3×4 matrix, with 11 degrees of freedom: 5 from <M>{String.raw`K`}</M> (<M>{String.raw`f_x, f_y, c_x, c_y, s`}</M>) and 6 from the pose:
@@ -434,11 +436,11 @@ print("recovered [R | t] equals the original:", np.allclose(R_back, R) and np.al
 
       <H3>Lens distortion</H3>
       <p>
-        A real lens bends rays slightly off the pinhole model, mostly by an amount that grows with distance from the optical axis. The standard OpenCV model works on <em>normalized</em> coordinates <M>{String.raw`(x, y) = (X/Z, Y/Z)`}</M> with <M>{String.raw`r^2 = x^2 + y^2`}</M>:
+        A real lens bends rays slightly off the pinhole model, mostly by an amount that grows with distance from the optical axis. The standard OpenCV model works on <em><Term id="normalized-coordinates">normalized</Term></em> coordinates <M>{String.raw`(x, y) = (X/Z, Y/Z)`}</M> with <M>{String.raw`r^2 = x^2 + y^2`}</M>:
       </p>
       <DMath label="(7)">{String.raw`\begin{aligned} x_d &= x\,(1 + k_1 r^2 + k_2 r^4 + k_3 r^6) + 2 p_1 x y + p_2 (r^2 + 2x^2) \\ y_d &= y\,(1 + k_1 r^2 + k_2 r^4 + k_3 r^6) + p_1 (r^2 + 2y^2) + 2 p_2 x y \end{aligned}`}</DMath>
       <p>
-        The radial terms <M>{String.raw`k_1, k_2, k_3`}</M> scale a point toward or away from the center. The sign of <M>{String.raw`k_1`}</M> sets the look: <M>{String.raw`k_1 < 0`}</M> shrinks points more the farther they are, so straight lines bow outward (<strong>barrel</strong>), and <M>{String.raw`k_1 > 0`}</M> stretches the corners (<strong>pincushion</strong>). The tangential terms <M>{String.raw`p_1, p_2`}</M> come from the lens being slightly off-axis or tilted relative to the sensor and are usually tiny. OpenCV stores the coefficients as <M>{String.raw`(k_1, k_2, p_1, p_2, k_3)`}</M>.
+        The radial terms <M>{String.raw`k_1, k_2, k_3`}</M> scale a point toward or away from the center. The sign of <M>{String.raw`k_1`}</M> sets the look: <M>{String.raw`k_1 < 0`}</M> shrinks points more the farther they are, so straight lines bow outward (<strong><Term id="barrel-distortion">barrel</Term></strong>), and <M>{String.raw`k_1 > 0`}</M> stretches the corners (<strong><Term id="pincushion-distortion">pincushion</Term></strong>). The tangential terms <M>{String.raw`p_1, p_2`}</M> come from the lens being slightly off-axis or tilted relative to the sensor and are usually tiny. OpenCV stores the coefficients as <M>{String.raw`(k_1, k_2, p_1, p_2, k_3)`}</M>.
       </p>
       <p>
         Take the image corner of a 640 × 480 picture with <M>{String.raw`f_x = 500`}</M>: normalized <M>{String.raw`(0.64, 0.48)`}</M>, so <M>{String.raw`r^2 = 0.64`}</M>. With <M>{String.raw`k_1 = -0.25`}</M> the radial factor is <M>{String.raw`1 - 0.25 \cdot 0.64 = 0.84`}</M>, so the corner point moves from radius 0.8 to 0.672, a shift of <M>{String.raw`0.8 \cdot 0.16 \cdot 500 = 64`}</M> px toward the center. That is a very visible effect, and it is why every geometric step needs it handled.
@@ -449,7 +451,7 @@ print("recovered [R | t] equals the original:", np.allclose(R_back, R) and np.al
       </p>
       <h4>Where distortion sits in the chain</h4>
       <p>
-        Distortion comes <em>after</em> the division by <M>{String.raw`Z`}</M> and <em>before</em> <M>{String.raw`K`}</M>. A lens bends rays in the camera's metric frame, and the sensor then samples the bent result on its pixel grid, so the sensor map <M>{String.raw`K`}</M> stays linear and last. A useful consequence: the coefficients <M>{String.raw`(k_1, \dots)`}</M> live in normalized units and do not change when you resize the image, while <M>{String.raw`K`}</M> does.
+        <Term id="lens-distortion">Distortion</Term> comes <em>after</em> the division by <M>{String.raw`Z`}</M> and <em>before</em> <M>{String.raw`K`}</M>. A lens bends rays in the camera's metric frame, and the sensor then samples the bent result on its pixel grid, so the sensor map <M>{String.raw`K`}</M> stays linear and last. A useful consequence: the coefficients <M>{String.raw`(k_1, \dots)`}</M> live in normalized units and do not change when you resize the image, while <M>{String.raw`K`}</M> does.
       </p>
       <p>
         Equation (7) maps ideal to distorted coordinates, but you usually need the reverse, because you hold distorted pixels and want ideal ones. That has no closed form. It is a numeric inverse, done by fixed-point iteration, and OpenCV provides it as <code>cv2.undistortPoints</code> for points, <code>cv2.undistort</code> for an image, or <code>cv2.initUndistortRectifyMap</code> followed by <code>cv2.remap</code> when you undistort many frames from the same camera (build the maps once).
@@ -546,7 +548,7 @@ print("pixel (520, 240), 200 px right of the center, undistorts to", p.round(1),
       </p>
       <DMath>{String.raw`\mathbf h_1^\top B\,\mathbf h_2 = 0, \qquad \mathbf h_1^\top B\,\mathbf h_1 = \mathbf h_2^\top B\,\mathbf h_2, \qquad B = K^{-\top} K^{-1}`}</DMath>
       <p>
-        <M>{String.raw`B`}</M> is symmetric with 6 unknowns, so at least three views solve it in closed form, and a Cholesky factorization yields <M>{String.raw`K`}</M>. The closed form assumes no distortion, so it only provides a starting point. A nonlinear least-squares refinement then adjusts <M>{String.raw`K`}</M>, the distortion coefficients and every view's pose together to minimize the reprojection error, the sum over all corners of the squared distance between the detected corner and the projected model point.
+        <M>{String.raw`B`}</M> is symmetric with 6 unknowns, so at least three views solve it in closed form, and a Cholesky factorization yields <M>{String.raw`K`}</M>. The closed form assumes no distortion, so it only provides a starting point. A nonlinear least-squares refinement then adjusts <M>{String.raw`K`}</M>, the distortion coefficients and every view's pose together to minimize the <Term id="reprojection-error">reprojection error</Term>, the sum over all corners of the squared distance between the detected corner and the projected model point.
       </p>
       <h4>Targets and how many views</h4>
       <p>
@@ -674,12 +676,12 @@ print("fx, fy, cx, cy recovered:", K[0, 0].round(1), K[1, 1].round(1), K[0, 2].r
       </Walk>
       <h4>Judging the result</h4>
       <p>
-        <strong>Reprojection error</strong> is the RMS in pixels between detected corners and the model's projections, and it is the quality check. Well-done calibrations with sharp corners usually land below half a pixel. A low number alone can mislead: with few views, the optimizer has more freedom than data and can fit the noise, so the RMS drops while the intrinsics drift. Look at the per-view errors for an outlier view, compare the focal length across two independent sets of views, and keep one set of views out of the fit to test on.
+        <strong>Reprojection error</strong> is the RMS in pixels between detected corners and the model's projections, and it is the quality check. Well-done calibrations with sharp corners usually land below half a pixel. A low number alone can mislead: with few views, the optimizer has more freedom than data and can fit the noise, so the RMS drops while the <Term id="intrinsics">intrinsics</Term> drift. Look at the per-view errors for an outlier view, compare the focal length across two independent sets of views, and keep one set of views out of the fit to test on.
       </p>
       <Note kind="warn" label="Pitfalls">
         <ul>
           <li><strong>Autofocus and zoom change <M>{String.raw`K`}</M> between shots.</strong> Lock focus and zoom for the whole session, and calibrate at the setting you ship. Phones with autofocus change <M>{String.raw`f`}</M> slightly with the focus distance.</li>
-          <li><strong>Rolling shutter</strong> skews the board if it moves while the rows are read. Hold the board still, or use a global shutter.</li>
+          <li><strong><Term id="rolling-shutter">Rolling shutter</Term></strong> skews the board if it moves while the rows are read. Hold the board still, or use a <Term id="global-shutter">global shutter</Term>.</li>
           <li><strong>Coverage of the corners.</strong> Distortion is largest where it is least observed. Put the board in every part of the frame.</li>
           <li><strong>Store <M>{String.raw`K`}</M> with its camera mode.</strong> A calibration belongs to one resolution, crop and focus setting. Keep the image size beside it, and rescale with the table in the intrinsics section when you change the resolution.</li>
         </ul>
@@ -691,7 +693,7 @@ print("fx, fy, cx, cy recovered:", K[0, 0].round(1), K[1, 1].round(1), K[0, 2].r
       </p>
       <h4>Bayer mosaic and demosaicing</h4>
       <p>
-        Most sensors put a color filter over each photosite in a Bayer pattern (RGGB): half the sites are green, a quarter red, a quarter blue. A pixel therefore measures <em>one</em> of three values, and the other two are interpolated from neighbors, as the highlighted 3×3 window in the figure shows. Demosaicing is a guess, and it fails at sharp edges and fine repeated patterns, where it produces color fringes and moiré. Raw files keep the unprocessed mosaic, which is why raw is the better input for measurement: it is linear in light, and it avoids the demosaicing and tone-mapping choices of the camera's JPEG.
+        Most sensors put a color filter over each photosite in a <Term id="bayer-mosaic">Bayer</Term> pattern (RGGB): half the sites are green, a quarter red, a quarter blue. A pixel therefore measures <em>one</em> of three values, and the other two are interpolated from neighbors, as the highlighted 3×3 window in the figure shows. Demosaicing is a guess, and it fails at sharp edges and fine repeated patterns, where it produces color fringes and moiré. Raw files keep the unprocessed mosaic, which is why raw is the better input for measurement: it is linear in light, and it avoids the demosaicing and tone-mapping choices of the camera's JPEG.
       </p>
       <Fig
         caption={
@@ -743,7 +745,7 @@ print("edge pixels, blur in linear light :", good[6:10].round(3))
       </p>
       <h4>Exposure and color</h4>
       <p>
-        Three settings set exposure. <strong>Shutter time</strong> sets motion blur: an object at 600 px/s on a 1/60 s exposure smears over 10 px, and at 1/1000 s over 0.6 px. <strong>Aperture</strong> sets depth of field and light. <strong>ISO</strong> amplifies the signal after capture, so higher ISO is brighter but noisier. Short shutter plus high ISO is the standard trade for fast scenes, and it changes what the model sees: a detector trained on clean daylight images may fail on the noisy, high-gain images from the same camera at night. <strong>White balance</strong> rescales the channels so a neutral surface looks neutral under the scene's light. It differs between cameras and modes, which is why color models shift between phones and why color-critical tasks (ripeness, food) often include a reference card in the frame.
+        Three settings set exposure. <strong>Shutter time</strong> sets motion blur: an object at 600 px/s on a 1/60 s exposure smears over 10 px, and at 1/1000 s over 0.6 px. <strong>Aperture</strong> sets depth of field and light. <strong>ISO</strong> amplifies the signal after capture, so higher ISO is brighter but noisier. Short shutter plus high ISO is the standard trade for fast scenes, and it changes what the model sees: a detector trained on clean daylight images may fail on the noisy, high-gain images from the same camera at night. <strong><Term id="white-balance">White balance</Term></strong> rescales the channels so a neutral surface looks neutral under the scene's light. It differs between cameras and modes, which is why color models shift between phones and why color-critical tasks (ripeness, food) often include a reference card in the frame.
       </p>
 
       <H3>Back-projection: from pixel to ray</H3>
@@ -829,7 +831,7 @@ print(f"X = {Xm:.4f} m;  dX/X from dZ: {0.02 / Zm:.1%};  from df: 1.0%;  dX = {X
         Relative depth error and relative focal error add. A 2 cm error at 0.50 m is 4 percent, and a 1 percent focal error adds one more percent. For a pixel 100 px off-center with <M>{String.raw`f_x = 525`}</M>, <M>{String.raw`X = 9.5`}</M> cm, so the total uncertainty is about 0.48 cm. Volumes cube the length scale, so a 5 percent error in each length becomes about 15 percent in volume. That is the main reason the food case study spends so much effort on scale.
       </p>
       <p>
-        <strong>Moving a point between frames.</strong> Back-project in frame 1, move it with the pose, and project into frame 2: <M>{String.raw`X_2 = R X_1 + \mathbf t`}</M> and <M>{String.raw`\mathbf x_2 \simeq K_2 X_2`}</M>, with <M>{String.raw`X_1 = Z_1 K_1^{-1}\mathbf x_1`}</M>. This composition reappears in <Link to="/course/03-multi-view-geometry">module 03</Link>, where the unknown depth <M>{String.raw`Z_1`}</M> becomes the line that defines the epipolar constraint.
+        <strong>Moving a point between frames.</strong> <Term id="back-projection">Back-project</Term> in frame 1, move it with the pose, and project into frame 2: <M>{String.raw`X_2 = R X_1 + \mathbf t`}</M> and <M>{String.raw`\mathbf x_2 \simeq K_2 X_2`}</M>, with <M>{String.raw`X_1 = Z_1 K_1^{-1}\mathbf x_1`}</M>. This composition reappears in <Link to="/course/03-multi-view-geometry">module 03</Link>, where the unknown depth <M>{String.raw`Z_1`}</M> becomes the line that defines the epipolar constraint.
       </p>
 
       <TryIt>

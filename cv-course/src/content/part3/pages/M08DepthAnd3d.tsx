@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { DepthCloudViewer } from '../widgets/m08Viewer'
 import { NerfRayFig, ScanlineFig, SplatFig } from '../widgets/m08Figs'
 
@@ -16,9 +16,9 @@ export default function M08DepthAnd3d() {
       <Table>
         <thead><tr><th>Output</th><th>Correct up to</th><th>Can you measure with it?</th></tr></thead>
         <tbody>
-          <tr><td><strong>Relative</strong></td><td>any monotone function of depth</td><td>Ordering only: A is nearer than B.</td></tr>
-          <tr><td><strong>Affine-invariant</strong></td><td><M>{String.raw`d \approx s\, d_{\text{true}} + t`}</M></td><td>Shapes and ratios of differences, after you recover <M>{String.raw`s, t`}</M>.</td></tr>
-          <tr><td><strong>Metric</strong></td><td>nothing (meters)</td><td>Yes, if the model was right about scale.</td></tr>
+          <tr><td><strong><Term id="relative-depth">Relative</Term></strong></td><td>any monotone function of depth</td><td>Ordering only: A is nearer than B.</td></tr>
+          <tr><td><strong><Term id="affine-invariant-depth">Affine-invariant</Term></strong></td><td><M>{String.raw`d \approx s\, d_{\text{true}} + t`}</M></td><td>Shapes and ratios of differences, after you recover <M>{String.raw`s, t`}</M>.</td></tr>
+          <tr><td><strong><Term id="metric-depth">Metric</Term></strong></td><td>nothing (meters)</td><td>Yes, if the model was right about scale.</td></tr>
         </tbody>
       </Table>
       <ScanlineFig />
@@ -181,7 +181,7 @@ print("estimated focal length (px):", float(post["focal_length"]))
         </ul>
       </Note>
       <p>
-        A depth map back-projected pixel by pixel is an <em>organized</em> cloud: you still know which pixel each point came from, so neighbors are cheap to find and edges are easy to mask. After merging views or dropping points it becomes <em>unorganized</em>, an N by 3 array (plus colors) where neighbors need a k-d tree. Typical cleanup is voxel downsampling to a uniform density, normal estimation from local neighborhoods, and statistical outlier removal (drop points whose mean neighbor distance is far above average).
+        A depth map back-projected pixel by pixel is an <em><Term id="point-cloud">organized</Term></em> cloud: you still know which pixel each point came from, so neighbors are cheap to find and edges are easy to mask. After merging views or dropping points it becomes <em>unorganized</em>, an N by 3 array (plus colors) where neighbors need a k-d tree. Typical cleanup is voxel downsampling to a uniform density, normal estimation from local neighborhoods, and statistical outlier removal (drop points whose mean neighbor distance is far above average).
       </p>
       <Code lang="python" file="depth_to_cloud.py">{String.raw`
 import numpy as np
@@ -278,7 +278,7 @@ mesh, dens = o3d.geometry.TriangleMesh.create_from_point_cloud_poisson(pcd, dept
 print("mesh triangles:", len(mesh.triangles))
 `}</Code>
       <p>
-        For a food-on-a-plate task you rarely need a mesh. A table plane fitted to the points around the plate gives you a height for every pixel, and the volume is a sum of heights times pixel areas. Fitting that plane with an SVD is only a few lines and is exactly what the food chapters use.
+        For a food-on-a-plate task you rarely need a <Term id="mesh">mesh</Term>. A table plane fitted to the points around the plate gives you a height for every pixel, and the volume is a sum of heights times pixel areas. Fitting that plane with an SVD is only a few lines and is exactly what the food chapters use.
       </p>
       <Code lang="python" file="plane_fit_svd.py">{String.raw`
 import numpy as np
@@ -373,7 +373,7 @@ print("round trip max error:", float(np.abs(back[:, :3] - pts).max()))
 
       <H3>Neural radiance fields</H3>
       <p>
-        A neural radiance field stores a scene as a function. A coordinate MLP takes a 3D position <M>{String.raw`\mathbf{x}`}</M> and a viewing direction and returns a density <M>{String.raw`\sigma`}</M> (how much this point blocks light) and a color <M>{String.raw`\mathbf{c}`}</M>. Raw coordinates give a blurry result because MLPs favor low frequencies, so the input goes through a positional encoding, sines and cosines at geometrically growing frequencies: <M>{String.raw`\gamma(p) = (\sin(2^0 \pi p), \cos(2^0 \pi p), \dots, \sin(2^{L-1} \pi p), \cos(2^{L-1} \pi p))`}</M>.
+        A <Term id="nerf">neural radiance field</Term> stores a scene as a function. A coordinate MLP takes a 3D position <M>{String.raw`\mathbf{x}`}</M> and a viewing direction and returns a density <M>{String.raw`\sigma`}</M> (how much this point blocks light) and a color <M>{String.raw`\mathbf{c}`}</M>. Raw coordinates give a blurry result because MLPs favor low frequencies, so the input goes through a positional encoding, sines and cosines at geometrically growing frequencies: <M>{String.raw`\gamma(p) = (\sin(2^0 \pi p), \cos(2^0 \pi p), \dots, \sin(2^{L-1} \pi p), \cos(2^{L-1} \pi p))`}</M>.
       </p>
       <p>
         To render a pixel, cast the ray <M>{String.raw`\mathbf{r}(t) = \mathbf{o} + t\,\mathbf{d}`}</M> from the camera center through it, sample points along the ray, query the network at each and composite:
@@ -427,9 +427,11 @@ print("pixel color with 4 samples:", C4.round(3), " total opacity:", w4.sum().ro
         <p>NeRF needs many posed views, assumes a static scene (moving people leave ghosts), and produces floaters in empty space where few views constrain the density. Geometry extracted from the density field is noisy, and the original method renders slowly because every pixel needs hundreds of network queries.</p>
       </Note>
 
+      <GoDeeper to="/course/08a-differentiable-rendering#volume-rendering-from-first-principles">The advanced page derives the volume rendering integral that NeRF optimizes.</GoDeeper>
+
       <H3>3D Gaussian Splatting</H3>
       <p>
-        3D Gaussian Splatting keeps the compositing idea and drops the network. The scene is millions of anisotropic 3D Gaussians. Each has a mean <M>{String.raw`\boldsymbol\mu`}</M>, a covariance <M>{String.raw`\Sigma = R S S^\top R^\top`}</M> built from a rotation and per-axis scales (so it stays positive semi-definite), an opacity and view-dependent color stored as spherical harmonics coefficients.
+        <Term id="gaussian-splatting">3D Gaussian Splatting</Term> keeps the compositing idea and drops the network. The scene is millions of anisotropic 3D Gaussians. Each has a mean <M>{String.raw`\boldsymbol\mu`}</M>, a covariance <M>{String.raw`\Sigma = R S S^\top R^\top`}</M> built from a rotation and per-axis scales (so it stays positive semi-definite), an opacity and view-dependent color stored as spherical harmonics coefficients.
       </p>
       <p>
         Rendering is rasterization, not ray marching. Each Gaussian is projected to a 2D Gaussian on the screen. With <M>{String.raw`W`}</M> the world-to-camera rotation and <M>{String.raw`J`}</M> the Jacobian of the perspective projection at the Gaussian's camera-space mean <M>{String.raw`(x, y, z)`}</M>, the screen covariance is
@@ -498,9 +500,11 @@ print("pixel at image center:", C[48, 64].round(3), " transmittance left:", T[48
         Training starts from the sparse COLMAP points, one Gaussian each. It optimizes means, scales, rotations, opacities and colors against a photometric loss, and every so often densifies (splits Gaussians in high-gradient regions) and prunes (removes nearly transparent ones). Compared with NeRF, you get real-time rendering and faster training, at the cost of larger storage (hundreds of megabytes for a scene) and surfaces that are harder to extract, because Gaussians are blobs, not a surface. That is why splatting is a view-synthesis tool first and a measuring tool second.
       </p>
 
+      <GoDeeper to="/course/08a-differentiable-rendering#gaussian-splatting-as-differentiable-rasterization">The advanced page shows how a 3D Gaussian projects to a screen-space ellipse and why the rasterizer can be trained by gradient descent.</GoDeeper>
+
       <H3>Feed-forward 3D: DUSt3R, MASt3R and VGGT</H3>
       <p>
-        COLMAP and NeRF both optimize per scene: match features, bundle-adjust poses, then fit. Feed-forward models replace that loop with one network pass trained on many scenes. DUSt3R takes two images and outputs a pointmap: for every pixel, a 3D point in a shared coordinate frame, with no known intrinsics or poses. Camera parameters can be recovered from the pointmaps afterward. For more than two views, a global alignment step merges pairs into one frame.
+        COLMAP and NeRF both optimize per scene: match features, bundle-adjust poses, then fit. Feed-forward models replace that loop with one network pass trained on many scenes. <Term id="feed-forward-3d">DUSt3R</Term> takes two images and outputs a pointmap: for every pixel, a 3D point in a shared coordinate frame, with no known intrinsics or poses. Camera parameters can be recovered from the pointmaps afterward. For more than two views, a global alignment step merges pairs into one frame.
       </p>
       <p>
         MASt3R adds dense local features on top of pointmaps, so matches become much better and it can feed SfM-style pipelines. VGGT, a CVPR 2025 model, goes further: one forward pass over many views predicts camera parameters, depth maps, pointmaps and point tracks. Depth Anything 3, from ByteDance Seed (November 2025), targets the same any-view setting with a ray representation to predict depth and pose, and also ships monocular metric variants.
@@ -508,6 +512,8 @@ print("pixel at image center:", C[48, 64].round(3), " transmittance left:", T[48
       <p>
         Compared with COLMAP there is no iterative bundle adjustment, so these models run in seconds, work with few views and low texture, and do not fail when feature matching does. The costs are memory that grows with the number of views and a scale that is often not metric, so the same anchoring problem as above comes back. Their output is also a good initialization for splatting, replacing the sparse COLMAP points when SfM fails.
       </p>
+
+      <GoDeeper to="/course/10d-3d-from-generative-priors#global-inference-feed-forward-reconstruction">The advanced page explains how a single forward pass infers a whole scene and where learned priors fill the gaps.</GoDeeper>
 
       <H3>Choosing a 3D method</H3>
       <p>

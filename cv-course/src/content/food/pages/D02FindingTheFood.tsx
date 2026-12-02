@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Note, Table, Term, TryIt, Walk } from '../../../components'
 
 function RimFigure() {
   // circular rim seen at elevation 60 degrees: minor/major = sin(60) = 0.866
@@ -237,7 +237,7 @@ print(name_item(b""))
         A name is not yet an entry. "Chicken" must become a database item with a preparation state: raw, grilled, fried or breaded chicken differ in energy per 100 g and in density. Maintain a synonym map ("fries" to "french fries"), a state field and a portion unit table. Public food composition databases give energy and macronutrients per 100 g, and some list grams per cup or per piece, which is the bridge to density in <Link to="/deep/food/05-grams-and-evaluation">chapter 05</Link>.
       </p>
       <p>
-        Taxonomy design is a trade. Coarse classes ("rice dish") are easier to predict but hide a wide density spread, so they cost mass accuracy later. Fine classes ("basmati rice, boiled") are more accurate in grams and harder to predict. Choose the granularity where the density spread inside a class falls below the other errors in the budget, then check it with data.
+        <Term id="food-taxonomy">Taxonomy</Term> design is a trade. Coarse classes ("rice dish") are easier to predict but hide a wide density spread, so they cost mass accuracy later. Fine classes ("basmati rice, boiled") are more accurate in grams and harder to predict. Choose the granularity where the density spread inside a class falls below the other errors in the budget, then check it with data.
       </p>
 
       <H3>Evaluating segmentation for volume</H3>

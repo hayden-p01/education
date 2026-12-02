@@ -1,0 +1,3 @@
+/* Lesson 04A page styles. Scoped under .a04a, token variables only. */
+.a04a .fig-scroll svg { min-width: 0; }
+.a04a .a04a-small { font-size: 0.9rem; color: var(--muted); }

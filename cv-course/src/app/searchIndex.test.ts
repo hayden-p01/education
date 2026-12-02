@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { RouteEntry } from '../content/types'
+import { allEntries, visibleEntries } from '../content/registry'
 import { buildIndex, search } from './searchIndex'
 
 const Component = (() => null) as unknown as RouteEntry['Component']
@@ -34,5 +35,20 @@ describe('search index', () => {
   })
   it('respects the limit', () => {
     expect(search(index, 'o', 2)).toHaveLength(2)
+  })
+  it('marks advanced pages and their headings', () => {
+    const idx = buildIndex(visibleEntries(true))
+    const adv = idx.filter((i) => i.advanced)
+    expect(adv.length).toBeGreaterThan(9)
+    expect(adv.every((i) => i.path.match(/\/course\/\d\d[a-e]-/))).toBe(true)
+    expect(idx.find((i) => i.path === '/course/02-classical-vision')?.advanced).toBeUndefined()
+  })
+  it('hides advanced paths from an index built with the mode off', () => {
+    const advPaths = allEntries.filter((e) => e.track === 'advanced').map((e) => e.path)
+    const off = new Set(buildIndex(visibleEntries(false)).map((i) => i.path))
+    const on = new Set(buildIndex(visibleEntries(true)).map((i) => i.path))
+    expect(advPaths.some((p) => off.has(p))).toBe(false)
+    expect(advPaths.every((p) => on.has(p))).toBe(true)
+    expect(advPaths).toHaveLength(11)
   })
 })

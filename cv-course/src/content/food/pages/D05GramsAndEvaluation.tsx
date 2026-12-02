@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 
 export default function D05GramsAndEvaluation() {
   return (
     <div className="food">
       <H3>Density and its spread</H3>
       <p>
-        The last multiplication is <M>{String.raw`m = \rho\,V`}</M> with <M>{String.raw`\rho`}</M> in g/mL from a lookup keyed by the food name and its preparation state. The table value is a mean, and real portions scatter around it with packing, air, moisture and preparation. These numbers are illustrative; real values come from food density tables and, better, from weighing your own portions:
+        The last multiplication is <M>{String.raw`m = \rho\,V`}</M> with <M>{String.raw`\rho`}</M> in g/mL from a lookup keyed by the food name and its preparation state. The table value is a mean, and real portions scatter around it with packing, air, moisture and preparation. These numbers are illustrative; real values come from food <Term id="food-density">density</Term> tables and, better, from weighing your own portions:
       </p>
       <Table label="Illustrative densities (g/mL) and relative spread">
         <thead>
@@ -93,7 +93,7 @@ for name, r in true_rho.items():
         </thead>
         <tbody>
           <tr><td>Geometric pipeline</td><td>Yes, explicit</td><td>Small: weighed items for density and validation</td><td>High: every step has a number</td><td>Yes if K and scale are right</td><td>Wrong scale, tilt, hidden volume</td></tr>
-          <tr><td>Direct regression</td><td>No, implicit</td><td>Large: thousands of weighed plates in your capture setup</td><td>Low</td><td>No: breaks off distribution</td><td>Silent bias on new cameras or plates</td></tr>
+          <tr><td><Term id="direct-gram-regression">Direct regression</Term></td><td>No, implicit</td><td>Large: thousands of weighed plates in your capture setup</td><td>Low</td><td>No: breaks off distribution</td><td>Silent bias on new cameras or plates</td></tr>
           <tr><td>Hybrid</td><td>Yes, as a feature</td><td>Medium</td><td>Medium: geometry features inspectable</td><td>Mostly</td><td>Regressor ignores a bad feature</td></tr>
         </tbody>
       </Table>

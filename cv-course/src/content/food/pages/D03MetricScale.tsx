@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import ScaleRefWidget from '../widgets/ScaleRefWidget'
 
 function SameImageFigure() {
@@ -218,7 +218,7 @@ print(f"1 px corner error -> scale error rms {rms:.3%}, volume error about {3 * 
 
       <H3>Metric depth models</H3>
       <p>
-        A monocular metric depth network predicts depth in real units from one image (<Link to="/course/08-depth-and-3d">module 08</Link>). Examples are Depth Pro, UniDepth, Metric3D v2, the metric variants of Depth Anything V2 and Depth Anything 3. They remove the need for a reference object but inherit a bias from their training cameras and scenes, and they read close-range food on a table, an unusual regime for many of them, with errors that you must measure rather than assume.
+        A monocular metric depth network predicts depth in real units from one image (<Link to="/course/08-depth-and-3d">module 08</Link>). Examples are Depth Pro, UniDepth, Metric3D v2, the metric variants of Depth Anything V2 and Depth Anything 3. They remove the need for a <Term id="reference-object">reference object</Term> but inherit a bias from their training cameras and scenes, and they read close-range food on a table, an unusual regime for many of them, with errors that you must measure rather than assume.
       </p>
       <p>
         A relative model (depth up to an unknown affine map) plus an anchor is a robust alternative. Fit <M>{String.raw`1/Z = a\,d + b`}</M> from the model output <M>d</M> to a handful of pixels with known metric depth, such as reference corners, sensor samples or table-plane points. The least-squares fit is in disparity space because that is where relative models are closest to linear.
@@ -339,7 +339,7 @@ print("median depth", float(np.median(depth)), "(check the model card for units,
           <p>Relative length error is about 1/200 = 0.5%. Volume scales with the cube, so about 1.5% (exactly 1.005 cubed minus 1 is 1.5%). That is small next to density spread, but if the card shrinks to 100 px (farther away or smaller), the same pixel gives 1% in length and 3% in volume.</p>
         </Check>
         <Check q="When would you trust a metric depth model alone, and when anchor it with the table plane or a reference?">
-          <p>Trust it alone only after you have measured its error on your own capture setup (distance, devices, plate types) and found it small next to the other terms in the budget, and when asking for a reference would hurt the product. Otherwise anchor it: a table plane at known camera height or a reference card corrects the global scale, which is the term that gets cubed, while the model supplies the shape. A good compromise is to anchor when a reference or plane is visible and fall back to the raw model with a wider interval when not.</p>
+          <p>Trust it alone only after you have measured its error on your own capture setup (distance, devices, plate types) and found it small next to the other terms in the budget, and when asking for a reference would hurt the product. Otherwise anchor it: a <Term id="table-plane">table plane</Term> at known camera height or a reference card corrects the global scale, which is the term that gets cubed, while the model supplies the shape. A good compromise is to anchor when a reference or plane is visible and fall back to the raw model with a wider interval when not.</p>
         </Check>
       </Checks>
     </div>

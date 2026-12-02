@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import '../fall.css'
 
 export default function F01ProblemAndMetrics() {
@@ -11,7 +11,7 @@ export default function F01ProblemAndMetrics() {
 
       <H3>What counts as a fall</H3>
       <p>
-        Before any model, write down what a fall is, because the label defines everything else you build. A workable operational definition is: <strong>an unintended transition of the body from a standing, sitting or walking posture to the floor or another low surface</strong>. Each annotated event carries three times: <em>onset</em> (balance is lost), <em>impact</em> (the body reaches the surface) and <em>rest</em> (the body stops moving). The fall is the interval from onset to rest. In the synthetic generator used in this chapter a fast fall takes 0.35 to 0.8 s from onset to rest, and a slow slide takes 0.9 to 1.5 s.
+        Before any model, write down what a fall is, because the label defines everything else you build. A workable operational definition is: <strong>an unintended transition of the body from a standing, sitting or walking posture to the floor or another low surface</strong>. Each annotated event carries three times: <em><Term id="event-onset-impact-rest">onset</Term></em> (balance is lost), <em>impact</em> (the body reaches the surface) and <em>rest</em> (the body stops moving). The fall is the interval from onset to rest. In the synthetic generator used in this chapter a fast fall takes 0.35 to 0.8 s from onset to rest, and a slow slide takes 0.9 to 1.5 s.
       </p>
       <Fig
         caption={
@@ -60,7 +60,7 @@ export default function F01ProblemAndMetrics() {
         <p>Separate the fall from the long lie. The fall is a short event, and many people get up from it. The person staying down and still afterwards is what needs a caregiver. Your system can alert on the fall, on the long lie, or on both, and <Link to="/deep/fall/04-false-alarms">chapter 04</Link> shows how this choice trades alert delay against false alarms.</p>
       </Note>
       <p>
-        In the vocabulary of <Link to="/course/00-the-map">module 00</Link> this is <em>event detection in video</em>, not per-frame classification. The output is a list of time stamps. Training may use window labels, but evaluation must be on events, which is the next section.
+        In the vocabulary of <Link to="/course/00-the-map">module 00</Link> this is <em><Term id="event-level-metrics">event detection in video</Term></em>, not per-frame classification. The output is a list of time stamps. Training may use window labels, but evaluation must be on events, which is the next section.
       </p>
 
       <H3>Event-level versus frame-level metrics</H3>
@@ -69,16 +69,16 @@ export default function F01ProblemAndMetrics() {
       </p>
       <p>Report these three numbers instead, all computed on events:</p>
       <ul>
-        <li><strong>Sensitivity</strong> (event recall): the fraction of labelled falls that produced a matching alert.</li>
-        <li><strong>False alarms per camera-day</strong> (or per camera-hour): alerts that matched no fall, divided by the monitored time.</li>
-        <li><strong>Time to alert</strong>: alert time minus fall onset, reported as a median and a high percentile.</li>
+        <li><strong><Term id="sensitivity">Sensitivity</Term></strong> (event recall): the fraction of labelled falls that produced a matching alert.</li>
+        <li><strong><Term id="false-alarms-per-camera-day">False alarms per camera-day</Term></strong> (or per camera-hour): alerts that matched no fall, divided by the monitored time.</li>
+        <li><strong><Term id="time-to-alert">Time to alert</Term></strong>: alert time minus fall onset, reported as a median and a high percentile.</li>
       </ul>
       <Math>{String.raw`\text{false alarms per day} = \frac{\#\{\text{alerts not matched to a fall}\}}{\text{monitored days}}`}</Math>
       <p>
         Precision is a secondary number because it depends on how many falls the days happened to contain. Two homes with the same system can show 50% and 5% precision just because one had a fall that week. False alarms per day is a rate you can budget for, and it does not depend on how many falls occurred.
       </p>
       <p>
-        The matching rules make the metric precise. An alert matches a fall if it lands in the window from onset minus a small <em>pre</em> margin (2 s here) to onset plus a long <em>post</em> margin (60 s here, long enough to cover an inactivity check). Matching is one to one: each fall takes the earliest unused alert in its window, and each alert serves at most one fall. Repeated alerts for one event are merged first with a <em>refractory</em> period, so a system that fires three times for one fall is not scored as one hit and two false alarms.
+        The matching rules make the metric precise. An alert matches a fall if it lands in the window from onset minus a small <em>pre</em> margin (2 s here) to onset plus a long <em>post</em> margin (60 s here, long enough to cover an inactivity check). Matching is one to one: each fall takes the earliest unused alert in its window, and each alert serves at most one fall. Repeated alerts for one event are merged first with a <em><Term id="refractory-period">refractory</Term></em> period, so a system that fires three times for one fall is not scored as one hit and two false alarms.
       </p>
       <Fig
         wide
@@ -225,7 +225,7 @@ print("days of zero-alarm footage to claim < 1/week:", int(np.ceil(3 / (1 / 7)))
       <p>
         Public fall datasets such as UR Fall Detection, Le2i and UP-Fall are the usual starting point. They are collected from volunteers performing falls in controlled setups, typically onto mats, from a handful of viewpoints and in a few rooms. They are good for getting a pipeline running and for comparing methods under identical conditions. Check the current dataset pages for sizes, sensors and licenses before you plan around them, since this chapter does not quote them.
       </p>
-      <p>Staged data overstates performance in two separate ways, and the second is the larger one:</p>
+      <p><Term id="staged-fall-problem">Staged</Term> data overstates performance in two separate ways, and the second is the larger one:</p>
       <Table label="Why staged falls overstate performance">
         <thead>
           <tr><th>What staged data lacks</th><th>Effect on your numbers</th></tr>
@@ -237,7 +237,7 @@ print("days of zero-alarm footage to claim < 1/week:", int(np.ceil(3 / (1 / 7)))
         </tbody>
       </Table>
       <p>
-        The working practice is to use public sets for development and to build two additional assets: a <em>hard-negative stream</em> of hours of daily life in target-like rooms, and where you can obtain them with consent, real falls. Report the staged-clip result and the real-stream result in separate rows and never average them. Split by subject and by room, not by clip, so no person or room appears in both training and test sets.
+        The working practice is to use public sets for development and to build two additional assets: a <em><Term id="hard-negative-stream">hard-negative stream</Term></em> of hours of daily life in target-like rooms, and where you can obtain them with consent, real falls. Report the staged-clip result and the real-stream result in separate rows and never average them. Split by subject and by room, not by clip, so no person or room appears in both training and test sets.
       </p>
 
       <H3>Camera placement</H3>

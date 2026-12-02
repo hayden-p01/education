@@ -1,0 +1,95 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in advanced lesson 10a. Owned by the writer of that lesson. */
+export const terms: GlossaryTerm[] = [
+  {
+    id: 'conditional-mean',
+    term: 'Conditional mean',
+    aka: ['regression to the mean', 'E[y given x]'],
+    def: 'The average of y over all the data that share the same input x. A regressor trained with squared error converges to it, so with two equally likely futures it predicts their blurry average.',
+    where: '/course/10a-diffusion-and-flow-matching#the-generative-zoo',
+  },
+  {
+    id: 'score-function',
+    term: 'Score',
+    aka: ['score function', 'gradient of log density'],
+    def: 'The gradient of the log density with respect to the data point. It is an arrow field that points toward higher density, and it does not depend on the normalizing constant of the density.',
+    where: '/course/10a-diffusion-and-flow-matching#the-generative-zoo',
+  },
+  {
+    id: 'diffusion-snr',
+    term: 'Signal-to-noise ratio (diffusion)',
+    aka: ['SNR', 'log-SNR'],
+    def: 'For a noised sample alpha_t x_0 + sigma_t eps, the ratio alpha_t squared over sigma_t squared. It falls from very large (clean) to near zero (pure noise) as t grows, and it summarizes a noise schedule in one number.',
+    where: '/course/10a-diffusion-and-flow-matching#score-matching-and-denoising',
+  },
+  {
+    id: 'denoising-score-matching',
+    term: 'Denoising score matching',
+    aka: ['DSM'],
+    def: 'Training a network to predict the noise that was added to a clean sample. Because the score of the noising step is minus the noise over sigma, this regression teaches the network the score of the noised data distribution.',
+    where: '/course/10a-diffusion-and-flow-matching#score-matching-and-denoising',
+  },
+  {
+    id: 'tweedie-formula',
+    term: "Tweedie's formula",
+    aka: ['Miyasawa relation'],
+    def: 'For Gaussian noise, the best guess of the clean sample given the noisy one equals the noisy sample plus sigma squared times the score, divided by alpha. It says denoising, noise prediction and score estimation are the same object.',
+    where: '/course/10a-diffusion-and-flow-matching#score-matching-and-denoising',
+  },
+  {
+    id: 'reverse-sde',
+    term: 'Reverse-time SDE',
+    aka: ['reverse diffusion process'],
+    def: 'The stochastic differential equation that runs the noising process backwards in time. It needs the score of each noised distribution and keeps injecting fresh noise while it pushes samples toward the data.',
+    where: '/course/10a-diffusion-and-flow-matching#sampling-reverse-sde-and-probability-flow-ode',
+  },
+  {
+    id: 'probability-flow-ode',
+    term: 'Probability-flow ODE',
+    aka: ['PF-ODE'],
+    def: 'A deterministic differential equation whose solutions have the same marginal distributions at every noise level as the reverse SDE. Sampling then means integrating one smooth path per noise sample, which allows fewer steps and exact likelihoods.',
+    where: '/course/10a-diffusion-and-flow-matching#sampling-reverse-sde-and-probability-flow-ode',
+  },
+  {
+    id: 'ddim-sampler',
+    term: 'DDIM sampler',
+    aka: ['DDIM'],
+    def: 'A deterministic sampler that estimates the clean sample, then re-noises it to the previous noise level with the same predicted noise. It is an Euler-type step of the probability-flow ODE.',
+    where: '/course/10a-diffusion-and-flow-matching#sampling-reverse-sde-and-probability-flow-ode',
+  },
+  {
+    id: 'flow-velocity-field',
+    term: 'Velocity field',
+    aka: ['vector field', 'flow matching target'],
+    def: 'An arrow attached to every point and time that says how fast and in which direction a sample moves. Flow matching trains a network to output the average velocity of straight noise-to-data paths through each point.',
+    where: '/course/10a-diffusion-and-flow-matching#flow-matching',
+  },
+  {
+    id: 'rectified-flow',
+    term: 'Rectified flow',
+    aka: ['linear interpolant', 'optimal-transport path'],
+    def: 'Flow matching with the straight-line path from data to noise, x_t = (1 - t) x_0 + t eps, and the constant target eps minus x_0. Straighter paths let a sampler take larger steps.',
+    where: '/course/10a-diffusion-and-flow-matching#flow-matching',
+  },
+  {
+    id: 'reflow',
+    term: 'Reflow',
+    def: 'Re-training a flow model on pairs made by the first model: each noise sample is paired with the data point the model sends it to. Those pairs cross less, so the next model has straighter paths and needs fewer steps.',
+    where: '/course/10a-diffusion-and-flow-matching#flow-matching',
+  },
+  {
+    id: 'guidance-weight',
+    term: 'Guidance weight',
+    aka: ['guidance scale', 'CFG scale', 'w'],
+    def: 'The factor w that scales the conditional-minus-unconditional difference. At w = 1 sampling is plain conditional sampling, and larger values trade diversity for prompt fidelity until colors and textures burn out.',
+    where: '/course/10a-diffusion-and-flow-matching#classifier-free-guidance',
+  },
+  {
+    id: 'v-prediction',
+    term: 'v-prediction',
+    aka: ['velocity prediction'],
+    def: 'A network output that is a fixed mix of the clean sample and the noise. It stays well scaled at both ends of the noise range, unlike noise prediction at high noise or clean-sample prediction at low noise.',
+    where: '/course/10a-diffusion-and-flow-matching#in-practice-targets-samplers-and-guidance',
+  },
+]

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import TilingPlanner from '../widgets/TilingPlanner'
 import '../shelf.css'
 
@@ -14,7 +14,7 @@ export default function S02DenseDetection() {
         <strong>Scale.</strong> Take the running example of this chapter: a 2 m bay photographed at 4032 x 3024 px, so a facing 70 to 105 mm wide is 140 to 210 px wide. A detector run at 640 px input sees the photo shrunk by 640 / 4032 = 0.159, and the narrowest facing becomes 22 px wide. A detector with a stride-8 feature map has about 2.8 cells across that facing. It has barely any signal about the pack front, and two touching facings share cells. Cut the photo into 1280 px tiles and shrink each to 640, and the same facing is 55 px; the next section shows how.
       </p>
       <p>
-        <strong>Density.</strong> Standard training caps detections per image (a few hundred in many pipelines) and assigns anchors or queries assuming objects are sparse. With 250 objects, a fixed number of queries or a low <code>max_det</code> silently truncates the answer, and you will see a count that never exceeds a round number.
+        <strong><Term id="dense-detection">Density</Term>.</strong> Standard training caps detections per image (a few hundred in many pipelines) and assigns anchors or queries assuming objects are sparse. With 250 objects, a fixed number of queries or a low <code>max_det</code> silently truncates the answer, and you will see a count that never exceeds a round number.
       </p>
       <p>
         <strong>Repetition.</strong> A row of identical bottles has a periodic texture. A box that straddles two neighbours looks like a plausible facing, because the pack front pattern repeats every width. The detector's score is high for the correct box and for the box shifted by one half width, which is why a shelf detector's real job is localization, not classification. The classes barely differ: it is one class, "facing". Identity comes later (<Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>).
@@ -32,14 +32,14 @@ export default function S02DenseDetection() {
         For the 4032 x 3024 photo with <M>t = 1280</M> and <M>o = 448</M>: <M>n_x = \lceil 3584 / 832 \rceil = 5</M> and <M>n_y = \lceil 2576 / 832 \rceil = 4</M>, so 20 tiles. With a 640 px model input, each tile is downscaled by 2 and costs the same as one full-photo pass, so the work is 20 times a single 640 pass. If you run the model at 1280 instead, each pass costs 4 times the pixels. Relative compute grows with the tile count, and the planner below shows it directly.
       </p>
       <p>
-        <strong>The overlap rule.</strong> A facing is detected whole if it lies entirely inside at least one tile. A box of size <M>b</M> along an axis is whole in some tile when <M>b \le o</M>, because then at least one tile start places it fully inside. So overlap must be at least the largest facing in both directions. In this shelf the widest facing is 210 px and the tallest is 414 px. An overlap of 256 fixes the x seams but not the y seams, because tall facings are cut by the horizontal tile borders. That is a very common bug: engineers size the overlap by width and forget height.
+        <strong>The <Term id="crowded-scene-nms">overlap rule</Term>.</strong> A facing is detected whole if it lies entirely inside at least one tile. A box of size <M>b</M> along an axis is whole in some tile when <M>b \le o</M>, because then at least one tile start places it fully inside. So overlap must be at least the largest facing in both directions. In this shelf the widest facing is 210 px and the tallest is 414 px. An overlap of 256 fixes the x seams but not the y seams, because tall facings are cut by the horizontal tile borders. That is a very common bug: engineers size the overlap by width and forget height.
       </p>
       <TilingPlanner />
       <p>
         Play sweeps the overlap from 0 to 640 px. Watch the magenta boxes ("lost"): these are facings that are not whole in any tile, so every tile sees a fragment. They vanish once the overlap passes 414 px at 1280 tiles. Cyan boxes are whole in one tile but fragmented by another; the merge step must drop the fragment. Green boxes are whole in two tiles, so they are duplicated and need a merge.
       </p>
       <p>
-        <strong>Seam merging.</strong> The merge step is three operations: shift each tile's boxes into photo coordinates, drop boxes that touch an interior tile border (they were probably cut), then run NMS to remove duplicates from overlap regions. Dropping border boxes is safe only when overlap guarantees the object is whole in another tile, which is exactly the rule above. The code simulates a detector that sees the visible part of each object, so you can watch the failure and the fix with real counts.
+        <strong><Term id="seam-merging">Seam merging</Term>.</strong> The merge step is three operations: shift each tile's boxes into photo coordinates, drop boxes that touch an interior tile border (they were probably cut), then run NMS to remove duplicates from overlap regions. Dropping border boxes is safe only when overlap guarantees the object is whole in another tile, which is exactly the rule above. The code simulates a detector that sees the visible part of each object, so you can watch the failure and the fix with real counts.
       </p>
       <Code lang="python" file="tile_merge.py">{String.raw`
 import numpy as np
@@ -249,7 +249,7 @@ print(metrics.box.map50)
         The arguments are standard Ultralytics training arguments (<code>data</code>, <code>imgsz</code>, <code>epochs</code>, <code>batch</code>, <code>mosaic</code>, <code>scale</code>, <code>close_mosaic</code>, <code>single_cls</code>), checked against the current Ultralytics docs, where <code>YOLO("yolo26n.pt")</code> is the documented pretrained entry point. Weights download on first run and training needs a GPU, so this block is only compile-checked here.
       </p>
       <p>
-        <strong>Threshold selection.</strong> The confidence threshold that maximizes F1 or mAP is not the one that minimizes count error. Pick it on a validation set of stores by sweeping the threshold and computing count MAE per bay (next section). Often the best count threshold is lower than the F1-optimal one, because a missed facing and a false facing cancel in the count, but a false facing at the cost of a missed one does not cancel in the planogram comparison later, so look at both.
+        <strong>Threshold selection.</strong> The confidence threshold that maximizes F1 or mAP is not the one that minimizes count error. Pick it on a validation set of stores by sweeping the threshold and computing <Term id="count-mae">count MAE</Term> per bay (next section). Often the best count threshold is lower than the F1-optimal one, because a missed facing and a false facing cancel in the count, but a false facing at the cost of a missed one does not cancel in the planogram comparison later, so look at both.
       </p>
 
       <H3>Density maps as a cross-check</H3>

@@ -1,6 +1,6 @@
 # Content guide
 
-Course: "Pixels to Worlds", computer vision for AI engineers. Every page is written in full. Use this guide to edit a page or add one. `docs/OUTLINE.md` is the spec and `docs/CONVENTIONS.md` fixes the geometry.
+Course: "Pixels to Worlds", computer vision for AI engineers. Every core page and case-study chapter is written in full. The optional advanced track (`src/content/advanced`, 11 lessons) is written in full too. Use this guide to edit a page or add one. `docs/OUTLINE.md` is the spec and `docs/CONVENTIONS.md` fixes the geometry.
 
 ## Areas and ownership
 Each content area owns only its folder. Do not edit another area's files, the shell (`src/app`), the shared components or `areas.ts` unless the overseer asks.
@@ -10,15 +10,17 @@ Each content area owns only its folder. Do not edit another area's files, the sh
 | Course part 1, Foundations | `src/content/part1` | `/course/00` to `03` |
 | Course part 2, Learned perception | `src/content/part2` | `/course/04` to `07` |
 | Course part 3, Frontier | `src/content/part3` | `/course/08` to `11` |
+| Advanced track (optional) | `src/content/advanced` | `/course/02a` to `/course/10e` |
 | Case study 1, shelf counting | `src/content/shelf` | `/deep/shelf/01` to `06` |
 | Case study 2, fall detection | `src/content/fall` | `/deep/fall/01` to `05` |
 | Case study 3, food portions | `src/content/food` | `/deep/food/01` to `05` |
 
-Page files are named `<prefix><NN><CamelTitle>.tsx` with prefix `M` (modules), `S` (shelf), `F` (fall) and `D` (food, "dish").
+Page files are named `<prefix><NN><CamelTitle>.tsx` with prefix `M` (modules), `A` (advanced lessons, e.g. `A07aOpticalFlow.tsx`), `S` (shelf), `F` (fall) and `D` (food, "dish").
 
 ## Anatomy of a page
 - Each route has a page file under `src/content/<area>/pages/` with a **default export** component, and an entry in `src/content/<area>/index.ts` (path, number, title, chips, goal, `part`, `prereqs`, `status`, `headings`, lazy `Component`). The shell renders breadcrumb, title block (eyebrow, Outline badge, title, chips, goal, prerequisites), the page body, a derived "Used in" box, "Mark as done" and prev/next. **Do not repeat those in the page.** The page body starts at the first `<H3>`.
-- `path`, `number`, `title`, `part` and `prereqs` are fixed by the manifest. Do not change them. When the page is finished, leave `status` unset. Set `status: 'outline'` only for a page that is still an outline; the registry test currently requires that no page is an outline.
+- `path`, `number`, `title`, `part` and `prereqs` are fixed by the manifest. Do not change them. When the page is finished, leave `status` unset. Set `status: 'outline'` only for a page that is still an outline. The registry test requires that no page is an outline.
+- **Advanced lessons** add `track: 'advanced'`, `parent` (the core module they follow), a fractional `order` (so they sort right after the parent), `related` (optional context, shown as "Related (optional)"), and `background` (linear algebra topics, shown without links for now). Their `prereqs` are shown as "Builds on" and list only what the lesson truly needs. Both lists may point only at earlier pages. Advanced lessons render only in advanced mode, except by direct URL, and core pages point to them with `<GoDeeper to="/course/<route>#<h3-id>">one sentence</GoDeeper>` at the end of the relevant section.
 - **`prereqs` are fixed and "Used in" is derived.** A page's "Used in" box lists every deep-dive chapter whose `prereqs` include that page. `usedIn(path)` in `src/content/registry.ts` computes it. Never write it by hand. For a deep-dive chapter, prerequisites that are course modules show as "Builds on".
 - Import shared pieces from `'../../../components'`: `Code, Note, Walk, Fig, Checks, Check, TryIt, Widget, Controls, Readout, Table, Chip, H3, RawSvg, M, Math, Slider, Toggle, Select, useAnimation, useSweep, useUid, svg`, and the geometry helpers from `geom.ts` (same barrel).
 - Wrap the page in `<div className="mNN">` (any unique class; outline pages use `outline-page`). Area CSS goes in `src/content/<area>/<area>.css`, imported by your pages, with every rule scoped under that class. Use only token variables (`var(--accent)`, `--heat`, `--ok`, `--surface`, `--sunk`, `--line`, `--muted`...), never literal colors.
@@ -50,8 +52,17 @@ Page files are named `<prefix><NN><CamelTitle>.tsx` with prefix `M` (modules), `
 | `<RawSvg markup>` | trusted raw SVG string, rendered verbatim |
 | `useUid()` | page-unique id prefix for SVG marker ids |
 | `svg` | `S, R, T, L, wipe, defs, restart, pct` helpers for imperative drawing |
+| `<Refresher>` | two or three lines at the top of a lesson recalling what it needs, with links. One per lesson |
+| `<InTheWild title>` | a real, verified application of the idea |
+| `<GoesWrong title symptom cause fix>` | "How this goes wrong": a common mistake, what you see, why, and the fix |
+| `<ReadingPaper paper href read skip notation keyFigure claims>` | guided reading of the lesson's key paper: sections to read and skip, notation map rows `[paper, lesson, meaning]`, the one figure that matters, and `[claim, evidence]` rows |
+| `<FurtherReading items>` | one to three links `{ title, href, why }`, each with one line on why it is worth the time |
+| `<Term id>` | links a term's first use to `/glossary#id`, with the definition as a tooltip |
 
 Plain CSS classes also available in JSX: `.timeline`, `.flow` (`span.st`, `span.ar`), `.two > .card`, `.ladder > .rung`, `.refs`, `.foot`, `.tag` (`.stg`, `.coop`), `.tbl`, and all SVG classes `.s-box .s-panel .s-acc .s-accf .s-heat .s-heatf .s-ok .s-okf .s-mute .s-waste .s-pend .s-line .s-lineacc .s-lineheat .s-grid .s-dash .s-none .ah .ah-acc .ah-heat .t .t-s .t-b .t-h .t-acc .t-heat .t-on .mid .end .slide`.
+
+## Glossary
+The glossary lives in `src/content/glossary`: `core.ts` for terms defined in core modules and case studies, and `advanced/<code>.ts` (for example `advanced/a07a.ts`) for terms first defined in an advanced lesson. Each entry is `{ id, term, aka?, def, where }`: a kebab-case id unique across the glossary, a plain one- or two-sentence definition (no TeX or markup), and `where`, the route plus `#h3-id` of the defining section. Terms from advanced lessons are marked advanced automatically, and the /glossary page and ⌘K search show them only in advanced mode. Link a term's first use in its lesson with `<Term id="...">`. Core pages never link advanced terms. `src/content/glossary/glossary.test.ts` enforces all of this, and it also checks that each finished advanced lesson has one Refresher, In the wild, How this goes wrong, Reading the paper, Further reading, three Check questions and at least five glossary terms.
 
 ## Headings (search and mini TOC)
 `headings` in `index.ts` lists the page's h3s: `heads("Text one", "Text two")`. `heads` uses `slugify`, and `<H3>` uses the same function, so ids match as long as the text is identical. For duplicate or very long texts give an explicit id on both sides: `heads(["my-id", "Text"])` and `<H3 id="my-id">`. Keep the list in page order and update it when you add or remove h3s. `src/content/headings.test.tsx` renders every page and fails if the rendered h3 ids differ from `headings`, so it catches drift. The outline pages already have the planned h3s pre-filled.

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Note, Table, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import { TaskLadder } from '../widgets/m00TaskLadder'
 
 /** Figure: which modules are geometry, which are learning, and where they hand off. */
@@ -204,8 +204,8 @@ export default function M00TheMap() {
         <tbody>
           <tr><td>Pixels</td><td><M>{String.raw`(u, v)`}</M> with <M>{String.raw`u`}</M> to the right (column) and <M>{String.raw`v`}</M> down (row), origin at the top-left. Integers are pixel centers, as in OpenCV.</td></tr>
           <tr><td>NumPy and PyTorch</td><td><M>{String.raw`img[v, u]`}</M>, shape <M>{String.raw`(H, W, C)`}</M>. PyTorch tensors are <M>{String.raw`(N, C, H, W)`}</M>.</td></tr>
-          <tr><td>Channels and types</td><td>OpenCV loads BGR <code>uint8</code> in [0, 255]. Models usually want RGB <code>float32</code>, often in [0, 1], then mean and std.</td></tr>
-          <tr><td>Camera frame</td><td>OpenCV: <M>{String.raw`x`}</M> right, <M>{String.raw`y`}</M> down, <M>{String.raw`z`}</M> forward. In front of the camera means <M>{String.raw`Z > 0`}</M>.</td></tr>
+          <tr><td>Channels and types</td><td>OpenCV loads <Term id="bgr-order">BGR</Term> <code>uint8</code> in [0, 255]. Models usually want RGB <code>float32</code>, often in [0, 1], then mean and std.</td></tr>
+          <tr><td><Term id="camera-frame">Camera frame</Term></td><td>OpenCV: <M>{String.raw`x`}</M> right, <M>{String.raw`y`}</M> down, <M>{String.raw`z`}</M> forward. In front of the camera means <M>{String.raw`Z > 0`}</M>.</td></tr>
           <tr><td>Pose</td><td><M>{String.raw`X_c = R X_w + \mathbf{t}`}</M>, world to camera. The camera center is <M>{String.raw`C = -R^\top \mathbf{t}`}</M>.</td></tr>
           <tr><td>Units</td><td>Pixels for image quantities, meters for 3D, radians in code, degrees in prose.</td></tr>
           <tr><td>Boxes</td><td><M>{String.raw`(x_1, y_1, x_2, y_2)`}</M> in pixels. IoU uses continuous coordinates.</td></tr>
@@ -279,7 +279,7 @@ print("patch rows 20:40, cols 150:170 is all red:", bool((patch_ok == (0, 0, 255
       </p>
       <TryIt>
         <li>Run the cheat sheet and change the red square to <code>(150, 20)</code> to <code>(20, 150)</code> in <code>cv2.rectangle</code>. Which index into <code>img</code> now finds the red pixel, and which index would have worked before?</li>
-        <li>In the task ladder, step through all six rungs and write down the shape string of each. Which rung has the largest output, and which one could you label fastest by hand?</li>
+        <li>In the <Term id="task-ladder">task ladder</Term>, step through all six rungs and write down the shape string of each. Which rung has the largest output, and which one could you label fastest by hand?</li>
         <li>Pick a problem from your own work and place it on the ladder. Which is the lowest rung that answers the question you are paid to answer?</li>
       </TryIt>
       <Checks>

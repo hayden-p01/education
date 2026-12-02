@@ -1,0 +1,33 @@
+/* Styles for advanced lesson 10C. Scoped under .a10c, tokens only. */
+.a10c svg { width: 100%; height: auto; display: block; }
+.a10c .rd-t, .a10c .nm-t, .a10c .hg-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a10c .rd-t-heat { fill: var(--heat); }
+.a10c .hg-t-mute { fill: var(--muted); }
+.a10c .rd-ring { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.a10c .rd-true { fill: none; stroke: var(--accent); stroke-width: 2; }
+.a10c .rd-pred { fill: none; stroke: var(--heat); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.a10c .rd-dot-true { fill: var(--accent); }
+.a10c .rd-dot-pred { fill: var(--heat); }
+.a10c .rd-grid { stroke: var(--line); stroke-width: 0.8; }
+.a10c .rd-axis { stroke: var(--line-strong); stroke-width: 1; }
+.a10c .rd-err { fill: none; stroke: var(--heat); stroke-width: 2; }
+.a10c .rd-bound { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 3; }
+.a10c .rd-now { stroke: var(--accent); stroke-width: 1; }
+.a10c .nm-cell { fill: var(--accent); stroke: var(--line); stroke-width: 0.5; }
+.a10c .nm-now { fill: none; stroke: var(--heat); stroke-width: 1.5; }
+.a10c .hg-band { fill: var(--accent-soft); }
+.a10c .hg-axis { stroke: var(--line-strong); stroke-width: 1; }
+.a10c .hg-uncond { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.a10c .hg-cond { fill: none; stroke: var(--accent); stroke-width: 1.4; }
+.a10c .hg-guided { fill: none; stroke: var(--heat); stroke-width: 2.6; }
+.a10c .hg-hist { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 2 3; }
+.a10c .dr-bad { color: var(--heat); font-weight: 600; }
+.a10c .sq-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a10c .sq-c { fill: var(--fg); }
+.a10c .sq-m { fill: var(--accent); }
+.a10c .sq-box { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1.2; }
+.a10c .sq-noisy { fill: var(--accent-soft); }
+.a10c .sq-line { stroke: var(--accent); stroke-width: 1.6; }
+.a10c .sq-arrow { fill: var(--accent); }
+.a10c .sq-joint { fill: none; stroke: var(--heat); stroke-width: 1.6; stroke-dasharray: 5 3; }
+.a10c .sq-bar { fill: var(--accent); }

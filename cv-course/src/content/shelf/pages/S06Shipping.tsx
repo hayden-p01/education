@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, Note, Table, Term, TryIt, Walk } from '../../../components'
 import CostTable from '../widgets/CostTable'
 import '../shelf.css'
 
@@ -136,7 +136,7 @@ print(f"{'total':>22}: {total:.5f} USD per photo, {total * photo['photos_per_day
         Evaluate the way production will fail. Hold out stores (<Link to="/deep/shelf/01-problem-and-data">chapter 01</Link>), and report count MAE, per-bay accuracy within tolerance, and compliance accuracy across stores. Pooled image metrics hide the spread: a system at 94 percent pooled can be 99 percent in ten stores and 70 percent in two, and the customer lives in the two. Show the distribution (median, worst decile) across stores, with the formulas from <Link to="/deep/shelf/02-dense-detection">chapter 02</Link>.
       </p>
       <p>
-        You also need ground truth that does not come from your own labeling process. Set an <strong>audit protocol</strong>: a human recounts a random sample of bays in each store each week, on site, and logs facings, SKUs and gaps. That recount is the only honest test of the system as it runs. Compare the audit with the system's report for the same visit, and track the agreement over time.
+        You also need ground truth that does not come from your own labeling process. Set an <strong><Term id="audit-protocol">audit protocol</Term></strong>: a human recounts a random sample of bays in each store each week, on site, and logs facings, SKUs and gaps. That recount is the only honest test of the system as it runs. Compare the audit with the system's report for the same visit, and track the agreement over time.
       </p>
       <p>
         Slice the report to find where it fails: store format (convenience, supermarket, hypermarket), lighting, capture type (phone or fixed camera), shelf height, and SKU group. A slice with a bad number and a lot of volume is where to work next. A slice with a bad number and no volume is a footnote.

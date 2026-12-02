@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Term, TryIt, Walk } from '../../../components'
 import AlignFigure from '../widgets/AlignFigure'
 import '../shelf.css'
 
@@ -62,7 +62,7 @@ print("slot 4 expects", planned, "->", [(s, round(c, 2)) for s, c in ranked], "p
 
       <H3>Matching observed to planned layout</H3>
       <p>
-        The observed row is a list of SKU calls in <M>x</M> order. The planned row is a list in slot order. Comparing slot by slot is fragile: if one product is missing in the middle, every later observed item shifts by one position and every later slot looks wrong. Instead treat the two lists as strings and align them, as in sequence alignment (Needleman-Wunsch) or the Levenshtein edit distance. Each alignment step is one of four things: a <strong>match</strong>, a <strong>substitution</strong> (the wrong product is there), an <strong>insertion</strong> (an extra observed product that the plan does not have) or a <strong>deletion</strong> (a planned product that is missing). A swap of two neighbours is a fifth, cheaper step if you allow transposition. Let <M>o_i</M> be observed item <M>i</M> and <M>p_j</M> be planned item <M>j</M>:
+        The observed row is a list of SKU calls in <M>x</M> order. The planned row is a list in slot order. Comparing slot by slot is fragile: if one product is missing in the middle, every later observed item shifts by one position and every later slot looks wrong. Instead treat the two lists as strings and align them, as in sequence alignment (Needleman-Wunsch) or the Levenshtein edit distance. Each alignment step is one of four things: a <strong>match</strong>, a <strong><Term id="sequence-alignment">substitution</Term></strong> (the wrong product is there), an <strong>insertion</strong> (an extra observed product that the plan does not have) or a <strong>deletion</strong> (a planned product that is missing). A swap of two neighbours is a fifth, cheaper step if you allow transposition. Let <M>o_i</M> be observed item <M>i</M> and <M>p_j</M> be planned item <M>j</M>:
       </p>
       <Math label="(1)">{String.raw`D[i][j] = \min\begin{cases} D[i-1][j-1] + \operatorname{sub}(o_i, p_j) \\ D[i-1][j] + \text{gap} \\ D[i][j-1] + \text{gap} \end{cases}`}</Math>
       <p>
@@ -180,7 +180,7 @@ for a, b in g:
     print((int(a), int(b)), "->", classify_gap((a, b), sku, near, dens, True), "| slot capacity", int((b - a) // 100), "facings")
 `}</Code>
       <p>
-        The first two gaps (110 mm each) coincide with planned slots, no detector score, no density: they are reported as out-of-stock for Orange and Apple. The third gap, 310 mm wide at the end of the row, has a faint detector response inside it (score 0.3), so it is not declared out-of-stock but sent to check. This is the key distinction: <strong>true out-of-stock</strong> versus <strong>not detected</strong>. Evidence for a real gap: the shelf back is visible, the detector score near the gap is low, the density map is near zero inside it, and the planogram expects a product there. Evidence against: texture or color inside the gap, a weak detection, or a gap right next to a region of low image quality.
+        The first two gaps (110 mm each) coincide with planned slots, no detector score, no density: they are reported as <Term id="out-of-stock">out-of-stock</Term> for Orange and Apple. The third gap, 310 mm wide at the end of the row, has a faint detector response inside it (score 0.3), so it is not declared out-of-stock but sent to check. This is the key distinction: <strong>true out-of-stock</strong> versus <strong>not detected</strong>. Evidence for a real gap: the shelf back is visible, the detector score near the gap is low, the density map is near zero inside it, and the planogram expects a product there. Evidence against: texture or color inside the gap, a weak detection, or a gap right next to a region of low image quality.
       </p>
       <Note kind="warn" label="Edge cases">
         <p>A facing pulled forward leaves a hole behind it, which looks like a gap from the side but not from the front. A gap at the end of a bay can be the bay edge plus a divider. Shadows under the next shelf can look like dark products. Put each of these in the test set, with a photo, before you trust the out-of-stock alerts.</p>
@@ -250,7 +250,7 @@ print(f"expected wrong slots {expected_wrong:.2f}; review if > {cost_review / co
         For 40 slots the expected number of correct slots is 35.8, with a 90 percent interval of 33 to 39. That is the honest statement: "36 of 40 slots right, give or take 3". The expected number of wrong slots is 4.2.
       </p>
       <p>
-        <strong>Review routing.</strong> Send a bay to a human when the expected cost of a wrong report is larger than the cost of a review: <M>{String.raw`\mathbb{E}[\text{wrong slots}] \cdot c_{\text{wrong}} > c_{\text{review}}`}</M>. With a review costing 1 minute and a wrong slot 12 minutes of downstream cost (a replenishment mistake, a rep re-visit), the threshold on expected wrong slots is 1/12 = 0.08. The bay above has 4.2 expected wrong slots, so it is reviewed: with a threshold this low everything gets reviewed, so either the confidence is too pessimistic, the costs are off, or the pipeline is not accurate enough to run unattended. Tune the threshold on audited bays until review volume is manageable.
+        <strong><Term id="review-routing">Review routing</Term>.</strong> Send a bay to a human when the expected cost of a wrong report is larger than the cost of a review: <M>{String.raw`\mathbb{E}[\text{wrong slots}] \cdot c_{\text{wrong}} > c_{\text{review}}`}</M>. With a review costing 1 minute and a wrong slot 12 minutes of downstream cost (a replenishment mistake, a rep re-visit), the threshold on expected wrong slots is 1/12 = 0.08. The bay above has 4.2 expected wrong slots, so it is reviewed: with a threshold this low everything gets reviewed, so either the confidence is too pessimistic, the costs are off, or the pipeline is not accurate enough to run unattended. Tune the threshold on audited bays until review volume is manageable.
       </p>
       <p>
         What the report contains: the compliance percentage with its interval; a gap list with row, slot and width; misplaced SKUs with the expected and observed SKU; share of shelf with bounds; and photo thumbnails with overlays (boxes, SKUs, slot grid) so a manager can audit any line in one click.

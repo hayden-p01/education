@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { TokenBudget } from '../widgets/m09Budget'
 import { WiringFig } from '../widgets/m09Figs'
 
@@ -8,7 +8,7 @@ export default function M09VisionLanguageModels() {
     <div className="m09">
       <H3>Wiring an encoder to an LLM</H3>
       <p>
-        A vision-language model (VLM) is a language model that can read images. The standard recipe has three parts. A vision transformer pretrained with a contrastive objective (CLIP, SigLIP or SigLIP 2, see <Link to="/course/04-learning-to-see">module 04</Link>) turns an image into a grid of patch embeddings. A <em>projector</em> maps those embeddings into the LLM's embedding space. The LLM then reads them as ordinary tokens next to the text prompt and writes the answer.
+        A <Term id="vision-language-model">vision-language model</Term> (VLM) is a language model that can read images. The standard recipe has three parts. A vision transformer pretrained with a contrastive objective (CLIP, SigLIP or SigLIP 2, see <Link to="/course/04-learning-to-see">module 04</Link>) turns an image into a grid of patch embeddings. A <em><Term id="projector">projector</Term></em> maps those embeddings into the LLM's embedding space. The LLM then reads them as ordinary tokens next to the text prompt and writes the answer.
       </p>
       <WiringFig />
       <p>The projector is where designs differ:</p>
@@ -88,7 +88,7 @@ for name, n in [("resize", n_resize), ("tiles", n_tiles), ("native", n_native)]:
       </p>
       <ul>
         <li><strong>Stage 1, alignment.</strong> Freeze the vision encoder and the LLM. Train only the projector on image-caption pairs, so image tokens land in a region of embedding space the LLM can read. It is cheap and the model cannot follow instructions yet.</li>
-        <li><strong>Stage 2, instruction tuning.</strong> Unfreeze the LLM (often with LoRA, which trains small low-rank updates) and train on conversations, visual question answering, OCR, grounding and reasoning data. Much of it is generated with other LLMs, which is also where some of the model's quirks come from.</li>
+        <li><strong><Term id="instruction-tuning">Stage 2</Term>, instruction tuning.</strong> Unfreeze the LLM (often with LoRA, which trains small low-rank updates) and train on conversations, visual question answering, OCR, grounding and reasoning data. Much of it is generated with other LLMs, which is also where some of the model's quirks come from.</li>
         <li><strong>Later stages.</strong> Continue at higher resolution, add video, and tune with preference data. The data mix shapes behavior more than architecture: a model trained with lots of document data reads receipts, one with box annotations can ground.</li>
       </ul>
       <p>
@@ -131,7 +131,7 @@ print(reply)
 
       <H3>Grounding and pointing</H3>
       <p>
-        Grounding means tying words to places. In a VLM it is done as text. The model writes a box as numbers (<code>[x1, y1, x2, y2]</code> in JSON), as special location tokens (PaliGemma 2 and Florence-2 add tokens such as <code>&lt;loc0123&gt;</code> for binned coordinates), or as a point (Molmo answers pointing prompts with coordinates for each instance). Which task the model does is set by the prompt: phrase grounding ("the red can"), referring expressions ("the can to the left of the bottle") or open detection ("all cans").
+        <Term id="visual-grounding">Grounding</Term> means tying words to places. In a VLM it is done as text. The model writes a box as numbers (<code>[x1, y1, x2, y2]</code> in JSON), as special location tokens (PaliGemma 2 and Florence-2 add tokens such as <code>&lt;loc0123&gt;</code> for binned coordinates), or as a point (Molmo answers pointing prompts with coordinates for each instance). Which task the model does is set by the prompt: phrase grounding ("the red can"), referring expressions ("the can to the left of the bottle") or open detection ("all cans").
       </p>
       <p>
         The bugs are in parsing and conventions. Qwen3-VL's docs use coordinates in a relative grid (0 to 1000), while other models emit absolute pixels of the resized image, or normalized 0 to 1 values, or order the corners differently (y first in some location-token formats). The model card tells you which. A parser that assumes pixels on a relative reply gives boxes that are off by the ratio of image size to 1000, and often fall outside the image. Reject boxes outside the image instead of clipping them silently.
@@ -219,6 +219,8 @@ parsed = processor.post_process_generation(text, task="<CAPTION_TO_PHRASE_GROUND
 print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2], ...], 'labels': [...]}}
 `}</Code>
 
+      <GoDeeper to="/course/10e-embodied-vision#vision-language-action-models">The advanced page shows how grounding and pointing extend to vision-language-action models that output robot actions.</GoDeeper>
+
       <H3>OCR-free reading</H3>
       <p>
         Donut showed that a model can read documents straight from pixels, with no separate OCR engine. Modern VLMs inherit the skill from OCR-heavy instruction data: they read nutrition labels, price tags, receipts and charts, and can return the result as structured JSON.
@@ -232,7 +234,7 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
 
       <H3>Zero-shot, few-shot or fine-tune</H3>
       <p>
-        You have a ladder of options, and you should start on the lowest rung that works. Prompt zero-shot first. If answers are inconsistent, add a few labeled examples to the prompt (few-shot). If you still miss the bar and have labeled data, fine-tune with LoRA. If you need speed, cost or on-device deployment, distill: use the VLM to label a large unlabeled set, review a sample by hand, and train a YOLO-family or RT-DETR model on those labels, as in <Link to="/course/05-detection-counting">module 05</Link>. This connects to model-assisted labeling in <Link to="/course/11-shipping-vision">module 11</Link>.
+        You have a ladder of options, and you should start on the lowest rung that works. Prompt zero-shot first. If answers are inconsistent, add a few labeled examples to the prompt (<Term id="in-context-learning">few-shot</Term>). If you still miss the bar and have labeled data, fine-tune with LoRA. If you need speed, cost or on-device deployment, distill: use the VLM to label a large unlabeled set, review a sample by hand, and train a YOLO-family or RT-DETR model on those labels, as in <Link to="/course/05-detection-counting">module 05</Link>. This connects to model-assisted labeling in <Link to="/course/11-shipping-vision">module 11</Link>.
       </p>
       <Table>
         <thead><tr><th>Option</th><th>Labeled data needed</th><th>Latency</th><th>Cost per image</th><th>Runs on device</th><th>Main risk</th></tr></thead>
@@ -253,7 +255,7 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
         VLMs fail in characteristic ways. Know them before you design the pipeline.
       </p>
       <ul>
-        <li><strong>Hallucinated objects.</strong> The model names things that are not in the image. <strong>POPE</strong> (Polling-based Object Probing Evaluation) measures it: for each image it asks yes/no questions like "Is there a {'{object}'} in the image?" about objects that are present, and about objects that are absent, sampled randomly, from the most popular categories, or from those that most often co-occur with the present ones (the adversarial split). A model that says "yes" too often scores badly on the absent ones. Report accuracy, F1 and the yes-rate. Leading prompts ("Where is the fork?") raise the hallucination rate.</li>
+        <li><strong><Term id="vlm-hallucination">Hallucinated objects</Term>.</strong> The model names things that are not in the image. <strong>POPE</strong> (Polling-based Object Probing Evaluation) measures it: for each image it asks yes/no questions like "Is there a {'{object}'} in the image?" about objects that are present, and about objects that are absent, sampled randomly, from the most popular categories, or from those that most often co-occur with the present ones (the adversarial split). A model that says "yes" too often scores badly on the absent ones. Report accuracy, F1 and the yes-rate. Leading prompts ("Where is the fork?") raise the hallucination rate.</li>
         <li><strong>Counting.</strong> Accuracy falls past a handful of items and with clutter. Pointing helps, a detector helps more.</li>
         <li><strong>Spatial relations.</strong> Left and right, behind, which is bigger. Also small text and small objects after downsampling.</li>
         <li><strong>Inconsistency.</strong> The same image with a rephrased question gives a different answer, and there is no calibrated confidence. Format drift (prose around the JSON, a field missing) breaks parsers.</li>

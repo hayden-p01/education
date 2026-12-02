@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import '../fall.css'
 
 const STAGES: [string, number][] = [['capture', 5], ['detector', 8], ['tracker', 1], ['pose', 6], ['model', 0.5]]
@@ -13,7 +13,7 @@ export default function F05PrivacyAndEdge() {
 
       <H3>Privacy by design</H3>
       <p>
-        The strongest privacy control is to keep the pixels where they are made. <strong>Process on the device.</strong> The camera sensor, detector, tracker, pose model and fall classifier all run in the room, and only a minimal alert leaves it: a time stamp, a room id, a score and, if the product needs it, a short pose trace. No raw video is stored or sent. That one decision removes whole classes of breaches, because there is nothing to leak from a cloud store that never had the video.
+        The strongest privacy control is to keep the pixels where they are made. <strong><Term id="privacy-by-design">Process on the device</Term>.</strong> The camera sensor, detector, tracker, pose model and fall classifier all run in the room, and only a minimal alert leaves it: a time stamp, a room id, a score and, if the product needs it, a short pose trace. No raw video is stored or sent. That one decision removes whole classes of breaches, because there is nothing to leak from a cloud store that never had the video.
       </p>
       <Fig
         wide

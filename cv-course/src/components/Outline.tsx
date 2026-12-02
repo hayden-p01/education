@@ -6,6 +6,8 @@ const PLANNED_LABEL = {
   figure: 'Planned figure',
   code: 'Planned code',
   table: 'Planned table',
+  derivation: 'Planned derivation',
+  wild: 'Planned in the wild',
 } as const
 
 export type PlannedProps = {

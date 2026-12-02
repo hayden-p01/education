@@ -1,8 +1,9 @@
 import { AREAS } from '../content/areas'
+import type { GlossaryTerm } from '../content/glossary'
 import type { RouteEntry } from '../content/types'
 
 export type SearchItem = {
-  kind: 'page' | 'heading'
+  kind: 'page' | 'heading' | 'term'
   /** text shown as the main line */
   title: string
   /** secondary line: group and number, or the page a heading belongs to */
@@ -10,11 +11,13 @@ export type SearchItem = {
   path: string
   hash?: string
   haystack: string
+  /** page or heading of an advanced-track page */
+  advanced?: boolean
 }
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 
-export function buildIndex(entries: RouteEntry[]): SearchItem[] {
+export function buildIndex(entries: RouteEntry[], terms: GlossaryTerm[] = []): SearchItem[] {
   const items: SearchItem[] = []
   for (const e of entries) {
     const label = e.number ? `${e.number} ${e.title}` : e.title
@@ -24,6 +27,7 @@ export function buildIndex(entries: RouteEntry[]): SearchItem[] {
       subtitle: `${AREAS[e.group].label}${e.number ? ' · ' + e.number : ''}`,
       path: e.path,
       haystack: norm(`${label} ${e.short ?? ''} ${(e.chips ?? []).join(' ')}`),
+      ...(e.track === 'advanced' ? { advanced: true } : {}),
     })
     for (const h of e.headings) {
       items.push({
@@ -33,8 +37,20 @@ export function buildIndex(entries: RouteEntry[]): SearchItem[] {
         path: e.path,
         hash: h.id,
         haystack: norm(h.text),
+        ...(e.track === 'advanced' ? { advanced: true } : {}),
       })
     }
+  }
+  for (const t of terms) {
+    items.push({
+      kind: 'term',
+      title: t.term,
+      subtitle: 'Glossary',
+      path: '/glossary',
+      hash: t.id,
+      haystack: norm(`${t.term} ${(t.aka ?? []).join(' ')}`),
+      ...(t.advanced ? { advanced: true } : {}),
+    })
   }
   return items
 }

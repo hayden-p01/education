@@ -1,0 +1,27 @@
+/* Scoped styles for advanced lesson 07B. Token variables only. */
+.a07b svg { width: 100%; height: auto; display: block; }
+.a07b .wt { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a07b .wt-b { font-family: var(--mono); font-size: 11px; fill: var(--fg); font-weight: 600; }
+.a07b .w-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.a07b .w-grid { stroke: var(--line); stroke-width: 0.8; fill: none; }
+.a07b .w-box { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+.a07b .w-occ { fill: var(--accent-soft); stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 4 3; }
+.a07b .w-truth { stroke: var(--fg); stroke-width: 1.6; fill: none; opacity: 0.7; }
+.a07b .w-chain { stroke: var(--heat); stroke-width: 2; fill: none; }
+.a07b .w-anchor { stroke: var(--accent); stroke-width: 2; fill: none; }
+.a07b .w-anchor-dot { fill: var(--accent); }
+.a07b .w-chain-dot { fill: var(--heat); }
+.a07b .w-now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.a07b .w-arrow { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+.a07b .w-arrow-rot { stroke: var(--heat); }
+.a07b .w-arrow-trans { stroke: var(--ok); }
+.a07b .w-ok { fill: var(--ok); }
+.a07b .w-bad { fill: var(--heat); }
+.a07b .w-band { fill: var(--accent-soft); stroke: none; }
+.a07b .w-bar { fill: var(--accent); }
+.a07b .w-bar2 { fill: var(--heat); }
+.a07b .w-bar3 { fill: var(--ok); }
+.a07b .w-dot { fill: var(--fg); stroke: var(--bg); stroke-width: 1; }
+.a07b .w-cap { margin: 0.25rem 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.a07b .w-flag { font-weight: 600; }
+.a07b .w-flag-off { color: var(--heat); }

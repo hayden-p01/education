@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { PromptToMaskSandbox } from '../widgets/m06Sandbox'
 import { DiceIouFigure, UNetFigure } from '../widgets/m06Figures'
 import '../widgets/m67.css'
@@ -267,7 +267,7 @@ export default function M06Segmentation() {
         Segmentation answers a question detection cannot: which pixels? There are three flavors, and the difference is not a detail. It decides whether you can count objects, whether you can separate two touching ones, and how you store the result.
       </p>
       <p>
-        <strong>Semantic segmentation</strong> assigns one class to every pixel and nothing else. Two apples that touch are one blob of "apple" pixels, and there is no way to say how many apples there are. <strong>Instance segmentation</strong> gives one binary mask per object, for "things" only (countable, with a clear shape: people, apples, boxes). Pixels that belong to no object are simply left out. <strong>Panoptic segmentation</strong> combines both: every pixel gets a class, and every pixel that belongs to a thing also gets an instance ID. "Stuff" (table, floor, sky, plate) has a class but no instances.
+        <strong><Term id="semantic-segmentation">Semantic segmentation</Term></strong> assigns one class to every pixel and nothing else. Two apples that touch are one blob of "apple" pixels, and there is no way to say how many apples there are. <strong><Term id="instance-segmentation">Instance segmentation</Term></strong> gives one binary mask per object, for "things" only (countable, with a clear shape: people, apples, boxes). Pixels that belong to no object are simply left out. <strong><Term id="panoptic-segmentation">Panoptic segmentation</Term></strong> combines both: every pixel gets a class, and every pixel that belongs to a thing also gets an instance ID. "Stuff" (table, floor, sky, plate) has a class but no instances.
       </p>
       <Table label="Three segmentation types compared">
         <thead>
@@ -280,7 +280,7 @@ export default function M06Segmentation() {
         </tbody>
       </Table>
       <p>
-        Storage matters once masks leave the notebook. A semantic result is an <M>{String.raw`H \times W`}</M> array of small integers (class IDs). A panoptic result packs both into one integer per pixel, commonly <M>{String.raw`\text{class} \times 1000 + \text{instance}`}</M>, so a pixel value of 2003 means class 2, instance 3. An instance result is a list of binary masks, and storing 50 masks of a 1080p image as raw booleans costs 50 × 2,073,600 bytes, about 104 MB. So datasets use <strong>polygons</strong> (a list of <M>{String.raw`(x, y)`}</M> vertices, compact but lossy at holes) or <strong>run-length encoding</strong> (RLE).
+        Storage matters once masks leave the notebook. A semantic result is an <M>{String.raw`H \times W`}</M> array of small integers (class IDs). A panoptic result packs both into one integer per pixel, commonly <M>{String.raw`\text{class} \times 1000 + \text{instance}`}</M>, so a pixel value of 2003 means class 2, instance 3. An instance result is a list of binary masks, and storing 50 masks of a 1080p image as raw booleans costs 50 × 2,073,600 bytes, about 104 MB. So datasets use <strong>polygons</strong> (a list of <M>{String.raw`(x, y)`}</M> vertices, compact but lossy at holes) or <strong><Term id="run-length-encoding">run-length encoding</Term></strong> (RLE).
       </p>
       <p>
         COCO's RLE walks the mask in <em>column-major</em> order and stores alternating run lengths, starting with a run of zeros. The code below implements it, so you can see why a 400 × 400 square in a 1080p mask is 801 numbers instead of two million booleans, and why a bug that scans row-major corrupts every mask.
@@ -295,14 +295,14 @@ export default function M06Segmentation() {
       </Walk>
       <p>Which type to choose follows from the question you need answered. Use semantic for regions that have no count (plate, table, floor). Use instance when you count or measure individual objects, which is the shelf and food cases. Use panoptic when you want a complete, non-overlapping parse of a scene.</p>
       <Note kind="warn" label="Common trap">
-        <p>A semantic model that scores 90 percent mean IoU on "product" can still be useless for counting: a fully packed shelf is one big "product" region no matter how many items it holds. Metrics that reward region overlap say nothing about the separation you need. See the check questions at the end.</p>
+        <p>A semantic model that scores 90 percent <Term id="mean-iou">mean IoU</Term> on "product" can still be useless for counting: a fully packed shelf is one big "product" region no matter how many items it holds. Metrics that reward region overlap say nothing about the separation you need. See the check questions at the end.</p>
       </Note>
       <h4>Try it: the same pixels, three labelings</h4>
       <p>
         The sandbox below uses a tiny synthetic scene (48 × 36 cells) with a plate and two apples that overlap. Use the Labels selector to regroup the same pixels: in <em>semantic</em> view both apples share one color and one label, in <em>instance</em> view only the apples are separated (stuff is grey), and in <em>panoptic</em> view the plate and table keep their class colors while each apple gets its own ID. Then click to place points and watch a mask grow.
       </p>
       <p>
-        This is a <strong>stand-in</strong>, not SAM. Real promptable models (section on SAM below) run a large learned encoder and decoder. The sandbox replaces them with a rule you can read in a minute: grow outward from positive points over cells of similar intensity, and give a cell to whichever prompt is nearest. It is honest enough to show the two things that matter about prompts. One positive point on an apple gives an ambiguous answer, because apple B is nearly the same brightness and touches apple A, so the mask leaks. A negative point on apple B resolves it.
+        This is a <strong>stand-in</strong>, not <Term id="sam">SAM</Term>. Real promptable models (section on SAM below) run a large learned <Term id="encoder-decoder">encoder</Term> and decoder. The sandbox replaces them with a rule you can read in a minute: grow outward from positive points over cells of similar intensity, and give a cell to whichever prompt is nearest. It is honest enough to show the two things that matter about prompts. One positive point on an apple gives an ambiguous answer, because apple B is nearly the same brightness and touches apple A, so the mask leaks. A negative point on apple B resolves it.
       </p>
       <PromptToMaskSandbox />
       <p>
@@ -325,7 +325,7 @@ export default function M06Segmentation() {
         <strong>FCN</strong> (fully convolutional network) was the first clean version. Replace the final fully connected layers of a classifier with 1 × 1 convolutions so the output is a coarse class map, then upsample it back to the input size. Coarse upsampling alone is blurry, since a 1/32 map has one cell per 32 × 32 pixels, so FCN added <em>skip connections</em>: add predictions from earlier, finer layers (1/16, 1/8) to the upsampled coarse ones. That is where the idea starts that deep features say what and shallow features say where.
       </p>
       <p>
-        <strong>U-Net</strong> makes the skip systematic. The encoder halves the resolution and doubles the channels at each stage. The decoder upsamples and, at each stage, <em>concatenates</em> the encoder feature map of the same resolution before more convolutions. The U-shape in the figure is the data flow. It is the workhorse for medical and small-data segmentation because it trains well from a few hundred images, and because concatenation preserves sharp boundaries.
+        <strong><Term id="u-net">U-Net</Term></strong> makes the skip systematic. The encoder halves the resolution and doubles the channels at each stage. The decoder upsamples and, at each stage, <em>concatenates</em> the encoder feature map of the same resolution before more convolutions. The U-shape in the figure is the data flow. It is the workhorse for medical and small-data segmentation because it trains well from a few hundred images, and because concatenation preserves sharp boundaries.
       </p>
       <UNetFigure />
       <p>
@@ -340,7 +340,7 @@ export default function M06Segmentation() {
         <Walk.Step>The 1 × 1 head maps the last feature map to one logit per class per pixel: output shape <code>(1, 3, 64, 96)</code>. The initial cross-entropy is close to <M>{String.raw`\ln 3`}</M> because an untrained network is nearly uniform over 3 classes.</Walk.Step>
       </Walk>
       <p>
-        <strong>DeepLabv3+</strong> attacks a different problem: context at several scales without losing resolution. <em>Atrous</em> (dilated) convolutions insert gaps between kernel taps, so a 3 × 3 kernel with dilation rate <M>r</M> covers <M>{String.raw`3 + 2(r-1)`}</M> pixels per side with the same 9 weights. For <M>{String.raw`r = 6`}</M> that is a 13 × 13 footprint. <strong>Atrous spatial pyramid pooling</strong> (ASPP) runs several rates in parallel (for example 6, 12 and 18 at output stride 16) plus global pooling, and fuses them, so one layer sees small and large context. A light decoder then upsamples by 4 and merges a low-level feature map for sharp edges.
+        <strong>DeepLabv3+</strong> attacks a different problem: context at several scales without losing resolution. <em><Term id="atrous-convolution">Atrous</Term></em> (dilated) convolutions insert gaps between kernel taps, so a 3 × 3 kernel with dilation rate <M>r</M> covers <M>{String.raw`3 + 2(r-1)`}</M> pixels per side with the same 9 weights. For <M>{String.raw`r = 6`}</M> that is a 13 × 13 footprint. <strong>Atrous spatial pyramid pooling</strong> (ASPP) runs several rates in parallel (for example 6, 12 and 18 at output stride 16) plus global pooling, and fuses them, so one layer sees small and large context. A light decoder then upsamples by 4 and merges a low-level feature map for sharp edges.
       </p>
       <Table label="Practical choices for encoder-decoder segmenters">
         <thead><tr><th>Choice</th><th>Options</th><th>What to do</th></tr></thead>
@@ -348,13 +348,13 @@ export default function M06Segmentation() {
           <tr><td>Output stride</td><td>8, 16, 32</td><td>Stride 16 is the usual compromise: a 512 × 512 input gives a 32 × 32 feature map. Stride 8 helps thin structures and costs memory and time.</td></tr>
           <tr><td>Upsampling</td><td>bilinear versus transposed conv</td><td>Bilinear plus a convolution has no checkerboard artifacts and is the safe default. Transposed convolutions learn the upsampling but can show a grid pattern.</td></tr>
           <tr><td>Backbone</td><td>ResNet, ConvNeXt, Swin, DINOv2 features</td><td>Start with a pretrained backbone from <Link to="/course/04-learning-to-see">module 04</Link>. Frozen self-supervised features plus a small decoder is a strong baseline for little data.</td></tr>
-          <tr><td>Class imbalance</td><td>weighted CE, Dice, focal, crops</td><td>Use a loss that does not reward predicting background (next sections) and sample training crops that contain the rare class.</td></tr>
+          <tr><td>Class imbalance</td><td>weighted CE, <Term id="dice-loss">Dice</Term>, focal, crops</td><td>Use a loss that does not reward predicting background (next sections) and sample training crops that contain the rare class.</td></tr>
         </tbody>
       </Table>
 
       <H3>Mask R-CNN and instance masks</H3>
       <p>
-        Mask R-CNN gets instances by <em>detecting first and segmenting second</em>. It is Faster R-CNN (<Link to="/course/05-detection-counting">module 05</Link>) plus a small mask branch. Every detected box is handed to the branch, which predicts a binary mask inside the box. Because each mask is predicted separately for its own box, two touching objects get two masks, which a semantic network cannot do.
+        <Term id="mask-rcnn">Mask R-CNN</Term> gets instances by <em>detecting first and segmenting second</em>. It is Faster R-CNN (<Link to="/course/05-detection-counting">module 05</Link>) plus a small mask branch. Every detected box is handed to the branch, which predicts a binary mask inside the box. Because each mask is predicted separately for its own box, two touching objects get two masks, which a semantic network cannot do.
       </p>
       <p>
         The key piece is <strong>RoIAlign</strong>. The older RoIPool rounds a box to the feature grid, then rounds again when splitting it into bins. Both roundings shift the crop. A box edge at <M>{String.raw`x = 13.7`}</M> on a stride-16 feature map lands at <M>{String.raw`13.7 / 16 = 0.856`}</M> cells; rounding to cell 1 moves it by <M>0.144</M> cells, which is 2.3 pixels in the image. That is harmless for a box and ruinous for a mask whose boundary has to be right. RoIAlign never rounds. It samples the feature map by bilinear interpolation at regularly spaced points inside each bin, so the crop is aligned to the true box.
@@ -376,7 +376,7 @@ export default function M06Segmentation() {
 
       <H3>Query-based segmentation</H3>
       <p>
-        <strong>Mask2Former</strong> follows the DETR idea (<Link to="/course/05-detection-counting">module 05</Link>) but outputs masks. A fixed set of <M>Q</M> object queries (say 100) goes through a transformer decoder. Each query ends as an embedding <M>{String.raw`\mathbf{q}_i \in \mathbb{R}^{C}`}</M> that stands for one segment: one object, or one stuff region. A pixel decoder produces per-pixel embeddings <M>{String.raw`E(x) \in \mathbb{R}^{C}`}</M> at 1/4 resolution. The mask of query <M>i</M> is a dot product at every pixel:
+        <strong><Term id="mask2former">Mask2Former</Term></strong> follows the DETR idea (<Link to="/course/05-detection-counting">module 05</Link>) but outputs masks. A fixed set of <M>Q</M> object queries (say 100) goes through a transformer decoder. Each query ends as an embedding <M>{String.raw`\mathbf{q}_i \in \mathbb{R}^{C}`}</M> that stands for one segment: one object, or one stuff region. A pixel decoder produces per-pixel embeddings <M>{String.raw`E(x) \in \mathbb{R}^{C}`}</M> at 1/4 resolution. The mask of query <M>i</M> is a dot product at every pixel:
       </p>
       <Math label="(1)">{String.raw`M_i(x) = \sigma\!\left(\mathbf{q}_i^{\top} E(x)\right), \qquad \text{class}_i = \operatorname{softmax}\!\left(W \mathbf{q}_i\right) \text{ over } K{+}1 \text{ classes (including "no object")}`}</Math>
       <p>
@@ -415,7 +415,7 @@ export default function M06Segmentation() {
         <Walk.Step><code>soft_dice_loss</code> is what you would backpropagate through: it uses probabilities, not thresholded masks.</Walk.Step>
       </Walk>
       <p>
-        The metrics you will see: <strong>pixel accuracy</strong> (misleading, as above), <strong>mean IoU</strong> (IoU per class, then average), <strong>Dice</strong>, and <strong>boundary IoU</strong> (IoU restricted to a thin band around the contour, to expose edge errors that whole-mask IoU hides on large objects). For instances you report <strong>mask AP</strong>, the same average precision as in module 05 but with mask IoU deciding a match. For panoptic you report <strong>panoptic quality</strong>:
+        The metrics you will see: <strong>pixel accuracy</strong> (misleading, as above), <strong>mean IoU</strong> (IoU per class, then average), <strong>Dice</strong>, and <strong><Term id="boundary-iou">boundary IoU</Term></strong> (IoU restricted to a thin band around the contour, to expose edge errors that whole-mask IoU hides on large objects). For instances you report <strong>mask AP</strong>, the same average precision as in module 05 but with <Term id="mask-iou">mask IoU</Term> deciding a match. For panoptic you report <strong><Term id="panoptic-quality">panoptic quality</Term></strong>:
       </p>
       <Math label="(3)">{String.raw`\mathrm{PQ} = \underbrace{\frac{\sum_{(p,g) \in TP} \mathrm{IoU}(p, g)}{|TP|}}_{\text{SQ, segmentation quality}} \times \underbrace{\frac{|TP|}{|TP| + \tfrac12 |FP| + \tfrac12 |FN|}}_{\text{RQ, recognition quality}}`}</Math>
       <p>
@@ -430,7 +430,7 @@ export default function M06Segmentation() {
         <strong>SAM</strong> turned segmentation into a promptable service. It has three parts. A heavy ViT <em>image encoder</em> runs once per image and produces an embedding. A light <em>prompt encoder</em> turns points, boxes or a rough mask into tokens. A fast <em>mask decoder</em> combines the two and returns masks in milliseconds, so interactive clicking works on a laptop after the one slow encoder pass. Because a single click is ambiguous (a click on a shirt could mean the shirt or the person), the decoder returns several candidate masks with predicted quality scores. SAM was trained on SA-1B, over a billion masks on 11 million images, produced with a model-in-the-loop data engine in which annotators and the model improved each other.
       </p>
       <p>
-        <strong>SAM 2</strong> adds video. It keeps a <em>streaming memory</em> of embeddings and masks from past frames, and cross-attends to it on each new frame. You prompt one frame (a click or a box) and the object is carried through the clip, and later corrections on any frame update the memory. <strong>SAM 3</strong> (Meta, November 2025, "Segment Anything with Concepts") changes what a prompt can be. Instead of pointing at one object, you give a short noun phrase such as "apple" or image exemplars, and it returns <em>all</em> matching instances with IDs, in images and in video. It combines a detector with a memory-based video tracker on a shared backbone, and the detector has a presence head that first decides whether the concept is in the image at all. SAM 3 checkpoints are gated on Hugging Face. Lightweight variants for edge devices include MobileSAM and EfficientSAM.
+        <strong><Term id="sam-2">SAM 2</Term></strong> adds video. It keeps a <em>streaming memory</em> of embeddings and masks from past frames, and cross-attends to it on each new frame. You prompt one frame (a click or a box) and the object is carried through the clip, and later corrections on any frame update the memory. <strong>SAM 3</strong> (Meta, November 2025, "Segment Anything with Concepts") changes what a prompt can be. Instead of pointing at one object, you give a short noun phrase such as "apple" or image exemplars, and it returns <em>all</em> matching instances with IDs, in images and in video. It combines a detector with a memory-based video tracker on a shared backbone, and the detector has a presence head that first decides whether the concept is in the image at all. SAM 3 checkpoints are gated on Hugging Face. Lightweight variants for edge devices include MobileSAM and EfficientSAM.
       </p>
       <p>
         Using these models well comes down to prompt design. Positive points say "this", negative points say "not that" (as in the sandbox). A box from a detector is usually the most reliable prompt because it fixes the object extent and removes the ambiguity. Several points on the same object stabilize thin shapes. The outputs are <em>class-agnostic</em>: a mask comes without a name, so something else has to say what it is. They still fail on thin structures (forks, wires), transparent items (glasses), fine boundaries such as hair, and objects that are very small in the image.
@@ -459,7 +459,7 @@ export default function M06Segmentation() {
 
       <H3>From masks to measurements</H3>
       <p>
-        A mask is rarely the product. The product is a number: a count, an area, a weight. Per-mask statistics are cheap with OpenCV: area (the pixel sum or <code>cv2.contourArea</code>), centroid (from image moments <M>{String.raw`m_{10}/m_{00},\ m_{01}/m_{00}`}</M>), orientation and elongation (<code>cv2.minAreaRect</code>), convex hull and <em>solidity</em> (area divided by hull area, near 1 for blobs and low for ragged masks), and the bounding box. Before measuring, clean the mask with the morphology tools of <Link to="/course/02-classical-vision">module 02</Link>: closing fills pinholes, opening removes speckle, and connected components with a minimum area drop stray pixels.
+        A mask is rarely the product. The product is a number: a count, an area, a weight. Per-mask statistics are cheap with OpenCV: area (the pixel sum or <code>cv2.contourArea</code>), centroid (from image moments <M>{String.raw`m_{10}/m_{00},\ m_{01}/m_{00}`}</M>), orientation and elongation (<code>cv2.minAreaRect</code>), convex hull and <em><Term id="mask-to-measurement">solidity</Term></em> (area divided by hull area, near 1 for blobs and low for ragged masks), and the bounding box. Before measuring, clean the mask with the morphology tools of <Link to="/course/02-classical-vision">module 02</Link>: closing fills pinholes, opening removes speckle, and connected components with a minimum area drop stray pixels.
       </p>
       <Code lang="python" file="mask_measure.py">{MEASURE_PY}</Code>
       <h4>Walkthrough</h4>

@@ -1,0 +1,4 @@
+/* Lesson 10A: diffusion and flow matching. Everything is scoped under .a10a and uses token variables only. */
+.a10a svg { max-width: 100%; height: auto; }
+.a10a .a10a-eq-note { color: var(--muted); font-size: 0.95em; }
+.a10a table.num td:not(:first-child) { text-align: left; }

@@ -135,6 +135,8 @@ h3.h3:hover .anchor, h3.h3 .anchor:focus-visible { opacity: 0.9; }
 .planned { --pl: var(--muted); display: grid; gap: 6px; margin: 18px 0; padding: 14px 16px; max-width: 70ch; border: 1.5px dashed color-mix(in oklab, var(--pl) 65%, var(--line)); border-radius: var(--radius); background: color-mix(in oklab, var(--pl) 7%, var(--surface)); overflow-wrap: anywhere; }
 .planned-widget { --pl: var(--accent); }
 .planned-figure { --pl: var(--heat); }
+.planned-derivation { --pl: var(--ok); }
+.planned-wild { --pl: var(--warn); }
 .planned-lab { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--pl); }
 .planned-title { font-family: var(--display); font-size: 18px; line-height: 1.2; font-weight: 700; }
 .planned-body { color: var(--muted); font-size: 14.5px; }
@@ -176,9 +178,42 @@ h3.h3:hover .anchor, h3.h3 .anchor:focus-visible { opacity: 0.9; }
 /* ---------- widget inputs ---------- */
 .inp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; max-width: 100%; }
 .inp input[type="range"] { width: 200px; max-width: 100%; accent-color: var(--accent); }
+.inp-slider:has(input:disabled) { opacity: 0.5; }
+.inp input[type="range"]:disabled { cursor: not-allowed; }
 .inp input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
 .inp .val { min-width: 0; }
 @media (max-width: 600px) {
   .inp-slider { width: 100%; }
   .inp-slider input[type="range"] { flex: 1 1 140px; width: auto; }
 }
+
+/* Lesson callouts (advanced track and beyond): refresher, in the wild, how this goes wrong, further reading, reading the paper */
+.lx { --lx: var(--accent); --lx-soft: var(--accent-soft); display: block; position: relative; margin: 22px 0; padding: 12px 16px; max-width: 72ch; border: 1px solid var(--line); border-left: 3px solid var(--lx); border-radius: 0 var(--radius) var(--radius) 0; background: linear-gradient(90deg, var(--lx-soft), var(--surface) 42%); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.lx > :last-child { margin-bottom: 0; }
+.lx p:last-child, .lx ul:last-child { margin-bottom: 0; }
+.lx-lab { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--lx); margin-bottom: 4px; }
+.lx-title { display: block; font-family: var(--display); font-size: 17px; line-height: 1.25; margin-bottom: 6px; }
+.lx-refresh { --lx: var(--line-strong); --lx-soft: var(--sunk); }
+.lx-refresh .lx-lab { color: var(--muted); }
+.lx-wild { --lx: var(--warn); --lx-soft: var(--warn-soft); }
+.lx-wrong { --lx: var(--heat); --lx-soft: var(--heat-soft); }
+.lx-dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 6px 0 0; }
+.lx-dl dt { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 3px; }
+.lx-dl dd { margin: 0; }
+.lx-reading { --lx: var(--ok); --lx-soft: var(--ok-soft); }
+.lx-reading h4 { margin: 0 0 6px; }
+.lx-reading ul { margin: 0; padding-left: 18px; }
+.lx-reading li { margin-bottom: 6px; }
+.lx-why { color: var(--muted); }
+.lx-paper { --lx: var(--ok); --lx-soft: var(--ok-soft); }
+.lx-paper h5 { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+.lx-paper ul { margin: 0; padding-left: 18px; }
+.lx-paper-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 20px; }
+.lx-scroll { overflow-x: auto; max-width: 100%; }
+.lx-notation { margin: 0; font-size: 14px; }
+.lx-claims { list-style: none; padding-left: 0 !important; display: grid; gap: 8px; }
+.lx-claim { display: block; font-weight: 600; }
+.lx-evidence { display: block; color: var(--muted); }
+@media (max-width: 520px) { .lx-dl { grid-template-columns: minmax(0, 1fr); } .lx-dl dt { padding-top: 6px; } }
+a.term { color: inherit; text-decoration: underline dotted color-mix(in oklab, var(--accent) 70%, transparent); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a.term:hover { color: var(--accent); }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { allEntries } from '../content/registry'
+import { visibleEntries } from '../content/registry'
+import { useAdvancedMode } from './advancedMode'
 import { ProgressRing } from './ProgressRing'
 import { countDone, progressStore, useProgress } from './progress'
 import type { Theme } from './theme'
@@ -17,7 +18,8 @@ const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigat
 
 export function TopBar({ theme, onToggleTheme, onToggleSidebar, sidebarOpen, onSearch }: Props) {
   const progress = useProgress()
-  const { done, total } = countDone(progress, allEntries.map((e) => e.path))
+  const [advancedMode, setAdvancedMode] = useAdvancedMode()
+  const { done, total } = countDone(progress, visibleEntries(advancedMode).map((e) => e.path))
   const [menu, setMenu] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
@@ -55,6 +57,12 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, sidebarOpen, onS
         <span className="lbl">Search</span>
         <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>
       </button>
+      <button type="button" className="adv-btn" aria-pressed={advancedMode} aria-label="Advanced mode" title={advancedMode ? 'Advanced mode is on' : 'Advanced mode is off'} onClick={() => setAdvancedMode(!advancedMode)}>
+        <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+          <path d="M10 2.5l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L10 13l-4.2 2.5 1.1-4.8L3.2 7.5l4.9-.4z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+        <span className="lbl">Advanced</span>
+      </button>
       <Link to="/" className="ring-link" title={`${done} of ${total} pages done`}>
         <ProgressRing done={done} total={total} label={`${done} of ${total} pages done`} />
         <span className="ring-txt">{done}/{total}</span>
@@ -82,6 +90,14 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, sidebarOpen, onS
         {menu && (
           <div className="menu" role="menu">
             <p className="menu-h">Settings</p>
+            <label className="menu-switch">
+              <input type="checkbox" role="switch" checked={advancedMode} onChange={(e) => setAdvancedMode(e.target.checked)} />
+              <span className="sw-track" aria-hidden="true"><i /></span>
+              <span className="sw-txt">
+                <b>Advanced mode</b>
+                <small>Show the optional research-level pages and Go deeper notes.</small>
+              </span>
+            </label>
             <p className="menu-note">Progress is saved in this browser only. {done} of {total} pages done.</p>
             {!confirm ? (
               <button type="button" role="menuitem" className="menu-item danger" onClick={() => setConfirm(true)}>

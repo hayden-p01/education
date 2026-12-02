@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import HeightMapWidget from '../widgets/HeightMapWidget'
 
 function PlaneFigure() {
@@ -58,7 +58,7 @@ export default function D04Volume() {
         The factor <M>{String.raw`\hat r_z`}</M> is 1 on the optical axis and about 0.93 at the corner of a 35 degree wide image, so the course convention omits it on-axis. Using <M>Z</M> at each pixel, not one value, matters because food is nearer the camera than the plate: a 40 mm pile at 380 mm changes the footprint by 20%.
       </p>
       <p>
-        <strong>A bias you should know about.</strong> Equation (2) assigns each pixel the footprint at the surface, but the volume you want is height times the area the column occupies on the base plane. For overhead views of a dome these differ, because the cell that a pixel covers on the surface projects to a different base area (a perspective, not a pixel, effect). On a synthetic cap, equation (2) reads low by about 0.7 times the ratio of food height to camera distance. Integrating the base-plane area of each pixel cell (project the points onto the plane, take the cross product of neighbouring points) removes it. The two integrals agree on a flat surface, so check with a known shape.
+        <strong>A bias you should know about.</strong> Equation (2) assigns each pixel the footprint at the surface, but the volume you want is height times the area the column occupies on the base plane. For overhead views of a dome these differ, because the cell that a pixel covers on the surface projects to a different base area (a perspective, not a pixel, effect). On a synthetic cap, equation (2) reads low by about 0.7 times the ratio of food height to camera distance. <Term id="volume-integration">Integrating</Term> the base-plane area of each pixel cell (project the points onto the plane, take the cross product of neighbouring points) removes it. The two integrals agree on a flat surface, so check with a known shape.
       </p>
       <HeightMapWidget />
       <p>
@@ -205,7 +205,7 @@ for deg in (-2, -1, 0, 1, 2):
 
       <H3>The hidden underside</H3>
       <p>
-        A single view sees only the top surface. The height map assumes the food is solid from the plane up to the surface, so it overestimates hollow or domed shapes (a muffin with a cavity, a bowl of food with air gaps) and cannot see anything under an overhang or under other food (rice under a chicken breast). Foods with air, such as salad and bread, have a visible volume that is not their mass story.
+        A single view sees only the top surface. The <Term id="height-map">height map</Term> assumes the food is solid from the plane up to the surface, so it overestimates hollow or domed shapes (a muffin with a cavity, a bowl of food with air gaps) and cannot see anything under an overhang or under other food (rice under a chicken breast). Foods with air, such as salad and bread, have a visible volume that is not their mass story.
       </p>
       <p>
         Priors fix part of it: shape templates per class (cylinder, dome, flat disc), symmetry completion (mirror the visible side), and learned volume priors from weighed data. A cheap, strong prior is a per-class correction factor learned from weighed meals, which also absorbs the density error: <M>{String.raw`m = k_{\text{class}}\,V_{\text{visible}}`}</M>.
@@ -221,7 +221,7 @@ for deg in (-2, -1, 0, 1, 2):
         </thead>
         <tbody>
           <tr><td>User effort</td><td>One tap</td><td>Move the phone around, 3 to 5 s</td></tr>
-          <tr><td>Occlusion</td><td>Hidden underside and far side</td><td>Visible sides recovered</td></tr>
+          <tr><td>Occlusion</td><td><Term id="hidden-underside">Hidden</Term> underside and far side</td><td>Visible sides recovered</td></tr>
           <tr><td>Scale</td><td>Reference, depth model or sensor</td><td>Reference or tracked pose, then consistent</td></tr>
           <tr><td>Failure</td><td>Tilt and bias</td><td>Motion blur, moving food, bad guidance</td></tr>
         </tbody>

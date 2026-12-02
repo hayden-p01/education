@@ -1,0 +1,10 @@
+/* Static figures for lesson 04A. Token variables only. */
+.a04a .fig-scroll svg { min-width: 0; }
+.a04a .g-box { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1; }
+.a04a .g-dot { fill: var(--accent); }
+.a04a .g-arrow { stroke: var(--accent); stroke-width: 1.6; fill: none; }
+.a04a .g-glyph { fill: var(--accent); stroke: none; }
+.a04a .g-blob { fill: var(--accent); }
+.a04a .g-vec { stroke: var(--heat); stroke-width: 2.5; }
+.a04a .g-ch { fill: var(--sunk); stroke: var(--line-strong); }
+.a04a .g-ch-on { fill: var(--heat); }

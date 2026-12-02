@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import RetrievalDemo from '../widgets/RetrievalDemo'
 import '../shelf.css'
 
@@ -14,10 +14,10 @@ export default function S03SkuRecognition() {
       <ul>
         <li><strong>Every new product needs data and a retrain.</strong> A retailer with 3,000 SKUs and 200 launches a year retrains, re-validates and re-ships a model every few days.</li>
         <li><strong>Unknown items get forced into a known class.</strong> Softmax outputs sum to 1 by construction. Take an unseen product and three known classes with logits (2.0, 1.8, −1.0): the probabilities are 0.535, 0.438 and 0.027. The model reports "SKU 1, 54 percent" for a product it has never seen. A confidence threshold on this number is brittle: it moves with temperature, with the number of classes, and with training length. Calibration (temperature scaling fit on a validation set) helps the numbers match accuracy on known classes, but it does not teach the model what it does not know.</li>
-        <li><strong>The long tail.</strong> In a catalog of thousands, most SKUs have only a handful of labeled crops. A classifier head overfits them or ignores them.</li>
+        <li><strong>The <Term id="long-tail">long tail</Term>.</strong> In a catalog of thousands, most SKUs have only a handful of labeled crops. A classifier head overfits them or ignores them.</li>
       </ul>
       <p>
-        These three problems share a cause: the classifier bakes the catalog into its weights. The fix is to move the catalog out of the weights and into a gallery you can edit, which is retrieval.
+        These three problems share a cause: the classifier bakes the catalog into its weights. The fix is to move the catalog out of the weights and into a gallery you can edit, which is <Term id="embedding-retrieval">retrieval</Term>.
       </p>
 
       <H3>Embedding retrieval against a product gallery</H3>
@@ -140,7 +140,7 @@ def embed(crops: list[Image.Image]) -> np.ndarray:
 `}</Code>
       <h4>Gallery design</h4>
       <p>
-        Put 3 to 10 images per SKU in the gallery: a front view, an angled view, and (the most valuable) a crop from a real store photo under store lighting. Match the crop style to the detector: if the detector crops include a bit of the shelf lip, the gallery crops must too, or you will measure a domain gap between studio packshots and in-store crops. For storage, a flat index is enough for most catalogs: 5,000 SKUs times 8 images is 40,000 vectors of 768 dimensions, about 123 MB in float32, and a query costs 40,000 times 768 = 31 million multiply-adds, so 140 crops are 4.3 billion. That runs in tens of milliseconds on a GPU or about a second on a CPU. An approximate index (HNSW, IVF) matters once you pass hundreds of thousands of vectors, and then you trade recall for latency: measure retrieval recall against the flat index on your own gallery.
+        Put 3 to 10 images per SKU in the gallery: a front view, an angled view, and (the most valuable) a crop from a real store photo under store lighting. Match the crop style to the detector: if the detector crops include a bit of the shelf lip, the gallery crops must too, or you will measure a <Term id="domain-gap">domain gap</Term> between studio packshots and in-store crops. For storage, a flat index is enough for most catalogs: 5,000 SKUs times 8 images is 40,000 vectors of 768 dimensions, about 123 MB in float32, and a query costs 40,000 times 768 = 31 million multiply-adds, so 140 crops are 4.3 billion. That runs in tens of milliseconds on a GPU or about a second on a CPU. An approximate index (HNSW, IVF) matters once you pass hundreds of thousands of vectors, and then you trade recall for latency: measure retrieval recall against the flat index on your own gallery.
       </p>
       <p>
         <strong>Fine-tuning the embedding.</strong> When off-the-shelf features confuse similar packs, fine-tune with a metric-learning loss on shelf crops. The triplet loss pulls an anchor <M>a</M> toward a positive <M>p</M> (same SKU) and pushes it away from a negative <M>n</M> (a different SKU, ideally a lookalike) by a margin <M>\alpha</M>:
@@ -152,7 +152,7 @@ def embed(crops: list[Image.Image]) -> np.ndarray:
 
       <H3>Open-vocabulary detectors and VLMs as recognizers</H3>
       <p>
-        Open-vocabulary detectors (Grounding DINO, OWLv2, YOLO-World, YOLOE) take a text prompt or an image exemplar and return boxes for it. See <Link to="/course/05-detection-counting">module 05</Link> for how they work and <Link to="/course/09-vision-language-models">module 09</Link> for the language-vision alignment underneath. On a shelf they earn their place in two situations: <strong>cold start</strong>, when there is no labeled data yet and you want box proposals for "a bottle" or "a bag of chips" to pre-label a first set; and <strong>category-level labels</strong>, such as "beverage" versus "snack", where text prompts are enough. They are not a replacement for the gallery: a text prompt "cola classic 330 ml can" is a weak description of one specific package among fifty similar ones.
+        Open-vocabulary detectors (Grounding DINO, OWLv2, YOLO-World, YOLOE) take a text prompt or an image exemplar and return boxes for it. See <Link to="/course/05-detection-counting">module 05</Link> for how they work and <Link to="/course/09-vision-language-models">module 09</Link> for the language-vision alignment underneath. On a shelf they earn their place in two situations: <strong><Term id="cold-start">cold start</Term></strong>, when there is no labeled data yet and you want box proposals for "a bottle" or "a bag of chips" to pre-label a first set; and <strong>category-level labels</strong>, such as "beverage" versus "snack", where text prompts are enough. They are not a replacement for the gallery: a text prompt "cola classic 330 ml can" is a weak description of one specific package among fifty similar ones.
       </p>
       <Code lang="python" file="open_vocab.py">{String.raw`
 # needs: pip install transformers torch pillow  (downloads google/owlv2-base-patch16-ensemble on first run)
@@ -257,7 +257,7 @@ for name, direction in (("new brand", far), ("new flavour of SKU 7", lookalike))
     print(name, rep, f"| leave-one-out {overall:.1%}, new SKU {per[30]:.0%}, SKU 7 {per[7]:.0%}")
 `}</Code>
       <p>
-        The new brand has a maximum cosine of 0.40 with anything in the gallery and leave-one-out stays at 100 percent. The new flavour that copies SKU 7 reaches a maximum cosine of 0.79 and trips the conflict flag. Leave-one-out confirms the cost: the new SKU gets 75 percent and SKU 7 itself drops from 100 to 80 percent. Both SKUs now need extra gallery images, a fine-grained second stage, or planogram context (<Link to="/deep/shelf/05-planogram-compliance">chapter 05</Link>) before release.
+        The new brand has a maximum cosine of 0.40 with anything in the gallery and leave-one-out stays at 100 percent. The new flavour that copies SKU 7 reaches a maximum cosine of 0.79 and trips the conflict flag. Leave-one-out confirms the cost: the new SKU gets 75 percent and SKU 7 itself drops from 100 to 80 percent. Both SKUs now need extra gallery images, a <Term id="fine-grained-recognition">fine-grained</Term> second stage, or planogram context (<Link to="/deep/shelf/05-planogram-compliance">chapter 05</Link>) before release.
       </p>
 
       <H3>Synthetic data for new and rare SKUs</H3>

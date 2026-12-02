@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, H3, M, Note, Table, Term, TryIt, Walk } from '../../../components'
 import M11Budget from '../widgets/m11BudgetWidget'
 
 /** 20 frames from 4 stores: a random split puts near-duplicate neighbours on both sides, a grouped split does not. */
@@ -45,7 +45,7 @@ export default function M11ShippingVision() {
       <ul>
         <li><b>Tools.</b> CVAT and Label Studio for annotation, FiftyOne for curation (finding duplicates, mislabeled samples and outliers by embedding).</li>
         <li><b>Quality control.</b> Measure inter-annotator agreement on a shared subset (box IoU above a threshold, or class agreement), add a review pass, and audit label noise by looking at the highest-loss training samples; many of them are label errors.</li>
-        <li><b>Label type follows the decision.</b> If the action only needs a count, use points. If it needs a position on a shelf, use boxes. Masks and keypoints cost several times more per image, so use them only when the output requires them (area for food portions, pose for falls).</li>
+        <li><b><Term id="data-labeling">Label type follows the decision</Term>.</b> If the action only needs a count, use points. If it needs a position on a shelf, use boxes. Masks and keypoints cost several times more per image, so use them only when the output requires them (area for food portions, pose for falls).</li>
       </ul>
 
       <H3>Active learning and model-assisted labeling</H3>
@@ -89,7 +89,7 @@ print("overlap of the two selections:", len(set(pick_entropy) & set(pick_margin)
         <Walk.Step>Selecting the top 50 by each signal gives overlapping but not identical sets. Pure uncertainty sampling tends to pick outliers and redundant cases, which is why you combine it with a diversity filter.</Walk.Step>
       </Walk>
       <p>
-        Model-assisted labeling turns a model into a first-pass annotator: pre-annotate with your current detector, a SAM-family model for masks, or a vision-language model for open-vocabulary proposals (see <Link to="/course/09-vision-language-models">module 09</Link>), then have people correct. It is usually much faster than drawing from scratch. The risk is automation bias: annotators accept the model's boxes, so errors the model makes become labels. Counter it by measuring correction rates, hiding the pre-labels on a gold subset, and auditing a random sample.
+        <Term id="model-assisted-labeling">Model-assisted</Term> labeling turns a model into a first-pass annotator: pre-annotate with your current detector, a SAM-family model for masks, or a vision-language model for open-vocabulary proposals (see <Link to="/course/09-vision-language-models">module 09</Link>), then have people correct. It is usually much faster than drawing from scratch. The risk is automation bias: annotators accept the model's boxes, so errors the model makes become labels. Counter it by measuring correction rates, hiding the pre-labels on a gold subset, and auditing a random sample.
       </p>
 
       <H3>Synthetic data and augmentation</H3>
@@ -197,12 +197,12 @@ print("worst slice:", worst[0], worst[1], "gap to overall:", round(rows[-1][3] -
         <Walk.Step>The overall accuracy looks acceptable (about 0.86) while one slice is far worse. The last line prints the gap between the overall number and the worst slice, which is the number you actually need to know.</Walk.Step>
       </Walk>
       <p>
-        Also fix the operating point. Calibrate scores (does a 0.8 score mean 80% of such detections are right?) and choose the threshold on a validation set per slice if the slices need different thresholds. Keep a set of hard negatives (things that look like the target) and a frozen golden set that never enters training, so every new model is compared to the old one on the same frames.
+        Also fix the operating point. Calibrate scores (does a 0.8 score mean 80% of such detections are right?) and choose the threshold on a validation set per slice if the slices need different thresholds. Keep a set of hard negatives (things that look like the target) and a frozen <Term id="golden-set">golden set</Term> that never enters training, so every new model is compared to the old one on the same frames.
       </p>
 
       <H3>Export and runtimes</H3>
       <p>
-        PyTorch is not what you ship on most devices. You export the network to an interchange format, usually ONNX, and let a runtime compile it for the target. Choices at export time that matter: the opset version (which operators the graph may use), dynamic axes (so batch size, or height and width, can vary), and whether pre-processing and post-processing such as NMS are inside the graph or outside it. Then check numerical parity: run the same input through both and compare outputs.
+        PyTorch is not what you ship on most devices. You export the network to an interchange format, usually <Term id="onnx">ONNX</Term>, and let a runtime compile it for the target. Choices at export time that matter: the opset version (which operators the graph may use), dynamic axes (so batch size, or height and width, can vary), and whether pre-processing and post-processing such as NMS are inside the graph or outside it. Then check numerical parity: run the same input through both and compare outputs.
       </p>
       <Code lang="python" file="export_onnx.py">{String.raw`
 import numpy as np
@@ -251,11 +251,11 @@ print("batch 5 shape:", sess.run(None, {"images": x5})[0].shape)
         </thead>
         <tbody>
           <tr><td>ONNX Runtime</td><td>CPU, many GPUs, NPUs through execution providers</td><td>ONNX</td><td>INT8 static and dynamic, FP16</td><td>One portable path across servers and PCs</td></tr>
-          <tr><td>TensorRT</td><td>NVIDIA GPUs, including Jetson</td><td>Engine plan built from ONNX</td><td>FP16, INT8 (with calibration), FP8 on newer GPUs</td><td>Lowest latency on NVIDIA hardware</td></tr>
+          <tr><td><Term id="tensorrt">TensorRT</Term></td><td>NVIDIA GPUs, including Jetson</td><td>Engine plan built from ONNX</td><td>FP16, INT8 (with calibration), FP8 on newer GPUs</td><td>Lowest latency on NVIDIA hardware</td></tr>
           <tr><td>OpenVINO</td><td>Intel CPUs, integrated and discrete GPUs, NPUs</td><td>OpenVINO IR, or ONNX directly</td><td>FP16, INT8 (post-training and NNCF)</td><td>x86 edge boxes and desktops</td></tr>
           <tr><td>Core ML</td><td>Apple CPU, GPU and Neural Engine</td><td>Core ML package</td><td>FP16, INT8 and lower-bit weights</td><td>iPhone, iPad and Mac apps</td></tr>
           <tr><td>LiteRT (formerly TensorFlow Lite)</td><td>Android CPU, GPU and NPU delegates</td><td>.tflite</td><td>FP16, INT8</td><td>Android and embedded mobile</td></tr>
-          <tr><td>ExecuTorch</td><td>Mobile and embedded CPUs, GPUs and NPUs through backends</td><td>.pte from PyTorch export</td><td>Quantization through PyTorch tooling</td><td>On-device deployment starting from PyTorch</td></tr>
+          <tr><td>ExecuTorch</td><td>Mobile and embedded CPUs, GPUs and NPUs through backends</td><td>.pte from PyTorch export</td><td><Term id="quantization">Quantization</Term> through PyTorch tooling</td><td>On-device deployment starting from PyTorch</td></tr>
         </tbody>
       </Table>
       <p>
@@ -348,7 +348,7 @@ int main() {
         Lower precision helps for two reasons. Weights and activations take fewer bytes (INT8 is a quarter of FP32), which cuts memory traffic, and many vision models are memory-bound, so bytes moved matter as much as FLOPs. And integer and low-precision units on accelerators run at several times the FP32 rate. A 25-million-parameter model is 100 MB in FP32, 50 MB in FP16 and 25 MB in INT8.
       </p>
       <p>
-        INT8 post-training quantization (PTQ) maps each tensor to 8-bit integers with a scale, <M>{String.raw`q=\mathrm{round}(x/s)`}</M>, and chooses scales by running a calibration set of representative inputs through the model and recording activation ranges. Use real frames from deployment, a few hundred of them, covering the lighting and scenes you serve. Quantization-aware training (QAT) puts fake-quantization in the training graph and recovers accuracy where PTQ loses it. Layers that are often sensitive: detection heads (small box regressions), attention softmax, and the first and last layers.
+        INT8 <Term id="post-training-quantization">post-training quantization</Term> (PTQ) maps each tensor to 8-bit integers with a scale, <M>{String.raw`q=\mathrm{round}(x/s)`}</M>, and chooses scales by running a calibration set of representative inputs through the model and recording activation ranges. Use real frames from deployment, a few hundred of them, covering the lighting and scenes you serve. Quantization-aware training (QAT) puts fake-quantization in the training graph and recovers accuracy where PTQ loses it. Layers that are often sensitive: detection heads (small box regressions), attention softmax, and the first and last layers.
       </p>
       <Code lang="python" file="quantize_int8.py">{String.raw`
 import os
@@ -388,7 +388,7 @@ print("same top-1 class:", int(a.argmax()) == int(b.argmax()))
         <Walk.Step>The drift line compares logits between the FP32 and INT8 models on one input. Small drift in logits is not the same as small drift in accuracy. Always re-evaluate on your golden set, by slice, not only overall mAP.</Walk.Step>
       </Walk>
       <p>
-        Try FP16 or BF16 first, since they often cost almost nothing in accuracy, then INT8. Speed work beyond precision: a smaller input resolution (cost scales with its square), pruning, distillation into a smaller model, batching where latency allows, and pipelining pre- and post-processing with inference. For the memory hierarchy, roofline reasoning and writing your own kernels (CUDA, Triton), see <a href={`${import.meta.env.BASE_URL}../hpc-course/`}>From SISD to Silicon</a>, the sibling course.
+        Try FP16 or BF16 first, since they often cost almost nothing in accuracy, then INT8. Speed work beyond precision: a smaller input resolution (cost scales with its square), pruning, <Term id="knowledge-distillation">distillation</Term> into a smaller model, batching where latency allows, and pipelining pre- and post-processing with inference. For the memory hierarchy, roofline reasoning and writing your own kernels (CUDA, Triton), see <a href={`${import.meta.env.BASE_URL}../hpc-course/`}>From SISD to Silicon</a>, the sibling course.
       </p>
 
       <H3>Edge hardware</H3>
@@ -409,7 +409,7 @@ print("same top-1 class:", int(a.argmax()) == int(b.argmax()))
 
       <H3>Monitoring and drift</H3>
       <p>
-        Shipping is the start of the next phase. Log things that need no labels: input statistics (brightness, blur, resolution), confidence histograms, predicted class frequencies, per-stage latency, and how often the system rejects or falls back. Drift comes from a camera or lighting change, new products or foods, seasonal shifts, and firmware updates. You detect it by comparing recent distributions against a reference window, on raw statistics, on model scores, or on embeddings.
+        Shipping is the start of the next phase. Log things that need no labels: input statistics (brightness, blur, resolution), confidence histograms, predicted class frequencies, per-stage latency, and how often the system rejects or falls back. <Term id="data-drift">Drift</Term> comes from a camera or lighting change, new products or foods, seasonal shifts, and firmware updates. You detect it by comparing recent distributions against a reference window, on raw statistics, on model scores, or on embeddings.
       </p>
       <Code lang="python" file="drift_check.py">{String.raw`
 import numpy as np

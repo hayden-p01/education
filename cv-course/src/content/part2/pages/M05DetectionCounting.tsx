@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
 import { HungarianFigure, SahiFigure } from '../widgets/M05Figures'
 import { NmsPlayground } from '../widgets/M05NmsPlayground'
 import { PrCurveBuilder } from '../widgets/M05PrCurve'
@@ -14,7 +14,7 @@ export default function M05DetectionCounting() {
         The size of the set changes from image to image, which is what makes detection awkward for a fixed-size network output and explains most of the machinery in this module.
       </p>
       <p>
-        <strong>Box formats</strong> cause more bugs than any model. The same box has three common spellings. Take a box with corners (100, 50) and (300, 250) on a 640 x 480 image:
+        <strong><Term id="bounding-box">Box formats</Term></strong> cause more bugs than any model. The same box has three common spellings. Take a box with corners (100, 50) and (300, 250) on a 640 x 480 image:
       </p>
       <Table label="Box formats">
         <thead>
@@ -51,7 +51,7 @@ export default function M05DetectionCounting() {
         Convert once at the boundary and keep xyxy in pixels inside your code.
       </p>
       <p>
-        <strong>Intersection over union</strong> is how detection compares boxes:
+        <strong><Term id="iou">Intersection over union</Term></strong> is how detection compares boxes:
       </p>
       <Math label="(1)">{String.raw`\mathrm{IoU}(A, B) = \frac{|A \cap B|}{|A \cup B|} = \frac{|A \cap B|}{|A| + |B| - |A \cap B|}`}</Math>
       <p>
@@ -61,8 +61,8 @@ export default function M05DetectionCounting() {
         GIoU subtracts the share of the smallest enclosing box <M>{String.raw`C`}</M> not covered by the union, <M>{String.raw`\mathrm{GIoU} = \mathrm{IoU} - |C \setminus (A \cup B)| / |C|`}</M>, DIoU adds a normalized center-distance penalty, and CIoU adds an aspect-ratio term.
       </p>
       <p>
-        How does a network enumerate candidates? Three ways. <strong>Anchors</strong>: fixed template boxes (several sizes and aspect ratios) at every feature-map cell, with the net predicting a class and an offset for each (Faster R-CNN, older YOLOs, RetinaNet).
-        <strong>Anchor-free centers</strong>: each cell predicts whether it is the center of an object and the distances to its four sides (FCOS, CenterNet, YOLOv8 and later). <strong>Queries</strong>: a fixed set of learned vectors that each ask the image "is there an object for me" (DETR).
+        How does a network enumerate candidates? Three ways. <strong><Term id="anchor-box">Anchors</Term></strong>: fixed template boxes (several sizes and aspect ratios) at every feature-map cell, with the net predicting a class and an offset for each (<Term id="two-stage-detector">Faster R-CNN</Term>, older YOLOs, RetinaNet).
+        <strong><Term id="anchor-free-detection">Anchor-free</Term> centers</strong>: each cell predicts whether it is the center of an object and the distances to its four sides (FCOS, CenterNet, YOLOv8 and later). <strong>Queries</strong>: a fixed set of learned vectors that each ask the image "is there an object for me" (DETR).
       </p>
       <p>
         Dense enumeration creates a class-imbalance problem. A 640 x 640 image with strides 8, 16 and 32 has 80 x 80 + 40 x 40 + 20 x 20 = 8,400 candidate cells, of which perhaps 5 to 50 contain objects. If every cell counts equally, background easy negatives swamp the loss.
@@ -70,7 +70,7 @@ export default function M05DetectionCounting() {
         Modern detectors also use smarter label assignment, which decides which cells count as positives for each object.
       </p>
       <p>
-        Where it sits in the pipeline: a <strong>backbone</strong> (module <Link to="/course/04-learning-to-see">04</Link>) makes feature maps, a <strong>neck</strong> (the FPN from module 04) mixes scales,
+        Where it sits in the pipeline: a <strong>backbone</strong> (module <Link to="/course/04-learning-to-see">04</Link>) makes feature maps, a <strong><Term id="neck-and-head">neck</Term></strong> (the FPN from module 04) mixes scales,
         a <strong>head</strong> predicts classes and boxes at each location or query, and <strong>postprocessing</strong> (NMS, score threshold) turns raw predictions into the final list. The rest of this page follows that order.
       </p>
 
@@ -80,7 +80,7 @@ export default function M05DetectionCounting() {
         and a second head classifies it and refines the box. It is accurate and handles many classes well, but it runs two stages and is slower, so it is the baseline you compare against more than the model you deploy on an edge box.
       </p>
       <p>
-        <strong>One-stage</strong> detectors predict boxes and classes densely in one pass, with no proposal step. The YOLO family (YOLOv8, YOLO11, and from Ultralytics, YOLO26) uses a backbone, an FPN-style neck, and a decoupled head with separate branches for class and box,
+        <strong><Term id="one-stage-detector">One-stage</Term></strong> detectors predict boxes and classes densely in one pass, with no proposal step. The YOLO family (YOLOv8, YOLO11, and from Ultralytics, YOLO26) uses a backbone, an FPN-style neck, and a decoupled head with separate branches for class and box,
         anchor-free predictions, and task-aligned label assignment that picks as positives the cells whose class score and box quality are both good. They come in sizes n, s, m, l and x, so you pick a point on the speed-accuracy curve instead of redesigning the model.
       </p>
       <Note kind="key" label="NMS-free is now mainstream">
@@ -138,7 +138,7 @@ model.export(format="onnx")                     # YOLO26 is end-to-end, so the e
       <H3>Non-maximum suppression</H3>
       <p>
         A dense detector fires at many neighboring cells for the same object, because all of them see most of it. One cereal box comes out as five boxes, scores 0.93, 0.79, 0.71, 0.62, 0.54, all at IoU 0.6 to 0.8 with each other.
-        You want one. <strong>Greedy NMS</strong> does it in four lines: sort by score, keep the best box, delete every other box whose IoU with it exceeds <M>{String.raw`\tau`}</M>, repeat with what remains.
+        You want one. <strong><Term id="nms">Greedy NMS</Term></strong> does it in four lines: sort by score, keep the best box, delete every other box whose IoU with it exceeds <M>{String.raw`\tau`}</M>, repeat with what remains.
       </p>
       <p>
         Per-class NMS runs the loop inside each class (<code>batched_nms</code> in torchvision), so a "cup" box cannot suppress a "bottle" box. Class-agnostic NMS suppresses across classes, which is right when classes are mutually exclusive and one object should have one label.
@@ -147,8 +147,8 @@ model.export(format="onnx")                     # YOLO26 is end-to-end, so the e
       <NmsPlayground />
       <p>
         The threshold is a trade-off between two errors. A high <M>{String.raw`\tau`}</M> (0.7) keeps duplicates: two boxes at IoU 0.65 are both kept, and you count one object twice. A low <M>{String.raw`\tau`}</M> (0.3) deletes true neighbors:
-        in a crowd two real objects at IoU 0.4 lose one of them. Neither fixes crowded scenes. The usual fixes are <strong>Soft-NMS</strong> (decay the score of overlapping boxes by <M>{String.raw`e^{-\mathrm{IoU}^2/\sigma}`}</M> instead of deleting them),
-        <strong>Weighted Boxes Fusion</strong> (average the coordinates of a cluster, weighted by score, which also helps when merging several models or tiles), and detectors that learn to suppress duplicates themselves (DETR, YOLOv10 and YOLO26).
+        in a crowd two real objects at IoU 0.4 lose one of them. Neither fixes crowded scenes. The usual fixes are <strong><Term id="soft-nms">Soft-NMS</Term></strong> (decay the score of overlapping boxes by <M>{String.raw`e^{-\mathrm{IoU}^2/\sigma}`}</M> instead of deleting them),
+        <strong><Term id="weighted-boxes-fusion">Weighted Boxes Fusion</Term></strong> (average the coordinates of a cluster, weighted by score, which also helps when merging several models or tiles), and detectors that learn to suppress duplicates themselves (DETR, YOLOv10 and YOLO26).
       </p>
       <Code lang="python" file="nms_ops.py">{String.raw`
 import torch
@@ -243,11 +243,11 @@ soft-NMS (index, decayed score): [(0, 0.95), (3, 0.88), (4, 0.316), (1, 0.202)]
 
       <H3>DETR and set prediction</H3>
       <p>
-        DETR treats detection as predicting a set. A backbone and a transformer encoder produce image tokens, and a transformer decoder takes a fixed number of learned object queries (100 or 300) that attend to those tokens.
+        DETR treats detection as predicting a set. A backbone and a transformer encoder produce image tokens, and a transformer decoder takes a fixed number of learned <Term id="detr">object queries</Term> (100 or 300) that attend to those tokens.
         Each query outputs one box and one class distribution that includes a "no object" class. There are no anchors and no NMS.
       </p>
       <p>
-        Training needs a rule for which query is responsible for which ground-truth object. DETR uses Hungarian matching: compute a cost for every (query, object) pair as a weighted sum of a class term (negative probability of the right class), an L1 box distance and a GIoU term,
+        Training needs a rule for which query is responsible for which ground-truth object. DETR uses <Term id="hungarian-matching">Hungarian</Term> matching: compute a cost for every (query, object) pair as a weighted sum of a class term (negative probability of the right class), an L1 box distance and a GIoU term,
         then find the one-to-one assignment with the lowest total cost. Matched queries are trained to predict their object. Unmatched queries are trained to say "no object". Because each object is claimed by exactly one query, a second query that also fires on it is penalized,
         so the model learns not to produce duplicates and no NMS is needed.
       </p>
@@ -296,13 +296,13 @@ each object's cheapest query: [1 3 5] (not one-to-one when objects share a favor
       </p>
       <Math label="(2)">{String.raw`\text{precision} = \frac{TP}{TP + FP}, \qquad \text{recall} = \frac{TP}{TP + FN}`}</Math>
       <p>
-        Both depend on the score threshold. Keep only predictions with score at least <M>{String.raw`t`}</M> and you get one (recall, precision) point. Sweep <M>{String.raw`t`}</M> from high to low and the points trace the precision-recall curve: at a high threshold precision is high and recall is low, and lowering it adds detections, raising recall and usually lowering precision.
-        <strong>Average precision</strong> (AP) is the area under that curve. Interpolation details differ between benchmarks. COCO uses 101 recall points <M>{String.raw`r = 0, 0.01, \dots, 1`}</M> and the precision envelope <M>{String.raw`p_{\text{env}}(r) = \max_{r' \ge r} p(r')`}</M>, then AP is the mean of the envelope at those points.
+        Both depend on the score threshold. Keep only predictions with score at least <M>{String.raw`t`}</M> and you get one (recall, <Term id="precision-recall">precision</Term>) point. Sweep <M>{String.raw`t`}</M> from high to low and the points trace the precision-recall curve: at a high threshold precision is high and recall is low, and lowering it adds detections, raising recall and usually lowering precision.
+        <strong><Term id="average-precision">Average precision</Term></strong> (AP) is the area under that curve. Interpolation details differ between benchmarks. COCO uses 101 recall points <M>{String.raw`r = 0, 0.01, \dots, 1`}</M> and the precision envelope <M>{String.raw`p_{\text{env}}(r) = \max_{r' \ge r} p(r')`}</M>, then AP is the mean of the envelope at those points.
         Build it in the widget: 40 toy detections, 24 ground-truth objects, matches at IoU 0.5 already decided.
       </p>
       <PrCurveBuilder />
       <p>
-        <strong>mAP</strong> averages AP over classes. COCO's headline number, mAP@[.5:.95], also averages over ten IoU thresholds 0.50, 0.55, ..., 0.95, which rewards tight boxes: a detector with sloppy boxes scores well at AP50 and poorly at AP75.
+        <strong><Term id="map">mAP</Term></strong> averages AP over classes. COCO's headline number, mAP@[.5:.95], also averages over ten IoU thresholds 0.50, 0.55, ..., 0.95, which rewards tight boxes: a detector with sloppy boxes scores well at AP50 and poorly at AP75.
         COCO also reports AP for small, medium and large objects, and it caps the number of detections per image (100), which matters if you count hundreds of objects. The NumPy snippet implements matching and AP from scratch so you can read every step.
       </p>
       <Code lang="python" file="map_numpy.py">{String.raw`
@@ -410,7 +410,7 @@ AP@[.5:.95] = 0.764
         Augment with mosaic (four images in one) and copy-paste so small instances show up often during training.
       </p>
       <p>
-        The brute-force fix is <strong>sliced inference</strong>, as implemented by the SAHI library. Cut the high-resolution image into overlapping tiles, run the detector on each at its native scale, shift each tile's boxes by the tile offset <M>{String.raw`(x_0, y_0)`}</M> back into full-image coordinates, and merge them.
+        The brute-force fix is <strong><Term id="sliced-inference">sliced inference</Term></strong>, as implemented by the SAHI library. Cut the high-resolution image into overlapping tiles, run the detector on each at its native scale, shift each tile's boxes by the tile offset <M>{String.raw`(x_0, y_0)`}</M> back into full-image coordinates, and merge them.
         The overlap matters: an object cut by a tile border gives a truncated box in one tile, so the overlap should be at least the size of your largest object. In the other tile it appears whole, and the merge must keep the whole box and drop the fragment. Seams are also where duplicate boxes appear, which is why the merge step is not optional.
       </p>
       <SahiFigure />
@@ -521,11 +521,11 @@ for p in result.object_prediction_list[:5]:
 
       <H3>Counting: detect-and-count versus density maps</H3>
       <p>
-        <strong>Detect-and-count</strong> is the obvious method: run the detector, apply NMS, and count the boxes with score above a threshold. It is simple, it is auditable (you can draw the boxes and a person can check), and it gives positions. It is also sensitive to the threshold,
+        <strong><Term id="detect-and-count">Detect-and-count</Term></strong> is the obvious method: run the detector, apply NMS, and count the boxes with score above a threshold. It is simple, it is auditable (you can draw the boxes and a person can check), and it gives positions. It is also sensitive to the threshold,
         so a count of 183 at score 0.4 can become 205 at 0.25, and it fails when objects are tiny or touching, because the boxes merge or never get proposed.
       </p>
       <p>
-        <strong>Density maps</strong> skip boxes. A network predicts a map <M>{String.raw`D(x)`}</M> with one value per pixel such that the count in any region is the sum of <M>{String.raw`D`}</M> over it:
+        <strong><Term id="density-map">Density maps</Term></strong> skip boxes. A network predicts a map <M>{String.raw`D(x)`}</M> with one value per pixel such that the count in any region is the sum of <M>{String.raw`D`}</M> over it:
       </p>
       <Math label="(3)">{String.raw`\text{count} = \sum_{x} D(x)`}</Math>
       <p>
@@ -581,7 +581,7 @@ MAE 3.08  RMSE 3.88
         so "a bottle of olive oil" is just another query vector.
       </p>
       <p>
-        <strong>Grounding DINO</strong> is a DETR-style detector conditioned on text through cross-attention. <strong>OWL-ViT and OWLv2</strong> put a detection head on a CLIP vision transformer and score every patch's box against the text queries.
+        <strong><Term id="open-vocabulary-detection">Grounding DINO</Term></strong> is a DETR-style detector conditioned on text through cross-attention. <strong>OWL-ViT and OWLv2</strong> put a detection head on a CLIP vision transformer and score every patch's box against the text queries.
         <strong>YOLO-World and YOLOE</strong> bring the idea to the fast YOLO architecture: you give a vocabulary once, and the model runs at YOLO speed. The code below runs Grounding DINO and OWLv2 through Hugging Face transformers. It downloads weights, so it is only syntax-checked here.
       </p>
       <Code lang="python" file="open_vocab.py">{String.raw`

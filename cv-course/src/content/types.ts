@@ -14,8 +14,12 @@ export type RouteEntry = {
   chips?: string[]
   goal?: string
   part?: 1 | 2 | 3 // course entries only
+  track?: 'advanced' // optional advanced-mode page (group stays 'course')
+  parent?: string // advanced pages: path of the core module this page follows
   prereqs?: string[] // route paths of pages to read first (fixed in the manifest)
-  status?: 'outline' // set while the page is an outline stub
+  related?: string[] // advanced pages: optional, helpful context (never required; earlier pages only)
+  background?: string[] // advanced pages: linear algebra topics worth knowing (optional reading, not yet linked)
+  status?: 'outline' // set while the page is an outline (the advanced track); unset once written
   headings: Heading[] // h3s: search + mini TOC
   Component: LazyExoticComponent<ComponentType>
 }

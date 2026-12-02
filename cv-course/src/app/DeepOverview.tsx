@@ -22,7 +22,6 @@ export function DeepOverview({ group }: { group: Group }) {
         <header className="title-block">
           <div className="eyebrow-row">
             <p className="eyebrow">{area.kicker}</p>
-            <span className="badge-outline" title="Content pending: this page is an outline">Outline</span>
           </div>
           <h1>{area.label}</h1>
           <p className="goal">{area.lede}</p>

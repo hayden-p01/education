@@ -1,0 +1,29 @@
+/* Static figures for lesson 02A. Token variables only. */
+.a02a .fig-scroll svg { min-width: 0; }
+.a02a .f-plane { stroke: var(--line-strong); stroke-width: 2; }
+.a02a .f-ray { stroke: var(--muted); stroke-width: 0.8; opacity: 0.6; }
+.a02a .f-ray-hi { stroke: var(--heat); stroke-width: 2.2; }
+.a02a .f-cam { fill: var(--accent); stroke: none; }
+.a02a .f-tile { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1; }
+.a02a .f-tile-hi { stroke: var(--heat); stroke-width: 2; }
+.a02a .f-far { fill: var(--muted); }
+.a02a .f-near { fill: var(--accent); }
+.a02a .f-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.a02a .f-wave { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.a02a .f-dot { fill: var(--heat); stroke: var(--bg); stroke-width: 1; }
+.a02a .f-dim { stroke: var(--fg); stroke-width: 1.2; fill: none; }
+.a02a .f-dash { stroke-dasharray: 4 3; }
+.a02a .f-curve { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.a02a .f-c1 { stroke: var(--accent); fill: var(--accent); }
+.a02a .f-c2 { stroke: var(--ok); fill: var(--ok); }
+.a02a .f-c3 { stroke: var(--heat); fill: var(--heat); }
+.a02a polyline.f-c1, .a02a polyline.f-c2, .a02a polyline.f-c3 { fill: none; }
+.a02a .f-stem { stroke-width: 2; }
+.a02a .f-rep { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.a02a .f-rep0 { fill: var(--heat-soft); stroke: var(--heat); }
+.a02a .f-over { fill: var(--heat); opacity: 0.35; }
+.a02a .f-nyq { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.a02a .f-band { stroke: none; }
+.a02a .f-b0 { fill: var(--heat); opacity: 0.8; }
+.a02a .f-b1 { fill: var(--accent); opacity: 0.8; }
+.a02a .f-b2 { fill: var(--ok); opacity: 0.8; }

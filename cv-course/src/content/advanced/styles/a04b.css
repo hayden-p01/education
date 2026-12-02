@@ -1,0 +1,30 @@
+/* Lesson 04B: scoped styles, token variables only. */
+.a04b svg { max-width: 100%; height: auto; display: block; }
+.a04b .nce-t, .a04b .cs-t, .a04b .rep-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a04b .nce-ring { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.a04b .nce-anchor { stroke: var(--fg); stroke-width: 2; }
+.a04b .nce-pos { fill: var(--ok); stroke: var(--bg); stroke-width: 1; }
+.a04b .nce-neg { fill: var(--heat); fill-opacity: 0.75; stroke: var(--bg); stroke-width: 1; }
+.a04b .nce-bar-pos { fill: var(--ok); }
+.a04b .nce-bar-neg { fill: var(--heat); fill-opacity: 0.75; }
+.a04b .cs-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.a04b .cs-l1 { stroke: var(--accent); stroke-width: 2; fill: none; }
+.a04b .cs-l2 { stroke: var(--heat); stroke-width: 2; fill: none; }
+.a04b .cs-now { stroke: var(--fg); stroke-width: 1; stroke-dasharray: 3 3; }
+.a04b .cs-bar { fill: var(--accent); }
+.a04b .cs-cell { stroke: var(--bg); stroke-width: 1; fill: var(--accent); }
+.a04b .cs-verdict { font-weight: 600; }
+.a04b .cs-bad { color: var(--heat); font-weight: 600; }
+.a04b .cs-good { color: var(--ok); font-weight: 600; }
+.a04b .rep-box { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1; }
+.a04b .rep-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.a04b .rep-heat { fill: none; stroke: var(--heat); stroke-width: 2; }
+.a04b .rep-ok { fill: none; stroke: var(--ok); stroke-width: 2; }
+.a04b .rep-dash { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.a04b .rep-line { stroke: var(--line-strong); stroke-width: 1.5; fill: none; }
+.a04b .rep-dot { stroke: var(--bg); stroke-width: 1; }
+.a04b .rep-c0 { fill: var(--accent); } .a04b .rep-c1 { fill: var(--heat); } .a04b .rep-c2 { fill: var(--ok); } .a04b .rep-c3 { fill: var(--fg); }
+.a04b .rep-new { fill: none; stroke: var(--ok); stroke-width: 2; }
+.a04b .rep-cap { margin: 0.25rem 0 0.5rem; font-size: 0.85rem; color: var(--muted); }
+.a04b .rep-arrow { fill: var(--muted); }
+.a04b .rep-h { font-weight: 600; fill: var(--fg); }

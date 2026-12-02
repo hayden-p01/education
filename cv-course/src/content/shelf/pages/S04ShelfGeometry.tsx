@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, M, Math, Note, Term, TryIt, Walk } from '../../../components'
 import RectifierWidget from '../widgets/RectifierWidget'
 import '../shelf.css'
 
@@ -8,7 +8,7 @@ export default function S04ShelfGeometry() {
     <div className="shelf">
       <H3>The shelf is a plane</H3>
       <p>
-        Detection gives boxes in pixels. The business needs positions on the shelf: which row, which slot, how many millimetres from the bay edge. The bridge is geometry. The front of a shelf is close to a plane, and a photo of a plane is related to the plane itself by a 3x3 matrix, a homography. From <Link to="/course/01-image-formation">module 01</Link>, a world point <M>{String.raw`\mathbf{X}_w`}</M> projects as <M>{String.raw`\mathbf{x} \simeq K [R \mid \mathbf{t}] \mathbf{X}_w`}</M>. For points on the shelf plane <M>Z_w = 0</M> the third column of <M>R</M> drops out:
+        Detection gives boxes in pixels. The business needs positions on the shelf: which <Term id="row-and-slot">row</Term>, which slot, how many millimetres from the bay edge. The bridge is geometry. The front of a shelf is close to a plane, and a photo of a plane is related to the plane itself by a 3x3 matrix, a homography. From <Link to="/course/01-image-formation">module 01</Link>, a world point <M>{String.raw`\mathbf{X}_w`}</M> projects as <M>{String.raw`\mathbf{x} \simeq K [R \mid \mathbf{t}] \mathbf{X}_w`}</M>. For points on the shelf plane <M>Z_w = 0</M> the third column of <M>R</M> drops out:
       </p>
       <Math label="(1)">{String.raw`\mathbf{x} \simeq K \begin{bmatrix} \mathbf{r}_1 & \mathbf{r}_2 & \mathbf{t} \end{bmatrix} \begin{bmatrix} X_w \\ Y_w \\ 1 \end{bmatrix} = H_{\text{plane}\to\text{img}} \begin{bmatrix} X_w \\ Y_w \\ 1 \end{bmatrix}`}</Math>
       <p>

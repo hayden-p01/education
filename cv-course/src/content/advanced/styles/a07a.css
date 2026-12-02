@@ -1,0 +1,42 @@
+/* Lesson 07A: scoped styles, token variables only. */
+.a07a svg { max-width: 100%; height: auto; display: block; }
+.a07a .flw-t, .a07a .flf-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a07a .flw-bg { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1; }
+.a07a .flw-sq { fill: var(--fg); fill-opacity: 0.55; stroke: none; }
+.a07a .flw-ghost { fill: none; stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.a07a .flw-win { fill: none; stroke: var(--accent); stroke-width: 2; }
+.a07a .flw-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.a07a .flw-line { stroke: var(--accent); stroke-width: 1; stroke-opacity: 0.4; }
+.a07a .flw-true { stroke: var(--heat); stroke-width: 2.4; fill: none; }
+.a07a .flw-lk { fill: none; stroke: var(--ok); stroke-width: 2.4; }
+.a07a .flw-px { fill: var(--fg); }
+.a07a .flw-qry { fill: none; stroke: var(--heat); stroke-width: 2; }
+.a07a .flw-found { stroke: var(--ok); }
+.a07a .flw-cell { fill: var(--accent); stroke: none; }
+.a07a .flw-argmax { fill: none; stroke: var(--ok); stroke-width: 2; }
+.a07a .flw-gt { stroke: var(--muted); stroke-width: 1; stroke-opacity: 0.6; }
+.a07a .flw-arrow { stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
+.a07a .flw-curve { fill: none; stroke: var(--accent); stroke-width: 2; }
+.a07a .flw-dot { fill: var(--heat); stroke: var(--bg); stroke-width: 1; }
+.a07a .flw-good { color: var(--ok); font-weight: 600; }
+.a07a .flw-bad { color: var(--heat); font-weight: 600; }
+.a07a .flf-head { fill: var(--muted); }
+.a07a .flf-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.a07a .flf-box { fill: var(--sunk); stroke: var(--line-strong); stroke-width: 1; }
+.a07a .flf-acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.a07a .flf-c1 { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.a07a .flf-c2 { fill: none; stroke: var(--heat); stroke-width: 2.2; stroke-dasharray: 6 4; }
+.a07a .flf-tan { stroke: var(--ok); stroke-width: 2; }
+.a07a .flf-dash { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.a07a .flf-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 1; }
+.a07a .flf-dot2 { fill: var(--heat); stroke: var(--bg); stroke-width: 1; }
+.a07a .flf-arrow { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.a07a .flf-arrow-s { stroke: var(--heat); stroke-width: 2; }
+.a07a .flf-gdot { fill: var(--accent); fill-opacity: 0.7; }
+.a07a .flf-near { stroke: var(--heat); stroke-width: 2.2; }
+.a07a .flf-far { stroke: var(--accent); stroke-width: 2.2; }
+.a07a .flf-pan { stroke: var(--ok); stroke-width: 2.2; }
+.a07a .flf-win { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.a07a .flf-blk { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.a07a .flf-band { fill: var(--heat-soft); }
+.a07a .flf-loop { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }

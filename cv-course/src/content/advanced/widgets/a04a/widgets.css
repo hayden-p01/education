@@ -1,0 +1,33 @@
+/* Equivariance checker styles. Token variables only. */
+.eqv .eqv-bg { fill: var(--sunk); stroke: var(--line); stroke-width: 0.8; }
+.eqv .eqv-pos { fill: var(--accent); }
+.eqv .eqv-neg { fill: var(--heat); }
+.eqv .eqv-ok { fill: var(--ok); }
+.eqv .eqv-verdict { font-weight: 600; }
+.eqv svg { width: 100%; height: auto; display: block; }
+.eqv .eqv-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.stp svg, .syp svg { width: 100%; height: auto; display: block; }
+.stp .stp-t, .syp .syp-t { font-family: var(--mono); font-size: 11px; fill: var(--muted); }
+.a04a .sg-bg { fill: var(--sunk); }
+.a04a .sg-pos { fill: var(--accent); stroke: none; }
+.a04a .sg-neg { fill: var(--heat); stroke: none; }
+.a04a .sg-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.stp .stp-axis { stroke: var(--line-strong); stroke-width: 1; }
+.stp .stp-curve { stroke: var(--accent); stroke-width: 2; fill: none; }
+.stp .stp-mark { stroke: var(--heat); stroke-width: 1; stroke-dasharray: 3 3; }
+.stp .stp-dot { fill: var(--heat); }
+.syp .sy-frame { fill: var(--sunk); stroke: var(--line-strong); }
+.syp .sy-plate { fill: var(--surface); stroke: var(--fg); stroke-width: 1.5; }
+.syp .sy-rim { fill: none; stroke: var(--line-strong); }
+.syp .sy-a { fill: var(--accent); opacity: 0.8; }
+.syp .sy-b { fill: var(--ok); opacity: 0.8; }
+.syp .sy-c { fill: var(--heat); opacity: 0.8; }
+.syp .sy-yolk { fill: var(--warn); }
+.syp .sy-shelf { stroke: var(--fg); stroke-width: 3; }
+.syp .sy-can { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
+.syp .sy-tag { fill: var(--heat); opacity: 0.8; }
+.syp .sy-cap { fill: var(--accent); }
+.syp .sy-price { fill: var(--ok); opacity: 0.7; }
+.syp .sy-head { fill: none; stroke: var(--fg); stroke-width: 3; }
+.syp .sy-body { stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.syp .sy-nose { fill: var(--heat); }
