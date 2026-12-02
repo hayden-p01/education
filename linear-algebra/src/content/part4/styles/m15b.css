@@ -1,0 +1,23 @@
+.m15b .m15b-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m15b .m15b-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.m15b .m15b-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m15b .m15b-head { font-size: 12px; fill: var(--muted); }
+.m15b .m15b-name { font-size: 14px; font-weight: 700; fill: var(--fg); }
+.m15b .m15b-fwd { font-size: 13px; font-weight: 600; fill: var(--accent); }
+.m15b .m15b-bwd { font-size: 13px; font-weight: 600; fill: var(--heat); }
+.m15b .m15b-op { font-size: 12px; fill: var(--muted); }
+.m15b .m15b-op-fwd { fill: var(--accent); font-weight: 700; }
+.m15b .m15b-op-bwd { fill: var(--heat); font-weight: 700; }
+.m15b .m15b-row { fill: none; stroke: var(--line); stroke-width: 1; }
+.m15b .m15b-row-on { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.6; }
+.m15b .m15b-track { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.m15b .m15b-bar-f { fill: var(--accent); }
+.m15b .m15b-bar-r { fill: var(--heat); }
+.m15b .m15b-node { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.5; }
+.m15b .m15b-edge-f { stroke: var(--accent); stroke-width: 2; fill: none; }
+.m15b .m15b-edge-b { stroke: var(--heat); stroke-width: 2; fill: none; }
+.m15b .m15b-ah-f { fill: var(--accent); }
+.m15b .m15b-ah-b { fill: var(--heat); }
+.m15b .m15b-blk { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.m15b .m15b-blk-mat { fill: var(--heat-soft); stroke: var(--heat); }
+.m15b .m15b-blk-t { font-size: 12px; font-weight: 600; fill: var(--fg); }

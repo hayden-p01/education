@@ -1,0 +1,25 @@
+.m17 .m17-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m17 .m17-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.m17 .m17-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m17 .m17-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m17 .m17-line { fill: none; stroke-width: 2.4; }
+.m17 .m17-line-a { stroke: var(--accent); }
+.m17 .m17-line-b { stroke: var(--heat); }
+.m17 .m17-nudged { stroke-dasharray: 6 4; stroke-width: 1.8; opacity: 0.85; }
+.m17 .m17-sol { fill: var(--fg); stroke: var(--surface); stroke-width: 2; }
+.m17 .m17-sol-n { fill: var(--ok); }
+.m17 .m17-lab { font-size: 13px; font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m17 .m17-fig .m17-lab { stroke: var(--surface); }
+.m17 .m17-lab-n { fill: var(--ok); }
+.m17 .m17-tick { stroke: var(--line-strong); stroke-width: 1.6; }
+.m17 .m17-tick-c { stroke: var(--fg); stroke-width: 2.4; }
+.m17 .m17-mark { stroke-width: 1.6; stroke-dasharray: 4 3; }
+.m17 .m17-mark-exact { stroke: var(--heat); }
+.m17 .m17-mark-stored { stroke: var(--accent); }
+.m17 .m17-dot-exact { fill: var(--heat); stroke: var(--surface); stroke-width: 2; }
+.m17 .m17-dot-stored { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.m17 .m17-ell { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.m17 .m17-axis-a { stroke: var(--accent); stroke-width: 2; }
+.m17 .m17-axis-b { stroke: var(--heat); stroke-width: 2; }
+.m17 .m17-typed input { width: 9rem; max-width: 100%; }
+.m17 .m17-tbl code { white-space: nowrap; }

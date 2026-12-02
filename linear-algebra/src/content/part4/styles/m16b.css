@@ -1,0 +1,36 @@
+.m16b .m16b-svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m16b .m16b-fig { display: block; width: 100%; max-width: 460px; height: auto; margin: 0 auto; }
+.m16b .m16b-plot { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+.m16b .m16b-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.m16b .m16b-tick { font-size: 12px; fill: var(--muted); }
+.m16b .m16b-lab { font-size: 13px; font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.m16b .m16b-curve { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.m16b .m16b-data { fill: var(--heat); stroke: var(--surface); stroke-width: 1.5; }
+.m16b .m16b-band { fill: var(--accent); stroke: none; }
+.m16b .m16b-band-0 { fill-opacity: 0.02; }
+.m16b .m16b-band-1 { fill-opacity: 0.07; }
+.m16b .m16b-band-2 { fill-opacity: 0.12; }
+.m16b .m16b-band-3 { fill-opacity: 0.18; }
+.m16b .m16b-band-4 { fill-opacity: 0.25; }
+.m16b .m16b-band-5 { fill-opacity: 0.33; }
+.m16b .m16b-band-6 { fill-opacity: 0.42; }
+.m16b .m16b-band-7 { fill-opacity: 0.55; }
+.m16b .m16b-trail { fill: none; stroke: var(--fg); stroke-width: 1.6; stroke-linejoin: round; }
+.m16b .m16b-start { fill: var(--surface); stroke: var(--fg); stroke-width: 2; }
+.m16b .m16b-cur { fill: var(--heat); stroke: var(--surface); stroke-width: 2; }
+.m16b .m16b-off { fill: var(--warn); }
+.m16b .m16b-best { fill: none; stroke: var(--ok); stroke-width: 2.2; }
+.m16b .m16b-try { stroke: var(--ok); stroke-width: 1.6; }
+.m16b .m16b-try-rej { stroke: var(--warn); stroke-dasharray: 4 3; }
+.m16b .m16b-rej { fill: none; stroke: var(--warn); stroke-width: 2; }
+.m16b .m16b-model { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0.8; }
+.m16b .m16b-grad { stroke: var(--heat); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.m16b .m16b-lab-grad { fill: var(--heat); }
+.m16b .m16b-trust { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 1.2; opacity: 0.8; }
+.m16b .m16b-path { fill: none; stroke: var(--ok); stroke-width: 2.2; }
+.m16b .m16b-origin { fill: var(--fg); }
+.m16b .m16b-gnpt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.m16b .m16b-stepline { stroke: var(--fg); stroke-width: 1.8; }
+.m16b .m16b-ba-cam { fill: var(--accent); }
+.m16b .m16b-ba-pt { fill: var(--heat); }
+.m16b .m16b-ba-link { fill: var(--ok); }

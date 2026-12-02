@@ -1,0 +1,45 @@
+.m02 .m02-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0 auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m02 .m02-svg-wide { max-width: 520px; }
+.m02 .m02-grid { stroke: var(--line); stroke-width: 1; fill: none; opacity: 0.7; }
+.m02 .m02-axis { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+.m02 .m02-tgrid { stroke: var(--accent); stroke-width: 1; fill: none; opacity: 0.5; }
+.m02 .m02-ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.m02 .m02-alt { fill: none; stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.m02 .m02-sq { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.m02 .m02-sq.flip { fill: var(--heat-soft); stroke: var(--heat); }
+.m02 .m02-shape { fill: var(--fg); fill-opacity: 0.22; stroke: var(--fg); stroke-width: 1.5; stroke-linejoin: round; }
+.m02 .m02-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.m02 .m02-split { stroke: var(--line-strong); stroke-width: 1; }
+.m02 .m02-cube { stroke: var(--muted); stroke-width: 1.2; fill: none; opacity: 0.8; }
+.m02 .m02-normal { stroke: var(--heat); stroke-width: 2; stroke-dasharray: 5 4; fill: none; }
+.m02 .m02-arrow1 { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m02 .m02-arrow2 { stroke: var(--ok); stroke-width: 2.6; fill: none; }
+.m02 .m02-arrow3 { stroke: var(--warn); stroke-width: 2.6; fill: none; }
+.m02 .m02-dot1 { fill: var(--accent); }
+.m02 .m02-dot2 { fill: var(--ok); }
+.m02 .m02-dot3 { fill: var(--warn); }
+.m02 .m02-ring { fill: none; stroke: var(--accent); stroke-width: 2; }
+.m02 .m02-zero { fill: none; stroke: var(--heat); stroke-width: 2; }
+.m02 .m02-lab { font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; fill: var(--fg); }
+.m02 .m02-lab1 { fill: var(--accent); }
+.m02 .m02-lab2 { fill: var(--ok); }
+.m02 .m02-lab3 { fill: var(--warn); }
+.m02 .m02-labn { fill: var(--heat); }
+.m02 .m02-lab-mute { fill: var(--muted); font-weight: 500; }
+.m02 svg text.m02-lab.m02-lab1 { fill: var(--accent); }
+.m02 svg text.m02-lab.m02-lab2 { fill: var(--ok); }
+.m02 svg text.m02-lab.m02-lab3 { fill: var(--warn); }
+.m02 svg text.m02-lab.m02-labn { fill: var(--heat); }
+.m02 svg text.m02-lab.m02-lab-mute { fill: var(--muted); }
+.m02 .m02-top { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: flex-end; margin: 0.5rem 0; }
+.m02 .m02-pair { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0.5rem 0; }
+.m02 .m02-mbox { display: flex; flex-direction: column; gap: 0.4rem; }
+.m02 .m02-entries { display: grid; gap: 0.4rem 0.6rem; margin: 0.4rem 0; }
+.m02 .m02-e2 { grid-template-columns: repeat(2, 5.5rem); }
+.m02 .m02-e3 { grid-template-columns: repeat(3, 5.5rem); }
+.m02 .m02-mbox .m02-entries { grid-template-columns: repeat(2, 5.5rem); }
+.m02 .m02-entries label { display: flex; flex-direction: column; font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+.m02 .m02-entries input { width: 100%; font-family: var(--mono); }
+.m02 .m02-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.m02 .m02-mini { width: 72px; height: 72px; display: block; background: var(--sunk); border-radius: 4px; }
+.m02 td .m02-mini { margin: 0 auto; }

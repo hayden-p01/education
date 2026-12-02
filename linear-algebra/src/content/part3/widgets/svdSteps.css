@@ -1,0 +1,18 @@
+.svd-steps .svd-svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.svd-steps .svd-axis { stroke: var(--line); stroke-width: 1; fill: none; }
+.svd-steps .svd-circle { fill: var(--sunk); fill-opacity: 0.55; stroke: var(--fg); stroke-width: 1.5; }
+.svd-steps .svd-ghost { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.svd-steps .svd-tick { stroke: var(--ok); stroke-width: 2.4; stroke-linecap: round; }
+.svd-steps .svd-dot { fill: var(--ok); }
+.svd-steps .svd-v1 { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.svd-steps .svd-v2 { stroke: var(--heat); stroke-width: 2.2; fill: none; }
+.svd-steps .svd-lab1, .svd-steps .svd-lab2 { font-size: 17px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.svd-steps .svd-lab1 { fill: var(--accent); }
+.svd-steps .svd-lab2 { fill: var(--heat); }
+.svd-steps .svd-mat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.svd-steps .svd-cells { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 12px; }
+.svd-steps .svd-mat label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.85rem; }
+.svd-steps .svd-mat input[type="number"] { width: 4.6em; font-family: var(--mono); }
+.svd-steps .svd-stages { margin-top: 6px; }
+.svd-steps .svd-pre { margin: 0; white-space: pre; overflow-x: auto; max-width: 100%; }
+.svd-steps .svd-note { margin-top: 6px; }

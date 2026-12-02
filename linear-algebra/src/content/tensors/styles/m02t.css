@@ -1,0 +1,24 @@
+.m02t .m02t-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m02t .m02t-cell { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.m02t .m02t-read { fill: var(--accent-soft); stroke: var(--accent); }
+.m02t .m02t-skip { fill: var(--sunk); stroke: var(--line); opacity: 0.6; }
+.m02t .m02t-on { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 2.4; }
+.m02t .m02t-link { stroke: var(--heat); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.m02t .m02t-val { font-size: 14px; font-weight: 600; fill: var(--fg); font-family: var(--mono, monospace); }
+.m02t .m02t-tick { font-size: 12px; fill: var(--muted); }
+.m02t .m02t-cap { font-size: 13px; fill: var(--muted); }
+.m02t .m02t-st { font-size: 12px; fill: var(--muted); }
+.m02t .m02t-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+.m02t .m02t-b-eq { fill: var(--ok-soft); stroke: var(--ok); }
+.m02t .m02t-b-st { fill: var(--accent-soft); stroke: var(--accent); }
+.m02t .m02t-b-err { fill: var(--heat-soft); stroke: var(--heat); }
+.m02t text.m02t-b-eq { fill: var(--ok); stroke: none; }
+.m02t text.m02t-b-st { fill: var(--accent); stroke: none; }
+.m02t text.m02t-b-err { fill: var(--heat); stroke: none; }
+.m02t .m02t-b-keep { fill: var(--accent-soft); stroke: var(--accent); }
+.m02t .m02t-b-sum { fill: var(--heat-soft); stroke: var(--heat); }
+.m02t .m02t-hot { stroke-width: 3.2; stroke: var(--fg); }
+.m02t .m02t-ring { fill: none; stroke: var(--fg); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.m02t input[type='text'] { font-family: var(--mono, monospace); min-width: 11rem; }
+.m02t .m02t-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m02t .readout { white-space: pre-wrap; }

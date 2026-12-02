@@ -14,5 +14,13 @@
     "description": "Image formation, classical and multi-view geometry, detection, segmentation, video and pose, depth and 3D, vision-language models, generative and world models, and shipping vision systems, plus three case studies: shelf product counting, fall detection and food portion estimation.",
     "tags": ["Python", "PyTorch", "OpenCV", "3D", "VLMs"],
     "status": "live"
+  },
+  {
+    "slug": "linear-algebra",
+    "title": "Grids to Gradients",
+    "tagline": "Linear algebra for AI engineers, from the picture to the formula.",
+    "description": "What a matrix does to space, determinants, Ax = b and the four subspaces, projections and least squares, orthogonal bases, eigenvectors, the SVD and PCA, then Jacobians, backprop, curvature and numerics, plus deep dives on the camera matrix, Fourier as a change of basis and a neural network as linear maps.",
+    "tags": ["Python", "NumPy", "PyTorch", "SVD", "Jacobians"],
+    "status": "live"
   }
 ]

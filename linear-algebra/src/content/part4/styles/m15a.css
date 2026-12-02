@@ -1,0 +1,24 @@
+.m15a .m15a-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m15a .m15a-pos { fill: var(--accent); }
+.m15a .m15a-neg { fill: var(--heat); }
+.m15a .m15a-cell { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.m15a .m15a-sel { fill: none; stroke: var(--fg); stroke-width: 2.5; }
+.m15a .m15a-edge { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.m15a .m15a-t { font-size: 14px; fill: var(--fg); }
+.m15a .m15a-val { font-size: 18px; font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m15a .m15a-lab { font-size: 14px; font-weight: 600; fill: var(--muted); }
+.m15a .m15a-tick { font-size: 12px; fill: var(--muted); }
+.m15a .m15a-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.m15a .m15a-line-cen { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+.m15a .m15a-line-one { fill: none; stroke: var(--heat); stroke-width: 2.4; }
+.m15a .m15a-mark { stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.m15a .m15a-dot-cen { fill: var(--accent); stroke: var(--surface); stroke-width: 1.5; }
+.m15a .m15a-dot-one { fill: var(--heat); stroke: var(--surface); stroke-width: 1.5; }
+.m15a .m15a-key-cen { color: var(--accent); font-weight: 600; }
+.m15a .m15a-key-one { color: var(--heat); font-weight: 600; }
+.m15a .m15a-legend { margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--muted); }
+.m15a .m15a-blk-g { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.m15a .m15a-blk-x { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 1.5; }
+.m15a .m15a-blk-w { fill: var(--sunk); stroke: var(--ok); stroke-width: 1.5; }
+.m15a .m15a-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m15a .m15a-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.4rem 1rem; margin: 0.5rem 0; }

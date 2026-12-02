@@ -1,0 +1,43 @@
+.m05b .m05b-svg { width: 100%; max-width: 520px; height: auto; display: block; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m05b .m05b-svg-bars { max-width: 400px; }
+.m05b .m05b-grid { stroke: var(--line); stroke-width: 1; opacity: 0.6; }
+.m05b .m05b-axis { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+.m05b .m05b-plane { fill: var(--accent-soft); opacity: 0.55; }
+.m05b .m05b-plane-heat { fill: var(--heat-soft); opacity: 0.55; }
+.m05b .m05b-patch { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; opacity: 0.85; }
+.m05b .m05b-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+.m05b .m05b-line-acc { stroke: var(--accent); stroke-width: 3; fill: none; }
+.m05b .m05b-line-heat { stroke: var(--heat); stroke-width: 3; fill: none; }
+.m05b .m05b-corner { stroke: var(--fg); stroke-width: 1.5; fill: none; }
+.m05b .m05b-dash { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; fill: none; }
+.m05b .m05b-sol { stroke: var(--ok); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.m05b .m05b-short { fill: none; stroke: var(--ok); stroke-width: 2.5; }
+.m05b .m05b-err { stroke: var(--heat); stroke-width: 2.4; stroke-dasharray: 5 3; fill: none; }
+.m05b .m05b-origin { fill: var(--fg); }
+.m05b .m05b-arrow-fg { stroke: var(--fg); stroke-width: 2.4; fill: none; }
+.m05b .m05b-arrow-acc { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m05b .m05b-arrow-heat { stroke: var(--heat); stroke-width: 2.6; fill: none; }
+.m05b .m05b-arrow-ok { stroke: var(--ok); stroke-width: 2.6; fill: none; }
+.m05b .m05b-ah-fg { fill: var(--fg); }
+.m05b .m05b-ah-acc { fill: var(--accent); }
+.m05b .m05b-ah-heat { fill: var(--heat); }
+.m05b .m05b-ah-ok { fill: var(--ok); }
+.m05b .m05b-flow { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m05b .m05b-flow-dash { stroke-dasharray: 5 4; }
+.m05b .m05b-bar-acc { fill: var(--accent); }
+.m05b .m05b-bar-heat { fill: var(--heat); }
+.m05b .m05b-lab { font-size: 13px; font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m05b .m05b-box ~ .m05b-lab { stroke: var(--surface); }
+.m05b svg text.m05b-lab-acc { fill: var(--accent); }
+.m05b svg text.m05b-lab-heat { fill: var(--heat); }
+.m05b svg text.m05b-lab-ok { fill: var(--ok); }
+.m05b .m05b-handle { cursor: grab; touch-action: none; outline: none; }
+.m05b .m05b-handle .dot { fill: var(--fg); stroke: var(--surface); stroke-width: 2; }
+.m05b .m05b-handle .ring { fill: transparent; stroke: none; }
+.m05b .m05b-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m05b .m05b-top { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: flex-end; margin: 0.5rem 0; }
+.m05b .m05b-entries { display: grid; grid-template-columns: repeat(2, minmax(0, 7rem)); gap: 0.4rem 0.75rem; margin: 0.5rem 0; }
+.m05b .m05b-entries label { display: flex; flex-direction: column; font-size: 0.85rem; color: var(--muted); }
+.m05b .m05b-entries input { width: 100%; }
+.m05b .m05b-sliders { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.5rem 0; }
+.m05b .m05b-pre { white-space: pre-wrap; font-family: var(--mono, monospace); font-size: 0.85rem; overflow-wrap: anywhere; }

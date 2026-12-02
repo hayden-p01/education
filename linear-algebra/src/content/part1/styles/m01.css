@@ -1,0 +1,46 @@
+.m01 .m01-svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; touch-action: none; }
+.m01 .m01-grid { stroke: var(--line); stroke-width: 1; fill: none; opacity: 0.7; }
+.m01 .m01-axis { stroke: var(--line-strong); stroke-width: 1.4; fill: none; }
+.m01 .m01-bgrid { stroke-width: 1; fill: none; opacity: 0.55; }
+.m01 .m01-bgrid-1 { stroke: var(--accent); }
+.m01 .m01-bgrid-2 { stroke: var(--ok); }
+.m01 .m01-arrow { stroke-width: 2.6; fill: none; }
+.m01 .m01-arrow.dashed { stroke-dasharray: 5 4; }
+.m01 .m01-arrow-a { stroke: var(--accent); }
+.m01 .m01-arrow-b { stroke: var(--ok); }
+.m01 .m01-arrow-r { stroke: var(--heat); }
+.m01 .m01-arrow-g { stroke: var(--muted); }
+.m01 .m01-arrow-f { stroke: var(--fg); }
+.m01 .m01-ah-a { fill: var(--accent); }
+.m01 .m01-ah-b { fill: var(--ok); }
+.m01 .m01-ah-r { fill: var(--heat); }
+.m01 .m01-ah-g { fill: var(--muted); }
+.m01 .m01-ah-f { fill: var(--fg); }
+.m01 .m01-lab { font-size: 14px; font-weight: 600; font-family: var(--mono); paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m01 .m01-lab-a { fill: var(--accent); }
+.m01 .m01-lab-b { fill: var(--ok); }
+.m01 .m01-lab-r { fill: var(--heat); }
+.m01 .m01-lab-g { fill: var(--muted); }
+.m01 .m01-origin { fill: var(--fg); }
+.m01 .m01-fill { fill: var(--accent-soft); }
+.m01 .m01-fillline { stroke: var(--accent-soft); stroke-width: 14; stroke-linecap: round; }
+.m01 .m01-patch { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; opacity: 0.8; }
+.m01 .m01-dot-mute { fill: var(--muted); opacity: 0.7; }
+.m01 .m01-target { fill: none; stroke: var(--heat); stroke-width: 2.4; }
+.m01 .m01-target.hit { fill: var(--heat-soft); }
+.m01 .m01-point { fill: var(--fg); stroke: var(--sunk); stroke-width: 2; }
+.m01 .m01-path { stroke: var(--fg); stroke-width: 1.6; fill: none; }
+.m01 .m01-path-std { stroke: var(--muted); stroke-width: 1.6; fill: none; stroke-dasharray: 4 4; }
+.m01 .m01-handle { cursor: grab; touch-action: none; outline: none; }
+.m01 .m01-handle .ring { fill: transparent; stroke: none; }
+.m01 .m01-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; }
+.m01 .m01-handle .dot-a { fill: var(--accent); stroke: var(--sunk); stroke-width: 2; }
+.m01 .m01-handle .dot-b { fill: var(--ok); stroke: var(--sunk); stroke-width: 2; }
+.m01 .m01-handle .dot-r { fill: var(--heat); stroke: var(--sunk); stroke-width: 2; }
+.m01 .m01-pre { white-space: pre-wrap; font-family: var(--mono); }
+.m01 .m01-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.25rem 1rem; margin: 0.25rem 0; }
+.m01 .m01-fig-svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+.m01 .m01-cube { stroke: var(--line-strong); opacity: 1; }
+.m01 .m01-dot-a { fill: var(--accent); }
+.m01 .m01-dot-b { fill: var(--ok); }
+.m01 .m01-dot-r { fill: var(--heat); }

@@ -1,0 +1,38 @@
+.d1 .d1-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 6px auto; }
+.d1 .d1-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.d1 .d1-panel { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+.d1 .d1-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.d1 .d1-cube { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.d1 .d1-edge { stroke: var(--accent); stroke-width: 1.4; fill: none; }
+.d1 .d1-fov { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.d1 .d1-cam { fill: var(--heat); stroke: var(--heat); stroke-width: 1; }
+.d1 .d1-cam-dot { fill: var(--heat); }
+.d1 .d1-ray { stroke: var(--ok); stroke-width: 2; fill: none; }
+.d1 .d1-plane { stroke: var(--warn); stroke-width: 2.2; fill: none; opacity: 0.9; }
+.d1 .d1-plane-v { stroke-width: 1.6; }
+.d1 .d1-plane-dash { stroke-dasharray: 6 4; opacity: 0.7; }
+.d1 .d1-img-plane { stroke: var(--muted); stroke-width: 2; }
+.d1 .d1-imgline { stroke: var(--muted); stroke-width: 2.4; }
+.d1 .d1-brace { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d1 .d1-ah { fill: var(--muted); }
+.d1 .d1-dot { fill: var(--accent); }
+.d1 .d1-dot-heat { fill: var(--heat); }
+.d1 .d1-dot-soft { fill: var(--ok); opacity: 0.55; }
+.d1 .d1-cross { stroke: var(--heat); stroke-width: 2; fill: none; }
+.d1 .d1-resid { stroke: var(--warn); stroke-width: 1.4; }
+.d1 .d1-lab { fill: var(--fg); font-size: 13px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.d1 .d1-lab-mute { fill: var(--muted); font-size: 12.5px; }
+.d1 .d1-lab-cam { fill: var(--heat); font-weight: 600; }
+.d1 .d1-lab-main { font-size: 15px; }
+.d1 .d1-node { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.4; }
+.d1 .d1-num { fill: var(--fg); font-family: var(--mono); font-size: 12.5px; }
+.d1 .d1-cell { fill: var(--sunk); stroke: var(--line); stroke-width: 1; }
+.d1 .d1-cell-acc { fill: var(--accent-soft); stroke: var(--accent); }
+.d1 .d1-cell-heat { fill: var(--heat-soft); stroke: var(--heat); }
+.d1 .d1-cell-warn { fill: var(--warn-soft); stroke: var(--warn); }
+.d1 .d1-cell-zero { fill: none; stroke: var(--line); stroke-dasharray: 3 3; }
+.d1 .d1-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; width: 100%; }
+.d1 .d1-stage { margin: 0.4rem 0 0; font-weight: 600; }
+.d1 .d1-note { font-size: 0.9em; color: var(--muted); margin: 0.4rem 0 0; }
+.d1 .d1-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+@media (max-width: 480px) { .d1 .d1-grid { grid-template-columns: minmax(0, 1fr); } }

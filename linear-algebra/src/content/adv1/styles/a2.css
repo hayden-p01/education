@@ -1,0 +1,34 @@
+.a2 .a2-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 6px auto; }
+.a2 .a2-axis { stroke: var(--line); stroke-width: 1; }
+.a2 .a2-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.a2 .a2-circle { fill: var(--sunk); fill-opacity: 0.55; stroke: var(--fg); stroke-width: 1.5; }
+.a2 .a2-ghost { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.a2 .a2-x { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+.a2 .a2-sx { stroke: var(--heat); stroke-width: 2.2; fill: none; }
+.a2 .a2-pull { stroke: var(--warn); stroke-width: 2.6; stroke-linecap: round; }
+.a2 .a2-eig { stroke: var(--ok); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.a2 .a2-curve { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.a2 .a2-dot { fill: var(--accent); }
+.a2 .a2-dot2 { fill: var(--heat); }
+.a2 .a2-dot3 { fill: var(--muted); fill-opacity: 0.55; }
+.a2 .a2-ring { fill: none; stroke: var(--ok); stroke-width: 2.2; }
+.a2 .a2-cell { fill: var(--heat); }
+.a2 .a2-map-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.a2 .a2-path { fill: none; stroke: var(--accent); stroke-width: 2; }
+.a2 .a2-tick, .a2 .a2-ax { fill: var(--muted); font-size: 12.5px; }
+.a2 .a2-lab { font-size: 14px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.a2 .a2-lab-x { fill: var(--accent); }
+.a2 .a2-lab-sx { fill: var(--heat); }
+.a2 .a2-lab-ok { fill: var(--ok); }
+.a2 .a2-lab-warn { fill: var(--warn); }
+.a2 .a2-bound { stroke: var(--ok); stroke-width: 2; stroke-dasharray: 6 4; }
+.a2 .a2-best { fill: none; stroke: var(--heat); stroke-width: 2.4; }
+.a2 .a2-right { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.a2 .a2-cells { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 12px; }
+.a2 .a2-cells.a2-cells3 { grid-template-columns: repeat(3, auto); }
+.a2 .a2-cells label, .a2 .a2-mat label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.85rem; }
+.a2 .a2-mat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.a2 .a2-mat input[type="number"] { width: 4.6em; font-family: var(--mono); }
+.a2 .a2-pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.a2 .a2-note { margin-top: 6px; }
+.a2 .a2-check td, .a2 .a2-check th { vertical-align: top; }

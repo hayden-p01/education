@@ -1,0 +1,14 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/02t-arrays-and-tensors. */
+export const terms: GlossaryTerm[] = [
+  {"id": "shape", "term": "Shape", "def": "The tuple of sizes of an array or tensor, one size per axis. A matrix with 3 rows and 4 columns has shape (3, 4).", "where": "/course/02t-arrays-and-tensors#shapes-axes-and-memory"},
+  {"id": "axis", "term": "Axis", "aka": ["dimension", "dim"], "def": "One direction of an array, indexed by one number. Each axis has a meaning, such as batch, channel, row, column or feature, and operations like sum and permute name axes by position.", "where": "/course/02t-arrays-and-tensors#shapes-axes-and-memory"},
+  {"id": "row-major-order", "term": "Row-major order", "aka": ["C order"], "def": "The way NumPy and PyTorch store an array in flat memory: the last axis changes fastest, so a matrix is stored row by row.", "where": "/course/02t-arrays-and-tensors#shapes-axes-and-memory"},
+  {"id": "stride", "term": "Stride", "def": "How many elements to skip in the flat buffer to move one step along an axis. The offset of an element is the sum of its indices times the strides.", "where": "/course/02t-arrays-and-tensors#shapes-axes-and-memory"},
+  {"id": "broadcasting", "term": "Broadcasting", "def": "The rule that lets arrays of different shapes combine. Shapes are aligned from the right, and an axis of size 1 stretches to match the other. Any other mismatch is an error.", "where": "/course/02t-arrays-and-tensors#broadcasting-and-the-silent-bug"},
+  {"id": "view", "term": "View", "def": "A tensor that shares memory with another tensor and only changes its shape and strides. Writing through a view changes the original.", "where": "/course/02t-arrays-and-tensors#reshape-view-permute-and-contiguity"},
+  {"id": "contiguous-tensor", "term": "Contiguous tensor", "def": "A tensor whose elements sit in memory in row-major order with no gaps, so its strides match its shape. A transposed tensor is usually not contiguous.", "where": "/course/02t-arrays-and-tensors#reshape-view-permute-and-contiguity"},
+  {"id": "einsum", "term": "Einsum", "aka": ["Einstein summation"], "def": "A notation that labels each axis with a letter. Letters missing from the output are summed, and the rest are kept. It writes matrix products, traces and batched products as one short string.", "where": "/course/02t-arrays-and-tensors#matmul-batches-and-einsum"},
+  {"id": "nchw-hwc", "term": "NCHW and HWC layouts", "aka": ["channels first", "channels last"], "def": "Two ways to order the axes of an image. HWC is height, width, channels, as decoded images arrive. NCHW adds a batch axis and puts channels before height and width, as PyTorch models expect.", "where": "/course/02t-arrays-and-tensors#image-layouts-nchw-and-hwc"},
+]

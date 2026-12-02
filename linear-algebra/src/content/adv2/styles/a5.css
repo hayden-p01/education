@@ -1,0 +1,25 @@
+.a5 .a5-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 6px auto; }
+.a5 .a5-cell { stroke-width: 1.5; fill: var(--sunk); stroke: var(--line); }
+.a5 rect.a5-c0.on { fill: var(--accent-soft); stroke: var(--accent); }
+.a5 rect.a5-c1.on { fill: var(--heat-soft); stroke: var(--heat); }
+.a5 rect.a5-c2.on { fill: var(--ok-soft); stroke: var(--ok); }
+.a5 rect.a5-cell.off { fill: var(--sunk); stroke: var(--line); stroke-dasharray: 3 3; }
+.a5 .a5-num { fill: var(--fg); font-size: 13px; font-family: var(--mono); }
+.a5 .a5-lab { fill: var(--muted); font-size: 12.5px; }
+.a5 .a5-idx { fill: var(--muted); font-size: 12px; }
+.a5 .a5-arrow { stroke: var(--muted); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+.a5 .a5-block { fill: none; stroke: var(--line-strong); stroke-width: 2; }
+.a5 .a5-block.sel { stroke: var(--warn); stroke-width: 3; }
+.a5 .a5-heat.pos { fill: var(--accent); stroke: var(--line); }
+.a5 .a5-heat.neg { fill: var(--heat); stroke: var(--line); }
+.a5 .a5-heat.diff { fill: var(--warn); stroke: var(--line); }
+.a5 .a5-heat { stroke-width: 1; }
+.a5 .a5-cells { display: grid; gap: 6px 12px; margin: 8px 0; justify-content: start; }
+.a5 .a5-cells2 { grid-template-columns: repeat(2, auto); }
+.a5 .a5-cells label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.85rem; }
+.a5 .a5-cells input[type="number"] { width: 4.4em; font-family: var(--mono); }
+.a5 label.a5-c0 { color: var(--accent); }
+.a5 label.a5-c1 { color: var(--heat); }
+.a5 label.a5-c2 { color: var(--ok); }
+.a5 .a5-pair { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.a5 .a5-big { font-size: 1.05rem; }

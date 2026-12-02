@@ -1,0 +1,14 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/08-orthogonal-matrices. */
+export const terms: GlossaryTerm[] = [
+  {"id": "orthogonal-matrix", "term": "Orthogonal matrix", "def": "A square matrix whose columns are orthonormal, so QᵀQ = I and its inverse is its transpose. It keeps lengths and angles, so it is a rotation or a reflection.", "where": "/course/08-orthogonal-matrices#maps-that-keep-lengths-and-angles"},
+  {"id": "orthonormal", "term": "Orthonormal", "aka": ["orthonormal basis"], "def": "A set of vectors that each have length 1 and are perpendicular to each other. With such a basis every coordinate is a plain dot product.", "where": "/course/08-orthogonal-matrices#maps-that-keep-lengths-and-angles"},
+  {"id": "rotation-matrix", "term": "Rotation matrix", "def": "An orthogonal matrix with determinant +1. It turns space rigidly about an axis through the origin and never flips orientation.", "where": "/course/08-orthogonal-matrices#rotations-and-reflections"},
+  {"id": "gram-schmidt", "term": "Gram-Schmidt", "aka": ["Gram-Schmidt process"], "def": "A procedure that turns independent vectors into an orthonormal basis of the same span by subtracting from each vector its shadows on the earlier ones and normalizing.", "where": "/course/08-orthogonal-matrices#gram-schmidt-and-qr-straightening-a-basis"},
+  {"id": "qr-decomposition", "term": "QR decomposition", "aka": ["QR factorization"], "def": "A factorization A = QR with Q having orthonormal columns and R upper triangular. It records the Gram-Schmidt steps and is the stable way to solve least squares.", "where": "/course/08-orthogonal-matrices#gram-schmidt-and-qr-straightening-a-basis"},
+  {"id": "gimbal-lock", "term": "Gimbal lock", "def": "A flaw of Euler angles: at one pitch two rotation axes line up and one degree of freedom is lost, so some small turns need large angle changes.", "where": "/course/08-orthogonal-matrices#rotations-in-3d"},
+  {"id": "householder-reflection", "term": "Householder reflection", "def": "The reflection H = I - 2vvᵀ across the plane perpendicular to a unit vector v. It is orthogonal, symmetric and its own inverse, and it is the building block of the stable QR factorization used by libraries.", "where": "/course/08-orthogonal-matrices#rotations-and-reflections"},
+  {"id": "euler-angles", "term": "Euler angles", "def": "Three angles about three axes in a fixed order, such as yaw, pitch and roll, that together describe a 3D rotation. They are easy to read but depend on the order and suffer gimbal lock.", "where": "/course/08-orthogonal-matrices#rotations-in-3d"},
+  {"id": "quaternion", "term": "Quaternion", "aka": ["unit quaternion"], "def": "Four numbers of total length 1 that store a 3D rotation. Two rotations compose by a short product, there is no gimbal lock, and q and -q describe the same rotation.", "where": "/course/08-orthogonal-matrices#rotations-in-3d"},
+]

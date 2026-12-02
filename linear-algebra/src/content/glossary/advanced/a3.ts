@@ -1,0 +1,12 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /advanced/matrix-norms. */
+export const terms: GlossaryTerm[] = [
+  {"id": "frobenius-norm", "term": "Frobenius norm", "def": "The square root of the sum of the squares of all entries of a matrix, which equals the square root of the sum of its squared singular values. It measures total size and is the norm behind weight decay.", "where": "/advanced/matrix-norms#measuring-a-matrix"},
+  {"id": "spectral-norm", "term": "Spectral norm", "aka": ["operator 2-norm"], "def": "The largest factor by which a matrix can stretch a vector, equal to its largest singular value. It is the exact Lipschitz constant of the linear map.", "where": "/advanced/matrix-norms#measuring-a-matrix"},
+  {"id": "nuclear-norm", "term": "Nuclear norm", "aka": ["trace norm"], "def": "The sum of the singular values of a matrix. It is a convex stand-in for rank and is used to encourage low-rank solutions in matrix completion.", "where": "/advanced/matrix-norms#measuring-a-matrix"},
+  {"id": "induced-matrix-norm", "term": "Induced matrix norm", "aka": ["operator norm"], "def": "The largest ratio of output length to input length of a matrix, measured in a chosen vector norm. For the 1-norm it is the largest absolute column sum, and for the infinity norm the largest absolute row sum.", "where": "/advanced/matrix-norms#measuring-a-matrix"},
+  {"id": "lipschitz-constant", "term": "Lipschitz constant", "def": "The smallest number L such that a function never changes its output by more than L times the change in its input. A network with a small Lipschitz constant amplifies input perturbations only a little.", "where": "/advanced/matrix-norms#lipschitz-bounds-for-networks"},
+  {"id": "spectral-normalization", "term": "Spectral normalization", "def": "Dividing each weight matrix by an estimate of its largest singular value, found with one power iteration per training step, so every layer has spectral norm about one.", "where": "/advanced/matrix-norms#spectral-normalization-and-power-iteration"},
+  {"id": "submultiplicative", "term": "Submultiplicative", "def": "A matrix norm is submultiplicative if the norm of a product is at most the product of the norms. The spectral norm has this property, which is why per-layer norms multiply into a bound for a whole network.", "where": "/advanced/matrix-norms#the-spectral-norm-is-the-largest-stretch"},
+]

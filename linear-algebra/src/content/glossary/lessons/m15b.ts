@@ -1,0 +1,12 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/15b-backprop. */
+export const terms: GlossaryTerm[] = [
+  {"id": "computational-graph", "term": "Computational graph", "aka": ["computation graph"], "def": "A diagram of a computation as nodes (operations) and arrows (values). Autograd records it during the forward pass and walks it backward to get gradients.", "where": "/course/15b-backprop#jvps-and-vjps"},
+  {"id": "jacobian-vector-product", "term": "Jacobian-vector product", "aka": ["JVP"], "def": "The product J v of a Jacobian with a vector: how the output moves when the input moves along v. It is computed in one forward sweep without forming J.", "where": "/course/15b-backprop#jvps-and-vjps"},
+  {"id": "vector-jacobian-product", "term": "Vector-Jacobian product", "aka": ["VJP"], "def": "The product of a row vector with a Jacobian, u transposed times J: how a weighted sum of outputs changes per input. It is computed in one backward sweep without forming J, and it is the building block of backprop.", "where": "/course/15b-backprop#jvps-and-vjps"},
+  {"id": "forward-mode", "term": "Forward mode", "aka": ["forward-mode autodiff"], "def": "Automatic differentiation that multiplies the chain of Jacobians from the input end, giving one column of the Jacobian per sweep. It suits few inputs and many outputs.", "where": "/course/15b-backprop#forward-mode-versus-reverse-mode"},
+  {"id": "reverse-mode", "term": "Reverse mode", "aka": ["backprop", "backpropagation"], "def": "Automatic differentiation that multiplies the chain of Jacobians from the output end, giving one row of the Jacobian per sweep. With one scalar loss it returns the whole gradient in one backward pass, which is backprop.", "where": "/course/15b-backprop#forward-mode-versus-reverse-mode"},
+  {"id": "dead-relu", "term": "Dead ReLU", "def": "A hidden unit whose input is negative for every example, so its ReLU outputs zero and passes back zero gradient. Its incoming weights stop learning.", "where": "/course/15b-backprop#backprop-through-a-two-layer-network"},
+  {"id": "gradient-checkpointing", "term": "Gradient checkpointing", "aka": ["activation checkpointing"], "def": "Storing the activations of only some layers during the forward pass and recomputing the rest during the backward pass. It trades extra compute, about one more forward pass, for much less memory.", "where": "/course/15b-backprop#forward-mode-versus-reverse-mode"},
+]

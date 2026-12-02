@@ -18,8 +18,11 @@ export type RouteEntry = {
   parent?: string // advanced pages: path of the core module this page follows
   prereqs?: string[] // route paths of pages to read first (fixed in the manifest)
   related?: string[] // advanced pages: optional, helpful context (never required; earlier pages only)
-  background?: string[] // advanced pages: linear algebra topics worth knowing (optional reading, not yet linked)
+  background?: LaRef[] // advanced pages: lessons of the sibling Linear Algebra course worth knowing (optional reading)
   status?: 'outline' // set while the page is an outline (the advanced track); unset once written
   headings: Heading[] // h3s: search + mini TOC
   Component: LazyExoticComponent<ComponentType>
 }
+
+/** A lesson of the sibling Linear Algebra course: its route there (see laRoutes.ts) and why it helps here. */
+export type LaRef = { la: string; why?: string }

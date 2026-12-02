@@ -1,0 +1,12 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/16a-curvature-and-newton. */
+export const terms: GlossaryTerm[] = [
+  {"id": "hessian", "term": "Hessian", "aka": ["Hessian matrix"], "def": "The symmetric n by n matrix of second partial derivatives of a scalar function, equal to the Jacobian of the gradient. Its eigenvalues are the curvatures along its eigenvector directions.", "where": "/course/16a-curvature-and-newton#curvature-the-hessian"},
+  {"id": "second-order-model", "term": "Second-order model", "aka": ["quadratic model", "second-order Taylor model"], "def": "The tangent plane of a function at a point plus half a quadratic form built from the Hessian. It is the best bowl-shaped fit near that point and can be wrong far from it.", "where": "/course/16a-curvature-and-newton#curvature-the-hessian"},
+  {"id": "saddle-point", "term": "Saddle point", "def": "A point where the gradient is zero but the surface curves up in some directions and down in others, so the Hessian has eigenvalues of both signs. It is not a minimum.", "where": "/course/16a-curvature-and-newton#curvature-the-hessian"},
+  {"id": "gradient-descent", "term": "Gradient descent", "aka": ["step size", "learning rate"], "def": "Repeatedly moving a point a small step opposite to the gradient, with a step size that is fixed or chosen per iteration. It is stable only when the step size is below 2 divided by the largest curvature.", "where": "/course/16a-curvature-and-newton#why-gradient-descent-zig-zags"},
+  {"id": "preconditioning", "term": "Preconditioning", "aka": ["preconditioner"], "def": "Rescaling the directions of a problem so its valley looks rounder before taking steps. Adam, feature standardization and Newton's method can all be read this way.", "where": "/course/16a-curvature-and-newton#why-gradient-descent-zig-zags"},
+  {"id": "newton-method", "term": "Newton's method", "aka": ["Newton method"], "def": "An optimization method that minimizes the second-order bowl at the current point exactly, by solving H delta = minus the gradient. It lands on the minimum in one step for a quadratic.", "where": "/course/16a-curvature-and-newton#newton-s-method"},
+  {"id": "quasi-newton", "term": "Quasi-Newton method", "aka": ["L-BFGS"], "def": "A method that builds an approximation of the Hessian (or its inverse) from past gradients instead of computing it. L-BFGS is the common example.", "where": "/course/16a-curvature-and-newton#newton-s-method"},
+]

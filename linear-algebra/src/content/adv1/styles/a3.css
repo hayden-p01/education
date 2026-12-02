@@ -1,0 +1,23 @@
+.a3 .a3-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 6px auto; }
+.a3 .a3-axis { stroke: var(--line); stroke-width: 1; }
+.a3 .a3-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.a3 .a3-ball { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 5 4; }
+.a3 .a3-image { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.2; }
+.a3 .a3-semi { stroke: var(--heat); stroke-width: 2.6; stroke-linecap: round; }
+.a3 .a3-semi-short { stroke: var(--warn); stroke-width: 2; }
+.a3 .a3-src { fill: var(--warn); }
+.a3 .a3-dot { fill: var(--accent); }
+.a3 .a3-dot-bound { fill: var(--heat); }
+.a3 .a3-curve { fill: none; stroke-width: 2.4; }
+.a3 .a3-bound { stroke: var(--heat); }
+.a3 .a3-worst { stroke: var(--accent); }
+.a3 .a3-typ { stroke: var(--muted); stroke-dasharray: 5 4; }
+.a3 .a3-mark { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.a3 .a3-tick { fill: var(--muted); font-size: 12.5px; font-family: var(--mono); }
+.a3 .a3-lab { font-size: 12.5px; font-family: var(--mono); }
+.a3 .a3-lab-bound { fill: var(--heat); }
+.a3 .a3-lab-worst { fill: var(--accent); }
+.a3 .a3-lab-typ { fill: var(--muted); }
+.a3 .a3-cells { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 12px; }
+.a3 .a3-cells label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.85rem; }
+.a3 .a3-cells input[type="number"] { width: 4.6em; font-family: var(--mono); }

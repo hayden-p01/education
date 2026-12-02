@@ -1,0 +1,12 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /advanced/kronecker-and-vec. */
+export const terms: GlossaryTerm[] = [
+  {"id": "vec-operator", "term": "Vec operator", "aka": ["vec"], "def": "Stacks the columns of a matrix into one tall vector, column after column. NumPy flattens row by row, so vec(X) in code is X.T.reshape(-1) or X.reshape(-1, order=\"F\").", "where": "/advanced/kronecker-and-vec#flattening-a-matrix-vec"},
+  {"id": "kronecker-product", "term": "Kronecker product", "aka": ["tensor product of matrices"], "def": "The block matrix A ⊗ B that replaces each entry a_ij of A by the block a_ij B. An m by n matrix and a p by q matrix give an mp by nq matrix.", "where": "/advanced/kronecker-and-vec#the-kronecker-product"},
+  {"id": "vec-trick", "term": "Vec trick", "aka": ["vec identity"], "def": "The identity vec(AXB) = (Bᵀ ⊗ A) vec(X), which turns a matrix product that is linear in X into an ordinary matrix acting on vec(X). It is used to derive and check Jacobians, not to form the Kronecker matrix.", "where": "/advanced/kronecker-and-vec#the-vec-trick"},
+  {"id": "k-fac", "term": "K-FAC", "aka": ["Kronecker-factored approximate curvature"], "def": "An optimizer that approximates a layer's Fisher block as a Kronecker product of an activation covariance and a gradient covariance. The inverse is then two small inverses instead of one huge one.", "where": "/advanced/kronecker-and-vec#kronecker-factored-curvature-k-fac-and-shampoo"},
+  {"id": "fisher-block", "term": "Fisher block", "aka": ["layer Fisher matrix"], "def": "The part of the Fisher information matrix that belongs to one layer's weights. For a layer with m outputs and n inputs it is an mn by mn matrix, which is why it is never stored in full.", "where": "/advanced/kronecker-and-vec#kronecker-factored-curvature-k-fac-and-shampoo"},
+  {"id": "shampoo", "term": "Shampoo", "def": "An optimizer that keeps a left and a right preconditioner for each weight matrix, built from sums of G Gᵀ and Gᵀ G, and updates the weights with G scaled on both sides by their inverse fourth roots.", "where": "/advanced/kronecker-and-vec#kronecker-factored-curvature-k-fac-and-shampoo"},
+  {"id": "separable-filter", "term": "Separable filter", "aka": ["separable kernel"], "def": "A 2D filter that is the outer product of a vertical and a horizontal 1D kernel, so it can be applied as two cheap 1D passes. As a matrix acting on the flattened image it is a Kronecker product.", "where": "/advanced/kronecker-and-vec#the-kronecker-product"},
+]

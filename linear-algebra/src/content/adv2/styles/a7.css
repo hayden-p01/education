@@ -1,0 +1,24 @@
+.a7 .a7-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 6px auto; }
+.a7 .a7-frame { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+.a7 .a7-c1 { fill: var(--accent); }
+.a7 .a7-c2 { fill: var(--ok); }
+.a7 .a7-c3 { fill: var(--heat); }
+.a7 .a7-done { fill: var(--line-strong); }
+.a7 .a7-fresh { fill: var(--heat); }
+.a7 .a7-fill { fill: var(--warn); }
+.a7 .a7-pivot { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.a7 .a7-lab { fill: var(--muted); font-size: 12.5px; }
+.a7 .a7-lab1 { fill: var(--accent); font-size: 13px; }
+.a7 .a7-lab2 { fill: var(--heat); font-size: 13px; }
+.a7 .a7-lab3 { fill: var(--ok); font-size: 13px; }
+.a7 .a7-axis { stroke: var(--line); stroke-width: 1; }
+.a7 .a7-ln1 { stroke: var(--accent); stroke-width: 2; }
+.a7 .a7-ln2 { stroke: var(--heat); stroke-width: 2; }
+.a7 .a7-ln2.a7-hot { stroke-width: 3.4; }
+.a7 .a7-vert { stroke: var(--ok); stroke-width: 2; stroke-dasharray: 6 4; }
+.a7 .a7-horiz { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 6 4; }
+.a7 .a7-dot { fill: var(--fg); }
+.a7 .a7-ell { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.a7 .a7-marg { stroke: var(--heat); stroke-width: 3; }
+.a7 .a7-cond { stroke: var(--ok); stroke-width: 3; }
+.a7 .a7-table-wrap { overflow-x: auto; }

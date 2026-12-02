@@ -1,0 +1,39 @@
+.a6 .a6-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 6px auto; }
+.a6 .a6-axis { stroke: var(--line); stroke-width: 1; }
+.a6 .a6-grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.a6 .a6-sq { fill: none; stroke-width: 2; }
+.a6 .a6-sq-mean { fill: var(--heat-soft); stroke: var(--heat); }
+.a6 .a6-sq-prod { stroke: var(--accent); }
+.a6 .a6-sq-ghost { stroke: var(--muted); stroke-width: 1.4; }
+.a6 .a6-curve { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.a6 .a6-curve2 { stroke: var(--heat); }
+.a6 .a6-mark { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.a6 .a6-dot { fill: var(--accent); }
+.a6 .a6-dot2 { fill: var(--heat); }
+.a6 .a6-tick, .a6 .a6-ax { fill: var(--muted); font-size: 12.5px; }
+.a6 .a6-lab { fill: var(--fg); font-size: 14px; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.a6 .a6-lab-mean { fill: var(--heat); font-size: 12.5px; }
+.a6 .a6-lab-prod { fill: var(--accent); font-size: 12.5px; }
+.a6 .a6-lab-axis { fill: var(--warn); font-size: 12.5px; }
+.a6 .a6-field { stroke: var(--line-strong); stroke-width: 1.4; }
+.a6 .a6-traj { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.a6 .a6-traj2 { stroke: var(--heat); }
+.a6 .a6-ghost { stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.a6 .a6-axisline { stroke: var(--warn); stroke-width: 1.6; }
+.a6 .a6-arc { fill: none; stroke: var(--warn); stroke-width: 2.2; }
+.a6 .a6-frame { stroke-width: 3; stroke-linecap: round; }
+.a6 .a6-ax-x { stroke: var(--heat); }
+.a6 .a6-ax-y { stroke: var(--ok); }
+.a6 .a6-ax-z { stroke: var(--accent); }
+.a6 .a6-resid { stroke: var(--line-strong); stroke-width: 1.4; }
+.a6 .a6-pt-target { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.a6 .a6-pt-cur { fill: var(--heat); }
+.a6 .a6-manifold { fill: none; stroke: var(--fg); stroke-width: 2.4; }
+.a6 .a6-tangent { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.a6 .a6-step { stroke: var(--heat); stroke-width: 2.4; }
+.a6 .a6-gap { stroke: var(--warn); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.a6 .a6-retr { fill: none; stroke: var(--ok); stroke-width: 2.4; }
+.a6 .a6-cells { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 12px; }
+.a6 .a6-cells label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.85rem; }
+.a6 .a6-cells input[type="number"] { width: 4.6em; font-family: var(--mono); }
+.a6 .a6-pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }

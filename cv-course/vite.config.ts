@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // the simulation widgets (collapse sandbox, RAFT toy, two-moons lab) need more than 5 s when the full suite runs in parallel
+    testTimeout: 20000,
     include: ['src/**/*.test.{ts,tsx}'],
   },
 })

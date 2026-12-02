@@ -1,0 +1,44 @@
+.m06 .m06-svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m06 .m06-svg.m06-svg-wide { max-width: 480px; }
+.m06 .m06-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.m06 .m06-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m06 .m06-span { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.6; }
+.m06 .m06-resid { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+.m06 .m06-right { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.m06 .m06-arrow-a { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m06 .m06-arrow-b { stroke: var(--heat); stroke-width: 2.6; fill: none; }
+.m06 .m06-arrow-p { stroke: var(--ok); stroke-width: 4; fill: none; stroke-linecap: round; opacity: 0.9; }
+.m06 .m06-shadow { stroke-width: 5; }
+.m06 .m06-foot { fill: var(--ok); }
+.m06 .m06-ah-a { fill: var(--accent); }
+.m06 .m06-ah-b { fill: var(--heat); }
+.m06 .m06-ah-p { fill: var(--ok); }
+.m06 .m06-plane { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.m06 .m06-plane0 { stroke-width: 2.2; }
+.m06 .m06-gridline { stroke: var(--accent); stroke-width: 0.8; opacity: 0.4; }
+.m06 .m06-level { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+.m06 .m06-level0 { stroke: var(--fg); stroke-width: 2; }
+.m06 .m06-levelx { stroke: var(--heat); stroke-width: 1.8; stroke-dasharray: 5 3; }
+.m06 .m06-stop-neg { stop-color: var(--accent); }
+.m06 .m06-stop-pos { stop-color: var(--heat); }
+.m06 .m06-lab { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m06 .m06-fig .m06-lab { stroke: var(--surface); }
+.m06 .m06-lab-a { fill: var(--accent); }
+.m06 .m06-lab-b { fill: var(--heat); }
+.m06 .m06-lab-p { fill: var(--ok); }
+.m06 .m06-lab-e { fill: var(--muted); }
+.m06 .m06-tick { font-size: 12px; fill: var(--muted); }
+.m06 .m06-bar { fill: var(--accent); opacity: 0.85; }
+.m06 .m06-refline { stroke: var(--heat); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.m06 .m06-px { fill: var(--fg); stroke: var(--line); stroke-width: 0.5; }
+.m06 .m06-score { fill: var(--heat); stroke: var(--line); stroke-width: 0.5; }
+.m06 .m06-box { fill: none; stroke: var(--ok); stroke-width: 2; }
+.m06 .m06-handle { cursor: grab; touch-action: none; outline: none; }
+.m06 .m06-handle .ring { fill: transparent; stroke: none; }
+.m06 .m06-handle .dot { stroke: var(--surface); stroke-width: 2; }
+.m06 .m06-handle .dot-a { fill: var(--accent); }
+.m06 .m06-handle .dot-b { fill: var(--heat); }
+.m06 .m06-handle .dot-c { fill: var(--ok); }
+.m06 .m06-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m06 .m06-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m06 .m06-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.4rem 1rem; margin: 0.5rem 0; }

@@ -1,0 +1,11 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /advanced/why-spectral-and-svd. */
+export const terms: GlossaryTerm[] = [
+  {"id": "rayleigh-quotient", "term": "Rayleigh quotient", "def": "For a symmetric matrix S and a nonzero vector x, the ratio x transpose S x over x transpose x. Its maximum over directions is the largest eigenvalue, reached at the matching eigenvector.", "where": "/advanced/why-spectral-and-svd#the-spectral-theorem-maximize-deflate-repeat"},
+  {"id": "invariant-subspace", "term": "Invariant subspace", "def": "A subspace that a matrix maps into itself. For a symmetric matrix, the perpendicular complement of an eigenvector is invariant, which lets the proof restrict to it and repeat.", "where": "/advanced/why-spectral-and-svd#the-spectral-theorem-maximize-deflate-repeat"},
+  {"id": "deflation", "term": "Deflation", "def": "Removing a found eigenvector or singular direction by restricting the matrix to the perpendicular subspace, so the next largest one can be found by the same maximization.", "where": "/advanced/why-spectral-and-svd#the-spectral-theorem-maximize-deflate-repeat"},
+  {"id": "stationary-point", "term": "Stationary point", "aka": ["critical point"], "def": "A point where moving a tiny step in any allowed direction changes a function only to second order, so its slope in every allowed direction is zero. Maxima, minima and saddles are all stationary.", "where": "/advanced/why-spectral-and-svd#the-spectral-theorem-maximize-deflate-repeat"},
+  {"id": "unitarily-invariant-norm", "term": "Unitarily invariant norm", "def": "A matrix norm that does not change when you multiply by orthogonal matrices on either side, so it depends only on the singular values. The spectral, Frobenius and nuclear norms are all of this kind.", "where": "/advanced/why-spectral-and-svd#eckart-young-why-truncation-is-optimal"},
+  {"id": "weyl-inequality", "term": "Weyl inequality for singular values", "def": "For any two matrices X and Y, the singular value number i plus j minus 1 of X plus Y is at most singular value i of X plus singular value j of Y. It lets you bound how much a low-rank change can lower the tail of the spectrum.", "where": "/advanced/why-spectral-and-svd#eckart-young-why-truncation-is-optimal"},
+]

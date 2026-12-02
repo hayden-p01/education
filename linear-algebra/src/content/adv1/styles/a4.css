@@ -1,0 +1,29 @@
+.a4 .a4-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 6px auto; }
+.a4 .a4-axis { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.a4 .a4-pt { fill: var(--fg); opacity: 0.8; }
+.a4 .a4-plane-true { fill: none; stroke: var(--ok); stroke-width: 2; stroke-dasharray: 6 4; }
+.a4 .a4-plane-q { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.8; }
+.a4 .a4-yvec { stroke: var(--heat); stroke-width: 2.2; }
+.a4 .a4-yvec2 { stroke: var(--warn); }
+.a4 .a4-ytip { fill: var(--heat); }
+.a4 .a4-ytip2 { fill: var(--warn); }
+.a4 .a4-lab { fill: var(--heat); font-size: 13px; font-family: var(--mono); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.a4 .a4-lab2 { fill: var(--warn); }
+.a4 .a4-grid { stroke: var(--line); stroke-width: 1; }
+.a4 .a4-ref { stroke: var(--ok); stroke-width: 1.4; stroke-dasharray: 5 4; }
+.a4 .a4-tick { fill: var(--muted); font-size: 12.5px; }
+.a4 .a4-ttl { fill: var(--fg); font-size: 13px; }
+.a4 .a4-dot { fill: var(--accent); opacity: 0.75; }
+.a4 .a4-dot-now { fill: var(--heat); opacity: 0.95; }
+.a4 .a4-med { stroke: var(--fg); stroke-width: 1.6; }
+.a4 .a4-band { fill: var(--heat-soft); }
+.a4 .a4-bar { fill: var(--accent); }
+.a4 .a4-bar-tail { fill: var(--muted); }
+.a4 .a4-floor { stroke: var(--warn); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.a4 .a4-cut { stroke: var(--heat); stroke-width: 1.4; }
+.a4 .a4-pt-data { fill: var(--muted); opacity: 0.55; }
+.a4 .a4-line-exact { stroke: var(--accent); stroke-width: 2.4; }
+.a4 .a4-line-sk { stroke: var(--heat); stroke-width: 2.4; stroke-dasharray: 6 3; }
+.a4 .a4-now { stroke: var(--heat); stroke-width: 1.6; }
+.a4 .a4-lab-ex { fill: var(--accent); font-size: 13px; }
+.a4 .a4-lab-sk { fill: var(--heat); font-size: 13px; }

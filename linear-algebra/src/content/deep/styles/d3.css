@@ -1,0 +1,36 @@
+.d3 .d3-svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.d3 .d3-svg-attn { max-width: 380px; }
+.d3 .d3-svg-rank { max-width: 480px; }
+.d3 .d3-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.d3 .d3-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.d3 .d3-gh { stroke: var(--accent); stroke-width: 1; fill: none; opacity: 0.55; }
+.d3 .d3-gv { stroke: var(--heat); stroke-width: 1; fill: none; opacity: 0.55; }
+.d3 .d3-fold { stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+.d3 .d3-fold-1 { stroke: var(--accent); }
+.d3 .d3-fold-2 { stroke: var(--heat); }
+.d3 .d3-pt { stroke: var(--surface); stroke-width: 0.8; }
+.d3 .d3-pat0 { fill: var(--muted); background: var(--muted); }
+.d3 .d3-pat1 { fill: var(--accent); background: var(--accent); }
+.d3 .d3-pat2 { fill: var(--heat); background: var(--heat); }
+.d3 .d3-pat3 { fill: var(--ok); background: var(--ok); }
+.d3 .d3-probe { fill: none; stroke: var(--fg); stroke-width: 2.4; }
+.d3 .d3-legend { font-size: 0.85rem; color: var(--muted); }
+.d3 .d3-sw { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; margin: 0 0.2em 0 0.6em; vertical-align: baseline; }
+.d3 .d3-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.d3 .d3-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.4rem 1rem; margin: 0.5rem 0; align-items: end; }
+.d3 .d3-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.3rem 0.8rem; }
+.d3 .d3-cells label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.d3 .d3-cells input { width: 100%; min-width: 0; }
+.d3 .d3-tick { font-size: 12px; fill: var(--muted); }
+.d3 .d3-cell { fill: var(--accent); }
+.d3 .d3-pos { fill: var(--accent); }
+.d3 .d3-neg { fill: var(--heat); }
+.d3 .d3-frame { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+.d3 .d3-bar { fill: var(--line-strong); }
+.d3 .d3-bar-kept { fill: var(--ok); }
+.d3 .d3-fb { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.4; }
+.d3 .d3-fb-a { stroke: var(--accent); fill: var(--accent-soft); }
+.d3 .d3-fb-h { stroke: var(--heat); fill: var(--heat-soft); }
+.d3 .d3-fl { font-size: 13px; font-weight: 600; fill: var(--fg); }
+.d3 .d3-arrow { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.d3 .d3-ah { fill: var(--muted); }

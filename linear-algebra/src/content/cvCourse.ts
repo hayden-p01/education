@@ -1,0 +1,61 @@
+// Routes of the sibling course Pixels to Worlds (cv-course), for the "Used in the CV course" box.
+// Labels follow that course's numbering. Keep in sync with cv-course/docs/OUTLINE.md.
+export const CV_COURSE: Record<string, string> = {
+  "/course/00-the-map": "00 The map",
+  "/course/01-image-formation": "01 Image formation",
+  "/course/02-classical-vision": "02 Classical vision",
+  "/course/03-multi-view-geometry": "03 Multi-view geometry",
+  "/course/04-learning-to-see": "04 Learning to see",
+  "/course/05-detection-counting": "05 Detection and counting",
+  "/course/06-segmentation": "06 Segmentation",
+  "/course/07-video-motion-pose": "07 Video, motion and pose",
+  "/course/08-depth-and-3d": "08 Depth and 3D",
+  "/course/09-vision-language-models": "09 Vision-language models",
+  "/course/10-generative-world-models": "10 Generative vision and world models",
+  "/course/11-shipping-vision": "11 Shipping vision",
+  "/course/02a-signals-and-frequency": "02A Signals and frequency (advanced)",
+  "/course/04a-symmetry-and-equivariance": "04A Symmetry and equivariance (advanced)",
+  "/course/04b-representation-learning": "04B Representation learning (advanced)",
+  "/course/07a-optical-flow": "07A Optical flow (advanced)",
+  "/course/07b-tracking-and-3d-from-motion": "07B Tracking and 3D from motion (advanced)",
+  "/course/08a-differentiable-rendering": "08A Differentiable rendering (advanced)",
+  "/course/10a-diffusion-and-flow-matching": "10A Diffusion and flow matching (advanced)",
+  "/course/10b-diffusion-at-scale": "10B Diffusion at scale (advanced)",
+  "/course/10c-sequence-generation": "10C Sequence generation (advanced)",
+  "/course/10d-3d-from-generative-priors": "10D 3D from generative priors (advanced)",
+  "/course/10e-embodied-vision": "10E Vision for embodied agents (advanced)",
+  "/deep/shelf/01-problem-and-data": "Shelf 01 The problem and the data",
+  "/deep/shelf/02-dense-detection": "Shelf 02 Detecting dense, small products",
+  "/deep/shelf/03-sku-recognition": "Shelf 03 Recognizing the SKU",
+  "/deep/shelf/04-shelf-geometry": "Shelf 04 Shelf geometry with a homography",
+  "/deep/shelf/05-planogram-compliance": "Shelf 05 Planogram compliance",
+  "/deep/shelf/06-shipping": "Shelf 06 Shipping the shelf counter",
+  "/deep/fall/01-problem-and-metrics": "Fall 01 The problem, the metrics and the costs",
+  "/deep/fall/02-pose-and-tracking": "Fall 02 People, poses and tracks",
+  "/deep/fall/03-temporal-classifier": "Fall 03 From pose sequences to a fall decision",
+  "/deep/fall/04-false-alarms": "Fall 04 False alarms versus missed falls",
+  "/deep/fall/05-privacy-and-edge": "Fall 05 Privacy and edge deployment",
+  "/deep/food/01-problem-and-error-budget": "Food 01 The problem and the error budget",
+  "/deep/food/02-finding-the-food": "Food 02 Finding and naming the food",
+  "/deep/food/03-metric-scale": "Food 03 Metric scale: depth and reference objects",
+  "/deep/food/04-volume": "Food 04 From depth to volume",
+  "/deep/food/05-grams-and-evaluation": "Food 05 From volume to grams, and evaluation",
+}
+
+/** Advanced-track routes of the CV course, shown only when advanced mode is on here. Keep in sync with cv-course/src/content/advanced/index.ts. */
+export const CV_ADVANCED: ReadonlySet<string> = new Set([
+  '/course/02a-signals-and-frequency',
+  '/course/04a-symmetry-and-equivariance',
+  '/course/04b-representation-learning',
+  '/course/07a-optical-flow',
+  '/course/07b-tracking-and-3d-from-motion',
+  '/course/08a-differentiable-rendering',
+  '/course/10a-diffusion-and-flow-matching',
+  '/course/10b-diffusion-at-scale',
+  '/course/10c-sequence-generation',
+  '/course/10d-3d-from-generative-priors',
+  '/course/10e-embodied-vision',
+])
+
+/** Link to a cv-course route from this app (both courses deploy side by side under one base). */
+export const cvHref = (path: string): string => `${import.meta.env.BASE_URL}../cv-course${path}`

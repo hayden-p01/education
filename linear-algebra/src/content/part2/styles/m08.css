@@ -1,0 +1,45 @@
+.m08 .m08-svg { display: block; width: 100%; max-width: 460px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m08 .m08-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.m08 .m08-note { font-size: 0.9em; color: var(--muted); margin: 0.4rem 0 0; }
+.m08 .m08-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m08 .m08-grid0 { stroke: var(--line); stroke-width: 1; opacity: 0.5; fill: none; }
+.m08 .m08-grid { stroke: var(--accent); stroke-width: 1; opacity: 0.45; fill: none; }
+.m08 .m08-grid-axis { stroke-width: 1.8; opacity: 0.85; }
+.m08 .m08-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m08 .m08-axis-circle { stroke: var(--line-strong); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+.m08 .m08-mirror { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 6 4; fill: none; }
+.m08 .m08-unit0 { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.m08 .m08-unit { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.m08 .m08-ghost { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; fill: none; }
+.m08 .m08-arrow-a { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m08 .m08-arrow-b { stroke: var(--heat); stroke-width: 2.6; fill: none; }
+.m08 .m08-arrow-x { stroke: var(--ok); stroke-width: 2.6; fill: none; }
+.m08 .m08-arrow-y { stroke: var(--warn); stroke-width: 2.6; fill: none; }
+.m08 .m08-arrow-q { stroke: var(--fg); stroke-width: 3; fill: none; }
+.m08 .m08-arrow-v { stroke: var(--heat); stroke-width: 3; fill: none; }
+.m08 .m08-shadow { stroke: var(--ok); stroke-width: 5; stroke-linecap: round; opacity: 0.9; fill: none; }
+.m08 .m08-resid { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+.m08 .m08-right { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.m08 .m08-foot { fill: var(--ok); }
+.m08 .m08-origin { fill: var(--fg); }
+.m08 .m08-ah-a { fill: var(--accent); }
+.m08 .m08-ah-b { fill: var(--heat); }
+.m08 .m08-ah-x { fill: var(--ok); }
+.m08 .m08-ah-y { fill: var(--warn); }
+.m08 .m08-ah-q { fill: var(--fg); }
+.m08 .m08-ah-v { fill: var(--heat); }
+.m08 .m08-lab { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m08 .m08-lab-a { fill: var(--accent); }
+.m08 .m08-lab-b { fill: var(--heat); }
+.m08 .m08-lab-q { fill: var(--fg); }
+.m08 .m08-tick { font-size: 12px; fill: var(--muted); }
+.m08 .m08-face { stroke: var(--fg); stroke-width: 1.2; stroke-linejoin: round; }
+.m08 .m08-face-0 { fill: var(--accent-soft); }
+.m08 .m08-face-1 { fill: var(--surface); }
+.m08 .m08-face-2 { fill: var(--heat-soft); }
+.m08 .m08-face-3 { fill: var(--sunk); }
+.m08 .m08-face-4 { fill: var(--ok-soft); }
+.m08 .m08-face-5 { fill: var(--surface); }
+.m08 .m08-ax-x { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 3; fill: none; }
+.m08 .m08-ax-z { stroke: var(--heat); stroke-width: 2; stroke-dasharray: 6 3; fill: none; }
+.m08 .m08-compare td, .m08 .m08-compare th { vertical-align: top; }

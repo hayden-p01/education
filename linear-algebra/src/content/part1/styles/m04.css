@@ -1,0 +1,55 @@
+.m04 .m04-svg { width: 100%; max-width: 440px; height: auto; display: block; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; touch-action: none; }
+.m04 .m04-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.5rem 0.75rem; }
+.m04 .m04-top { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: flex-end; margin: 0.5rem 0; }
+.m04 .m04-grid { stroke: var(--line); stroke-width: 1; fill: none; opacity: 0.7; }
+.m04 .m04-axis { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+.m04 .m04-row1 { stroke: var(--fg); stroke-width: 3; fill: none; stroke-linecap: round; }
+.m04 .m04-row2 { stroke: var(--warn); stroke-width: 2.4; fill: none; stroke-dasharray: 9 6; stroke-linecap: round; }
+.m04 .m04-ghost { stroke: var(--muted); stroke-width: 1.4; fill: none; stroke-dasharray: 2 4; }
+.m04 .m04-sol { fill: var(--ok); stroke: var(--surface); stroke-width: 2; }
+.m04 .m04-col1 { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m04 .m04-col2 { stroke: var(--ok); stroke-width: 2.6; fill: none; }
+.m04 .m04-colb { stroke: var(--heat); stroke-width: 2.6; fill: none; }
+.m04 .m04-colb.off { stroke-dasharray: 5 4; }
+.m04 .m04-ah1 { fill: var(--accent); }
+.m04 .m04-ah2 { fill: var(--ok); }
+.m04 .m04-ah3 { fill: var(--heat); }
+.m04 .m04-span { stroke: var(--muted); stroke-width: 7; opacity: 0.35; fill: none; stroke-linecap: round; }
+.m04 .m04-part1 { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 3; fill: none; opacity: 0.9; }
+.m04 .m04-part2 { stroke: var(--ok); stroke-width: 1.6; stroke-dasharray: 3 3; fill: none; opacity: 0.9; }
+.m04 .m04-handle { cursor: grab; touch-action: none; outline: none; }
+.m04 .m04-handle .dot { fill: var(--heat); stroke: var(--surface); stroke-width: 2; }
+.m04 .m04-handle .ring { fill: transparent; stroke: none; }
+.m04 .m04-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m04 .m04-lab { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; fill: var(--fg); }
+.m04 .m04-lab1 { fill: var(--accent); }
+.m04 .m04-lab2 { fill: var(--ok); }
+.m04 .m04-lab3 { fill: var(--heat); }
+.m04 svg text.m04-lab.m04-lab1 { fill: var(--accent); }
+.m04 svg text.m04-lab.m04-lab2 { fill: var(--ok); }
+.m04 svg text.m04-lab.m04-lab3 { fill: var(--heat); }
+.m04 .m04-legend { font-size: 0.85rem; color: var(--muted); margin: 0.25rem 0; }
+.m04 .m04-sw { display: inline-block; width: 1.4em; height: 0.35em; margin: 0 0.2em 0.15em 0.6em; border-radius: 2px; vertical-align: middle; }
+.m04 .m04-sw1 { background: var(--accent); }
+.m04 .m04-sw2 { background: var(--ok); }
+.m04 .m04-sw3 { background: var(--heat); }
+.m04 .m04-sw4 { background: var(--fg); }
+.m04 .m04-sw5 { background: var(--warn); }
+.m04 .m04-sw6 { background: var(--muted); }
+.m04 .m04-sw7 { background: var(--ok); height: 0.7em; width: 0.7em; border-radius: 50%; }
+.m04 .m04-pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.m04 .m04-augwrap { overflow-x: auto; margin: 0.5rem 0; }
+.m04 table.m04-aug, .m04 table.m04-mat { border-collapse: collapse; font-family: var(--mono); font-size: 0.95rem; width: auto; margin: 0; }
+.m04 table.m04-aug th, .m04 table.m04-aug td, .m04 table.m04-mat td { padding: 0.2rem 0.7rem; text-align: right; border: none; min-width: 2.2rem; font-variant-numeric: tabular-nums; }
+.m04 table.m04-aug th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+.m04 table.m04-aug th.piv { color: var(--accent); border-bottom: 2px solid var(--accent); }
+.m04 table.m04-aug th.free { color: var(--warn); border-bottom: 2px solid var(--warn); }
+.m04 table.m04-aug .bcol { border-left: 1px solid var(--line-strong); }
+.m04 table.m04-aug td.hot { background: var(--accent-soft); color: var(--accent); font-weight: 700; border-radius: 4px; }
+.m04 table.m04-aug td.z, .m04 table.m04-mat td.z { color: var(--muted); }
+.m04 .m04-lu { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; margin: 0.5rem 0; }
+.m04 .m04-gbox { border-left: 2px solid var(--line-strong); border-right: 2px solid var(--line-strong); border-radius: 6px; padding: 0 0.25rem 0.25rem; }
+.m04 .m04-gtitle { font-size: 0.75rem; color: var(--muted); padding: 0.15rem 0.4rem; }
+.m04 .m04-times { color: var(--muted); font-size: 1.2rem; }
+.m04 .m04-ok { color: var(--ok); font-family: var(--mono); font-weight: 600; }
+.m04 .m04-bad { color: var(--heat); font-family: var(--mono); font-weight: 600; }

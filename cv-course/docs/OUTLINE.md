@@ -1466,7 +1466,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 - Direct URLs always work. With the mode off, an advanced lesson shows a banner with a button that turns the mode on.
 - Core pages carry "Go deeper" callouts (rendered only with the mode on) at the sections listed as `> Go deeper (advanced mode)` in the core entries above.
 - Links: "Builds on" (the entry's `prereqs`) lists only what a lesson truly needs; "Related (optional)" (`related`) lists helpful context. Both point only at earlier pages, and no core page lists an advanced lesson. A test enforces this. "Used in" is derived from "Builds on" only.
-- Linear algebra background names lessons of the sibling Linear Algebra course (`linear-algebra`, numbered there as LA 00 to LA 17 and deep dives LA D1 to D3). They are optional reading and not linked yet.
+- Linear algebra background links lessons of the sibling Linear Algebra course (`linear-algebra`, served next to this course at `/education/linear-algebra/...` in production), using its own numbering (for example LA 05B, LA 10A, LA D1, LA A6). The links are plain cross-app `<a>` elements built from the site base, open in the same tab, and lessons that are advanced-only there carry "(LA advanced)". `src/content/laRoutes.ts` snapshots the LA routes, and `laRoutes.test.ts` checks every link against it and the snapshot against the LA route tables.
 - Lesson plan:
 
 | Lesson | After module | Builds on | Related (optional) |
@@ -1490,7 +1490,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 **Refresher:** Sliding-window filtering and the FFT note from 02; pinhole and sensor from 01. No signal processing assumed.
 **Builds on:** 02 Classical vision
 **Related (optional):** 01 Image formation
-**Linear algebra background (Linear Algebra course, optional):** LA 09 Change of basis (the DFT is a change of basis); LA D2 Fourier as a change of basis; LA 10 Eigenvectors (Fourier modes are the eigenvectors of every convolution)
+**Linear algebra background (Linear Algebra course, optional):** LA 09 Change of basis (the DFT is a change of basis); LA D2 Fourier as a change of basis; LA 10A Eigenvectors (Fourier modes are the eigenvectors of every convolution)
 **Used in:** none
 
 #### Images as signals and as light-field samples
@@ -1542,7 +1542,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 **Refresher:** Weight sharing and kernel sliding from 04 and 02; stride as sampling from 02A (optional).
 **Builds on:** 04 Learning to see
 **Related (optional):** 02A Signals and frequency
-**Linear algebra background (Linear Algebra course, optional):** LA 08 Orthogonal matrices (rotations form a group); LA 09 Change of basis; LA 10 Eigenvectors (circular harmonics as eigenfunctions of rotation)
+**Linear algebra background (Linear Algebra course, optional):** LA 08 Orthogonal matrices (rotations form a group); LA 09 Change of basis; LA 10A Eigenvectors (circular harmonics as eigenfunctions of rotation)
 **Used in:** none
 
 #### Equivariance and invariance
@@ -1591,7 +1591,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 **Refresher:** Module 04 (self-supervised pretraining, CLIP contrastive loss) and the shelf SKU gallery idea; this lesson explains why those objectives work and how each avoids collapse.
 **Builds on:** 04 Learning to see
 **Related (optional):** none
-**Linear algebra background (Linear Algebra course, optional):** LA 06 Dot products and projection (similarity scores); LA 12 The SVD; LA 13 PCA and low rank (linear autoencoders, effective rank)
+**Linear algebra background (Linear Algebra course, optional):** LA 06 Dot products and projection (similarity scores); LA 12A The SVD; LA 13 PCA and low rank (linear autoencoders, effective rank)
 **Used in:** none
 
 #### What makes a good representation
@@ -1701,7 +1701,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 **Refresher:** Keypoints, SIFT, ratio test and RANSAC (core 02); two-view geometry and triangulation (core 03); optical flow (07A).
 **Builds on:** 03 Multi-view geometry; 07A Optical flow
 **Related (optional):** 04A Symmetry and equivariance
-**Linear algebra background (Linear Algebra course, optional):** LA D1 The camera matrix (back-project, move, reproject); LA 07 Least squares; LA 08 Orthogonal matrices (relative rotations)
+**Linear algebra background (Linear Algebra course, optional):** LA D1 The camera matrix (back-project, move, reproject); LA 07 Least squares; LA 08 Orthogonal matrices (relative rotations); LA A6 The matrix exponential and Lie groups for rotations (LA advanced) (updating rotations in pose solvers); LA A7 Sparse matrices and the Schur complement (LA advanced) (why bundle adjustment scales)
 **Used in:** none
 
 #### Sparse correspondence and invariant descriptors
@@ -1816,7 +1816,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 **Refresher:** Core 10 (diffusion in one picture, flow matching, conditioning), notation x_t = alpha_t x_0 + sigma_t eps with alpha_t = sqrt(abar_t), flow time t (core 10 writes tau); 04B denoising.
 **Builds on:** 10 Generative vision and world models
 **Related (optional):** 04B Representation learning
-**Linear algebra background (Linear Algebra course, optional):** LA 14 The derivative is a linear map (scores are gradients); LA 11 Symmetric matrices (Gaussian covariances); LA 15 Matrix calculus and backprop
+**Linear algebra background (Linear Algebra course, optional):** LA 14 The derivative is a linear map (scores are gradients); LA 11 Symmetric matrices (Gaussian covariances); LA 15A Gradients with respect to matrices; LA 15B Backprop
 **Used in:** 10B Diffusion at scale; 10C Sequence generation; 10D 3D from generative priors; 10E Vision for embodied agents
 
 #### The generative zoo
@@ -1908,7 +1908,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 Route: /course/10c-sequence-generation. Goal: compare autoregressive and full-sequence generators, see why long rollouts drift, and how Diffusion Forcing and history guidance keep video stable.
 **Question:** how should a model produce 48 frames that agree (synthetic fall clips for a rare-event set), and how long can it run?
 **Refresher:** 10A zoo and CFG; module 10 video generation.
-Builds on: 10A. Related: 07A, 07B. Linear algebra background: LA 10 eigenvectors, LA 17 numerics. Used in: 10E (related).
+Builds on: 10A. Related: 07A, 07B. Linear algebra background: LA 10B Eigenvalues in action (spectral radius and error growth); LA 17 Numerics (error accumulation). Used in: 10E (related).
 **Autoregressive and full-sequence models** (chain rule, teacher forcing, exposure bias)
 > Planned figure: chain versus joint denoiser. > Planned table: three ways to generate a clip. Refresher note: chain rule.
 **Compounding errors and stability** e_T <= eps (rho^T-1)/(rho-1)
@@ -1931,7 +1931,7 @@ Check yourself: (1) error 0.02, gain 1.05, 100 steps; gain for under 0.5. (2) no
 Route: /course/10d-3d-from-generative-priors. Goal: reconstruct 3D and synthesize views from few images by adding learned priors.
 **Question:** where do the hidden back side of a food portion and its grams come from?
 **Refresher:** 08A volume rendering; 10A zoo; core 08 feed-forward 3D.
-Builds on: 08A, 10A. Related: 10B. Linear algebra background unchanged. Used in: 10E (related).
+Builds on: 08A, 10A. Related: 10B. Linear algebra background: LA 05B The four fundamental subspaces (what few views leave unconstrained); LA 06 Dot products and projection (the conditional mean as a projection); LA D1 The camera matrix. Used in: 10E (related).
 **Why few-view 3D needs priors** -log p(S|I) = sum ||I-R||^2/(2 sigma^2) - log p(S)
 > Planned derivation: photometric loss as NLL plus prior. > Planned widget: Views versus prior (sweep over number of views; length scale slider).
 **Global inference: feed-forward reconstruction**
@@ -1956,7 +1956,7 @@ Cut from the old outline: Stable Virtual Camera (not verified). ReconFusion is c
 **Refresher:** VLM wiring (09), flow-matching path and velocity (10A), regression predicts the average (10A, The generative zoo).
 **Builds on:** 09 Vision-language models; 10A Diffusion and flow matching
 **Related (optional):** 04B Representation learning; 10C Sequence generation; 10D 3D from generative priors
-**Linear algebra background (Linear Algebra course, optional):** LA 10 Eigenvectors (stability of a delayed controller); LA 06 Dot products and projection; LA 08 Orthogonal matrices (end-effector rotations)
+**Linear algebra background (Linear Algebra course, optional):** LA 10B Eigenvalues in action (stability of a delayed controller); LA 06 Dot products and projection; LA 08 Orthogonal matrices (end-effector rotations); LA A6 The matrix exponential and Lie groups for rotations (LA advanced) (rotation representations)
 **Used in:** none
 
 #### What changes when the camera acts

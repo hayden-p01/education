@@ -1,0 +1,31 @@
+.m16a .m16a-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m16a .m16a-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m16a .m16a-lvl { stroke: var(--line-strong); stroke-width: 1.2; fill: none; }
+.m16a .m16a-model { stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; fill: none; opacity: 0.75; }
+.m16a .m16a-model0 { stroke-width: 2.4; stroke-dasharray: none; opacity: 1; }
+.m16a .m16a-eig { stroke-width: 3; stroke-linecap: round; }
+.m16a .m16a-eig-pos { stroke: var(--ok); }
+.m16a .m16a-eig-neg { stroke: var(--heat); }
+.m16a .m16a-cross line { stroke: var(--ok); stroke-width: 2.4; }
+.m16a .m16a-tan { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+.m16a .m16a-par { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.m16a .m16a-fcurve { stroke: var(--fg); stroke-width: 2.4; fill: none; }
+.m16a .m16a-pt { fill: var(--heat); stroke: var(--surface); stroke-width: 1.5; }
+.m16a .m16a-tick { font-size: 12px; fill: var(--muted); }
+.m16a .m16a-gd { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+.m16a .m16a-gd-dot { fill: var(--accent); }
+.m16a .m16a-nt { stroke: var(--heat); stroke-width: 2.2; fill: none; }
+.m16a .m16a-nt-dot { fill: var(--heat); }
+.m16a .m16a-min { fill: var(--ok); }
+.m16a .m16a-seg { stroke: var(--accent); stroke-width: 2.2; }
+.m16a .m16a-seg-bad { stroke: var(--heat); stroke-dasharray: 5 3; }
+.m16a .m16a-it { fill: var(--accent); stroke: var(--surface); stroke-width: 1; }
+.m16a .m16a-it-bad { fill: var(--heat); }
+.m16a .m16a-handle { cursor: grab; touch-action: none; outline: none; }
+.m16a .m16a-handle .ring { fill: transparent; stroke: none; }
+.m16a .m16a-handle .dot { stroke: var(--surface); stroke-width: 2; }
+.m16a .m16a-handle .dot-a { fill: var(--accent); }
+.m16a .m16a-handle .dot-b { fill: var(--heat); }
+.m16a .m16a-handle .dot-c { fill: var(--ok); }
+.m16a .m16a-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m16a .m16a-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }

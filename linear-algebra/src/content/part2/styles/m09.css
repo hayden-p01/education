@@ -1,0 +1,33 @@
+.m09 .m09-svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m09 .m09-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.m09 .m09-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m09 .m09-gstd { stroke: var(--line); stroke-width: 0.8; }
+.m09 .m09-gb { stroke: var(--accent); stroke-width: 0.8; opacity: 0.35; }
+.m09 .m09-gc { stroke: var(--heat); stroke-width: 0.8; opacity: 0.35; stroke-dasharray: 4 3; }
+.m09 .m09-arrow { stroke-width: 2.6; fill: none; stroke-linecap: round; }
+.m09 .m09-arrow-b { stroke: var(--accent); }
+.m09 .m09-arrow-c { stroke: var(--heat); }
+.m09 .m09-arrow-x { stroke: var(--fg); }
+.m09 .m09-ay { stroke-dasharray: 6 3; }
+.m09 .m09-walk { fill: none; stroke-width: 3.2; opacity: 0.85; stroke-linejoin: round; }
+.m09 .m09-walk-b { stroke: var(--accent); }
+.m09 .m09-walk-c { stroke: var(--heat); }
+.m09 .m09-walk-s { stroke: var(--muted); stroke-dasharray: 5 4; }
+.m09 .m09-circle { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.m09 .m09-ellipse { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 1.6; }
+.m09 .m09-center { fill: var(--ok); stroke: var(--surface); stroke-width: 1.5; }
+.m09 .m09-wrong { fill: none; stroke: var(--warn); stroke-width: 2; stroke-dasharray: 3 2; }
+.m09 .m09-lab { font-size: 14px; font-weight: 600; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m09 .m09-lab-b, .m09 .m09-arrow-b-t { fill: var(--accent); }
+.m09 .m09-lab-c, .m09 .m09-arrow-c-t { fill: var(--heat); }
+.m09 .m09-arrow-x-t { fill: var(--fg); }
+.m09 .m09-handle { cursor: grab; touch-action: none; outline: none; }
+.m09 .m09-handle .ring { fill: transparent; stroke: none; }
+.m09 .m09-handle .dot { stroke: var(--surface); stroke-width: 2; }
+.m09 .m09-handle .dot-a { fill: var(--accent); }
+.m09 .m09-handle .dot-b { fill: var(--heat); }
+.m09 .m09-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m09 .m09-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m09 .m09-dct { shape-rendering: crispEdges; }
+.m09 .m09-dct-pos { fill: var(--accent); }
+.m09 .m09-dct-neg { fill: var(--heat); }

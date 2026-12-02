@@ -1,0 +1,13 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /advanced/iterative-solvers. */
+export const terms: GlossaryTerm[] = [
+  {"id": "matrix-free", "term": "Matrix-free method", "aka": ["matrix-free", "matvec-only"], "def": "A method that touches the matrix only through a function returning Av for a given v. The matrix is never stored, so it can be huge, as long as that product is cheap.", "where": "/advanced/iterative-solvers#when-you-can-only-multiply"},
+  {"id": "hessian-vector-product", "term": "Hessian-vector product", "aka": ["HVP"], "def": "The product Hv of a Hessian with a vector, computed by differentiating the gradient along v, at about the cost of two backward passes. The Hessian is never formed.", "where": "/advanced/iterative-solvers#when-you-can-only-multiply"},
+  {"id": "conjugate-gradient", "term": "Conjugate gradient", "aka": ["CG"], "def": "An iterative solver for Ax = b with symmetric positive definite A. It searches along A-orthogonal directions and needs only products with A, with error shrinking like a power of (sqrt(kappa) - 1) / (sqrt(kappa) + 1).", "where": "/advanced/iterative-solvers#conjugate-gradient"},
+  {"id": "energy-norm", "term": "Energy norm", "aka": ["A-norm"], "def": "For a symmetric positive definite A, the length sqrt(e^T A e) of an error vector e. Conjugate gradient minimizes the error in this norm over a growing subspace, and the bound on its convergence is stated in it.", "where": "/advanced/iterative-solvers#conjugate-gradient"},
+  {"id": "preconditioner", "term": "Preconditioner", "def": "A cheap approximation M of A whose inverse is easy to apply. Solving M⁻¹Ax = M⁻¹b gives an easier condition number and faster convergence of iterative solvers.", "where": "/advanced/iterative-solvers#conjugate-gradient"},
+  {"id": "krylov-subspace", "term": "Krylov subspace", "def": "The span of v, Av, A²v, ..., A^(k-1)v. Conjugate gradient and Lanczos find their best answers inside this space using only matrix-vector products.", "where": "/advanced/iterative-solvers#krylov-subspaces-and-lanczos"},
+  {"id": "lanczos-method", "term": "Lanczos method", "def": "For symmetric A, builds an orthonormal basis of a Krylov subspace with a three-term recurrence, reducing A to a small tridiagonal matrix whose eigenvalues approximate the extreme eigenvalues of A.", "where": "/advanced/iterative-solvers#krylov-subspaces-and-lanczos"},
+  {"id": "ritz-value", "term": "Ritz value", "def": "An eigenvalue of the small tridiagonal matrix that Lanczos builds after k steps. Ritz values approximate eigenvalues of the big matrix and converge first at the two ends of the spectrum.", "where": "/advanced/iterative-solvers#krylov-subspaces-and-lanczos"},
+]

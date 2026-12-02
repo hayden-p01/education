@@ -5,6 +5,7 @@ import { findEntry, isAdvanced, neighbours, prereqEntries, relatedEntries, usedI
 import type { RouteEntry } from '../content/types'
 import { useAdvancedMode } from './advancedMode'
 import { MiniToc } from './MiniToc'
+import { findLaRoute, laHref } from '../content/laRoutes'
 import { progressStore, useProgress } from './progress'
 import { useEffect } from 'react'
 
@@ -171,7 +172,20 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
           <Prereqs entry={entry} />
           {entry.background && entry.background.length > 0 && (
             <p className="prereqs background">
-              <b>Linear algebra background (optional):</b> {entry.background.join(', ')}
+              <b>Linear algebra background (optional):</b>{' '}
+              {entry.background.map((ref, i) => {
+                const r = findLaRoute(ref.la)
+                return (
+                  <span key={ref.la}>
+                    {i > 0 && ', '}
+                    <a href={laHref(ref.la)}>
+                      LA {r?.number} {r?.title}
+                    </a>
+                    {r?.advanced && ' (LA advanced)'}
+                    {ref.why && ` (${ref.why})`}
+                  </span>
+                )
+              })}
             </p>
           )}
           <div className="title-rule" aria-hidden="true" />

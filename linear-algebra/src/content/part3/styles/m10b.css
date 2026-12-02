@@ -1,0 +1,32 @@
+.m10b .m10b-svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m10b .m10b-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m10b .m10b-unit { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.m10b .m10b-e1 { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.m10b .m10b-e2 { stroke: var(--heat); stroke-width: 1.6; stroke-dasharray: 6 4; fill: none; }
+.m10b .m10b-e1-t { fill: var(--accent); }
+.m10b .m10b-e2-t { fill: var(--heat); }
+.m10b .m10b-lab { font-size: 14px; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m10b .m10b-path { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.m10b .m10b-pt { fill: var(--fg); }
+.m10b .m10b-p0 { fill: var(--ok); stroke: var(--surface); stroke-width: 1.5; }
+.m10b .m10b-cur { fill: var(--warn); stroke: var(--surface); stroke-width: 2; }
+.m10b .m10b-step { stroke: var(--warn); stroke-width: 2; fill: none; }
+.m10b .m10b-ah { fill: var(--warn); }
+.m10b .m10b-inputs { display: grid; gap: 6px 16px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: center; margin-bottom: 8px; }
+.m10b .m10b-cells { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 12px; justify-content: start; }
+.m10b .m10b-cells label { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 0.85rem; }
+.m10b .m10b-cells input[type="number"] { width: 4.6em; font-family: var(--mono); }
+.m10b .m10b-pr .m10b-svg { margin-top: 8px; }
+.m10b .m10b-links { border: 1px solid var(--line); border-radius: 6px; margin: 8px 0; padding: 4px 10px 8px; }
+.m10b .m10b-links legend { font-size: 0.85rem; color: var(--muted); padding: 0 4px; }
+.m10b .m10b-linkgrid { display: grid; grid-template-columns: repeat(6, 1.9em); gap: 2px 6px; align-items: center; justify-items: center; font-family: var(--mono); font-size: 0.85rem; }
+.m10b .m10b-row { display: contents; }
+.m10b .m10b-hd { color: var(--muted); }
+.m10b .m10b-edge { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+.m10b .m10b-node { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+.m10b .m10b-node.top { fill: var(--heat-soft); stroke: var(--heat); }
+.m10b .m10b-nlab { font-size: 14px; fill: var(--fg); }
+.m10b .m10b-bar { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.m10b .m10b-tick { stroke: var(--heat); stroke-width: 2; }
+.m10b .m10b-vlab { font-size: 12px; fill: var(--fg); }
+.m10b .tbl td.num { text-align: right; }

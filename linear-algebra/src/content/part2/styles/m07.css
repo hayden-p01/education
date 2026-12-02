@@ -1,0 +1,43 @@
+.m07 .m07-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.m07 .m07-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.m07 .m07-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.m07 .m07-tick { font-size: 12px; fill: var(--muted); }
+.m07 .m07-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.m07 .m07-truth { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 2 4; }
+.m07 .m07-resid { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 3; fill: none; }
+.m07 .m07-fit-sq { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m07 .m07-fit-hu { stroke: var(--heat); stroke-width: 2.6; fill: none; }
+.m07 .m07-pt { fill: var(--fg); stroke: var(--surface); stroke-width: 1.5; }
+.m07 .m07-plane { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+.m07 .m07-hyp { stroke: var(--warn); stroke-width: 2; stroke-dasharray: 6 4; }
+.m07 .m07-leg { stroke: var(--ok); stroke-width: 3; opacity: 0.85; }
+.m07 .m07-right { stroke: var(--muted); stroke-width: 1.2; fill: none; }
+.m07 .m07-arrow-a { stroke: var(--accent); stroke-width: 2.6; fill: none; }
+.m07 .m07-arrow-b { stroke: var(--heat); stroke-width: 2.6; fill: none; }
+.m07 .m07-ah-a { fill: var(--accent); }
+.m07 .m07-ah-b { fill: var(--heat); }
+.m07 .m07-foot { fill: var(--ok); }
+.m07 .m07-foot-n { fill: var(--warn); }
+.m07 .m07-walk { stroke: var(--ok); stroke-width: 2.4; fill: none; stroke-linejoin: round; }
+.m07 .m07-walk-n { stroke: var(--heat); stroke-dasharray: 5 3; }
+.m07 .m07-lab { font-size: 15px; font-weight: 600; paint-order: stroke; stroke: var(--sunk); stroke-width: 3px; }
+.m07 .m07-fig .m07-lab { stroke: var(--surface); }
+.m07 .m07-lab-a { fill: var(--accent); }
+.m07 .m07-lab-b { fill: var(--heat); }
+.m07 .m07-lab-p { fill: var(--ok); }
+.m07 .m07-lab-e { fill: var(--muted); }
+.m07 .m07-lab-n { fill: var(--warn); }
+.m07 .m07-lab-sq { fill: var(--accent); }
+.m07 .m07-lab-abs { fill: var(--ok); }
+.m07 .m07-lab-hu { fill: var(--heat); }
+.m07 .m07-c-sq { stroke: var(--accent); stroke-width: 2.4; fill: none; }
+.m07 .m07-c-abs { stroke: var(--ok); stroke-width: 2.4; fill: none; }
+.m07 .m07-c-hu { stroke: var(--heat); stroke-width: 2.4; fill: none; stroke-dasharray: 6 3; }
+.m07 .m07-handle { cursor: grab; touch-action: none; outline: none; }
+.m07 .m07-handle .ring { fill: transparent; stroke: none; }
+.m07 .m07-handle .dot { stroke: var(--surface); stroke-width: 2; }
+.m07 .m07-handle .dot-a { fill: var(--fg); }
+.m07 .m07-handle .dot-b { fill: var(--heat); }
+.m07 .m07-handle .dot-c { fill: var(--ok); }
+.m07 .m07-handle:focus-visible .ring { stroke: var(--fg); stroke-width: 2; fill: none; }
+.m07 .m07-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.4rem 1rem; }

@@ -1,0 +1,40 @@
+.d2 .d2-svg { display: block; width: 100%; max-width: 480px; height: auto; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
+.d2 .d2-fig { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; }
+.d2 .d2-note { font-size: 0.9em; color: var(--muted); margin: 0.4rem 0 0; }
+.d2 .d2-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.d2 .d2-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
+.d2 .d2-sep { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; }
+.d2 .d2-unit { fill: none; stroke: var(--line-strong); stroke-width: 1.2; }
+.d2 .d2-stem { stroke: var(--accent); stroke-width: 2; }
+.d2 .d2-stem-ghost { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.d2 .d2-stem-heat { stroke: var(--heat); stroke-width: 2; }
+.d2 .d2-dot { fill: var(--accent); }
+.d2 .d2-dot-heat { fill: var(--heat); }
+.d2 .d2-dot-ghost { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.d2 .d2-pt { fill: var(--fg); }
+.d2 .d2-pt0 { fill: var(--heat); }
+.d2 .d2-pt1 { fill: var(--accent); }
+.d2 .d2-walk { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.d2 .d2-resid { stroke: var(--muted); stroke-width: 1.4; stroke-dasharray: 4 3; }
+.d2 .d2-arrow { stroke: var(--accent); stroke-width: 2.6; }
+.d2 .d2-arrow-thin { stroke: var(--accent); stroke-width: 2; fill: none; }
+.d2 .d2-ah { fill: var(--accent); }
+.d2 .d2-tick { font-size: 12px; fill: var(--muted); }
+.d2 .d2-lab { font-size: 13px; font-weight: 600; fill: var(--fg); }
+.d2 .d2-lab-acc { fill: var(--accent); }
+.d2 .d2-lab-heat { fill: var(--heat); }
+.d2 .d2-bar { fill: var(--accent); }
+.d2 .d2-bar-heat { fill: var(--heat); }
+.d2 .d2-bar-ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.d2 .d2-cell-pos { fill: var(--accent); }
+.d2 .d2-cell-neg { fill: var(--heat); }
+.d2 .d2-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.d2 .d2-cell-on { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1; }
+.d2 .d2-cell-hot { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 1; }
+.d2 .d2-curve-acc { fill: none; stroke: var(--accent); stroke-width: 2; }
+.d2 .d2-curve-heat { fill: none; stroke: var(--heat); stroke-width: 2; stroke-dasharray: 5 3; }
+.d2 .d2-box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.4; }
+.d2 .d2-box-acc { stroke: var(--accent); fill: var(--accent-soft); }
+.d2 .d2-box-heat { stroke: var(--heat); fill: var(--heat-soft); }
+.d2 .d2-link { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.d2 .d2-table td, .d2 .d2-table th { text-align: center; }

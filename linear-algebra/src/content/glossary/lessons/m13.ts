@@ -1,0 +1,12 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/13-pca-and-low-rank. */
+export const terms: GlossaryTerm[] = [
+  {"id": "principal-component-analysis", "term": "Principal component analysis", "aka": ["PCA"], "def": "Finding the orthogonal directions along which centered data varies most, as the eigenvectors of its covariance matrix or, equivalently, the right singular vectors of the data matrix.", "where": "/course/13-pca-and-low-rank#the-direction-of-most-variance"},
+  {"id": "principal-component", "term": "Principal component", "aka": ["principal axis"], "def": "One of the PCA directions (a right singular vector of the centered data), or the coordinates of the data along it. They are ordered by how much variance they capture.", "where": "/course/13-pca-and-low-rank#the-direction-of-most-variance"},
+  {"id": "explained-variance", "term": "Explained variance", "aka": ["explained variance ratio"], "def": "The share of the total variance captured by the first k components: the sum of the first k squared singular values divided by the sum of all of them. It equals the fraction of the data reconstructed.", "where": "/course/13-pca-and-low-rank#how-many-components-to-keep"},
+  {"id": "pca-scores", "term": "Scores", "aka": ["PCA scores", "principal component scores"], "def": "The coordinates of each data point along the principal axes. For centered data X with SVD UΣVᵀ they are the rows of XV, which equals UΣ.", "where": "/course/13-pca-and-low-rank#pca-is-the-svd-of-centered-data"},
+  {"id": "scree-plot", "term": "Scree plot", "def": "A plot of singular values or variances in decreasing order. The elbow where it flattens out is a common place to cut the number of components.", "where": "/course/13-pca-and-low-rank#how-many-components-to-keep"},
+  {"id": "lora", "term": "LoRA", "aka": ["low-rank adaptation", "low-rank adapter"], "def": "Low-rank adaptation: fine-tune a big weight W by training only a thin product BA added to it, with rank r far below the weight size. It cuts trainable parameters by orders of magnitude if the needed change is low rank.", "where": "/course/13-pca-and-low-rank#low-rank-is-everywhere-from-eigenfaces-to-lora"},
+  {"id": "eigenfaces", "term": "Eigenfaces", "def": "The top principal components of a set of aligned face images, reshaped back into images. A face is described well as the mean face plus a few of these.", "where": "/course/13-pca-and-low-rank#low-rank-is-everywhere-from-eigenfaces-to-lora"},
+]

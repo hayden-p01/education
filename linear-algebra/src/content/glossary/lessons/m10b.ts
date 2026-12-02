@@ -1,0 +1,12 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/10b-eigenvalues-in-action. */
+export const terms: GlossaryTerm[] = [
+  {"id": "power-iteration", "term": "Power iteration", "aka": ["power method"], "def": "Repeatedly multiply a vector by a matrix and normalize its length. The vector lines up with the eigenvector of largest eigenvalue magnitude, at a speed set by the ratio of the top two eigenvalues.", "where": "/course/10b-eigenvalues-in-action#powers-and-dynamics"},
+  {"id": "spectral-radius", "term": "Spectral radius", "def": "The largest absolute value among the eigenvalues of a matrix. Repeated multiplication by the matrix decays to zero if it is below 1 and blows up if it is above 1.", "where": "/course/10b-eigenvalues-in-action#powers-and-dynamics"},
+  {"id": "markov-chain", "term": "Markov chain", "def": "A process that moves between states with fixed probabilities that depend only on the current state. Its transition matrix has columns (or rows) that sum to 1.", "where": "/course/10b-eigenvalues-in-action#powers-and-dynamics"},
+  {"id": "stationary-distribution", "term": "Stationary distribution", "aka": ["steady state"], "def": "A probability vector that a Markov chain leaves unchanged, so it is an eigenvector of the transition matrix for eigenvalue 1. A chain that mixes well settles to it from any start.", "where": "/course/10b-eigenvalues-in-action#powers-and-dynamics"},
+  {"id": "defective-matrix", "term": "Defective matrix", "def": "A matrix with too few independent eigenvectors to form a basis, such as a shear. It cannot be diagonalized, and its powers grow like k times λ to the power k minus 1.", "where": "/course/10b-eigenvalues-in-action#when-it-fails-defective-matrices"},
+  {"id": "damping-factor", "term": "Damping factor", "def": "In PageRank, the probability that the random surfer follows a link instead of jumping to a random page. Brin and Page usually set it to 0.85. It also bounds how fast the iteration converges.", "where": "/course/10b-eigenvalues-in-action#powers-and-dynamics"},
+  {"id": "column-stochastic", "term": "Column-stochastic matrix", "aka": ["stochastic matrix"], "def": "A matrix with nonnegative entries whose columns each sum to 1. Multiplying a probability vector by it gives another probability vector, and it always has eigenvalue 1.", "where": "/course/10b-eigenvalues-in-action#powers-and-dynamics"},
+]

@@ -1,0 +1,13 @@
+import type { GlossaryTerm } from '../types'
+
+/** Terms first defined in /course/07-least-squares. */
+export const terms: GlossaryTerm[] = [
+  {"id": "least-squares", "term": "Least squares", "aka": ["least-squares fit"], "def": "The method that picks the x making the sum of squared residuals of Ax = b smallest. It finds the reachable point closest to b, so the leftover error is perpendicular to the column space.", "where": "/course/07-least-squares#when-there-is-no-exact-answer"},
+  {"id": "normal-equations", "term": "Normal equations", "def": "The square system AᵀA x = Aᵀb that says the residual is perpendicular to every column of A. Its solution is the least-squares fit, but forming AᵀA squares the condition number.", "where": "/course/07-least-squares#the-error-is-perpendicular-the-normal-equations"},
+  {"id": "total-least-squares", "term": "Total least squares", "def": "A fit that allows errors in both A and b and minimizes the distance of the data to the fitted line or plane, usually solved with the SVD.", "where": "/course/07-least-squares#why-squared-error-and-what-it-costs"},
+  {"id": "huber-loss", "term": "Huber loss", "def": "A loss that is squared for small residuals and linear for large ones, so a far outlier pulls the fit much less than in plain least squares.", "where": "/course/07-least-squares#fitting-curves-and-living-with-outliers"},
+  {"id": "ransac", "term": "RANSAC", "aka": ["random sample consensus"], "def": "A robust fitting loop: fit a model to a random minimal sample, count how many points agree with it, keep the best model and refit on its inliers.", "where": "/course/07-least-squares#fitting-curves-and-living-with-outliers"},
+  {"id": "maximum-likelihood", "term": "Maximum likelihood", "aka": ["likelihood"], "def": "Choosing the parameters that make the data you actually observed most probable under a noise model. With independent equal Gaussian noise it gives least squares.", "where": "/course/07-least-squares#why-squared-error-and-what-it-costs"},
+  {"id": "design-matrix", "term": "Design matrix", "def": "The matrix whose columns are the model's features (a column of ones, the inputs, their squares and so on) evaluated at every data point, so that a fit is the linear system Ax = b.", "where": "/course/07-least-squares#fitting-curves-and-living-with-outliers"},
+  {"id": "weighted-least-squares", "term": "Weighted least squares", "def": "Least squares where each equation gets a weight, usually one over its noise variance, so precise measurements count more. It solves AᵀWA x = AᵀWb.", "where": "/course/07-least-squares#fitting-curves-and-living-with-outliers"},
+]
