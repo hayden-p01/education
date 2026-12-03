@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Controls, Readout, Select, Slider, Toggle, Widget, apply, fmt, useSweep, useUid, type Mat2, type Vec2 } from '../../../../components'
+import { Controls, Readout, Select, Slider, Toggle, Widget, apply, fmt, useSweep, useUid, type Mat2, type Notebook, type Vec2 } from '../../../../components'
+import { NbFollow } from './NbFollow'
 import { Entry } from './Entry'
 import { colSpace, leftNullSpace, nullSpace, polar, rank2, rowSpace, splitInput, splitOutput, toPolar, type Sub2 } from './subspaceMath'
 
@@ -23,11 +24,13 @@ const NAMES = ['a11', 'a12', 'a21', 'a22']
 const clampV = (v: Vec2): Vec2 => [Math.max(-LIM[0], Math.min(LIM[0], v[0])), Math.max(-LIM[1], Math.min(LIM[1], v[1]))]
 const snap = (x: number) => Math.round(x * 10) / 10
 
-function Line({ sub, cls }: { sub: Sub2; cls: string }) {
+type Slot = 'a' | 'b' | 'c' | 'd' | 'e'
+
+function Line({ sub, slot }: { sub: Sub2; slot: Slot }) {
   if (sub.kind !== 'line') return null
   const a = toSvg([-6 * sub.dir[0], -6 * sub.dir[1]])
   const b = toSvg([6 * sub.dir[0], 6 * sub.dir[1]])
-  return <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} className={cls} />
+  return <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} className={`m05b-line m05b-st-${slot}`} />
 }
 
 /** Where to put a label next to a point, kept inside the drawing. */
@@ -35,7 +38,12 @@ function labelAt(p: Vec2, dx: number, dy: number, half: number): { x: number; y:
   return { x: Math.max(half + 4, Math.min(W - half - 4, p[0] + dx)), y: Math.max(16, Math.min(H - 8, p[1] + dy)) }
 }
 
-export function SubspaceExplorer() {
+export type SubspaceExplorerProps = {
+  /** Notebook variables to follow: `x` is a length-2 vector, `matrix` a 2x2 matrix. Both optional. */
+  follow?: { nb: Notebook; x?: string; matrix?: string }
+}
+
+export function SubspaceExplorer({ follow }: SubspaceExplorerProps = {}) {
   const uid = useUid()
   const [A, setA] = useState<Mat2>([1, 2, 0.5, 1])
   const [side, setSide] = useState<'input' | 'output'>('input')
@@ -57,6 +65,7 @@ export function SubspaceExplorer() {
   const names = input
     ? { first: 'row space', second: 'null space', v: 'x', p1: 'x row', p2: 'x null' }
     : { first: 'column space', second: 'left null space', v: 'b', p1: 'b col', p2: 'b left' }
+  const sl: { first: Slot; second: Slot; v: Slot | null } = input ? { first: 'a', second: 'e', v: 'd' } : { first: 'c', second: 'b', v: null }
 
   const moveTo = (pt: Vec2) => {
     const c = clampV([snap(pt[0]), snap(pt[1])])
@@ -87,6 +96,9 @@ export function SubspaceExplorer() {
   const lab1 = first.kind === 'line' ? toSvg([4.2 * first.dir[0], 4.2 * first.dir[1]]) : null
   const lab2 = second.kind === 'line' ? toSvg([-4.2 * second.dir[0], -4.2 * second.dir[1]]) : null
   const lv = labelAt(tip, 12, -10, 10)
+  const near = (a: Vec2, b: Vec2) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 30
+  const lp1 = labelAt(t1, near(t1, tip) ? -26 : 0, t1[1] < OY ? -12 : 18, 24)
+  const lp2 = labelAt(t2, near(t2, tip) ? 28 : 0, t2[1] < OY ? -12 : 18, 24)
   const l1 = lab1 ? labelAt(lab1, 0, lab1[1] < OY ? -8 : 18, 50) : null
   const l2 = lab2 ? labelAt(lab2, 0, lab2[1] < OY ? -8 : 18, 50) : null
 
@@ -123,34 +135,36 @@ export function SubspaceExplorer() {
       <svg ref={svgRef} className="m05b-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`The ${input ? 'input' : 'output'} plane with the ${names.first} and the ${names.second} of the matrix, and a vector ${names.v} split into one part in each.`}>
         <defs>
           <clipPath id={`${uid}clip`}><rect x={0} y={0} width={W} height={H} /></clipPath>
-          {[['a', 'm05b-ah-fg'], ['b', 'm05b-ah-acc'], ['c', 'm05b-ah-heat']].map(([id, c]) => (
+          {[['a', sl.v ? `m05b-fl-${sl.v}` : 'm05b-ah-fg'], ['b', `m05b-fl-${sl.first}`], ['c', `m05b-fl-${sl.second}`]].map(([id, c]) => (
             <marker key={id} id={`${uid}${id}`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto"><path className={c} d="M0,0 L10,5 L0,10 z" /></marker>
           ))}
         </defs>
         <g clipPath={`url(#${uid}clip)`}>
-          {first.kind === 'plane' && <rect x={0} y={0} width={W} height={H} className="m05b-plane" />}
-          {second.kind === 'plane' && <rect x={0} y={0} width={W} height={H} className="m05b-plane-heat" />}
+          {first.kind === 'plane' && <rect x={0} y={0} width={W} height={H} className={`m05b-pl-${sl.first}`} />}
+          {second.kind === 'plane' && <rect x={0} y={0} width={W} height={H} className={`m05b-pl-${sl.second}`} />}
           {[-4, -3, -2, -1, 1, 2, 3, 4].map((k) => <line key={`v${k}`} x1={OX + k * U} y1={0} x2={OX + k * U} y2={H} className="m05b-grid" />)}
           {[-3, -2, -1, 1, 2, 3].map((k) => <line key={`h${k}`} x1={0} y1={OY + k * U} x2={W} y2={OY + k * U} className="m05b-grid" />)}
           <line x1={0} y1={OY} x2={W} y2={OY} className="m05b-axis" />
           <line x1={OX} y1={0} x2={OX} y2={H} className="m05b-axis" />
-          <Line sub={first} cls="m05b-line-acc" />
-          <Line sub={second} cls="m05b-line-heat" />
-          {solLine && <line x1={sa[0]} y1={sa[1]} x2={sb[0]} y2={sb[1]} className="m05b-sol" />}
+          <Line sub={first} slot={sl.first} />
+          <Line sub={second} slot={sl.second} />
+          {solLine && <line x1={sa[0]} y1={sa[1]} x2={sb[0]} y2={sb[1]} className="m05b-sol m05b-st-d" />}
           <line x1={t1[0]} y1={t1[1]} x2={tip[0]} y2={tip[1]} className="m05b-dash" />
           <line x1={t2[0]} y1={t2[1]} x2={tip[0]} y2={tip[1]} className="m05b-dash" />
           {corner && <polyline points={corner} className="m05b-corner" />}
-          {arrow(t1, 'm05b-arrow-acc', 'b')}
-          {arrow(t2, 'm05b-arrow-heat', 'c')}
-          {arrow(tip, 'm05b-arrow-fg', 'a')}
-          {solLine && <circle cx={t1[0]} cy={t1[1]} r={6} className="m05b-short" />}
+          {arrow(t1, `m05b-arrow m05b-st-${sl.first}`, 'b')}
+          {arrow(t2, `m05b-arrow m05b-st-${sl.second}`, 'c')}
+          {arrow(tip, sl.v ? `m05b-arrow m05b-st-${sl.v}` : 'm05b-arrow-fg', 'a')}
+          {solLine && <circle cx={t1[0]} cy={t1[1]} r={6} className={`m05b-short m05b-st-${sl.first}`} />}
         </g>
-        {l1 && <text x={l1.x} y={l1.y} textAnchor="middle" className="m05b-lab m05b-lab-acc">{names.first}</text>}
-        {l2 && <text x={l2.x} y={l2.y} textAnchor="middle" className="m05b-lab m05b-lab-heat">{names.second}</text>}
-        {first.kind === 'plane' && <text x={12} y={H - 12} className="m05b-lab m05b-lab-acc">{names.first}: everything</text>}
-        {second.kind === 'plane' && <text x={12} y={H - 12} className="m05b-lab m05b-lab-heat">{names.second}: everything</text>}
+        {l1 && <text x={l1.x} y={l1.y} textAnchor="middle" className={`m05b-lab m05b-tx-${sl.first}`}>{names.first}</text>}
+        {l2 && <text x={l2.x} y={l2.y} textAnchor="middle" className={`m05b-lab m05b-tx-${sl.second}`}>{names.second}</text>}
+        {first.kind === 'plane' && <text x={12} y={H - 12} className={`m05b-lab m05b-tx-${sl.first}`}>{names.first}: everything</text>}
+        {second.kind === 'plane' && <text x={12} y={H - 12} className={`m05b-lab m05b-tx-${sl.second}`}>{names.second}: everything</text>}
         <text x={12} y={20} className="m05b-lab">{input ? 'input space' : 'output space'}</text>
-        <text x={lv.x} y={lv.y} textAnchor="middle" className="m05b-lab">{names.v}</text>
+        <text x={lv.x} y={lv.y} textAnchor="middle" className={sl.v ? `m05b-lab m05b-tx-${sl.v}` : 'm05b-lab'}>{names.v}</text>
+        <text x={lp1.x} y={lp1.y} textAnchor="middle" className={`m05b-lab m05b-tx-${sl.first}`}>{names.p1}</text>
+        <text x={lp2.x} y={lp2.y} textAnchor="middle" className={`m05b-lab m05b-tx-${sl.second}`}>{names.p2}</text>
         <g
           className="m05b-handle"
           tabIndex={0}
@@ -167,6 +181,8 @@ export function SubspaceExplorer() {
           <circle cx={tip[0]} cy={tip[1]} r={7} className="dot" />
         </g>
       </svg>
+      {follow?.x && <NbFollow nb={follow.nb} name={follow.x} shape={[2]} onValue={(d) => moveTo([d[0], d[1]])} />}
+      {follow?.matrix && <NbFollow nb={follow.nb} name={follow.matrix} shape={[2, 2]} onValue={(d) => setA(d.map((e) => Math.max(-4, Math.min(4, e))) as unknown as Mat2)} />}
       <Controls anim={anim} label="Sweep the vector around a circle">
         <Slider label="length" min={0.5} max={4} step={0.1} value={rad} onChange={setRad} />
         {input && <Toggle label="Show all solutions of A x = A x" checked={showSol} onChange={setShowSol} />}

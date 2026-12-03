@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
+import { notebook } from '../../../../components/py/notebook'
 import { CollapseExplorer } from './CollapseExplorer'
 import { DimensionCounter } from './DimensionCounter'
 import { Reachability } from './Reachability'
@@ -9,7 +10,14 @@ afterEach(cleanup)
 const wrap = (ui: React.ReactElement) => render(<MemoryRouter>{ui}</MemoryRouter>)
 const readout = (c: HTMLElement) => c.querySelector('.readout')!.textContent ?? ''
 
+const nb = notebook({ id: 'm05a-test', title: 't', lesson: '/course/05a-column-and-null-space', steps: [{ id: 's', title: 's', code: 'b = 1' }] })
+
 describe('m05a widgets', () => {
+  it('Reachability still works with a follow prop before any cell has run', () => {
+    const { container } = wrap(<Reachability follow={{ nb, name: 'b' }} />)
+    expect(readout(container)).toContain('b = (2.00, 3.00, 4.00)')
+    expect(readout(container)).toContain('not in C(A)')
+  })
   it('Reachability: unreachable at start, Step pulls b onto the sheet, presets change the rank', () => {
     const { container } = wrap(<Reachability />)
     expect(readout(container)).toContain('not in C(A)')

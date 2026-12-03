@@ -1,0 +1,6 @@
+{ "route": "/course/05b-four-subspaces",
+  "later": ["m05b-subspaces", "shortest", ["rows", "consistency", "bases", "split", "bsplit"]],
+  "bugs": [["m05b-subspaces", "epipole", "AssertionError"]],
+  "follows": [
+    { "nb": "m05b-subspaces", "step": "split", "find": "x = np.array([3.0, 0.0])", "replace": "x = np.array([1.0, 2.5])", "widget": "#m05b-explorer svg" },
+    { "nb": "m05b-subspaces", "step": "bsplit", "find": "b = np.array([3.0, 2.0, 6.0])", "replace": "b = np.array([1.0, 1.0, 4.0])", "widget": "#m05b-split-b svg" } ] }

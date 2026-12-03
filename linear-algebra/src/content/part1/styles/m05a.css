@@ -1,33 +1,33 @@
 .m05a .m05a-svg { width: 100%; max-width: 560px; height: auto; display: block; margin: 0.5rem auto; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; }
 .m05a .m05a-axis { stroke: var(--line-strong); stroke-width: 1; fill: none; }
-.m05a .m05a-sheet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
-.m05a .m05a-line { stroke: var(--accent); stroke-width: 3; fill: none; stroke-linecap: round; }
-.m05a .m05a-col1 { stroke: var(--accent); stroke-width: 2.4; }
-.m05a .m05a-col2 { stroke: var(--ok); stroke-width: 2.4; }
-.m05a .m05a-dot1 { fill: var(--accent); }
-.m05a .m05a-dot2 { fill: var(--ok); }
-.m05a .m05a-b { fill: var(--heat); stroke: var(--surface); stroke-width: 2; }
-.m05a .m05a-b.ok { fill: var(--ok); }
-.m05a .m05a-resid { stroke: var(--heat); stroke-width: 1.6; stroke-dasharray: 4 3; }
-.m05a .m05a-foot { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
-.m05a svg text.m05a-l1 { fill: var(--accent); }
-.m05a svg text.m05a-l2 { fill: var(--ok); }
-.m05a svg text.m05a-lb { fill: var(--heat); }
-.m05a svg text.m05a-lp { fill: var(--accent); }
-.m05a svg text.m05a-lnull { fill: var(--heat); }
-.m05a svg text.m05a-lcol { fill: var(--accent); }
+.m05a .m05a-sheet { fill: var(--sym-c); fill-opacity: 0.16; stroke: var(--sym-c); stroke-width: 1.4; }
+.m05a .m05a-line { stroke: var(--sym-c); stroke-width: 3; fill: none; stroke-linecap: round; }
+.m05a .m05a-col1 { stroke: var(--sym-a); stroke-width: 2.4; }
+.m05a .m05a-col2 { stroke: var(--sym-b); stroke-width: 2.4; }
+.m05a .m05a-dot1 { fill: var(--sym-a); }
+.m05a .m05a-dot2 { fill: var(--sym-b); }
+.m05a .m05a-b { fill: var(--surface); stroke: var(--sym-c); stroke-width: 3; }
+.m05a .m05a-b.ok { fill: var(--sym-c); stroke: var(--surface); stroke-width: 2; }
+.m05a .m05a-resid { stroke: var(--muted); stroke-width: 1.6; stroke-dasharray: 4 3; }
+.m05a .m05a-foot { fill: var(--surface); stroke: var(--sym-c); stroke-width: 2; }
+.m05a svg text.m05a-l1 { fill: var(--sym-a); }
+.m05a svg text.m05a-l2 { fill: var(--sym-b); }
+.m05a svg text.m05a-lb { fill: var(--sym-c); }
+.m05a svg text.m05a-lp { fill: var(--sym-c); }
+.m05a svg text.m05a-lnull { fill: var(--sym-e); }
+.m05a svg text.m05a-lcol { fill: var(--sym-c); }
 .m05a .m05a-panel { fill: none; stroke: var(--line); stroke-width: 1; }
-.m05a .m05a-null { stroke: var(--heat); stroke-width: 2.5; stroke-dasharray: 6 4; }
+.m05a .m05a-null { stroke: var(--sym-e); stroke-width: 2.5; stroke-dasharray: 6 4; }
 .m05a .m05a-move { stroke: var(--muted); stroke-width: 1.5; }
 .m05a .m05a-origin { fill: var(--fg); }
 .m05a .m05a-start { fill: none; stroke: var(--muted); stroke-width: 2; }
-.m05a .m05a-in { fill: var(--heat); stroke: var(--surface); stroke-width: 2; }
-.m05a .m05a-out { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.m05a .m05a-cell-ok { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
-.m05a .m05a-cell-null { fill: var(--heat-soft); stroke: var(--heat); stroke-width: 1.5; }
+.m05a .m05a-in { fill: var(--sym-d); stroke: var(--surface); stroke-width: 2; }
+.m05a .m05a-out { fill: var(--sym-c); stroke: var(--surface); stroke-width: 2; }
+.m05a .m05a-cell-ok { fill: var(--sym-c); fill-opacity: 0.2; stroke: var(--sym-c); stroke-width: 1.5; }
+.m05a .m05a-cell-null { fill: var(--sym-e); fill-opacity: 0.2; stroke: var(--sym-e); stroke-width: 1.5; }
 .m05a .m05a-cell-un { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.m05a .m05a-flow { stroke: var(--accent); stroke-width: 1.2; opacity: 0.7; }
-.m05a .m05a-crush { stroke: var(--heat); stroke-width: 1.2; opacity: 0.7; }
+.m05a .m05a-flow { stroke: var(--sym-c); stroke-width: 1.2; opacity: 0.7; }
+.m05a .m05a-crush { stroke: var(--sym-e); stroke-width: 1.2; opacity: 0.7; }
 .m05a .m05a-top { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: flex-end; margin: 0.5rem 0; }
 .m05a .m05a-sliders { display: flex; flex-wrap: wrap; gap: 0.4rem 1.25rem; margin: 0.4rem 0; }
 .m05a .m05a-pre { white-space: pre-wrap; overflow-wrap: anywhere; }

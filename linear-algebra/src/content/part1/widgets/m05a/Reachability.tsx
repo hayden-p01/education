@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Controls, Readout, Select, Slider, Widget, fmt, useSweep } from '../../../../components'
+import { useCallback, useEffect, useState } from 'react'
+import { Controls, Readout, Select, Slider, Widget, fmt, useNotebookValue, useSweep, type Notebook } from '../../../../components'
 import { REACH_PRESETS, add3, coefficients, nearestInSpan, scale3, sub3, view3, type V3 } from './spaceMath'
 
 const W = 480
@@ -12,12 +12,35 @@ const clampPt = (p: [number, number]): [number, number] => [Math.max(8, Math.min
 const f1 = (v: number) => fmt(v, 2)
 const vec = (v: V3) => `(${f1(v[0])}, ${f1(v[1])}, ${f1(v[2])})`
 
-export function Reachability() {
+const snapB = (v: number) => Math.max(-4, Math.min(4, Math.round(v * 2) / 2))
+
+/** Follows a length-3 vector variable of a notebook, so editing b in a cell and running it moves the target. */
+function NbSync({ nb, name, onVec }: { nb: Notebook; name: string; onVec: (v: V3) => void }) {
+  const v = useNotebookValue(nb, name)
+  useEffect(() => {
+    if (v && v.kind === 'ndarray' && v.shape.length === 1 && v.shape[0] === 3 && v.data.every((d) => d !== null)) {
+      const [p, q, r] = v.data as unknown as number[]
+      onVec([snapB(p), snapB(q), snapB(r)])
+    }
+  }, [v, onVec])
+  return null
+}
+
+export type ReachabilityProps = {
+  /** Notebook and variable name of a length-3 vector the widget should use as b (optional). */
+  follow?: { nb: Notebook; name: string }
+}
+
+export function Reachability({ follow }: ReachabilityProps = {}) {
   const [preset, setPreset] = useState('plane')
   const [b, setB] = useState<V3>([2, 3, 4])
   const [pull, setPull] = useState(0)
   const [az, setAz] = useState(35)
   const anim = useSweep({ from: 0, to: 1, steps: 8, value: pull, setValue: setPull })
+  const onFollow = useCallback((v: V3) => {
+    setB(v)
+    setPull(0)
+  }, [])
 
   const P = REACH_PRESETS.find((p) => p.value === preset) ?? REACH_PRESETS[0]
   const near = nearestInSpan([P.a1, P.a2], b)
@@ -60,6 +83,7 @@ export function Reachability() {
 
   return (
     <Widget title="Reachability: is b in the column space?" id="m05a-reach">
+      {follow && <NbSync nb={follow.nb} name={follow.name} onVec={onFollow} />}
       <div className="m05a-top">
         <Select label="Matrix A (3 by 2)" value={preset} options={REACH_PRESETS.map((p) => ({ value: p.value, label: p.label }))} onChange={(v) => { setPreset(v); setPull(0) }} />
         <Slider label="View angle" min={-80} max={80} step={5} value={az} onChange={setAz} unit="deg" />

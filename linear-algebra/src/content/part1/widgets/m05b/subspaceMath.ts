@@ -73,7 +73,7 @@ export function splitB(b: V3): { p: V3; e: V3 } {
 }
 
 /** Oblique projection of a 3D point to the svg, x toward the viewer, y right, z up. */
-export const SCREEN = { ox: 240, oy: 170, u: 32, ex: [-0.45, 0.3], ey: [0.9, 0.1], ez: [0, -0.85] } as const
+export const SCREEN = { ox: 240, oy: 170, u: 25, ex: [-0.45, 0.3], ey: [0.9, 0.1], ez: [0, -0.85] } as const
 export function project3(p: V3): Vec2 {
   const { ox, oy, u, ex, ey, ez } = SCREEN
   return [ox + u * (p[0] * ex[0] + p[1] * ey[0] + p[2] * ez[0]), oy + u * (p[0] * ex[1] + p[1] * ey[1] + p[2] * ez[1])]

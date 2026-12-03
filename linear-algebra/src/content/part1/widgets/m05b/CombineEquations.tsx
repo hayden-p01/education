@@ -36,17 +36,17 @@ export function CombineEquations() {
         <Select label="Right-hand side" value={bKey} options={B_OPTIONS.map((o) => ({ value: o.value, label: o.label }))} onChange={(v) => setBKey(v === 'bad' ? 'bad' : 'ok')} />
       </div>
       <div className="m05b-sliders">
-        <Slider label="weight on equation 1" min={-2} max={2} step={0.5} value={y1} onChange={setY1} />
-        <Slider label="weight on equation 2" min={-2} max={2} step={0.5} value={y2} onChange={setY2} />
-        <Slider label="weight on equation 3" min={-2} max={2} step={0.5} value={y3} onChange={setY3} />
+        <Slider label="weight y1 on equation 1" min={-2} max={2} step={0.5} value={y1} onChange={setY1} />
+        <Slider label="weight y2 on equation 2" min={-2} max={2} step={0.5} value={y2} onChange={setY2} />
+        <Slider label="weight y3 on equation 3" min={-2} max={2} step={0.5} value={y3} onChange={setY3} />
       </div>
       <svg className="m05b-svg m05b-svg-bars" viewBox="0 0 360 170" role="img" aria-label={`Bars for the combined equation: coefficients ${vals.slice(0, 3).map((x) => fmt(x, 1)).join(', ')} and right side ${fmt(d, 1)}.`}>
         <line x1={20} y1={85} x2={340} y2={85} className="m05b-axis" />
         {vals.map((v, i) => {
           const h = Math.max(-70, Math.min(70, v * SCALE))
-          return <rect key={i} x={BAR_X[i] - 16} y={h >= 0 ? 85 - h : 85} width={32} height={Math.abs(h)} className={i === 3 ? 'm05b-bar-heat' : 'm05b-bar-acc'} />
+          return <rect key={i} x={BAR_X[i] - 16} y={h >= 0 ? 85 - h : 85} width={32} height={Math.abs(h)} className={i === 3 ? 'm05b-fl-b' : 'm05b-fl-a'} />
         })}
-        {BAR_NAMES.map((n, i) => <text key={n} x={BAR_X[i]} y={164} textAnchor="middle" className="m05b-lab">{n}</text>)}
+        {BAR_NAMES.map((n, i) => <text key={n} x={BAR_X[i]} y={164} textAnchor="middle" className={i === 3 ? 'm05b-lab m05b-tx-b' : 'm05b-lab m05b-tx-a'}>{n}</text>)}
       </svg>
       <Controls anim={anim} label="Sweep the weight on equation 3" />
       <Readout live>

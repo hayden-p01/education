@@ -380,113 +380,88 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 05A Column space and null space
 `/course/05a-column-and-null-space` · Part 1 · chips: column space, null space, rank-nullity
 **Goal:** See which outputs a matrix can reach and which inputs it crushes to zero, and why the two dimensions always add up to the number of columns.
-**Time:** about 25 minutes
+**Time:** about 31 minutes (3 widgets, 8 notebook steps)
 **Builds on:** 04 Solving Ax = b
-**Related:** 01 Vectors and spaces, 02 A matrix is a function, 03 The determinant, 05B The four fundamental subspaces
-**Refresher:** (1) From lesson 04: elimination exposes pivot columns and free columns, and the rank counts the pivots. (2) From lesson 04: a solvable system has one particular solution plus any multiple of a null vector per free column. (3) From lessons 01 and 02: `Ax` is a combination of the columns of `A`, and the set of all combinations is their span.
+**Related:** 01 Vectors and spaces, 05B The four fundamental subspaces, 07 Least squares
+**Refresher:** (1) lesson 04: elimination exposes pivot and free columns, and the rank counts the pivots. (2) lesson 04: a solvable system is one particular solution plus anything the map crushes to zero. (3) lessons 01 and 02: Ax is a mix of the columns, and all the mixes make the span.
 **Used in the CV course:** 01.1 The camera model (the camera center as the null space of P), 03.1 Two-view geometry (null vectors of rank-deficient matrices such as F)
-**Opening question:** A 3×4 matrix turns 4 numbers into 3 numbers. Which triples can it ever produce, and which different inputs produce exactly the same output?
+**Opening question:** A 3×4 matrix turns 4 numbers into 3. Which outputs can it ever produce (its reach), and which different inputs produce the same output (its blindness)?
+**Colour slots:** column a1 = a (teal), column a2 = b (pink), outputs, b and the column-space sheet = c (green), input x = d (violet), null vectors and special solutions = e (amber).
+**Key ideas (ids in `intuitions/lessons/m05a.tsx`):** `column-space-is-the-reach`, `solvable-means-on-the-sheet`, `few-arrows-cannot-fill`, `elimination-keeps-column-relations`, `null-space-is-what-the-map-forgets`, `null-vectors-are-column-dependencies`, `ambiguity-is-a-null-direction`, `kept-plus-crushed`, each with "Where the picture breaks".
 
 #### Column space: every output you can reach
-- Picture: for `B` with columns (1,0,1) and (0,1,1), `Bx = (x₁, x₂, x₁+x₂)`, so the outputs fill the plane `z = x + y`. The column space `C(A)` is the span of the columns (lesson 01), a flat sheet through the origin in `ℝᵐ` of dimension `r`. b = (2,3,5) is reachable, b = (2,3,4) is not (distance 1/√3).
-- `Ax = b` is solvable exactly when `b` is in `C(A)`: the "none or some" test of lesson 04 as a picture. Predict-first note: independent columns of a 3×2 matrix give a plane, not all of `ℝ³`. A tall matrix can never reach everything.
-- A basis for `C(A)` is the pivot columns of the original `A`. Worked on the running 3×4 matrix `A` (rows (1,2,0,2), (1,2,1,3), (2,4,1,5)): rref pivots in columns 1 and 3, rank 2, basis (1,1,2) and (0,1,1); the pivot columns of the rref span the floor `z = 0` instead, because elimination changes columns but keeps relations.
-- Central equation: `Ax = x₁a₁ + x₂a₂ + …`, so `C(A) = span of the columns`.
-> Widget (built): **Reachability (select: independent or dependent columns; sliders b1, b2, b3, pull toward C(A), view angle).** A 3×2 matrix drawn in 3D: the sheet (or line), column arrows, the target b, the nearest reachable point p and the dashed residual. The readout gives the distance and whether `Ax = b` is solvable, with one solution x when it is. Step sweeps the pull slider until b lies on the sheet.
-> Code: **column_space.py.** Rank, pivot columns with sympy `rref`, and a `lstsq` residual test (3e-15 for reachable b, 0.577 for the unreachable one). It also shows the first column of the rref is not in `C(A)`.
-> Table: none in this section (the shape-and-rank table is in section 3).
+- Running example: a shelf counter reports (left count, right count, total) from two unknowns, columns (1, 0, 1) and (0, 1, 1); outputs fill the plane z = x + y. (2, 3, 5) is on the sheet, the double count (2, 3, 4) is off it. Key ideas column-space-is-the-reach, solvable-means-on-the-sheet (test: rank [A | b] = rank A), few-arrows-cannot-fill (64 to 512 and 512 to 64 layers).
+> Widget (recoloured, now followable): **Reachability** (independent or dependent columns, sliders b1 to b3, pull toward C(A), view angle); optional `follow` reads the length-3 `b` of `reachNb` step `sheet` (snapped to 0.5, clamped to ±4).
+> Notebook `reachNb`: `sheet` (rank test for both reports, recipe from two rows), `basis` (3×4 running matrix, pivot columns = columns that raise the rank, basis from the original A; R's first column is off the sheet).
+- Key idea elimination-keeps-column-relations: R gives positions, A gives vectors.
+> Explain it back: why can a 512×64 matrix never reach every vector in R^512?
 
 #### Null space: every input that vanishes
-- Picture: for `[[1, 2], [0.5, 1]]` (lesson 03), `v = (-2, 1)` gives `Av = 0`, so a whole line of inputs lands on the origin. `N(A) = {v : Av = 0}` lives in `ℝⁿ` and is a subspace: if `Av = 0` and `Aw = 0` then every combination also vanishes.
-- Result: `Ax = Ay` exactly when `x - y` is in `N(A)`, so null vectors are the information the map throws away. Lesson 03's inputs (2,0) and (0,1) differ by a null vector, and the solution set of lesson 04 is a shifted copy of `N(A)`.
-- Special solutions: for the 3×4 matrix, set one free variable to 1 and the other to 0 to get `s₁ = (-2,1,0,0)` and `s₂ = (-2,0,-1,1)`. One special solution per free column forms a basis of `N(A)`.
-- Central equation: `N(A) = {v : Av = 0}`
-> Widget (built): **Collapse explorer (modes: 2×2 rank 1 with 3 presets, 3×3 rank 2 with 2 presets; sliders for the slide s, the start point x₀ and the 3D view angle).** Left panel: input space with the dashed null line and the start and moved points. Right panel: output space with the column line or plane and the single output point. Sliding along the null line (or pressing Step) moves the input and leaves `Ax` unchanged; the readout prints `Ax₀`, `Ax` and `An`.
-> Running example: **Food portion estimation: scale is a null direction.** Toy pinhole model `p = f w / d` with p = 200 px, f = 800 px gives one equation `w - 0.25 d = 0` in unknowns (w, d), whose null line passes through (0.25, 1): a 0.25 m plate at 1 m and a 0.5 m plate at 2 m look the same. A reference of known size adds `d = 0.6`, giving a unique answer w = 0.15 m. Cited: the difficulty of 3D food size from 2D input (Vinod and Zhu, arXiv 2602.05078).
-> How this goes wrong: **A null space that noise hides.** Symptom: `null_space(A)` returns an empty array for a matrix that should be rank-deficient, so the code goes on as if the answer were unique. Cause: noise makes the smallest singular values tiny but not zero, and the default tolerance is near machine precision. Fix: print the singular values, look for the gap, and pass an `rcond` inside it (and the same tolerance to `matrix_rank`).
-> Code: **null_space.py.** The null vector of the 2×2 matrix with `A @ v` of 0 and `x`, `x + 3v` on the same output, then the noise trap on a 6×5 rank-1-plus-1e-6-noise matrix: default `null_space` has shape (5, 0), `rcond=1e-4` has shape (5, 4).
-> In the wild (Vision): **The camera center is a null space.** The 3×4 camera matrix P has `PC = 0` for the homogeneous camera center (Hartley and Zisserman, Multiple View Geometry, section 6.1); a rank-3 matrix with 4 columns has a 1D null space, found with the SVD (see deep dive D1).
-> Code: **camera_center.py.** Builds `P = K[R | -Rc]`, takes `null_space(P)` and recovers the center (1, 2, -3).
+- Lesson 03's [[1, 2], [0.5, 1]], v = (-2, 1); N(A) = {v : Av = 0} read in words; inputs share an output exactly when they differ by a null vector. Key idea null-space-is-what-the-map-forgets.
+> Widget (recoloured): **Collapse explorer** (2×2 rank 1 and 3×3 rank 2 presets; null line amber, inputs violet, outputs green).
+> Notebook `nullNb`: `forget` (x and x + 3v, same output), `special` (rref and null_basis helpers built from lesson 04's elimination; s1 = (-2, 1, 0, 0), s2 = (-2, 0, -1, 1); s1 read as "column 2 = 2 × column 1").
+- Key idea null-vectors-are-column-dependencies; Hi: reach and blindness are two views of which columns are repeats.
+> Running example: **Food portion, scale is a null direction**: p = f w / d gives [1, -0.25]; (0.25, 1) and (0.5, 2) look the same; a reference card (d = 0.6) gives rank 2 and w = 0.15 (step `food`; Vinod and Zhu, arXiv 2602.05078). Fall detection in prose: an orthographic 2D keypoint drops depth, null space = depth axis; a pinhole camera keeps the blindness along each line of sight. Key idea ambiguity-is-a-null-direction.
+> In the wild (Vision): **The camera center is a null space** (Hartley and Zisserman 6.1); step `camera` recovers c = (1, 2, -3) by fixing the 4th coordinate to 1 and solving.
+> Explain it back: why is the null space the information the map throws away?
 
 #### Rank-nullity: dimensions add up
-- Picture: the input space splits into the part `A` carries faithfully onto its image and the part it crushes to zero. The 3×4 example has 2 surviving and 2 crushed directions, 2 + 2 = 4.
-- Predict first: a 5×8 matrix of rank 3 has a null space of dimension 8 - 3 = 5 and a 3-dimensional column space in `ℝ⁵`.
-- Consequences: a wide matrix always has a nonzero null vector, so a consistent system with more unknowns than equations has infinitely many solutions. A tall matrix with independent columns has null space `{0}` but still cannot reach everything. The `m - r` unreachable directions are named in lesson 05B.
-- Central equation: `dim C(A) + dim N(A) = n`, i.e. `r + (n - r) = n`
-> Derivation: **Rank-nullity from elimination.** Every column is a pivot column or a free column. Pivot columns of the original matrix are a basis of `C(A)`, so `dim C(A) = r`. Each free column gives one independent special solution, so `dim N(A) = n - r`. The counts add to n. The insight: a column is either new information or a repeat, and each repeat is one null direction.
-> Widget (built): **Dimension counter (sliders m, n and r).** The input space as n cells, r surviving (accent) and n - r crushed to 0 (heat), above m output cells with r reachable and m - r unreachable. The readout gives the dimensions and whether `Ax = b` is solvable for every b (needs r = m) and whether the solution is unique (needs r = n). Step sweeps r from 0 up to min(m, n).
-> Table: **Shape and rank cases** (tall full column rank, wide full row rank, square full rank, rank-deficient) against dim N(A), reachability of every b and uniqueness.
-> Code: **rank_nullity.py.** A 5×8 matrix of rank 3 built as (5×3)(3×8): rank 3, `null_space` shape (8, 5), sum 8, and two parameter vectors 3.2 apart that fit the data equally well.
-> How this goes wrong: **An estimator that ignores its null space.** Symptom: pose or calibration parameters jump between runs while the residual stays the same. Cause: a nonzero null vector means a whole family of parameters fits equally well and the solver picks one arbitrarily. Fix: print `matrix_rank` next to the number of unknowns, and add the missing constraint (reference length, fixed first camera, or a minimum-norm regularizer).
-> In the wild (Robotics): **Self-motion of a redundant arm.** A 7-joint arm doing a 6-DOF hand task has a 6×7 Jacobian, so its null space has dimension at least 1; Elias and Wen (arXiv 2307.13122) note the extra DOF does not change the end effector motion. The elbow swings while the hand stays still.
+- 3×4: two kept, two crushed. dim C(A) + dim N(A) = n, read in words. Key idea kept-plus-crushed. Derivation (Algebra fold): pivot or free, one special solution per free column.
+> Widget (recoloured): **Dimension counter** (m, n, r sliders; crushed cells amber, reachable cells green).
+> Table: shape and rank cases.
+> Notebook `nullNb` step `count`: LoRA-shaped update dW = up (6×2) @ down (2×8): rank 2, null basis (8, 6), two inputs differing by a null vector give the same output.
+> How this goes wrong: **An estimator that ignores its null space**; **A null space that noise hides**.
+> Notebook `nullNb` step `bug` (bug cell, AssertionError): six shelf photos of five lamp brightnesses, rank 1 plus 1e-6 noise; the tolerance sweep shows ranks 5, 5, 1, 1; null_basis with tol 1e-12 finds 0 null directions instead of 4; fix tol = 1e-4 inside the plateau.
+> In the wild (Robotics): **Self-motion of a redundant arm** (Elias and Wen, arXiv 2307.13122).
+> How a paper writes this: LoRA (Hu et al., ICLR 2022, arXiv 2106.09685), Section 4.1, eq. (3): h = W0 x + ΔW x = W0 x + BAx; column space of ΔW inside that of B (r directions), null space of dimension at least k − r; notation clash on A.
 
-> Further reading: (1) *MIT 18.06 Linear Algebra, lecture 6: Column space and nullspace*, Gilbert Strang, Spring 2010. (2) *Lecture 7: Solving Ax = 0: pivot variables, special solutions*, same course. (3) *Essence of linear algebra, chapter 7: Inverse matrices, column space and null space*, 3Blue1Brown.
-
-**Practical takeaway:** Before debugging a solver or an estimator, call `matrix_rank` and `null_space` on its matrix. A nonzero null vector means a whole family of inputs (poses, parameters, joint angles) that the data cannot tell apart, and no amount of data or iterations will pin it down: add a constraint instead. Print the singular values and pick the tolerance from the gap, not from the default.
-
-**Check yourself**
-1. A matrix sends two different inputs to the same output. What does that say about its null space, and does it depend on which output it is?
-2. A 5×8 matrix has rank 3. Give the dimensions of its column space and null space, and say whether `Ax = b` can be solved for every `b` in `ℝ⁵`.
-3. A 3×4 camera matrix has rank 3. What is the dimension of its null space, and what point of the world does a null vector represent?
-
+> Further reading: MIT 18.06 lectures 6 and 7; 3Blue1Brown chapter 7.
+**Practical takeaway:** check rank and null space before debugging a solver; a null vector is a family the data cannot separate, so add a constraint; pick the tolerance from the plateau.
+**You can now say:** 8 plain claims, one per key idea.
+**Check yourself:** (1) two inputs, one output: what about the null space, and does it depend on the output? (2) 5×8 of rank 3: dimensions and solvability for every b. (3) rank-3 camera matrix: null dimension and the world point it represents.
 **Glossary terms:** Column space, Null space, Special solution, Rank-nullity theorem
 
 ### 05B The four fundamental subspaces
 `/course/05b-four-subspaces` · Part 1 · chips: row space, left null space, orthogonal pairs
 **Goal:** Complete the picture with the row space and left null space, see how the four subspaces pair up at right angles, and read off from them whether Ax = b can be solved.
-**Time:** about 25 minutes
+**Time:** about 32 minutes (3 widgets, 1 figure, 7 notebook steps)
 **Builds on:** 05A Column space and null space
 **Related:** 06 Dot products and projection
-**Refresher:** (1) From lesson 05A: the column space is every output `Ax` can reach, and `Ax = b` is solvable exactly when `b` is in it. (2) From lesson 05A and rank-nullity: the null space is every input sent to zero, and `r + (n - r) = n`. (3) From lesson 02: row `i` of `Ax` is one sum of products.
+**Refresher:** (1) lesson 05A: column space, null space and rank-nullity. (2) lesson 02: entry i of Ax is row i times x; lesson 01: a basis is a recipe.
 **Used in the CV course:** 02.2 Features, homography and RANSAC (DLT solves A h = 0 for a null vector), 03.1 Two-view geometry (the epipole as a null vector, F of rank 2); advanced track, listed only when advanced mode is on: 10D 3D from generative priors
-**Opening question:** A matrix squashes some inputs to zero and cannot reach some outputs. Is there one picture that shows what is lost, what is kept and how the two relate?
+**Opening question:** A matrix forgets some inputs and cannot make some outputs. Is there one picture of what it keeps, loses and can never produce? The big-picture figure opens the lesson with four plain sentences (sees, blind to, produces, never produces) and is filled in piece by piece.
+**Colour slots (the four-subspace scheme):** row space and x_row = a (teal), left null space, b_left and y = b (pink), column space and b_col = c (green), input x = d (violet), null space and x_null = e (amber); b neutral.
+**Key ideas (ids in `intuitions/lessons/m05b.tsx`):** `row-space-is-what-the-map-sees`, `rank-counts-from-both-sides`, `left-null-is-a-consistency-check`, `zero-means-perpendicular-to-rows`, `every-input-splits`, `row-space-to-column-space`, `leftover-is-unfixable-error`, `shortest-solution-has-no-null-part`, each with "Where the picture breaks".
 
 #### Row space and left null space
-- Hand example: `A` is 3×4 with rows (1,0,2,1), (0,1,1,1), (1,1,3,2); rank 2 (row 3 = row 1 + row 2; column 3 = 2 col 1 + col 2, column 4 = col 1 + col 2).
-- The row space `C(Aᵀ)` is the span of the rows, in `ℝⁿ`. The left null space `N(Aᵀ)` holds the `y` with `yᵀ A = 0ᵀ`, equivalently `Aᵀ y = 0`, in `ℝᵐ`.
-- Result: row rank equals column rank, both `r` (elimination keeps the row space; its `r` pivot rows span it). Checked numerically, not proved.
-- **Predict first:** the left null space has dimension `m - r`, by rank-nullity applied to `Aᵀ`. Here it is the line spanned by (1, 1, -1).
-- A left null vector is a recipe for combining equations into `0 = 0`: `b₁ + b₂ - b₃ = 0` is the consistency test, so `b = (3, 2, 5)` is consistent and `b = (3, 2, 6)` gives `0 = -1`.
-- Central equation: `yᵀ A = 0ᵀ  ⇔  Aᵀ y = 0`
-> Widget (built): **Combine the equations (sweep the weight on equation 3, choice of right-hand side).** Three weight sliders on the rows of a rank-2 3×3 system; bars show the combined coefficients and right side, and the readout says when the combination reads `0 = 0` or `0 = d`.
-> Table: **The four subspaces.** Rows C(A), N(A), C(Aᵀ), N(Aᵀ); columns: lives in, dimension, a basis, meaning for Ax = b.
-> Code: **four_bases.py.** Bases of all four subspaces of the 3×4 matrix with `orth` and `null_space`, dimensions adding to 3 and 4, orthogonality residuals about 1e-16, and a random input split into row and null parts.
-> Code: **epipole_null.py.** Builds a fundamental matrix from two synthetic cameras, checks `F @ e1` and `e2 @ F` near 1e-12 and the swapped products near 40 and 46.
-> How this goes wrong: **The null vector of the wrong matrix.** Symptom: wrong epipole, or `F @ e` far from zero. Cause: the null space of `F` lives in the input space and that of `F.T` in the output space. Fix: name each vector by its side and test both `F @ e1` and `e2 @ F`.
-> In the wild (Vision): **The epipole is a null vector.** For the fundamental matrix of two views, `F e = 0` and `Fᵀ e' = 0`; F has rank 2, so each null space is a line.
+- Running 3×4 A (rows (1,0,2,1), (0,1,1,1), (1,1,3,2)), rank 2. Rows as measurements in the input space; key ideas row-space-is-what-the-map-sees, rank-counts-from-both-sides. Left null space as weights on rows, y = (1, 1, -1); 0 = b1 + b2 − b3; key idea left-null-is-a-consistency-check.
+> Figure (redrawn, four-colour): **BigPictureFig** in the opening.
+> Widget (recoloured): **Combine the equations** (coefficient bars teal, right side pink).
+> Notebook `subspacesNb`: `rows` (rank A = rank Aᵀ = 2, y @ A = 0), `consistency` (shelf counter reports checked with reports @ y; reports 1 and 4 impossible), `bases` (rref and null_basis helpers; all four bases, dims 2 + 2 and 2 + 1, zero products).
+> Table: the four subspaces (lives in, dimension, in words, a basis).
+> In the wild (Vision): **The epipole is a null vector**.
+> How this goes wrong: **The null vector of the wrong matrix**.
+> Notebook `subspacesNb` step `epipole` (bug cell, AssertionError): null_basis(F) taken as the image-2 epipole lands about 2100 px from where camera 1 really appears and e2 @ F is not zero; fix null_basis(F.T).
 
 #### Orthogonal pairs
-- Claim: the row space is perpendicular to the null space (in `ℝⁿ`), and the column space to the left null space (in `ℝᵐ`).
-- Hand example: the flat matrix of lesson 03, rows (1, 2) and (0.5, 1), null vector (2, -1), dot product 0. A single row `[a b c]` has a null plane with normal `(a, b, c)`. In the 3×4 example, rows against (-2, -1, 1, 0) give 0.
-- Why, using only the row view: `Ax = 0` says every row has a sum of products with `x` equal to 0, which is what perpendicular means (lesson 06 builds the dot product). A combination of rows also gives 0.
-- The same argument for `Aᵀ` gives the second pair. Each pair fills its space: every input splits uniquely as `x = x_row + x_null`, and `Ax = A x_row`. Squared lengths add (Pythagoras).
-- Central equation: `a_i1 x1 + a_i2 x2 + … + a_in xn = 0 for every row i`
-> Derivation: **The row space is perpendicular to the null space.** Entry `i` of `Ax` is row `i` times `x`; zero means each row is perpendicular to `x`; a combination of rows gives zero too. The insight: "sent to zero" and "perpendicular to every row" are the same statement.
-> Widget (built): **Four subspaces explorer (modes: input side, output side).** Editable 2×2 matrix with presets; the row and null lines (or column and left-null lines) with a right-angle mark; a draggable vector that splits into its two parts; a Step sweep around a circle; a toggle that draws all solutions of `Ax = Ax` and marks the shortest.
+- Lesson 03's flat matrix: row (1, 2) against null (−2, 1), dot product 0; a single row is a plane's normal. Key idea zero-means-perpendicular-to-rows; derivation in an Algebra fold. Second pair from Aᵀ. Key idea every-input-splits: x = x_row + x_null, A x = A x_row; Hi: the matrix cannot tell x from its row-space part.
+> Widget (recoloured, now followable): **Four subspaces explorer** (input and output sides); optional `follow` reads `x` and the 2×2 `M` of step `split`.
+> Notebook `subspacesNb` step `split`: [row basis | null basis] is invertible, solve gives the recipe; x = (3, 0) gives x_row = (0.6, 1.2), x_null = (2.4, −1.2), 9 = 1.8 + 7.2.
+> Explain it back: why is every vector a matrix sends to zero perpendicular to every row?
 
 #### The big picture of solvability
-- Picture: two spaces, each split into a perpendicular pair. `A` carries the row space one-to-one onto the column space and crushes the null space to 0; nothing maps onto the left null space.
-- Reading `Ax = b`: split `b = b_col + b_left`. It is solvable exactly when `b_left = 0`; that part is the unavoidable error of the best fit (lesson 07). Hand example: `b = (3, 2, 6)` gives `b_left = (-1/3, -1/3, 1/3)`, length `1/√3 ≈ 0.577`.
-- **Predict first / Result:** when solutions exist, exactly one lies in the row space, and every other solution is that one plus a null vector. By hand, `b = (3, 2, 5)` gives `x = (3 - 2t, 2 - t, t)` and the row-space point `t = 4/3`, `x = (1/3, 2/3, 4/3)`.
-- Central equation: `‖x‖² = ‖x_row‖² + ‖x_null‖² ≥ ‖x_row‖²`
-> Figure: **The big picture.** The input space with row space and null space, the output space with column space and left null space, `A` one to one on the row space and all to 0 on the null space.
-> Derivation: **The solution in the row space is the shortest one.** Two row-space solutions differ by a vector in both row and null space, which is perpendicular to itself, so zero; and the parts of any solution are perpendicular, so dropping the null part shortens it.
-> Widget (built): **Solvability: split b (sweep b3).** Sliders for `b` in 3D with a rank-2 matrix; shows the column-space plane, the left null line, and the split `b = p + e`; the readout switches to "has a solution" when `b3 = b1 + b2`.
-> Running example: **Shelf counting: leftover error in a homography fit.** 6 point matches give a 12×8 system of rank 8; its left null space has dimension 4, and the part of `b` in it is the fit error no homography of this form can remove.
-> Code: **solvability.py.** A rank-2 3×3 matrix: left-null part 0 versus 0.5774, `pinv` gives the row-space solution of length 1.5275, adding a null vector gives another exact solution of length 2.5166, `lstsq` returns the row-space one.
-> Code: **shelf_leftnull.py.** The 12×8 shelf system from noisy synthetic matches: rank 8, left null space 12×4, and the `lstsq` residual 1.1471 equals the length of the part of `b` in `N(Aᵀ)`.
-> How this goes wrong: **A minimum-norm answer mistaken for the truth.** Symptom: `lstsq` on an underdetermined system fits the data but is off from ground truth by a consistent offset. Cause: it returns the row-space solution and the data cannot see the true null part. Fix: treat the null part as unknown, add constraints or a prior, check `matrix_rank(A)` against the unknowns.
-> In the wild (Vision): **The null space is the gauge freedom in structure from motion.** The homogeneous homography fit has rank 8 in 9 unknowns, so the answer is a null vector up to scale; the camera center is the null vector of the 3×4 projection matrix.
+- Key idea row-space-to-column-space; b = b_col + b_left, solvable exactly when b_left = 0. Key idea leftover-is-unfixable-error; shelf homography (12×8, rank 8, left null space of dimension 4) in prose. Many solutions: key idea shortest-solution-has-no-null-part, derivation in an Algebra fold; lstsq and pinv documented to return it (prose).
+> Widget (recoloured, now followable): **Solvability: split b**; optional `follow` reads `b` of step `bsplit`.
+> Notebook `subspacesNb`: `bsplit` (b = (3, 2, 6): b_left = (−1/3, −1/3, 1/3), length 0.5774; b = (3, 2, 5): 0), `shortest` (x_row = (1/3, 2/3, 4/3), length 1.5275; longer along the null vector).
+> How this goes wrong: **A minimum-norm answer mistaken for the truth**.
+> In the wild (Vision): **The null space is the gauge freedom** (homogeneous homography, camera center).
+> Explain it back: why can no input make the left-null part of b?
+> How a paper writes this: AlphaEdit (Fang et al., ICLR 2025, arXiv 2410.02355), Section 3.2, eq. (10): (W + ΔP) K0 = W K0 = V0; the edit sends every preserved key to zero, rows of the edit perpendicular to every key; notation clashes: P is a projection, the paper's "null space of K0" is the left null space N(K0ᵀ), its 1e-2 cut-off is 05A's tolerance from the gap.
 
-> Further reading: (1) *The Fundamental Theorem of Linear Algebra*, Gilbert Strang, American Mathematical Monthly 100(9), 1993, pp. 848 to 855. (2) *MIT 18.06 Linear Algebra, Spring 2010, lecture 10: The four fundamental subspaces*, Gilbert Strang.
-
-**Practical takeaway:** When `Ax = b` has no exact solution, the left-null part of `b` is error no parameters can remove, so improve the features or equations rather than the solver; when there are many exact solutions, `lstsq` and `pinv` return the shortest one in the row space, so compare `matrix_rank(A)` with the number of unknowns and treat the missing `n - r` directions as unknown. For null vectors, check the shape and test the product against zero on the correct side.
-
-**Check yourself**
-1. A 4×6 matrix has rank 3. Give the dimension of each of the four subspaces and say which live in `ℝ⁶` and which in `ℝ⁴`.
-2. A system `Ax = b` has two different solutions. What does their difference tell you, and can `A` be an invertible square matrix?
-3. A 3×3 matrix has a null space spanned by (1, 1, 1). What must be true of every row, and what is the dimension of its row space?
-
+> Further reading: Strang, The Fundamental Theorem of Linear Algebra (1993); MIT 18.06 lecture 10.
+**Practical takeaway:** split b in your head (fit part and unfixable part); lstsq and pinv return the shortest of many solutions, so compare matrix_rank with the unknowns; test a null vector on the correct side.
+**You can now say:** 8 plain claims, one per key idea.
+**Check yourself:** (1) 4×6 of rank 3: the four dimensions and where they live. (2) two different solutions: what the difference says, and whether A can be invertible. (3) 3×3 with null space spanned by (1, 1, 1): what every row satisfies and the row space dimension.
 **Glossary terms:** Row space, Left null space, Consistent system, Four fundamental subspaces, Minimum-norm solution
 
 ## Part 2: Length, angle and best fits

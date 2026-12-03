@@ -18,6 +18,8 @@ export const INTRODUCES: Record<string, string[]> = {
   '/course/02t-arrays-and-tensors': ['np.einsum', 'np.shares_memory', 'np.ascontiguousarray'],
   '/course/03-determinant': ['np.linalg.det', 'np.linalg.slogdet', 'np.linalg.cond', 'np.prod', 'np.roll', 'np.log', 'np.log10', 'np.sign'],
   '/course/04-solving-ax-b': ['np.linalg.solve', 'np.linalg.inv', 'np.linalg.matrix_rank', 'np.linalg.LinAlgError', 'np.indices', 'np.tril', 'np.triu'],
+  '/course/05a-column-and-null-space': [],
+  '/course/05b-four-subspaces': [],
 }
 
 /** Module aliases scanned for: `np.name`, `np.linalg.name`, `np.random.name`, `np.fft.name`. */

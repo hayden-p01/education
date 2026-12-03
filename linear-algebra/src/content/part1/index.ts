@@ -119,6 +119,7 @@ export const entries: RouteEntry[] = [
   },
   {
     path: '/course/05a-column-and-null-space',
+    upgraded: true,
     group: 'course',
     order: 5,
     number: '05A',
@@ -128,7 +129,7 @@ export const entries: RouteEntry[] = [
       'See which outputs a matrix can reach and which inputs it crushes to zero, and why the two dimensions always add up to the number of columns.',
     part: 1,
     prereqs: ['/course/04-solving-ax-b'],
-    related: [],
+    related: ['/course/01-vectors-and-spaces', '/course/05b-four-subspaces', '/course/07-least-squares'],
     cv: ['/course/01-1-the-camera-model', '/course/03-1-two-view-geometry'],
     headings: heads(
       'Column space: every output you can reach',
@@ -139,6 +140,7 @@ export const entries: RouteEntry[] = [
   },
   {
     path: '/course/05b-four-subspaces',
+    upgraded: true,
     group: 'course',
     order: 6,
     number: '05B',

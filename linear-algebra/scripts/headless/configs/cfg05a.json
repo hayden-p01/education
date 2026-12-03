@@ -1,0 +1,4 @@
+{ "route": "/course/05a-column-and-null-space",
+  "later": ["m05a-null", "count", ["forget", "special", "food", "camera"]],
+  "bugs": [["m05a-null", "bug", "AssertionError"]],
+  "follows": [{ "nb": "m05a-reach", "step": "sheet", "find": "b = b_bad", "replace": "b = np.array([3.0, -1.0, 2.0])", "widget": "#m05a-reach svg" }] }

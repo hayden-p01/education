@@ -1,0 +1,4 @@
+{ "route": "/course/04-solving-ax-b",
+  "later": ["m04-elim", "rank", ["eliminate"]],
+  "bugs": [["m04-inverse", "bug", "AssertionError"]],
+  "follows": [{ "nb": "m04-solve", "step": "which", "find": "b = np.array([3.0, 4.0])", "replace": "b = np.array([1.0, 3.0])", "widget": "[data-widget] svg" }] }
