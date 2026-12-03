@@ -3,9 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Education</title>
+<title>AI Engineering, Made Easy</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<meta name="description" content="Interactive courses for engineers, built as small web apps.">
+<meta name="description" content="Interactive courses for AI engineers, laid out as a path: math base, machine learning, then applications, with a systems track alongside.">
+<meta property="og:title" content="AI Engineering, Made Easy">
+<meta property="og:description" content="Interactive courses for AI engineers, laid out as a path: math base, machine learning, then applications, with a systems track alongside.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <style>
 :root{
   --bg:#F7F6FF;--surface:#FFFFFF;--sunk:#EEEDFB;--fg:#1E1B4B;--muted:#55528A;--line:#D8D6F0;
@@ -30,52 +34,149 @@ body{
   background-size:24px 24px;
   color:var(--fg);font-family:var(--sans);line-height:1.55;
 }
-main{flex:1;width:100%;max-width:1040px;margin:0 auto;padding:72px 16px 40px}
+main{flex:1;width:100%;max-width:1120px;margin:0 auto;padding:72px 16px 40px}
 .hero{margin-bottom:40px}
-.eyebrow{font-family:var(--mono);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
-h1{font-size:clamp(2.2rem,7vw,3.5rem);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
-.lede{max-width:56ch;margin:0;color:var(--muted);font-size:1.1rem}
-.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
-.course-card{
-  display:flex;flex-direction:column;gap:10px;min-width:0;padding:22px;
-  background:var(--surface);border:1px solid var(--line);border-radius:14px;
-  color:inherit;text-decoration:none;
-  transition:border-color .2s,box-shadow .2s,transform .2s;
+.eyebrow{font-family:var(--mono);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+h1{font-size:clamp(2.2rem,7vw,3.5rem);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.lede{max-width:62ch;margin:0;color:var(--muted);font-size:1.1rem}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 0;padding:0;list-style:none;font-size:.85rem;color:var(--muted)}
+.legend span{display:inline-block;width:28px;height:0;border-top:2px solid var(--muted);vertical-align:middle;margin-right:8px}
+.legend .dash{border-top-style:dashed}
+/* The map: four stage columns, then a separate systems lane. Arrows are drawn by script over this box. */
+.map{position:relative}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--muted)}
+.arrows path{fill:none;stroke:currentColor;stroke-width:1.6}
+.arrows path.soft{stroke-dasharray:5 4}
+.arrows polygon{fill:currentColor}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:48px;row-gap:16px;align-items:stretch}
+.grid.lane{margin-top:56px;padding-top:24px;border-top:1px solid var(--line)}
+.stage,.stage ol{display:contents}
+.stage ol{list-style:none;margin:0;padding:0}
+.stage-head{grid-row:1;margin-bottom:4px}
+.stage-head h3{margin:0;font-family:var(--mono);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+.stage-head p{margin:4px 0 0;font-size:.85rem;color:var(--muted)}
+.stage-foundations .stage-head,.stage-foundations .node{grid-column:1}
+.stage-core .stage-head,.stage-core .node{grid-column:2}
+.stage-applications .stage-head,.stage-applications .node{grid-column:3}
+.stage-capstone .stage-head,.stage-capstone .node{grid-column:4}
+.stage-systems .stage-head{grid-column:1/-1}
+.stage-systems .stage-head p{max-width:70ch}
+.node{grid-row:calc(var(--row,1) + 1) / span var(--span,1);min-width:0;display:flex}
+.stage-systems .node{grid-row:2;grid-column:var(--col,1)}
+.card{
+  position:relative;flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:14px;
+  background:var(--sunk);border:1.5px solid var(--muted);border-radius:12px;color:inherit;text-decoration:none;
 }
-.course-card:hover,.course-card:focus-visible{
-  border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 32px var(--glow);transform:translateY(-2px);
+.optional .card{border-style:dashed}
+.card.is-live{background:var(--surface);border-color:var(--accent);transition:box-shadow .2s,transform .2s}
+a.card:hover,a.card:focus-visible{box-shadow:0 0 0 1px var(--accent),0 8px 32px var(--glow);transform:translateY(-2px)}
+a.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.title{margin:0;font-size:1.05rem;line-height:1.25;overflow-wrap:anywhere}
+.blurb{margin:0;color:var(--muted);font-size:.88rem}
+.needs{margin:0;color:var(--muted);font-size:.85rem;position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.start{align-self:flex-start;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;background:var(--fg);color:var(--bg);border-radius:999px;padding:2px 10px}
+.card-foot{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.badge{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid currentColor;border-radius:999px;padding:1px 8px}
+.badge-live{color:var(--ok)}
+.badge-draft{color:var(--heat)}
+.progress{flex-basis:100%;font-family:var(--mono);font-size:.78rem;color:var(--fg)}
+@media (max-width:860px){
+  main{padding-top:48px}
+  .grid{display:block}
+  .grid.lane{margin-top:32px;padding-top:0;border-top:0}
+  .arrows{display:none}
+  .map{counter-reset:step}
+  .stage{display:block;margin-top:28px}
+  .stage ol{display:flex;flex-direction:column;gap:12px}
+  .node{counter-increment:step;display:flex}
+  .title::before{content:counter(step) ". ";font-family:var(--mono);color:var(--muted)}
+  .needs{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal}
+  .stage-head{margin-bottom:12px}
 }
-.course-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.course-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.course-title{margin:0;font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere}
-.course-status{
-  flex:none;font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ok);border:1px solid currentColor;border-radius:999px;padding:2px 10px;
-}
-.course-tagline{margin:0;color:var(--accent);font-weight:500}
-.course-desc{margin:0;color:var(--muted);font-size:.95rem}
-.course-tags{list-style:none;margin:auto 0 0;padding:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
-.course-tags li{font-family:var(--mono);font-size:.75rem;background:var(--sunk);border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
-footer{max-width:1040px;width:100%;margin:0 auto;padding:24px 16px 32px;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
+footer{max-width:1120px;width:100%;margin:0 auto;padding:24px 16px 32px;border-top:1px solid var(--line);font-size:.9rem;color:var(--muted)}
 footer a{color:var(--accent);text-underline-offset:3px}
 footer a:hover{color:var(--heat)}
 @media (prefers-reduced-motion:reduce){
-  .course-card{transition:none}
-  .course-card:hover,.course-card:focus-visible{transform:none}
+  .card.is-live{transition:none}
+  a.card:hover,a.card:focus-visible{transform:none}
 }
 </style>
 </head>
 <body>
 <main>
   <header class="hero">
-    <p class="eyebrow">Education</p>
-    <h1>Courses</h1>
-    <p class="lede">Interactive courses for engineers, built as small web apps.</p>
+    <p class="eyebrow">Interactive courses</p>
+    <h1>AI Engineering, Made Easy</h1>
+    <p class="lede">Start with the math base, move on to machine learning, then pick an application. The systems track runs alongside: begin it any time. Optional courses have dashed borders.</p>
+    <ul class="legend" aria-label="Legend">
+      <li><span></span>Core path</li>
+      <li><span class="dash"></span>Optional or helpful</li>
+    </ul>
   </header>
-  <section class="courses" aria-label="Courses">
-<!--COURSES-->
+  <section aria-label="Course progression">
+<!--PROGRESSION-->
   </section>
 </main>
 <footer><a href="https://github.com/hayden-p01/education">Source on GitHub</a></footer>
+<script>
+(function(){
+  var map=document.getElementById('map'),svg=document.getElementById('arrows');
+  if(!map||!svg)return;
+  var NS='http://www.w3.org/2000/svg',HEAD=9,HALF=4.5;
+  function rect(el){var r=el.getBoundingClientRect(),m=map.getBoundingClientRect();
+    return {l:r.left-m.left,r:r.right-m.left,t:r.top-m.top,b:r.bottom-m.top,w:r.width,h:r.height};}
+  function add(tag,attrs){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);svg.appendChild(e);return e;}
+  function edge(from,to,soft){
+    var a=rect(from),b=rect(to),d,tip;
+    if(a.t>b.b){ // source lies below the target: run right along the source row, then up into the target's bottom edge
+      var x=b.l+b.w/2,y=a.t+a.h/2;
+      d='M'+a.r+' '+y+'H'+x+'V'+(b.b+HEAD);
+      tip=[[x,b.b],[x-HALF,b.b+HEAD],[x+HALF,b.b+HEAD]];
+    }else{ // left to right, on a row shared by both cards
+      var lo=Math.max(a.t,b.t),hi=Math.min(a.b,b.b),y2=(lo+hi)/2;
+      if(hi<=lo)return;
+      d='M'+a.r+' '+y2+'H'+(b.l-HEAD);
+      tip=[[b.l,y2],[b.l-HEAD,y2-HALF],[b.l-HEAD,y2+HALF]];
+    }
+    add('path',soft?{d:d,'class':'soft'}:{d:d});
+    add('polygon',{points:tip.map(function(p){return p.join(',')}).join(' ')});
+  }
+  function draw(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    if(getComputedStyle(svg).display==='none')return;
+    var nodes=map.querySelectorAll('.node');
+    var byId={};nodes.forEach(function(n){byId[n.dataset.id]=n;});
+    nodes.forEach(function(n){
+      (n.dataset.requires||'').split(' ').filter(Boolean).forEach(function(id){
+        if(byId[id])edge(byId[id],n,n.classList.contains('optional')||byId[id].classList.contains('optional'));});
+      (n.dataset.recommends||'').split(' ').filter(Boolean).forEach(function(id){if(byId[id])edge(byId[id],n,true);});
+    });
+  }
+  // Progress: each live course keeps {done:{route:true},last} under "<slug>-progress-v1" on this origin.
+  function progress(){
+    var ls=null;try{ls=window.localStorage;}catch(e){}
+    if(!ls)return;
+    map.querySelectorAll('[data-progress-key]').forEach(function(n){
+      var el=n.querySelector('.progress');if(!el)return;
+      try{
+        var raw=ls.getItem(n.dataset.progressKey),count=0;
+        if(raw){
+          var v=JSON.parse(raw);
+          if(!v||typeof v.done!=='object'||!v.done)return;
+          for(var k in v.done)if(v.done[k])count++;
+        }
+        el.textContent=count===0?'Not started':count===1?'1 lesson done':count+' lessons done';
+        el.hidden=false;
+      }catch(e){}
+    });
+  }
+  var t;function later(){cancelAnimationFrame(t);t=requestAnimationFrame(draw);}
+  progress();draw();
+  window.addEventListener('resize',later);
+  if(window.ResizeObserver)new ResizeObserver(later).observe(map);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
+  window.addEventListener('pageshow',progress);
+})();
+</script>
 </body>
 </html>

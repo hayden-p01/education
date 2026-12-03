@@ -1,6 +1,6 @@
 # education
 
-Interactive web courses for engineers. Each course is a small static web app in its own folder, and one build assembles them into a single GitHub Pages site.
+AI Engineering, Made Easy: interactive web courses for AI engineers. Each course is a small static web app in its own folder, and one build assembles them into a single GitHub Pages site. The landing page at `/education/` shows the courses as a progression map: math foundations, then machine learning, then applications and a capstone, with a systems track alongside.
 
 Live site: <https://hayden-p01.github.io/education/>
 
@@ -19,7 +19,7 @@ The CUDA and Triton snippets in `hpc-course` are teaching code. They are not com
 ```
 education/
   README.md            this guide
-  courses.json         manifest: which courses exist, and the cards on the landing page
+  courses.json         manifest: every course, live or planned, and its place in the progression map on the landing page
   home/                landing page sources (index.html, 404.html), copied to the site root
   scripts/build-site.mjs   builds every course in courses.json and assembles _site/
   .github/workflows/deploy.yml   on push to main: run build-site, deploy _site to Pages
@@ -32,16 +32,29 @@ education/
 
 ```json
 {
-  "slug": "hpc-course",
-  "title": "From SISD to Silicon",
+  "slug": "cv-course",
+  "title": "Pixels to Worlds",
   "tagline": "...",
   "description": "...",
-  "tags": ["C++", "CUDA", "Triton", "TPU"],
-  "status": "live"
+  "tags": ["Python", "OpenCV"],
+  "blurb": "One line shown on the map card.",
+  "status": "live",
+  "stage": "applications",
+  "track": "main",
+  "optional": false,
+  "requires": ["ml-dl"],
+  "recommends": ["signals-fourier"],
+  "map": { "row": 3 }
 }
 ```
 
-The `slug` must equal the folder name. Only `"live"` courses are built and get a card. The build skips `"draft"` courses entirely.
+- `status`: `live` (built, linked card, shows the learner's progress), `draft` (not built, "In progress" card without a link) or `planned` (not built, "Not developed yet" card without a link). Only `live` courses are built. For `live` courses the `slug` must equal the folder name. For planned courses it is a working id.
+- `stage`: `foundations`, `core`, `applications`, `capstone` or `systems`. `track`: `main` or `systems`. `optional: true` gives a dashed card.
+- `requires` lists prerequisite slugs and draws solid arrows (dashed if either end is optional). `recommends` lists courses that help and draws dashed arrows. The build fails on an unknown slug.
+- `map` places the card on desktop: `row` (1 to 4, main grid), `span` (rows covered), `col` (systems lane). The order of entries sets the numbered list on narrow screens.
+- **Progress on the landing page.** Each live card reads `localStorage["<slug>-progress-v1"]` (the courses write `{done: {route: true}, last}`) and shows "N lessons done", or "Not started". It ignores missing or corrupt storage. Lesson totals are not known on the landing page, so it shows no "N / M".
+
+**New courses must be added to `courses.json`** (planned first, with stage, prerequisites and a one-line blurb), so they appear on the map.
 
 ## How hosting works
 
@@ -51,7 +64,7 @@ The site is a GitHub Pages project site. Each course lives at `/education/<slug>
 2. The workflow runs `node scripts/build-site.mjs`.
 3. For each live course, the script runs `npm ci` in the course folder, then `npm run build` with `VITE_BASE=/<repo>/<slug>/`. It reads the repo prefix from `SITE_BASE` (default `/education/`).
 4. The script copies `<slug>/dist` to `_site/<slug>/`.
-5. The script copies `home/*` to `_site/` and replaces the `<!--COURSES-->` marker in `_site/index.html` with one card per live course.
+5. The script copies `home/*` to `_site/` and replaces the `<!--PROGRESSION-->` marker in `_site/index.html` with the progression map built from every entry in `courses.json`. Arrows and progress are drawn by a small script on the page.
 6. The workflow deploys `_site` to Pages.
 
 **Base paths.** Every course must build for a sub-path, so no asset URL may start with a hardcoded `/`.
@@ -64,7 +77,7 @@ The site is a GitHub Pages project site. Each course lives at `/education/<slug>
 
 1. Copy the `hpc-course` skeleton, or run `npm create vite@latest <slug> -- --template react-ts` from the repo root.
 2. Meet the course contract below.
-3. Add an entry to `courses.json` with `"status": "draft"`.
+3. Add or update its entry in `courses.json` with `"status": "draft"`, including its stage and prerequisites.
 4. Develop with `npm run dev` inside the course folder.
 5. Run the quality gates and a whole-site preview (see Local development).
 6. Change the status to `"live"` and push to `main`.
@@ -97,7 +110,7 @@ SITE_BASE=/ node scripts/build-site.mjs
 npx serve _site
 ```
 
-The preview builds every live course. Add `SKIP_INSTALL=1` to reuse each course's existing `node_modules` instead of running `npm ci`.
+The preview builds every live course. Add `SKIP_COURSES=1` to assemble only the landing page. Add `SKIP_INSTALL=1` to reuse each course's existing `node_modules` instead of running `npm ci`.
 
 ## Conventions
 
