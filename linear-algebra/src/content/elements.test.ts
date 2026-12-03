@@ -46,6 +46,22 @@ export function migratedProblems(src: string): string[] {
   return bad
 }
 
+describe('upgraded marker', () => {
+  // `upgraded: true` in a registry entry (counted on the home page) must agree with the page using stepped <PyStep> cells.
+  it('is set exactly on the pages that use <PyStep>', () => {
+    const marked = new Set<string>()
+    for (const [idx, text] of Object.entries(indexes)) {
+      const dir = idx.replace('/index.ts', '')
+      for (const block of text.split(/\n  \{/)) {
+        const m = block.match(/import\('\.\/pages\/([A-Za-z0-9]+)'\)/)
+        if (m && /^\s*upgraded: true/m.test(block)) marked.add(`${dir}/pages/${m[1]}.tsx`)
+      }
+    }
+    const migrated = Object.entries(pages).filter(([, src]) => isMigrated(src)).map(([file]) => file)
+    expect([...marked].sort()).toEqual(migrated.sort())
+  })
+})
+
 describe('finished lessons', () => {
   const filled = Object.entries(pages).filter(([file]) => !outline.has(file))
   it('leaves no page in outline status', () => {

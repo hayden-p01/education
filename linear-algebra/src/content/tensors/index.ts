@@ -6,6 +6,7 @@ import type { RouteEntry } from '../types'
 export const entries: RouteEntry[] = [
   {
     path: '/course/02t-arrays-and-tensors',
+    upgraded: true,
     group: 'course',
     order: 2.5,
     number: '02T',

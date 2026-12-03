@@ -88,6 +88,7 @@ Each course keeps these in `docs/`:
 ## Process
 
 0. **Progression data.** Every new course, planned or live, gets an entry in `courses.json` (stage, prerequisites, one-line blurb) so it shows on the home page map. See README.
+0b. **Upgrade marker.** When a lesson is rebuilt in the new lesson format, add `upgraded: true` to its entry in the course registry (`src/content/<area>/index.ts`). The home page "Upgraded U / M" count comes from it at build time. See README.
 1. **Layout first.** Propose the course layout in a few lines and get the user's agreement.
 2. **Skeleton.** Write `OUTLINE.md` and pages that show the sections plus clearly marked placeholders for planned items. Build one or two flagship widgets for real so the user can judge the direction. The user reviews this before any prose is written.
 3. **Fill.** Write the content, widgets and code, then review and verify it.

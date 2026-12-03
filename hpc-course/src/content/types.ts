@@ -15,6 +15,7 @@ export type RouteEntry = {
   goal?: string
   buildsOn?: string[] // route paths this page truly needs; earlier pages only
   related?: string[] // optional, helpful context; earlier pages only, never also in buildsOn
+  upgraded?: true // rebuilt in the new lesson format (runnable stepped code, named intuitions, key ideas); counted on the home page via scripts/lessonMeta.mjs
   minutes?: number // estimated reading time, computed at build time from the page source (see scripts/readingTime.ts); never written by hand
   headings: Heading[] // h3s: search + mini TOC
   Component: LazyExoticComponent<ComponentType>

@@ -3,14 +3,20 @@
 // 2. Write one copy of index.html per route, as <route>.html and <route>/index.html,
 //    so deep links return 200 with or without a trailing slash. Asset URLs are absolute
 //    (they include the Vite base), so the copies work at any depth.
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { lessonMeta } from './lessonMeta.mjs'
 
 const DIST = 'dist'
 const index = join(DIST, 'index.html')
 if (!existsSync(index)) process.exit(0)
 
 copyFileSync(index, join(DIST, '404.html'))
+
+// Development progress for the home page: lesson count and how many are upgraded (see scripts/lessonMeta.mjs).
+const meta = lessonMeta()
+writeFileSync(join(DIST, 'meta.json'), JSON.stringify(meta) + '\n')
+console.log(`postbuild: meta.json, ${meta.upgraded} / ${meta.lessons} lessons upgraded`)
 
 // Collect route paths from the content route tables and the router.
 const sources = [

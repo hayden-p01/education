@@ -80,6 +80,11 @@ a.card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .badge-live{color:var(--ok)}
 .badge-draft{color:var(--heat)}
 .progress{flex-basis:100%;font-family:var(--mono);font-size:.78rem;color:var(--fg)}
+/* Course development progress (how many lessons are rebuilt in the new format). Muted and thin, so it never reads as the learner's own progress. */
+.upgrade{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.upgrade-bar{flex:1 1 56px;min-width:56px;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.upgrade-bar i{display:block;height:100%;background:var(--muted);border-radius:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:860px){
   main{padding-top:48px}
   .grid{display:block}
@@ -159,13 +164,13 @@ footer a:hover{color:var(--heat)}
     map.querySelectorAll('[data-progress-key]').forEach(function(n){
       var el=n.querySelector('.progress');if(!el)return;
       try{
-        var raw=ls.getItem(n.dataset.progressKey),count=0;
+        var raw=ls.getItem(n.dataset.progressKey),count=0,total=parseInt(n.dataset.lessons,10)||0;
         if(raw){
           var v=JSON.parse(raw);
           if(!v||typeof v.done!=='object'||!v.done)return;
           for(var k in v.done)if(v.done[k])count++;
         }
-        el.textContent=count===0?'Not started':count===1?'1 lesson done':count+' lessons done';
+        el.textContent=count===0?'Not started':total?count+' / '+total+' lessons done':count===1?'1 lesson done':count+' lessons done';
         el.hidden=false;
       }catch(e){}
     });

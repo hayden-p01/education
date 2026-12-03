@@ -51,6 +51,16 @@ for (const c of process.env.SKIP_COURSES ? [] : live) {
 // Landing page and site-wide 404.
 for (const f of readdirSync(join(root, 'home'))) cpSync(join(root, 'home', f), join(out, f), { recursive: true })
 
+// Development progress: each live course writes dist/meta.json at build time ({ lessons, upgraded, upgradedRoutes }).
+// A course without a valid meta.json simply shows nothing.
+const metaOf = {}
+for (const c of live) {
+  try {
+    const m = JSON.parse(readFileSync(join(out, c.slug, 'meta.json'), 'utf8'))
+    if (Number.isInteger(m.lessons) && Number.isInteger(m.upgraded) && m.lessons > 0 && m.upgraded >= 0 && m.upgraded <= m.lessons) metaOf[c.slug] = m
+  } catch {}
+}
+
 const titleOf = Object.fromEntries(courses.map((c) => [c.slug, c.title]))
 const node = (c) => {
   const m = c.map ?? {}
@@ -59,17 +69,22 @@ const node = (c) => {
     (c.requires ?? []).length ? `Needs: ${c.requires.map((r) => esc(titleOf[r])).join(', ')}.` : '',
     (c.recommends ?? []).length ? `Helps: ${c.recommends.map((r) => esc(titleOf[r])).join(', ')}.` : '',
   ].filter(Boolean)
+  const meta = c.status === 'live' ? metaOf[c.slug] : undefined
+  const upgrade = meta
+    ? `<p class="upgrade" title="Lessons rebuilt in the new format: runnable code, named intuitions, key ideas"><span class="upgrade-label" aria-hidden="true">Upgraded ${meta.upgraded} / ${meta.lessons}</span><span class="upgrade-bar" aria-hidden="true"><i style="width:${((meta.upgraded / meta.lessons) * 100).toFixed(1)}%"></i></span><span class="sr">${meta.upgraded} of ${meta.lessons} lessons upgraded to the new format: runnable code, named intuitions, key ideas.</span></p>`
+    : ''
   const inner = `${c.slug === 'linear-algebra' ? '<span class="start">Start here</span>' : ''}
     <div class="card-top"><h4 class="title">${esc(c.title)}</h4></div>
     <p class="blurb">${esc(c.blurb ?? c.tagline ?? '')}</p>
     ${needs.length ? `<p class="needs">${needs.join(' ')}</p>` : ''}
-    <div class="card-foot"><span class="badge badge-${c.status}">${STATUSES[c.status]}</span>${c.optional ? '<span class="badge badge-optional">Optional</span>' : ''}<span class="progress" hidden></span></div>`
+    <div class="card-foot"><span class="badge badge-${c.status}">${STATUSES[c.status]}</span>${c.optional ? '<span class="badge badge-optional">Optional</span>' : ''}<span class="progress" hidden></span></div>
+    ${upgrade}`
   const cls = `card${c.status === 'live' ? ' is-live' : ''}`
   const card =
     c.status === 'live'
       ? `<a class="${cls}" href="./${c.slug}/" aria-label="${esc(c.title)}, ${STATUSES[c.status]}">${inner}</a>`
       : `<div class="${cls}">${inner}</div>`
-  return `<li class="node${c.optional ? ' optional' : ''}" id="n-${c.slug}" style="${style}" data-id="${c.slug}"${(c.requires ?? []).length ? ` data-requires="${c.requires.join(' ')}"` : ''}${(c.recommends ?? []).length ? ` data-recommends="${c.recommends.join(' ')}"` : ''}${c.status === 'live' ? ` data-progress-key="${c.slug}-progress-v1"` : ''}>${card}</li>`
+  return `<li class="node${c.optional ? ' optional' : ''}" id="n-${c.slug}" style="${style}" data-id="${c.slug}"${(c.requires ?? []).length ? ` data-requires="${c.requires.join(' ')}"` : ''}${(c.recommends ?? []).length ? ` data-recommends="${c.recommends.join(' ')}"` : ''}${c.status === 'live' ? ` data-progress-key="${c.slug}-progress-v1"` : ''}${meta ? ` data-lessons="${meta.lessons}"` : ''}>${card}</li>`
 }
 const stage = (key) => {
   const [label, note] = STAGES[key]

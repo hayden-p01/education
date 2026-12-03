@@ -52,7 +52,8 @@ education/
 - `stage`: `foundations`, `core`, `applications`, `capstone` or `systems`. `track`: `main` or `systems`. `optional: true` gives a dashed card.
 - `requires` lists prerequisite slugs and draws solid arrows (dashed if either end is optional). `recommends` lists courses that help and draws dashed arrows. The build fails on an unknown slug.
 - `map` places the card on desktop: `row` (1 to 4, main grid), `span` (rows covered), `col` (systems lane). The order of entries sets the numbered list on narrow screens.
-- **Progress on the landing page.** Each live card reads `localStorage["<slug>-progress-v1"]` (the courses write `{done: {route: true}, last}`) and shows "N lessons done", or "Not started". It ignores missing or corrupt storage. Lesson totals are not known on the landing page, so it shows no "N / M".
+- **Progress on the landing page.** Each live card reads `localStorage["<slug>-progress-v1"]` (the courses write `{done: {route: true}, last}`) and shows "N / M lessons done" (M from the course's `meta.json`, below), or "Not started". It ignores missing or corrupt storage.
+- **Development progress on the landing page.** Each live card also shows a muted "Upgraded U / M" line with a thin bar: how many of the course's lessons are rebuilt in the new lesson format (runnable stepped Python cells, named intuitions in Key idea boxes, marks and folds, Explain it back). It is the course's own note of how polished it is, not the learner's progress. A live course without a valid `meta.json` shows nothing.
 
 **New courses must be added to `courses.json`** (planned first, with stage, prerequisites and a one-line blurb), so they appear on the map.
 
@@ -91,7 +92,8 @@ A course folder must provide the following.
 3. **Deep links.** The build emits one HTML copy per route, as `hpc-course/scripts/postbuild.mjs` does, so every URL returns a real 200.
 4. **Prefixed storage.** Every `localStorage` key starts with the slug, for example `hpc-course-progress-v1` and `hpc-course-theme`.
 5. **Self-contained.** The course has its own dependencies and imports nothing from other course folders. Copying theme tokens or components from `hpc-course` is encouraged: see `src/styles/tokens.css`, `src/components/` and `docs/CONTENT_GUIDE.md`. Extract a shared package only when a third course needs the same code.
-6. **Quality gates.** The same gates as `hpc-course`: typecheck, lint, tests and build.
+6. **Lesson meta.** The build writes `dist/meta.json` as `{ "lessons": M, "upgraded": U, "upgradedRoutes": [...] }` (from `scripts/postbuild.mjs`, using `scripts/lessonMeta.mjs`). `M` counts every entry in the course's `src/content/<area>/index.ts` registries: core lessons, deep dives or case studies, and advanced lessons. Home, overview pages, glossary, intuitions and redirect stubs are not entries, so they are not counted. `U` counts entries with `upgraded: true`. `scripts/build-site.mjs` reads it from `_site/<slug>/meta.json` for the home cards. A test (`src/content/lessonMeta.test.ts`) checks the meta against the registry.
+7. **Quality gates.** The same gates as `hpc-course`: typecheck, lint, tests and build.
 
 ## Local development
 

@@ -27,6 +27,7 @@ export const entries: RouteEntry[] = [
   },
   {
     path: '/course/01-vectors-and-spaces',
+    upgraded: true,
     group: 'course',
     order: 1,
     number: '01',
@@ -49,6 +50,7 @@ export const entries: RouteEntry[] = [
   },
   {
     path: '/course/02-matrix-as-function',
+    upgraded: true,
     group: 'course',
     order: 2,
     number: '02',

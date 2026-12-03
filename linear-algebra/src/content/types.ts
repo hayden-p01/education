@@ -21,6 +21,7 @@ export type RouteEntry = {
   minutes?: number // estimated reading time, computed at build time from the page source (see scripts/readingTime.ts); never written by hand
   /** Pixels to Worlds (cv-course) routes that rely on this page, e.g. "/course/01-image-formation". See cvCourse.ts. */
   cv?: string[]
+  upgraded?: true // rebuilt in the new lesson format (runnable stepped code, named intuitions, key ideas); counted on the home page via scripts/lessonMeta.mjs
   status?: 'outline' // set while the page is an outline stub
   headings: Heading[] // h3s: search + mini TOC
   Component: LazyExoticComponent<ComponentType>
