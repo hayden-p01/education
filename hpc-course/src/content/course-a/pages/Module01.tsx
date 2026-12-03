@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Checks, Code, Controls, Fig, H3, Note, Readout, TryIt, Walk, svg, useAnimation, useUid } from '../../../components'
+import { Link } from 'react-router-dom'
+import { Check, Checks, Code, Controls, Fig, FurtherReading, GoesWrong, H3, InPractice, Note, Readout, Refresher, Term, TryIt, Walk, svg, useAnimation, useUid } from '../../../components'
 import '../course-a.css'
 
 /* ------------------------------------------------------------------ */
@@ -210,20 +211,26 @@ function IlpFigure() {
 export default function Module01() {
   return (
     <div className="m01">
+      <Refresher>
+        <p>
+          <Link to="/course/00-the-map#a-real-machine-is-all-of-them-nested">Module 00</Link> placed instruction-level parallelism at the innermost level of the machine, inside each core. This page opens that level up. It reuses the idea of a <Term id="sisd">SISD</Term> stream from <Link to="/course/00-the-map#flynn-s-taxonomy-is-a-classification-not-a-timeline">Flynn's taxonomy</Link>: one instruction stream that the hardware still overlaps behind your back.
+        </p>
+      </Refresher>
+
       <H3>The idea</H3>
       <p>A core repeatedly fetches an instruction, decodes it, executes it, touches memory, and writes the result back. In the 1980s each step took one cycle and instructions ran one at a time. Modern cores overlap everything:</p>
       <ul>
-        <li><strong>Pipelining.</strong> While instruction 1 executes, instruction 2 is being decoded and instruction 3 fetched, like an assembly line.</li>
-        <li><strong>Superscalar.</strong> A core has several execution ports. A recent x86 or Apple core can start two to four floating-point operations per cycle.</li>
-        <li><strong>Out-of-order execution.</strong> The core looks a few hundred instructions ahead and runs whatever has its inputs ready, not strictly in program order.</li>
-        <li><strong>Branch prediction.</strong> The core guesses which way an <code>if</code> will go and runs ahead speculatively. A wrong guess costs roughly 15–20 cycles of thrown-away work.</li>
+        <li><strong><Term id="pipelining">Pipelining</Term>.</strong> While instruction 1 executes, instruction 2 is being decoded and instruction 3 fetched, like an assembly line.</li>
+        <li><strong><Term id="superscalar">Superscalar</Term>.</strong> A core has several execution ports. A recent x86 or Apple core can start two to four floating-point operations per cycle.</li>
+        <li><strong><Term id="out-of-order-execution">Out-of-order execution</Term>.</strong> The core looks a few hundred instructions ahead and runs whatever has its inputs ready, not strictly in program order.</li>
+        <li><strong><Term id="branch-prediction">Branch prediction</Term>.</strong> The core guesses which way an <code>if</code> will go and runs ahead speculatively. A wrong guess costs roughly 15–20 cycles of thrown-away work.</li>
       </ul>
-      <p>Together these are called <strong>instruction-level parallelism (ILP)</strong>. You get it for free, but only if independent work exists for the hardware to overlap.</p>
+      <p>Together these are called <strong><Term id="instruction-level-parallelism">instruction-level parallelism</Term> (ILP)</strong>. You get it for free, but only if independent work exists for the hardware to overlap.</p>
 
       <PipelineFigure />
 
       <H3>Code: latency-bound versus throughput-bound</H3>
-      <p>Summing an array looks trivially serial. On a modern core, a floating-point add has a <strong>latency</strong> of about 3–4 cycles, but the core can <strong>start</strong> two adds every cycle. The naive loop wastes most of that.</p>
+      <p>Summing an array looks trivially serial. On a modern core, a floating-point add has a <strong><Term id="latency">latency</Term></strong> of about 3–4 cycles, but the core can <strong>start</strong> two adds every cycle. The naive loop wastes most of that.</p>
 
       <p>Here is that difference as a picture. A floating-point add takes 4 cycles to travel the adder, shown as four stages, yet the adder can accept a new add every cycle. Count how many of the four stages hold work on each side.</p>
       <IlpFigure />
@@ -286,8 +293,15 @@ int main() {
       </Walk>
 
       <Note>
-        <p><strong>Latency</strong> is how long one operation takes. <strong>Throughput</strong> is how many complete per unit of time. Every level of hardware in this course, from adders to GPUs to clusters, has more throughput than any single dependency chain can use. Parallel programming means producing enough independent work to cover the latency.</p>
+        <p><strong>Latency</strong> is how long one operation takes. <strong><Term id="throughput">Throughput</Term></strong> is how many complete per unit of time. Every level of hardware in this course, from adders to GPUs to clusters, has more throughput than any single dependency chain can use. Parallel programming means producing enough independent work to cover the latency.</p>
       </Note>
+
+      <GoesWrong
+        title="A dependency chain hides behind a clean loop"
+        symptom={<>The sum of 4M floats takes several times longer than the memory system needs to deliver 16 MB. <code>perf stat</code> shows low instructions per cycle (IPC) for a core that could retire several per cycle, and adding more arithmetic to the loop body costs almost nothing.</>}
+        cause={<>Every add reads the <code>s</code> that the previous add wrote, so the loop retires one add per add latency (about 4 cycles) while the other FP ports sit idle. Without <code>-ffast-math</code> the compiler may not reassociate the sum to break the chain.</>}
+        fix={<>Split the sum into 4 to 8 independent accumulators, as in <code>sum_4acc</code>. Confirm the diagnosis by watching the time drop as you raise the accumulator count.</>}
+      />
 
       <H3>Branches: the other ILP killer</H3>
       <p>The classic demonstration: the same loop runs several times faster on sorted data, because the branch becomes predictable.</p>
@@ -310,6 +324,17 @@ long sum_big_branchless(const int* v, size_t n) {
 }
 `}</Code>
 
+      <GoesWrong
+        title="Timing the first run, or timing a loop that was deleted"
+        symptom={<>The first call is clearly slower than later calls, or a benchmark reports 0.00 ms for a loop over millions of elements and changes by 10% between builds.</>}
+        cause={<>The first run pays for page faults, cold caches and a CPU still ramping its clock. A result that is never used lets the optimizer delete the loop entirely.</>}
+        fix={<>Run one untimed warmup, then repeat and keep the minimum or the median. Consume the result, as the <code>volatile</code> sink above does.</>}
+      />
+
+      <InPractice>
+        <p>Treat a single loop-carried value (a running sum, a max, a pointer chase) as the first suspect when a loop is slower than its memory traffic predicts. Break the chain with independent accumulators, and keep data-dependent branches out of hot loops, or make them predictable. The same habit carries over: SIMD, GPU threads and pipelined kernels all need independent work in flight.</p>
+      </InPractice>
+
       <Checks>
         <Check q="An FP multiply has 4-cycle latency and the core can start 2 per cycle. How many independent multiplies must be in flight to saturate it?">
           <p>Latency × throughput = 4 × 2 = <strong>8</strong>. This is Little's law, and it appears again for memory (bytes in flight) and GPUs (warps in flight).</p>
@@ -323,6 +348,16 @@ long sum_big_branchless(const int* v, size_t n) {
         <li>Run <code>sum_ilp.cpp</code> with 1, 2, 4, 8 and 16 accumulators. Plot time against accumulator count and find where it stops improving.</li>
         <li>Add <code>-O3 -ffast-math -march=native</code> and compare. The compiler will now vectorize the chain version as well (module 3).</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          {
+            title: 'Agner Fog, The microarchitecture of Intel, AMD and VIA CPUs',
+            href: 'https://www.agner.org/optimize/microarchitecture.pdf',
+            why: 'Pipelines, ports, latencies and branch predictors of real x86 cores, written for programmers.',
+          },
+        ]}
+      />
     </div>
   )
 }

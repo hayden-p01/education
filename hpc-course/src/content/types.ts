@@ -13,6 +13,8 @@ export type RouteEntry = {
   short?: string // sidebar label if shorter
   chips?: string[]
   goal?: string
+  buildsOn?: string[] // route paths this page truly needs; earlier pages only
+  related?: string[] // optional, helpful context; earlier pages only, never also in buildsOn
   headings: Heading[] // h3s: search + mini TOC
   Component: LazyExoticComponent<ComponentType>
 }

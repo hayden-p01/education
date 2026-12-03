@@ -29,6 +29,23 @@ Gold-standard examples: `src/content/course-a/pages/Module00.tsx` (static figure
 
 Plain CSS classes also available in JSX: `.timeline`, `.flow` (`span.st`, `span.ar`), `.two > .card`, `.ladder > .rung`, `.refs`, `.foot`, `.tag` (`.stg`, `.coop`), `.tbl`, and all SVG classes `.s-box .s-panel .s-acc .s-accf .s-heat .s-heatf .s-ok .s-okf .s-mute .s-waste .s-pend .s-line .s-lineacc .s-lineheat .s-grid .s-dash .s-none .ah .ah-acc .ah-heat .t .t-s .t-b .t-h .t-acc .t-heat .t-on .mid .end .flash .slide`.
 
+## Lesson elements (AGENTS.md)
+Every page carries these, checked by `src/content/elements.test.ts`. Import them from `'../../../components'` (source: `src/components/Lesson.tsx`).
+
+| Component | Rule |
+|---|---|
+| `<Refresher>` | Exactly one, the first child of the page's root div. Two or three lines in a `<p>` recalling what the page needs from earlier pages, with `<Link>`s. |
+| `<GoesWrong title symptom cause fix>` | One to three per page: a real failure, the symptom you would see, why, and the fix. Optional short `<Code>` as children. |
+| `<InTheWild title>` | Optional, up to two: how a real system (PyTorch, cuBLAS, NCCL, vLLM, TPU...) uses the idea. Every claim web-verified. |
+| `<InPractice title?>` | Exactly one: what the page changes about how you build or choose systems. |
+| `<ReadingPaper paper href read skip notation keyFigure claims>` | Guided reading where a key paper anchors the page. Required on the pages listed in `PAPER_PAGES` in the elements test. |
+| `<FurtherReading items>` | Exactly one, at the end: 1 to 3 inline `{ title, href, why }` items, `why` a plain string. |
+| `<Term id>` | Links a term's first use to `/glossary#id`. The id must exist in `src/content/glossary/`. |
+
+The glossary lives in `src/content/glossary/*.ts`, one file per area. Each entry has `id` (kebab-case), `term`, optional `aka`, a plain one- or two-sentence `def`, and `where` (route plus an existing h3 id). It is searchable with ⌘K and on `/glossary`. Every term must be linked from at least one page.
+
+Prerequisites go in the route tables: `buildsOn` (what the page truly needs) and `related` (optional context), both pointing only at earlier pages in reading order. `src/content/registry.test.ts` enforces this.
+
 ## Headings (search and mini TOC)
 `headings` in `index.ts` lists the page's h3s: `heads("Text one", "Text two")`. `heads` uses `slugify`, and `<H3>` uses the same function, so ids match as long as the text is identical. For duplicate or very long texts give an explicit id on both sides: `heads(["my-id", "Text"])` and `<H3 id="my-id">`. Keep the list in page order and update it when you add or remove h3s. The ported sections already have the source's h3s pre-filled.
 

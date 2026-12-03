@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Term, TryIt, Walk } from '../../../components'
 import RectifierWidget from '../widgets/RectifierWidget'
 import '../shelf.css'
 
 export default function S04ShelfGeometry() {
   return (
     <div className="shelf">
+      <Refresher>
+        <p>
+          You need the planar-pose projection from <Link to="/course/01-image-formation#intrinsics-k">intrinsics K</Link> and <Link to="/course/01-image-formation#lens-distortion">lens distortion</Link>, and from <Link to="/course/02-classical-vision#gradients-and-edges">gradients and edges</Link>, <Link to="/course/02-classical-vision#homography">homography</Link>, <Link to="/course/02-classical-vision#ransac">RANSAC</Link> and <Link to="/course/02-classical-vision#descriptors-sift-and-orb">descriptors</Link>. The boxes to place on the plane come from <Link to="/deep/shelf/02-dense-detection">chapter 02</Link>.
+        </p>
+      </Refresher>
       <H3>The shelf is a plane</H3>
       <p>
-        Detection gives boxes in pixels. The business needs positions on the shelf: which <Term id="row-and-slot">row</Term>, which slot, how many millimetres from the bay edge. The bridge is geometry. The front of a shelf is close to a plane, and a photo of a plane is related to the plane itself by a 3x3 matrix, a homography. From <Link to="/course/01-image-formation">module 01</Link>, a world point <M>{String.raw`\mathbf{X}_w`}</M> projects as <M>{String.raw`\mathbf{x} \simeq K [R \mid \mathbf{t}] \mathbf{X}_w`}</M>. For points on the shelf plane <M>Z_w = 0</M> the third column of <M>R</M> drops out:
+        Detection gives boxes in pixels. The business needs positions on the shelf: which <Term id="row-and-slot">row</Term>, which slot, how many millimetres from the bay edge. The bridge is geometry. The front of a shelf is close to a plane, and a photo of a plane is related to the plane itself by a 3x3 matrix, a <Term id="homography">homography</Term>. From <Link to="/course/01-image-formation">module 01</Link>, a world point <M>{String.raw`\mathbf{X}_w`}</M> projects as <M>{String.raw`\mathbf{x} \simeq K [R \mid \mathbf{t}] \mathbf{X}_w`}</M>. For points on the shelf plane <M>Z_w = 0</M> the third column of <M>R</M> drops out:
       </p>
       <Math label="(1)">{String.raw`\mathbf{x} \simeq K \begin{bmatrix} \mathbf{r}_1 & \mathbf{r}_2 & \mathbf{t} \end{bmatrix} \begin{bmatrix} X_w \\ Y_w \\ 1 \end{bmatrix} = H_{\text{plane}\to\text{img}} \begin{bmatrix} X_w \\ Y_w \\ 1 \end{bmatrix}`}</Math>
       <p>
@@ -21,9 +26,18 @@ export default function S04ShelfGeometry() {
       <p>
         What the plane buys you: positions in shelf units that are comparable across photos, cameras and visits. A 70 mm facing is 70 mm whether it was shot from 1.2 m or 2.5 m.
       </p>
-      <Note kind="warn" label="What breaks the assumption">
-        <p><strong>Depth.</strong> Products have depth. If a pack front sits 40 mm in front of the shelf edge and the camera looks at 25 degrees, its image position is shifted as if it were at <M>40 \tan 25^\circ \approx 19</M> mm along the shelf. Use points on the plane (the bottom center of the front face, where the pack touches the shelf) and not the box center, which floats above it. <strong>Lens distortion.</strong> A wide-angle phone lens bends straight shelf edges, and a homography cannot represent that. Undistort first with the camera's calibration (<M>k_1, k_2</M> from the conventions page) using <code>cv2.undistort</code>. <strong>Bulging stock:</strong> shrink-wrapped multipacks bulge, which adds a few millimetres of error. Accept it and budget for it.</p>
-      </Note>
+      <GoesWrong
+        title="Mapping the box center, not the point where the pack touches the shelf"
+        symptom={<>Products land one slot to the side, always in the same direction for one photo, and the error grows with the camera angle. Slot assignments flip between two photos of the same bay.</>}
+        cause={<>The homography holds only for points on the shelf plane. A pack front sits about 40 mm in front of the shelf edge, and its box center floats above the plane. Seen from 25 degrees, a point 40 mm off the plane appears shifted by <M>40 \tan 25^\circ \approx 19</M> mm along the shelf. Bulging shrink-wrap adds a few millimetres more.</>}
+        fix={<>Map the bottom center of the front face, where the pack meets the shelf, and keep the shelf-edge points for the corners on the same plane. Budget the remaining millimetres into the slot-border tolerance.</>}
+      />
+      <GoesWrong
+        title="Fitting H on raw pixels from a wide-angle phone lens"
+        symptom={<>The four corners reproject perfectly, yet points along the middle of the bay are off. In a synthetic bay with <Term id="lens-distortion">barrel distortion</Term> (<M>k_1 = -0.35</M>), a corner-fitted homography misplaces test points by 15 to 26 mm, up to a quarter of a 100 mm slot. Rectified shelf edges look slightly bowed.</>}
+        cause={<>A homography maps straight lines to straight lines. A wide-angle lens bends them, so no 3x3 matrix can fit all points, and four corners fit exactly while everything between them absorbs the error.</>}
+        fix={<>Calibrate the camera once, then undistort the points (<code>cv2.undistortPoints</code> with <code>P=K</code>) or the image (<code>cv2.undistort</code>) before estimating <M>H</M>. In the same test the error drops to 0.0 mm. Calibrate on the photos your pipeline actually receives, since a camera app may already have corrected them.</>}
+      />
 
       <H3>Finding shelf edges</H3>
       <p>
@@ -66,7 +80,7 @@ for g in range(groups.max() + 1):
 
       <H3>Rectifying with a homography</H3>
       <p>
-        Given four clicked or detected corners and the planogram bay size, <code>cv2.findHomography</code> returns <M>H</M> by the direct linear transform (DLT, Hartley-normalized) with an optional RANSAC loop when you have more than four noisy points. Choose the target rectangle from the planogram bay size (here 1200 x 750 mm) so the rectified aspect ratio is physical, not square. <code>cv2.warpPerspective</code> then produces the rectified image, and <code>cv2.perspectiveTransform</code> maps points such as box bottom centers.
+        Given four clicked or detected corners and the planogram bay size, <code>cv2.findHomography</code> returns <M>H</M> by the <Term id="dlt">direct linear transform</Term> (DLT, Hartley-normalized) with an optional RANSAC loop when you have more than four noisy points. Choose the target rectangle from the planogram bay size (here 1200 x 750 mm) so the rectified aspect ratio is physical, not square. <code>cv2.warpPerspective</code> then produces the rectified image, and <code>cv2.perspectiveTransform</code> maps points such as box bottom centers.
       </p>
       <p>
         The widget below uses a synthetic bay with a known planar-pose homography (24 degrees of yaw, 6 of pitch, 2.1 m away), three rows and 12 slots of 100 mm. Drag a corner marker and watch the bottom panel: products are mapped through the estimated <M>H</M> and snapped to the nearest row and slot. Green means the product landed in its true slot, magenta means it did not.
@@ -198,7 +212,7 @@ print("boxes whose slot changes with a 40 mm shift:", int((shifted != slot).sum(
 
       <H3>Multiple photos of one bay</H3>
       <p>
-        A 4 m bay does not fit in one photo, so the rep takes several with about 30 percent overlap. To combine them, match local features between consecutive photos (SIFT, ORB, or learned matchers such as LightGlue; see <Link to="/course/02-classical-vision">module 02</Link>), estimate the homography between photos with RANSAC, and map every detection into one frame, either the first photo's pixel frame or the shelf millimetre frame of the rectified bay.
+        A 4 m bay does not fit in one photo, so the rep takes several with about 30 percent overlap. To combine them, match local features between consecutive photos (SIFT, ORB, or learned matchers such as LightGlue; see <Link to="/course/02-classical-vision">module 02</Link>), estimate the homography between photos with <Term id="ransac">RANSAC</Term>, and map every detection into one frame, either the first photo's pixel frame or the shelf millimetre frame of the rectified bay.
       </p>
       <Code lang="python" file="stitch.py">{String.raw`
 import cv2
@@ -257,6 +271,20 @@ print("duplicates of A's boxes:", dup.tolist(), "-> count each once")
         <li>In <code>stitch.py</code> change the second view's offset from 450 to 700 px (less overlap). What happens to the inlier count?</li>
       </TryIt>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Undistort first, then estimate H, then map only points that sit on the shelf plane (pack bottom centers).</li>
+          <li>Take the target rectangle from the planogram bay size so rectified units are millimetres, not a square.</li>
+          <li>Check every H (horizontal shelf edges, slot grid against the planogram) and route failures to review.</li>
+          <li>Flag boxes within a few millimetres of a slot border as low confidence.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'OpenCV tutorial: "Basic concepts of the homography explained with code"', href: 'https://docs.opencv.org/4.x/d9/dab/tutorial_homography.html', why: 'Short code-first account of plane-induced homographies, perspective correction and stitching with the same functions used here.' },
+          { title: 'OpenCV tutorial: "Camera Calibration"', href: 'https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html', why: 'How to get the K and distortion coefficients that the undistort step needs.' },
+        ]}
+      />
       <Checks>
         <Check q="Why does a homography suffice for a shelf front but not for a whole aisle photographed from a corner?">
           <p>A homography relates two views of one plane. The shelf front is nearly one plane, so rows, slots and distances in the shelf plane are all captured by one <M>H</M>. A photo from the end of an aisle sees two (or more) different planes, the left and right shelf runs, and the floor, each with its own homography.</p>

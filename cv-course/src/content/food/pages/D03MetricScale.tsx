@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import ScaleRefWidget from '../widgets/ScaleRefWidget'
 
 function SameImageFigure() {
@@ -23,9 +23,14 @@ function SameImageFigure() {
 export default function D03MetricScale() {
   return (
     <div className="food">
+      <Refresher>
+        <p>
+          This chapter needs the intrinsics <Link to="/course/01-image-formation#intrinsics-k">K</Link> and <Link to="/course/01-image-formation#back-projection-from-pixel-to-ray">back-projection</Link> of module 01, the <Link to="/course/02-classical-vision#homography">homography</Link> and <Link to="/course/02-classical-vision#ransac">RANSAC</Link> of module 02, and <Link to="/course/08-depth-and-3d#making-depth-metric">metric depth</Link> from module 08. From chapter 01, remember that <Link to="/deep/food/01-problem-and-error-budget#where-the-error-comes-from">scale enters volume cubed</Link>.
+        </p>
+      </Refresher>
       <H3>Why one photo has no scale</H3>
       <p>
-        A small plate near the camera and a plate twice as large twice as far away give the same image. The projection <M>{String.raw`\mathbf{x} \simeq K\,[R \mid \mathbf{t}]\,\mathbf{X}`}</M> divides by depth, so multiplying the whole scene by any factor leaves every pixel unchanged (<Link to="/course/01-image-formation">module 01</Link>).
+        A small plate near the camera and a plate twice as large twice as far away give the same image. This is the <Term id="scale-ambiguity">scale ambiguity</Term>. The projection <M>{String.raw`\mathbf{x} \simeq K\,[R \mid \mathbf{t}]\,\mathbf{X}`}</M> divides by depth, so multiplying the whole scene by any factor leaves every pixel unchanged (<Link to="/course/01-image-formation">module 01</Link>).
       </p>
       <Fig caption={<><strong>The scale ambiguity.</strong> Both plates fill the same image segment. A photo alone cannot tell a 26 cm plate at 0.4 m from a 52 cm plate at 0.8 m, and their volumes differ by 8 times.</>}>
         <SameImageFigure />
@@ -37,7 +42,7 @@ export default function D03MetricScale() {
 
       <H3>Intrinsics from the phone</H3>
       <p>
-        You need <M>K</M> before depth turns into millimeters. Sources, from best to worst: the AR framework's reported intrinsics for the frame, a calibration with a ChArUco board using <code>cv2.calibrateCamera</code>, and EXIF. EXIF usually stores a 35 mm equivalent focal length, which needs converting. That equivalent is defined on the 43.27 mm frame diagonal, so the conversion uses the image diagonal in pixels, not the width over 36 mm. For a 4:3 phone image the difference is 3.8% in length and 12.5% in volume.
+        You need <M>K</M> before depth turns into millimeters. Sources, from best to worst: the AR framework's reported intrinsics for the frame, a calibration with a ChArUco board using <code>cv2.calibrateCamera</code>, and EXIF. EXIF usually stores a 35 mm <Term id="equivalent-focal-length">equivalent focal length</Term>, which needs converting. That equivalent is defined on the 43.27 mm frame diagonal, so the conversion uses the image diagonal in pixels, not the width over 36 mm. For a 4:3 phone image the difference is 3.8% in length and 12.5% in volume.
       </p>
       <Code lang="python" file="intrinsics.py">{String.raw`
 import math
@@ -71,6 +76,18 @@ print(f"wrong fx -> length {fx / wrong - 1:+.1%}, volume {(fx / wrong) ** 3 - 1:
         <Walk.Step>Using the smaller focal length makes a pixel look larger, so lengths are 4.0% too long and volume is 12.5% too large. That is one wrong line of code costing more than your whole segmentation error.</Walk.Step>
         <Walk.Step>Digital zoom crops and resizes, so the effective focal length scales by the zoom factor. At 2x, <M>{String.raw`f_x`}</M> is 6057 px, not 3028.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="The EXIF focal length used as if it were pixels"
+        symptom="Lengths and volumes are wrong by a huge factor or by a stubborn 12%. Using the 26 mm tag as f_x gives 15.4 mm per pixel at 0.40 m instead of 0.13 mm, a factor of 116. Using width times 26 over 36 instead of the diagonal formula looks right but leaves volume 12.5% too large."
+        cause={<>EXIF stores focal lengths in millimeters, never in pixels: <code>FocalLength</code> is the real lens, a few millimeters on a phone, and <code>FocalLengthIn35mmFilm</code> is the equivalent defined on the 43.27 mm frame diagonal. Neither is <M>{String.raw`f_x`}</M>.</>}
+        fix={<>Convert with <code>fx_from_equiv</code> above, which uses the image diagonal, and treat a missing or zero <code>FocalLengthIn35mmFilm</code> as unknown. Validate on a photo of a card of known size before you trust a device model.</>}
+      />
+      <GoesWrong
+        title="K not rescaled when the app downsizes the photo"
+        symptom="Mask areas in mm² come out 16 times too small for a 4x downsize, the back-projected point cloud looks squeezed sideways, and every gram value is far too low."
+        cause={<>The intrinsics belong to one pixel grid. A depth or segmentation model ran on a 1008 px wide copy of a 4032 px photo, but the code kept the full-resolution <M>{String.raw`f_x`}</M> and <M>{String.raw`c_x`}</M>. A resize by factor <M>a</M> scales <M>{String.raw`f_x, f_y, c_x, c_y`}</M> by <M>a</M>, and a crop shifts the principal point.</>}
+        fix="Store K together with the image size it was computed for, rescale it whenever a tensor is resized or cropped, and assert that mask, depth and K refer to the same height and width before back-projecting."
+      />
       <p>
         What shifts the effective <M>K</M>: digital zoom, a crop to a different aspect ratio, video stabilization, portrait modes, lens correction in the camera pipeline, and switching between the main and ultra-wide lens. If you only have EXIF, check the zoom tag and the image size against the sensor's native size, and prefer the platform's per-frame intrinsics when you can get them. The principal point and distortion matter little for food (a small shift at the image center) and are cheap to check with one calibration per device model.
       </p>
@@ -80,7 +97,7 @@ print(f"wrong fx -> length {fx / wrong - 1:+.1%}, volume {(fx / wrong) ** 3 - 1:
         An object of known size in the scene gives scale without any depth model: a credit card, a coin, a printed marker, a standard plate, even a thumb (poorly). A bank card is a good choice because everyone has one and its size is standardized: ISO/IEC 7810 ID-1, 85.60 x 53.98 mm. A printed ArUco marker is better because it is detected reliably and gives subpixel corners, and it gives pose as well.
       </p>
       <p>
-        Do not use a single "pixels per millimeter" number across the image. A plane seen at an angle has a different scale at every pixel. Use the homography of the reference plane (<Link to="/course/02-classical-vision">module 02</Link>): map the four detected corners to the metric rectangle, then measure anything on that plane in millimeters. The script draws a card in perspective, finds its corners with <code>findContours</code> and <code>approxPolyDP</code>, and prints the scale.
+        Do not use a single "pixels per millimeter" number across the image. A plane seen at an angle has a different scale at every pixel. Use the <Term id="homography">homography</Term> of the reference plane (<Link to="/course/02-classical-vision">module 02</Link>): map the four detected corners to the metric rectangle, then measure anything on that plane in millimeters. The script draws a card in perspective, finds its corners with <code>findContours</code> and <code>approxPolyDP</code>, and prints the scale.
       </p>
       <Code lang="python" file="card_scale.py">{String.raw`
 import cv2
@@ -154,9 +171,12 @@ print(f"1 px corner error -> length error {e:+.3%}, volume error about {3 * e:+.
       <p>
         Two things to see in the widget. First, the homography is evaluated at the plate, away from the card, so it extrapolates: four noisy corners constrain the plane tilt poorly, and the spread of the scale at the plate can exceed the spread of the scale measured at the card itself. Keep the card close to the food, or use a larger reference. Second, the single-number estimate from the long edges ignores perspective and carries a bias of a percent or more when the card and the plate are at different depths in the image.
       </p>
-      <Note kind="warn" label="Tilted or lifted references">
-        <p>The homography measures the plane the card lies on. A card propped on the plate rim or tilted is on a different plane than the table, and the scale at the food is biased. Put the card flat on the table, next to the plate and at the same height as the table, and detect it on the same plane that you fit later in <Link to="/deep/food/04-volume">chapter 04</Link>.</p>
-      </Note>
+      <GoesWrong
+        title="A reference card that is tilted or lifted"
+        symptom="Millimeters per pixel from the card disagree with the table, and volume is biased by a constant. A card resting on a plate rim 15 mm above the table, at 0.40 m, makes lengths 3.75% too short and volume about 10.8% too low."
+        cause={<>The homography measures only the plane the card lies on. Scale in millimeters per pixel grows with depth, so a card 15 mm closer to the camera reads a smaller scale than the table where the food sits.</>}
+        fix={<>Put the card flat on the table, next to the plate, and detect it on the same plane that you fit in <Link to="/deep/food/04-volume">chapter 04</Link>. Reject a card whose plane normal differs from the table normal by more than a few degrees.</>}
+      />
       <p>
         The marker version uses the <code>cv2.aruco.ArucoDetector</code> API (OpenCV 4.7 and later). The script generates its own marker with <code>generateImageMarker</code> so it runs offline, warps it into a scene, detects it with subpixel refinement, and converts a mask area in pixels to square centimeters. It also prints the sensitivity to a one-pixel corner error.
       </p>
@@ -218,7 +238,7 @@ print(f"1 px corner error -> scale error rms {rms:.3%}, volume error about {3 * 
 
       <H3>Metric depth models</H3>
       <p>
-        A monocular metric depth network predicts depth in real units from one image (<Link to="/course/08-depth-and-3d">module 08</Link>). Examples are Depth Pro, UniDepth, Metric3D v2, the metric variants of Depth Anything V2 and Depth Anything 3. They remove the need for a <Term id="reference-object">reference object</Term> but inherit a bias from their training cameras and scenes, and they read close-range food on a table, an unusual regime for many of them, with errors that you must measure rather than assume.
+        A monocular <Term id="metric-depth">metric depth</Term> network predicts depth in real units from one image (<Link to="/course/08-depth-and-3d">module 08</Link>). Examples are Depth Pro, UniDepth, Metric3D v2, the metric variants of Depth Anything V2 and Depth Anything 3. They remove the need for a <Term id="reference-object">reference object</Term> but inherit a bias from their training cameras and scenes, and they read close-range food on a table, an unusual regime for many of them, with errors that you must measure rather than assume.
       </p>
       <p>
         A relative model (depth up to an unknown affine map) plus an anchor is a robust alternative. Fit <M>{String.raw`1/Z = a\,d + b`}</M> from the model output <M>d</M> to a handful of pixels with known metric depth, such as reference corners, sensor samples or table-plane points. The least-squares fit is in disparity space because that is where relative models are closest to linear.
@@ -330,6 +350,19 @@ print("median depth", float(np.median(depth)), "(check the model card for units,
         <li>Tilt the card by 20 degrees with noise at 0. Read the bias and the spread, then say why no number of repeated trials removes the bias.</li>
         <li>In <code>aruco_scale.py</code>, shrink the destination quad to a 100 px square and see the sensitivity to a 1 px corner error grow.</li>
       </TryIt>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Take K from the platform's per-frame intrinsics when you can. From EXIF, convert with the image diagonal, and rescale K whenever the image is resized or cropped.</li>
+          <li>A flat card or marker next to the plate is the cheapest scale source. Make its edge long in pixels, because a 1 px corner error on a 200 px edge costs 1.5% of volume.</li>
+          <li>Measure a metric depth model's bias on your own capture setup, then anchor it with the table plane or a reference.</li>
+          <li>Use the depth sensor where the phone has one and a model plus anchor elsewhere, so the height-map code afterward stays the same.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Depth Pro: Sharp Monocular Metric Depth in Less Than a Second (Bochkovskii et al., ICLR 2025)', href: 'https://arxiv.org/abs/2410.02073', why: 'a metric depth model that also estimates the focal length from the image, which is the missing piece when EXIF is absent.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A user's phone has digital zoom on. How does that change K, and what would you do if you only have EXIF?">

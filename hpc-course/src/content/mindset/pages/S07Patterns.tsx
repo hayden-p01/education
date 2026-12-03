@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, Note, RawSvg, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, InPractice, Note, RawSvg, Refresher, Term, TryIt, Walk } from '../../../components'
 import { ReductionTree } from '../widgets/ReductionTree'
 import '../mindset.css'
 
 export default function S07Patterns() {
   return (
     <div className="mnd">
+      <Refresher>
+        <p>These patterns use everything before them: the <Link to="/deep/mindset/04-index-math#the-formulas">index formulas</Link>, the <Link to="/deep/mindset/03-hierarchy">scope ladder</Link>, <Link to="/deep/mindset/05-lockstep-divergence#what-is-cheap-and-what-is-not">warp-uniform control flow</Link> and the <Link to="/deep/mindset/06-memory-spaces#shared-memory-32-banks-and-conflicts">sector and bank rules</Link>. Module 06 has the <Link to="/course/06-cuda#the-memory-rules-that-matter">memory rules</Link> in outline.</p>
+      </Refresher>
       <p>All listings assume the <code>CUDA_CHECK</code> macro from section 4 and compile with <code>nvcc -O3 -std=c++17</code>. Block sizes are multiples of 32. Where a kernel needs a power of two or a multiple of 32, the text says so.</p>
       <H3>7a. Map (elementwise)</H3>
       <div className="mnd-three dec">
@@ -96,7 +99,7 @@ void launch_saxpy_vec4(size_t n, float a, const float* d_x, float* d_y) {
           <p>Warp scope with shuffles, block scope with <code>__syncthreads</code>, grid scope with <code>atomicAdd</code> or a second kernel.</p>
         </div>
       </div>
-      <p>A sum has a dependency chain, so the work must be arranged as a tree. Each level combines pairs and halves the number of live values. The animation shows the two ways to build that tree inside one warp. In the <strong>shared-memory tree</strong>, threads below the current stride add their partner's slot and the rest sit idle. In the <strong>shuffle tree</strong>, every lane runs the same <code>v += __shfl_down_sync(mask, v, offset)</code> and only the low lanes hold meaningful values.</p>
+      <p>A sum has a dependency chain, so the work must be arranged as a <Term id="tree-reduction">tree</Term>. Each level combines pairs and halves the number of live values. The animation shows the two ways to build that tree inside one warp. In the <strong>shared-memory tree</strong>, threads below the current stride add their partner's slot and the rest sit idle. In the <strong>shuffle tree</strong> (<Term id="warp-shuffle">warp shuffle</Term>), every lane runs the same <code>v += __shfl_down_sync(mask, v, offset)</code> and only the low lanes hold meaningful values.</p>
       <ReductionTree />
       <p>Real kernels use blocks of 256 or 512 threads, so there are more steps, but the shape is the same. The cleanest structure follows the hierarchy exactly: reduce inside each warp with shuffles, let lane 0 of each warp write one value to shared memory, and have the first warp reduce those. Version 1 below is the textbook shared-memory tree. Version 2 is what you should write.</p>
       <Code lang="cpp" file="reduce_smem.cu">{String.raw`
@@ -174,6 +177,10 @@ __global__ void reduce_shfl(const float* __restrict__ in, float* __restrict__ ou
           <li>Summing a million floats into one float accumulates error. For accuracy, accumulate in <code>double</code> or use Kahan or pairwise sums (the tree is already pairwise within a block).</li>
         </ul>
       </Note>
+      <GoesWrong title="Floating-point atomicAdd gives a different sum each run"
+        symptom={<>The final sum from the grid-level <code>atomicAdd</code> step differs in the last few digits between runs on the same input, and a unit test with a tight tolerance fails now and then.</>}
+        cause={<>Float addition is not associative, and blocks reach the atomic in whatever order the hardware runs them, so the order of the additions changes between runs.</>}
+        fix={<>Compare with a relative tolerance such as 1e-5. If you need bitwise repeatability, write one partial per block and reduce the partials in a fixed order with a second kernel launch.</>} />
       <H3>7c. Matrix transpose</H3>
       <div className="mnd-three dec">
         <div className="mnd-card">
@@ -412,6 +419,9 @@ __global__ void matmul_naive(const float* __restrict__ A, const float* __restric
 }
 `}</Code>
       <p>For N = 4096 this reads each element of A and B about 4096 times from global memory, an arithmetic intensity of roughly 0.25 FLOP per byte before caches help. Tiling raises it by the tile edge, register tiling by more. That ladder (shared-memory tiles, register tiles, vectorized loads, double buffering, Tensor Cores) is the entire subject of <Link to="/deep/matmul/00-setup">Matmul, Kernel by Kernel</Link>, which builds each rung with measurements. Everything there is an application of the three decisions: bigger ownership, deeper staging, and block-scope cooperation.</p>
+      <InPractice title="Choose the pattern first, then the scope">
+        <p>Most kernels you will read are one of these five with a different operator. Name the pattern, then check its known costs: coalescing for a map, the scope ladder for a reduction, padding for a transpose, a warp or block per row for a softmax, and tiling for a matmul. In production, call cuBLAS or CUB for matmul and reductions and keep hand-written versions for fused operations.</p>
+      </InPractice>
       <Checks>
         <Check q={<>In <code>reduce_shfl</code>, why is it legal for all 32 lanes of warp 0 to call <code>warp_sum</code> with the full mask even when there are only 8 warps?</>}>
             <p>Lanes 8..31 are still executing the call, they just feed in 0. The mask lists the lanes that execute the intrinsic, and all 32 do. The bug would be to skip the call on lanes 8..31 (for example with <code>if (lane &lt; nwarps)</code> around it) while still naming them in the mask.</p>
@@ -428,6 +438,10 @@ __global__ void matmul_naive(const float* __restrict__ A, const float* __restric
         <li>Time <code>transpose_naive</code> against <code>transpose_tiled</code> on 8192 × 8192 floats with CUDA events and compute effective bandwidth as 2 × bytes / time. Then change <code>TILE + 1</code> to <code>TILE</code> and measure the cost of the bank conflicts.</li>
         <li>Change <code>reduce_shfl</code> so each thread loads a <code>float4</code>. What happens to the tail handling?</li>
       </TryIt>
+      <FurtherReading items={[
+        { title: 'Optimizing Parallel Reduction in CUDA (Mark Harris)', href: 'https://developer.download.nvidia.com/assets/cuda/files/reduction.pdf', why: 'The classic step-by-step reduction optimization, from naive tree to unrolled warp.' },
+        { title: 'An Efficient Matrix Transpose in CUDA C/C++', href: 'https://developer.nvidia.com/blog/efficient-matrix-transpose-cuda-cc/', why: 'Naive, coalesced and padded transpose, with measured bandwidth.' },
+      ]} />
     </div>
   )
 }

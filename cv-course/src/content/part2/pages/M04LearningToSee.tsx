@@ -1,5 +1,6 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { ContrastiveFigure, FpnFigure, ResidualFigure } from '../widgets/M04Figures'
 import { PatchifyFigure } from '../widgets/M04Patchify'
 import { ReceptiveFieldWidget } from '../widgets/M04ReceptiveField'
@@ -8,6 +9,11 @@ import '../widgets/m45.css'
 export default function M04LearningToSee() {
   return (
     <div className="m04">
+      <Refresher>
+        <p>
+          This page builds on the hand-made filters of <Link to="/course/02-classical-vision#images-as-arrays-and-convolution">module 02</Link> (a kernel slid over an image) and on the <Link to="/course/02-classical-vision#gradients-and-edges">edge filters</Link> that a first CNN layer learns to imitate. It also uses the <Link to="/course/00-the-map#conventions-coordinates-tensors-and-units">tensor layout</Link> <code>(N, C, H, W)</code> and the RGB, 0 to 1, mean and std preprocessing from module 00.
+        </p>
+      </Refresher>
       <H3>From hand-made filters to learned ones</H3>
       <p>
         In <Link to="/course/02-classical-vision">module 02</Link> you built filters by hand: a Gaussian to blur, a Sobel kernel to find edges, a Gabor to find texture at one orientation.
@@ -31,7 +37,7 @@ export default function M04LearningToSee() {
       </p>
       <p>
         Training fits on one page. You pick a loss (cross-entropy for classification), an optimizer (SGD with momentum, or AdamW), and a schedule (a short warmup, then cosine decay).
-        Batch normalization keeps activations well scaled so you can use large learning rates. Weight decay and <Term id="data-augmentation">data augmentation</Term> (random crops, flips, color jitter) regularize.
+        <Term id="batch-normalization">Batch normalization</Term> keeps activations well scaled so you can use large learning rates. Weight decay and <Term id="data-augmentation">data augmentation</Term> (random crops, flips, color jitter) regularize.
         The snippet below builds a three-layer CNN, prints the shape after each layer, and trains it for 60 steps on a synthetic task: is the bright bar horizontal or vertical?
       </p>
       <Code lang="python" file="tiny_cnn.py">{String.raw`
@@ -336,6 +342,37 @@ torchvision BasicBlock(64) params: 73984  ours: 73984
         </p>
       </Note>
 
+      <ReadingPaper
+        paper="Deep Residual Learning for Image Recognition (He, Zhang, Ren and Sun, CVPR 2016)"
+        href="https://arxiv.org/abs/1512.03385"
+        read={[
+          <Fragment key="r1">Section 3.1 and 3.2: the residual idea and its one equation, y = F(x) + x (Eq. 1), then the projection shortcut when shapes differ (Eq. 2). Figure 2 is the block.</Fragment>,
+          <Fragment key="r2">Section 4.1: Figure 4 (training curves of plain and residual 18 and 34 layer nets) and Table 2. This is the degradation problem and its fix, in one picture.</Fragment>,
+          <Fragment key="r3">Figure 3 and Table 1 for the architectures. Find the stem (7 x 7 conv, stride 2) and the four stages that the receptive field section counted.</Fragment>,
+        ]}
+        skip={[
+          <Fragment key="s1">Section 4.2 (the 1202-layer CIFAR-10 experiment) and Section 4.3 (detection and COCO) until you need them.</Fragment>,
+          <Fragment key="s2">The appendices on detection baselines, improvements and localization: they are Faster R-CNN engineering, which module 05 covers.</Fragment>,
+        ]}
+        notation={[
+          [<M key="a">x</M>, <M key="a2">x</M>, 'the block input, passed straight through the shortcut'],
+          [<M key="b">{String.raw`\mathcal{F}(\mathbf{x}, \{W_i\})`}</M>, <M key="b2">{String.raw`F(x)`}</M>, 'the residual: the stacked conv, BatchNorm and ReLU layers inside the block'],
+          [<M key="c">{String.raw`\mathcal{H}(\mathbf{x})`}</M>, <M key="c2">y</M>, 'the mapping the block is meant to fit, which the paper rewrites as F(x) + x'],
+          [<M key="d">{String.raw`W_s`}</M>, '1 x 1 conv on the shortcut', 'projection that matches channels or stride when the shapes differ'],
+          [<M key="e">y</M>, <M key="e2">y</M>, 'the block output, before the final ReLU'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 4. Compare the left panel (plain nets) with the right panel (ResNets). In the plain panel the 34-layer net has higher error than the 18-layer net during training too, so this is not overfitting. In the ResNet panel the order flips and the deeper net wins.
+          </p>
+        }
+        claims={[
+          ['Plain networks get worse with depth, even on the training set.', 'Figure 1 (CIFAR-10, 20 against 56 layers) and Table 2 (ImageNet plain nets, 10-crop top-1 error: 27.94 percent at 18 layers, 28.54 percent at 34).'],
+          ['Residual nets stay cheap as they get deeper.', 'Table 1 and Figure 3: ResNet-152 costs 11.3 billion FLOPs, less than VGG-19 at 19.6 billion.'],
+          ['Depth then pays off on ImageNet.', 'Table 4: ResNet-152 single model, 4.49 percent top-5 validation error. Table 5: an ensemble reaches 3.57 percent top-5 test error, first place in ILSVRC 2015 classification.'],
+        ]}
+      />
+
       <H3>Vision transformers</H3>
       <p>
         A <Term id="vision-transformer">vision transformer</Term> (ViT) throws away convolution's built-in locality and treats the image as a sequence. The pipeline is: cut the image into <M>{String.raw`P \times P`}</M> <Term id="vit-patch">patches</Term>, flatten each patch into a vector of length <M>{String.raw`3P^2`}</M>,
@@ -589,6 +626,11 @@ for lab, p in zip(labels, probs[0].tolist()):
           Results shift with prompt wording, so test two or three templates on a labeled set. And they inherit the biases of web-scale captions. Treat the score as a similarity, not a calibrated probability.
         </p>
       </Note>
+      <InTheWild title="CLIP embeddings behind a dataset search engine">
+        <p>
+          Roboflow Universe, a public collection of computer vision datasets, runs its search on CLIP embeddings. According to Roboflow's write-up with Elastic (January 2025), it stores more than 100 million CLIP embeddings in Elasticsearch, so a text query like "forklift in a warehouse" retrieves images by meaning, with no tags needed. The query goes through the CLIP text encoder, each image went once through the image encoder, and retrieval is nearest-neighbor search in the shared space.
+        </p>
+      </InTheWild>
 
       <H3>Choosing and adapting a backbone</H3>
       <p>
@@ -729,6 +771,18 @@ rung 3 trainable: 23,532,620
 LoRA trainable: 12288 of 602880 (full layer: 590,592)
 starts identical to base: True
 `}</Code>
+      <GoesWrong
+        title="Inference preprocessing differs from training"
+        symptom={<>No error, and sensible-looking logits, but accuracy is clearly below the validation number you measured. A blue pixel, RGB (20, 60, 200), that should normalize to <code>[-1.78, -0.99, 1.68]</code> becomes <code>[1.31, -0.99, -1.46]</code> if BGR goes in as RGB, and <code>[85, 266, 887]</code> if you forget to divide by 255.</>}
+        cause={<>The backbone learned on one exact recipe: RGB order, scale 0 to 1, a given mean and std, and a given resize. <code>cv2.imread</code> gives BGR, <code>cv2.resize</code> with <code>INTER_LINEAR</code> samples only 2 x 2 neighbours when it shrinks, while torchvision's <code>Resize</code> on a PIL image averages over the source footprint. On a noisy texture shrunk from 1000 to 224 px, <code>INTER_LINEAR</code> and <code>INTER_AREA</code> differ by 68 gray levels on average, so fine texture reaches the network very differently.</>}
+        fix={<>Take the transform from the weights you load (<code>weights.transforms()</code> in torchvision, or the model card) and use it unchanged, in training and in the deployed service. Convert BGR to RGB once, at the camera boundary. Keep one golden image with a stored expected logit vector and run it in CI against the deployed pipeline.</>}
+      />
+      <GoesWrong
+        title="Fine-tuning with BatchNorm in train mode on tiny batches"
+        symptom={<>The loss is noisy, validation accuracy swings from epoch to epoch, and the model is worse in <code>eval()</code> than the training loss promised. With a batch of 2 images the normalized value of a channel is exactly +1 for one image and -1 for the other, whatever they contain.</>}
+        cause={<>In train mode BatchNorm normalizes with the statistics of the current batch and updates its running averages from them. A few images give poor estimates, so the layer forgets the pretrained statistics, and the running averages used at inference no longer match what the weights saw.</>}
+        fix={<>Use batches of at least a few tens of images per device, or sync statistics across GPUs. With small batches, keep the BatchNorm layers in <code>eval()</code> after calling <code>model.train()</code> (or swap in <code>torchvision.ops.FrozenBatchNorm2d</code>, as detection libraries do), or switch to a GroupNorm model.</>}
+      />
       <p>
         Three more choices matter as much as the model. <strong>Resolution</strong>: train at the size you deploy, and check the smallest object you must find against the receptive field and stride.
         <strong>Augmentation</strong>: match the deployment variation (lighting, blur, camera angle) and avoid augmentations that change the label (a vertical flip of text).
@@ -748,6 +802,13 @@ starts identical to base: True
         <li>In <code>resnet_block.py</code> change 40 blocks to 10 and 100. How does the plain stack's gradient ratio change, and does the residual stack's ratio stay modest?</li>
       </TryIt>
 
+      <FurtherReading
+        items={[
+          { title: 'Computing Receptive Fields of Convolutional Neural Networks (Araujo, Norris and Sim, Distill 2019)', href: 'https://distill.pub/2019/computing-receptive-fields/', why: 'The recursion used above, with interactive diagrams and the effect of padding.' },
+          { title: 'torchvision: models and pre-trained weights', href: 'https://pytorch.org/vision/stable/models.html', why: 'Each weights entry lists the exact preprocessing it was trained with, and how to get it.' },
+          { title: 'CS231n: transfer learning', href: 'https://cs231n.github.io/transfer-learning/', why: 'Short rules of thumb for when to freeze, fine-tune and set learning rates.' },
+        ]}
+      />
       <Checks>
         <Check q="Three 3×3 convs with stride 1, 2, 1 in sequence: what is the receptive field of an output unit on the input? How does adding dilation 2 to the last change it?">
           <p>

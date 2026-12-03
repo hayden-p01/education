@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import M10Denoise from '../widgets/m10DenoiseWidget'
 
 function PixelVsLatent() {
@@ -59,12 +59,17 @@ function PixelVsLatent() {
 export default function M10GenerativeWorldModels() {
   return (
     <div className="m10">
+      <Refresher>
+        <p>
+          The denoiser is a network whose tokens work as in <Link to="/course/04-learning-to-see#vision-transformers">vision transformers</Link>, and text conditioning uses the kind of text encoder introduced with <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP</Link>, both in module 04. The data-engine section assumes you have trained a detector, as in <Link to="/course/05-detection-counting#the-detection-problem">module 05</Link>.
+        </p>
+      </Refresher>
       <H3>Diffusion in one picture</H3>
       <p>
         A <Term id="diffusion-model">diffusion</Term> model is a denoiser trained at every noise level at once. You pick a clean sample <M>{String.raw`\mathbf{x}_0`}</M> (an image, a <Term id="latent-diffusion">latent</Term>, a 2D point), mix it with Gaussian noise on a fixed schedule, and ask a network to say what noise was added. If the network can do that at all noise levels, you can start from pure noise and subtract noise a little at a time until a sample from the data distribution is left.
       </p>
       <p>
-        The forward process has a closed form, so you never simulate it step by step. With <M>{String.raw`\bar\alpha_t`}</M> the cumulative product of <M>{String.raw`1-\beta_s`}</M>, a noisy sample at time <M>t</M> is drawn directly:
+        The forward process has a closed form, so you never simulate it step by step. Here <M>{String.raw`\mathcal N(0,I)`}</M> means every entry of the noise is an independent draw from a bell curve with mean 0 and variance 1. With <M>{String.raw`\bar\alpha_t`}</M> the cumulative product of <M>{String.raw`1-\beta_s`}</M>, a noisy sample at time <M>t</M> is drawn directly:
       </p>
       <Math label="(1)">{String.raw`\mathbf{x}_t = \sqrt{\bar\alpha_t}\,\mathbf{x}_0 + \sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon,\qquad \boldsymbol\epsilon\sim\mathcal N(0,I)`}</Math>
       <p>
@@ -94,7 +99,7 @@ export default function M10GenerativeWorldModels() {
 
       <h4>Sampling: DDPM and DDIM</h4>
       <p>
-        DDPM sampling runs the chain back with a fresh random draw at each step, typically hundreds to a thousand steps. DDIM uses the same trained network but takes a deterministic path: estimate the clean sample, then re-noise it to the previous level using the <em>same</em> predicted noise.
+        DDPM sampling runs the chain back with a fresh random draw at each step, typically hundreds to a thousand steps. <Term id="ddim">DDIM</Term> uses the same trained network but takes a deterministic path: estimate the clean sample, then re-noise it to the previous level using the <em>same</em> predicted noise.
       </p>
       <Math label="(3)">{String.raw`\hat{\mathbf{x}}_0=\frac{\mathbf{x}_t-\sqrt{1-\bar\alpha_t}\,\boldsymbol\epsilon_\theta}{\sqrt{\bar\alpha_t}},\qquad \mathbf{x}_{t-1}=\sqrt{\bar\alpha_{t-1}}\,\hat{\mathbf{x}}_0+\sqrt{1-\bar\alpha_{t-1}}\,\boldsymbol\epsilon_\theta`}</Math>
       <p>
@@ -235,6 +240,38 @@ print(f"trained in {time.time() - t0:.1f}s")
         Running diffusion on pixels is expensive, because every denoising step is a full network pass over every pixel. Latent diffusion (the idea behind Stable Diffusion) first trains a VAE that compresses an image into a smaller latent, then runs diffusion in that latent space and decodes once at the end. A typical VAE downsamples 8x per side with 4 channels, so a 512 x 512 x 3 image (786,432 values) becomes a 64 x 64 x 4 latent (16,384 values), 48 times fewer. The denoiser runs on 16 thousand values per step instead of 786 thousand, which is what makes high resolution and many sampling steps affordable.
       </p>
 
+      <ReadingPaper
+        paper="Denoising Diffusion Probabilistic Models, DDPM (Ho, Jain and Abbeel, NeurIPS 2020)"
+        href="https://arxiv.org/abs/2006.11239"
+        read={[
+          'Section 2 (Background), only the forward process: the line that adds noise on a schedule, and the closed form in terms of the cumulative product of alpha. It is equation (1) of this page.',
+          'Algorithm 1 (Training) and Algorithm 2 (Sampling), on page 4. Five lines each, and they are the whole method.',
+          'Section 3.4 (Simplified training objective) and Table 2, which shows why predicting the noise with the plain squared error works better than the full variational bound.',
+        ]}
+        skip={[
+          'Sections 3.1 to 3.3 and Section 2\'s variational bound until you want to know where the loss weights come from. The derivation is for the "why", and Algorithms 1 and 2 already give the "how".',
+          'Section 4.3 (progressive coding), Section 4.4 (interpolation) and the appendix tables of rate and distortion.',
+        ]}
+        notation={[
+          [<M key="a">{String.raw`\mathbf{x}_0`}</M>, <M key="a2">{String.raw`\mathbf{x}_0`}</M>, 'a clean training sample'],
+          [<M key="b">{String.raw`\bar\alpha_t`}</M>, <M key="b2">{String.raw`\bar\alpha_t`}</M>, 'cumulative product of (1 - beta_s), the fraction of signal left at step t'],
+          [<M key="c">{String.raw`\boldsymbol\epsilon,\ \boldsymbol\epsilon_\theta`}</M>, <M key="c2">{String.raw`\boldsymbol\epsilon,\ \boldsymbol\epsilon_\theta`}</M>, 'the noise that was added, and the network that predicts it'],
+          [<M key="d">{String.raw`L_{\text{simple}}`}</M>, 'equation (2)', 'squared error between the true and the predicted noise'],
+          [<M key="e">{String.raw`t \sim \mathrm{Uniform}\{1,\dots,T\}`}</M>, 'a random t per sample', 'one network trained at every noise level, with t as input'],
+          [<M key="f">{String.raw`\sigma_t \mathbf z`}</M>, 'fresh noise in DDPM sampling', 'the random draw DDIM leaves out'],
+        ]}
+        keyFigure={
+          <p>
+            Algorithm 1 beside Algorithm 2. In training, find the line that builds the noisy input and the line that takes the gradient step, and compare it with equation (2). In sampling, find the fresh random draw added at each step, then look at the page's DDIM equation (3), which removes it.
+          </p>
+        }
+        claims={[
+          ['Predicting the noise with a plain squared error beats the full variational bound.', 'Table 2: with the noise target, the simple loss gives FID 3.17 on CIFAR-10, against 13.51 for the full variational bound with the same noise target.'],
+          ['Samples from one unconditional model are competitive with the best generators of 2020.', 'Table 1: FID 3.17 and Inception score 9.46 on unconditional CIFAR-10, a better FID than most models listed, including class-conditional ones.'],
+          ['The price is slow sampling.', 'Section 4: T = 1000 steps with a linear schedule of beta from 1e-4 to 0.02, so one sample takes 1000 network evaluations. DDIM and later samplers cut this to tens.'],
+        ]}
+      />
+
       <GoDeeper to="/course/10a-diffusion-and-flow-matching#score-matching-and-denoising">The advanced page derives the denoising objective from score matching and links it to the reverse process.</GoDeeper>
 
       <H3>Flow matching and diffusion transformers</H3>
@@ -307,6 +344,12 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
         <Walk.Step>The guided prediction is the unconditional one plus <M>w</M> times the difference. At <M>w=5</M> the 0.5 shift becomes 2.5.</Walk.Step>
         <Walk.Step>The guided <M>{String.raw`\hat\epsilon`}</M> replaces the single prediction in the DDIM or flow update. Nothing else changes.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Guidance scale set too high"
+        symptom={<>Images look oversaturated and artifact-prone, and samples from different seeds look alike. A toy check shows the mechanism. The data is a ring of 8 Gaussians and the condition selects 3 neighbouring modes. At <M>w=1</M> the samples split 34, 32 and 34 percent across the 3 modes. At <M>w=7</M> the middle mode takes 93 percent, and at <M>w=15</M> all of them, while samples land beyond the data (mean radius 2.53 against 2.00, mean distance to the nearest mode 0.54 against 0.18).</>}
+        cause={<>Equation (5) extrapolates past the conditional prediction. Large <M>w</M> pushes every sample toward the most prompt-typical region, so variety collapses, and it can push values outside the range the model was trained on, which shows up as saturation and artifacts.</>}
+        fix={<>Start from the model card's value (the FLUX.1 schnell code above uses 0, the SD3 code uses 7.0) and sweep a few values on fixed seeds, judging diversity and saturation, not only prompt match. For synthetic training data prefer a lower <M>w</M> and more prompt variety, and pick <M>w</M> by the accuracy of the downstream model on real validation data.</>}
+      />
       <h4>ControlNet and adapters</h4>
       <p>
         When a prompt cannot fix layout, <Term id="controlnet">ControlNet</Term> adds a trainable copy of the denoiser encoder that reads a control image (edges, depth, pose, a segmentation map) and feeds residuals into the frozen base model through zero-initialized layers. The generated image then respects the geometry of the control image, which is what makes it useful for data work (next section). LoRA personalizes a model cheaply: for a weight matrix <M>{String.raw`W\in\mathbb R^{d\times d}`}</M> you train <M>{String.raw`\Delta W=BA`}</M> with rank <M>r</M>. For <M>d=4096</M> and <M>r=16</M> that is 2 x 4096 x 16 = 131,072 parameters instead of 16.8 million, under 1% of the layer.
@@ -319,7 +362,7 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
         A <Term id="video-generation">video generator</Term> adds a time axis to everything above. A 3D VAE compresses frames in space and time (for example 8x per side and 4x in time), the denoiser is a transformer over space-time patches, and attention is spread across frames so objects can stay consistent. Token counts grow fast. An 832 x 480 clip with 96 frames, 8x8x4 compression and 2 x 2 patches gives 24 x 30 x 52 = 37,440 tokens, so full attention costs about 1.4 billion token pairs per head per layer. That is why video models lean on efficient attention, lower resolution plus upsampling, and shorter clips.
       </p>
       <p>
-        Sora (OpenAI) and Veo (Google) are closed video generators; Wan and HunyuanVideo are open models you can run and study. The hard parts are the same across them: temporal consistency (identity and appearance staying put), physical plausibility, long clips, camera control, and compute. Evaluation is weak. Metrics of visual quality miss physics errors, such as an object passing through another, so human review remains the common check.
+        Veo (Google) is a closed video generator you reach through an API, and Wan and HunyuanVideo are open models you can run and study. The field moves fast: OpenAI discontinued its Sora app on April 26, 2026 and the Sora API on September 24, 2026, so check what is still available before you plan around any named product. The hard parts are the same across them: temporal consistency (identity and appearance staying put), physical plausibility, long clips, camera control, and compute. Evaluation is weak. Metrics of visual quality miss physics errors, such as an object passing through another, so human review remains the common check.
       </p>
       <Note kind="warn">
         <p>
@@ -347,6 +390,17 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
       <p>
         Risks to plan for. The domain gap: generated images are cleaner and more canonical than your camera, and a detector can learn generator artifacts instead of the object. Narrow diversity: prompts collapse to a few typical looks. Leakage: a generator trained on public images may reproduce test content. So the rule is simple. Train on whatever helps, but evaluate only on real data from your deployment, and measure the effect of <Term id="synthetic-data">synthetic data</Term> with an ablation (with and without it, same real validation set). Compare with classical augmentation and with simulators in <Link to="/course/11-shipping-vision">module 11</Link>.
       </p>
+      <GoesWrong
+        title="Trusting synthetic data because it looks real"
+        symptom={<>The detector scores near-perfectly on held-out synthetic images and clearly worse on frames from your camera. The generated set scored a good <Term id="frechet-inception-distance">FID</Term>, and the team judged it by eye.</>}
+        cause={<>FID compares feature statistics of two image sets. It says nothing about whether a box is in the right place or a label is correct, and a low score is compatible with a detector that learned the generator's artifacts (smooth backgrounds, canonical poses, a typical look) instead of the object.</>}
+        fix={<>Judge generated data only by what a model trained on it does on real validation frames from your deployment: train with and without it, same real validation set, and report the difference per slice. Keep the generator's output out of the validation and test sets.</>}
+      />
+      <InTheWild title="Waymo World Model: generated sensor data for rare driving cases">
+        <p>
+          In February 2026 Waymo described the Waymo World Model, a generative simulator built on Google DeepMind's Genie 3 and adapted to driving. It produces camera and lidar data, with the lidar tailored to Waymo's own sensors, for cases a fleet seldom meets: a tornado, a flooded cul-de-sac, an elephant on the road. Engineers steer it with driving-action control (to test counterfactual routes), scene-layout control and language control (time of day, weather). Its output is used to test the Waymo Driver in simulation. It is this section's idea at scale: a generator fills the gaps in real data, and the safety evidence still comes from real driving.
+        </p>
+      </InTheWild>
 
       <H3>Predictive world models</H3>
       <p>
@@ -357,7 +411,7 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
       </Fig>
       <ul>
         <li><b><Term id="jepa">V-JEPA 2</Term></b> (Meta, 2025) pretrains a video encoder by predicting masked parts of a video in a learned latent space instead of in pixels, on over a million hours of video. An action-conditioned variant (V-JEPA 2-AC) was used for planning in robotics. It is a model for understanding and planning, not one you look at.</li>
-        <li><b>Genie 2 and Genie 3</b> (Google DeepMind) generate interactive environments you can steer. Genie 3 runs in real time and keeps a scene consistent for minutes, with promptable world events. It is not publicly released, so you cannot run your own tests on it.</li>
+        <li><b>Genie 2, Genie 3 and Genie 4</b> (Google DeepMind) generate interactive environments you can steer. Genie 3 runs in real time and keeps a scene consistent for minutes, with promptable world events. The public reaches these models only through Google's Project Genie prototype (launched in January 2026 for Google AI Ultra subscribers on Genie 3, and offering Genie 4 since November 2026), so you cannot run your own tests on the models.</li>
         <li><b>NVIDIA Cosmos</b> is a platform of world foundation models for physical AI: Cosmos Predict (future video), Cosmos Transfer (controlled generation from simulator or spatial inputs) and Cosmos Reason (a vision-language model for physical reasoning). Newer generations exist.</li>
         <li><b>DreamerV3</b> learns a latent dynamics model and trains a reinforcement-learning agent inside its imagined rollouts.</li>
       </ul>
@@ -383,12 +437,29 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
         <li><b>Cost and provenance.</b> Compute and data cost remain large. Detecting and labeling generated media is an open engineering problem. Using generative priors inside perception tasks, such as depth or 3D from a video model, is an active direction (see <Link to="/course/08-depth-and-3d">module 08</Link>).</li>
       </ul>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Pick a generator by what you need from it: inspectable pixels for data, or a latent model for planning. Check that the product still exists and that you may use its output.</li>
+          <li>Treat synthetic data as a hypothesis. Keep exact labels, add it in measured amounts, and decide by accuracy on real validation frames.</li>
+          <li>Budget latency and cost in network calls: steps times guidance (two calls per step) times tokens, and set the guidance scale by sweeping, not by default.</li>
+          <li>Ask the four questions about any world-model claim before building on it.</li>
+        </ul>
+      </Note>
+
       <TryIt>
         <li>In the widget, switch to <b>Two moons</b> and scrub the reverse run. At which t do the two moons first become visibly separate? Compare with the SNR in the readout at that t.</li>
         <li>In <code>ddim_numpy.py</code>, change <code>T</code> to 10 and rerun. How much does the mean distance to the nearest mode grow? Try 5 and 2.</li>
         <li>In <code>eps_mlp.py</code>, train for 100 steps instead of 600 and look at the sample mean. Then train for 2000 steps and compare the loss.</li>
         <li>In <code>cfg.py</code>, set <code>w = 0</code>, <code>1</code> and <code>10</code> and say which two give a predictable result without running them.</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: 'Denoising Diffusion Probabilistic Models', href: 'https://arxiv.org/abs/2006.11239', why: 'the paper behind this page\'s equations (1) and (2); the algorithms are five lines each.' },
+          { title: 'What are Diffusion Models? (Lilian Weng)', href: 'https://lilianweng.github.io/posts/2021-07-11-diffusion-models/', why: 'one long post that walks from DDPM to guidance and latent diffusion with all the algebra shown.' },
+          { title: 'The Illustrated Stable Diffusion (Jay Alammar)', href: 'https://jalammar.github.io/illustrated-stable-diffusion/', why: 'pictures of how the text encoder, the latent denoiser and the decoder fit together.' },
+        ]}
+      />
 
       <Checks>
         <Check q={<>Given the forward formula, what does the network see at <M>t</M> near 0 compared with <M>t</M> near the end, and why can a single network handle both?</>}>

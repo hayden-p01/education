@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, Note, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InPractice, Note, Refresher, Term, TryIt, Walk } from '../../../components'
 import '../flash.css'
 
 const FWD = String.raw`
@@ -178,7 +178,10 @@ __global__ void flash_fwd(const half* Q, const half* K, const half* V, half* O, 
 export default function F05TritonForward() {
   return (
     <div className="fl">
-      <p>If the block-level model of Triton is new, read <Link to="/deep/mindset">Thinking in Threads and Tiles</Link> first. In Triton, one <em>program</em> handles one tile of work. Here a program owns one Q block of <code>BLOCK_M</code> rows for one (batch, head) pair. Everything inside the kernel is a tile: <code>q</code> is BLOCK_M×D, <code>k</code> is D×BLOCK_N, <code>s</code> is BLOCK_M×BLOCK_N. The compiler decides which thread holds which element.</p>
+      <Refresher>
+        <p>This kernel is <Link to="/deep/flash/03-tiled-algorithm">the tiled algorithm</Link> with the <Link to="/deep/flash/02-online-softmax#process-the-row-in-blocks">online recurrence</Link> written in <Link to="/deep/mindset/09-triton-mindset">Triton</Link>, where one <Term id="program-id">program</Term> owns one tile of work.</p>
+      </Refresher>
+      <p>If the block-level model of Triton is new, read <Link to="/deep/mindset">Thinking in Threads and Tiles</Link> first. In Triton, one <em>program</em> handles one tile of work. Here a program owns one Q block of <code>BLOCK_M</code> rows for one (batch, head) pair. Everything inside the kernel is a tile (the launch sets <Term id="num-warps">num_warps</Term> and the compiler spreads each tile over those warps): <code>q</code> is BLOCK_M×D, <code>k</code> is D×BLOCK_N, <code>s</code> is BLOCK_M×BLOCK_N. The compiler decides which thread holds which element.</p>
       <p>The kernel simplifies the official fused-attention tutorial: contiguous (Z, H, N, D) tensors, no autotuning, no backward, no head-dimension tricks. It was written against the Triton 2.x/3.x language (<code>tl.dot</code>, <code>tl.exp2</code>, <code>tl.where</code>).</p>
 
       <Code lang="python" file="flash_fwd.py">{FWD}</Code>
@@ -210,10 +213,21 @@ export default function F05TritonForward() {
         </ul>
       </Note>
 
+      <GoesWrong
+        title="Tiles too big: registers spill and the kernel crawls"
+        symptom={<>You raise <code>BLOCK_M</code> from 64 to 256 for D = 128 hoping for less K/V traffic. The kernel gets much slower, and Nsight Compute shows local-memory (spill) traffic and low occupancy.</>}
+        cause={<>The accumulator <code>acc</code> alone is BLOCK_M × D fp32 values: 256 × 128 = 32768 values. Over 4 warps (128 threads) that is 256 registers per thread, above the 255-per-thread limit, so the compiler <Term id="register-spilling">spills</Term> to local memory before counting <code>q</code>, <code>s</code> and <code>p</code>.</>}
+        fix={<>Shrink BLOCK_M (64 or 128 are typical for D = 128), or raise <code>num_warps</code> so the same tile spreads over more threads. Sweep the sizes with <Term id="autotuning">autotuning</Term> and check the spill count the compiler reports, instead of guessing.</>}
+      />
+
       <H3>The same thing in CUDA terms</H3>
       <p>Triton hides which thread owns what. In CUDA you decide it, and the decision is what FlashAttention-2 optimized (section 07). The pseudocode below follows the FlashAttention-2 layout: one thread block per (head, Q block), 4 warps, and each warp owns 16 rows of the 64-row Q tile. See <Link to="/deep/mindset">the mindset page</Link> for the warp and thread-block vocabulary.</p>
       <Code lang="cpp" file="flash_fwd_pseudo.cu  (pseudocode)">{PSEUDO}</Code>
       <p>Notice what each warp never needs from the others: its rows of S, its row statistics, and its slice of O are all its own. The only shared data are the K and V tiles, which are read-only. That independence is the point of section 07.</p>
+
+      <InPractice>
+        <p>Write a kernel like this to learn, or to fuse something custom into attention (a bias, a mask pattern). For standard attention, call the library: it is tuned per GPU and head dimension. Either way, test against <code>scaled_dot_product_attention</code> on awkward shapes first, such as N = 1, 63 and 65.</p>
+      </InPractice>
 
       <Checks>
         <Check q={<>Why is <code>acc</code> multiplied by <code>alpha</code> before <code>P @ V</code> is added?</>}>
@@ -231,6 +245,11 @@ export default function F05TritonForward() {
         <li>Time <code>flash_attn</code> against <code>F.scaled_dot_product_attention</code> at N = 4096 for BLOCK_N in 32, 64, 128. Which wins and by how much on your GPU?</li>
         <li>Skip the mask on tiles strictly below the diagonal: split the loop into an unmasked part (<code>start_n + BLOCK_N &lt;= pid_m * BLOCK_M</code>) and a masked part. This is the second causal optimization mentioned in section 03.</li>
       </TryIt>
+      <FurtherReading
+        items={[
+          { title: 'Triton tutorial 06: Fused Attention', href: 'https://triton-lang.org/main/getting-started/tutorials/06-fused-attention.html', why: 'The official kernel this page simplifies, with backward and autotuning.' },
+        ]}
+      />
     </div>
   )
 }

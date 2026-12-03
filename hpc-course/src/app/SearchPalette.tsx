@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { GLOSSARY } from '../content/glossary'
 import { allEntries } from '../content/registry'
 import { buildIndex, search, type SearchItem } from './searchIndex'
 
@@ -8,7 +9,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
 }
 
 function PaletteBody({ onClose }: { onClose: () => void }) {
-  const index = useMemo(() => buildIndex(allEntries), [])
+  const index = useMemo(() => buildIndex(allEntries, GLOSSARY), [])
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLUListElement>(null)
@@ -59,7 +60,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
               setQ(e.target.value)
               setActive(0)
             }}
-            placeholder="Search modules and sections"
+            placeholder="Search modules, sections and terms"
             role="combobox"
             aria-expanded="true"
             aria-controls="palette-list"
@@ -81,7 +82,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
               onMouseMove={() => active !== i && setActive(i)}
               onClick={() => go(r)}
             >
-              <span className={r.kind === 'page' ? 'kind is-page' : 'kind'}>{r.kind === 'page' ? 'Page' : '#'}</span>
+              <span className={r.kind === 'page' ? 'kind is-page' : r.kind === 'term' ? 'kind is-term' : 'kind'}>{r.kind === 'page' ? 'Page' : r.kind === 'term' ? 'Term' : '#'}</span>
               <span className="pl-main">{r.title}</span>
               <span className="sub">{r.subtitle}</span>
             </li>

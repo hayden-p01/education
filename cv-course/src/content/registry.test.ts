@@ -154,15 +154,17 @@ describe('advanced track', () => {
     for (const e of adv) expect(e.background?.length, e.path).toBeGreaterThan(0)
     for (const e of allEntries.filter((x) => !isAdvanced(x))) expect(e.background, e.path).toBeUndefined()
   })
-  it('keeps Related links optional: earlier pages only, distinct from prereqs, never on core pages', () => {
-    for (const e of adv)
+  it('keeps Related links optional: earlier pages only, distinct from prereqs, never advanced from a core page', () => {
+    for (const e of allEntries)
       for (const r of e.related ?? []) {
         const t = findEntry(r)
         expect(t, `${e.path} ~ ${r}`).toBeDefined()
-        expect(t!.order, `${e.path} ~ ${r}`).toBeLessThan(e.order)
+        // a case-study chapter may relate to any course module, or to an earlier chapter of its own study
+        if (t!.group === e.group) expect(t!.order, `${e.path} ~ ${r}`).toBeLessThan(e.order)
+        else expect(t!.group, `${e.path} ~ ${r}`).toBe('course')
         expect(e.prereqs ?? []).not.toContain(r)
+        if (!isAdvanced(e)) expect(isAdvanced(t!), `${e.path} ~ ${r}`).toBe(false)
       }
-    for (const e of allEntries.filter((x) => !isAdvanced(x))) expect(e.related, e.path).toBeUndefined()
   })
   it('follows the agreed prerequisite plan', () => {
     const pre = (p: string) => findEntry(p)?.prereqs ?? []

@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import '../fall.css'
 
 export default function F01ProblemAndMetrics() {
   return (
     <div className="fall">
+      <Refresher>
+        <p>
+          This chapter uses the <Link to="/course/00-the-map#the-task-ladder">task ladder</Link> of module 00 to place fall detection as event detection, the precision and recall of <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link> (here moved from boxes to events), and the pinhole projection of <Link to="/course/01-image-formation#intrinsics-k">module 01</Link> for camera placement. It is the first chapter of the fall case study, so nothing earlier in the study is needed.
+        </p>
+      </Refresher>
       <p>
         This case study follows one project from definition to deployment: a camera in a room that raises an alert when a person falls and does not get up. Every chapter is written as a design document. It states the decision, shows the numbers behind it, names the failure modes and says what to measure. All data in the examples and widgets is synthetic and the numbers are illustrative, so use them to learn the method, not as expected results for your system.
       </p>
@@ -77,6 +82,12 @@ export default function F01ProblemAndMetrics() {
       <p>
         Precision is a secondary number because it depends on how many falls the days happened to contain. Two homes with the same system can show 50% and 5% precision just because one had a fall that week. False alarms per day is a rate you can budget for, and it does not depend on how many falls occurred.
       </p>
+      <GoesWrong
+        title="Frame-level accuracy reported instead of event metrics"
+        symptom={<>The report says 99.9% accuracy, yet in the pilot the carers get 30 alerts a day, or a fall at 3 a.m. is never flagged.</>}
+        cause={<>Falls are a tiny share of frames, so accuracy (and a per-frame F1 on easy clips) mostly measures the base rate. A long fall also counts many frames while a single alert is all a person receives, so frame scores neither count events nor measure alert rate or delay.</>}
+        fix={<>Evaluate on events: one-to-one matching, then report sensitivity with its confidence interval and the number of falls, false alarms per camera-day, and median and 95th percentile time to alert. Keep frame metrics only for debugging the classifier.</>}
+      />
       <p>
         The matching rules make the metric precise. An alert matches a fall if it lands in the window from onset minus a small <em>pre</em> margin (2 s here) to onset plus a long <em>post</em> margin (60 s here, long enough to cover an inactivity check). Matching is one to one: each fall takes the earliest unused alert in its window, and each alert serves at most one fall. Repeated alerts for one event are merged first with a <em><Term id="refractory-period">refractory</Term></em> period, so a system that fires three times for one fall is not scored as one hit and two false alarms.
       </p>
@@ -236,6 +247,12 @@ print("days of zero-alarm footage to claim < 1/week:", int(np.ceil(3 / (1 / 7)))
           <tr><td>Few subjects, similar rooms, similar camera angles</td><td>Random splits leak identity and room, so held-out accuracy is optimistic.</td></tr>
         </tbody>
       </Table>
+      <GoesWrong
+        title="Trained on staged falls onto mats, failing on real slow falls"
+        symptom={<>Sensitivity looks near perfect on the public test split and is far lower in a home: the system fires on a fast, upright collapse but stays silent when a resident slides down a wall or sinks onto a chair.</>}
+        cause={<>Volunteers fall quickly onto mats, and the same subjects and rooms appear in training and test. The model learns "fast hip drop onto a mat" and the room, not "unintended fall".</>}
+        fix={<>Add slow falls, falls onto furniture and older actors. Split by subject and room. Report the staged result and a real-footage result separately, and test on a hard-negative stream.</>}
+      />
       <p>
         The working practice is to use public sets for development and to build two additional assets: a <em><Term id="hard-negative-stream">hard-negative stream</Term></em> of hours of daily life in target-like rooms, and where you can obtain them with consent, real falls. Report the staged-clip result and the real-stream result in separate rows and never average them. Split by subject and by room, not by clip, so no person or room appears in both training and test sets.
       </p>
@@ -279,6 +296,20 @@ print("days of zero-alarm footage to claim < 1/week:", int(np.ceil(3 / (1 / 7)))
         A per-room plan then lists blind spots, bathrooms and bedrooms (where the privacy rules of <Link to="/deep/fall/05-privacy-and-edge">chapter 05</Link> usually mean a different sensor), doors and stairs, and night operation. Wide-angle and fisheye lenses cover more floor but bend straight lines and enlarge people at the edges, so a pose model trained on rectilinear images should see an undistorted or well-calibrated view. Visible light fails at night, so plan for an infrared-capable camera or a different sensor from the start.
       </p>
       <p>Finish with a per-room acceptance test: a volunteer walks a fixed path, sits, lies on the sofa and lies on the floor at marked spots, and you check that the pose track has at least, say, 14 of 17 confident keypoints at each. Record the result in the installation record.</p>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Write the fall definition and the borderline-case table before collecting data. The label defines the product.</li>
+          <li>State requirements as constraints: a sensitivity floor with an interval, a false-alarm ceiling per camera-day and a time-to-alert target.</li>
+          <li>Treat public staged datasets as development data. Measure false alarms on days of real footage and split by subject and room.</li>
+          <li>Plan camera height, distance and blind spots with the pinhole numbers before installing.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Igual, Medrano and Plaza (2013), Challenges, issues and trends in fall detection systems', href: 'https://biomedical-engineering-online.biomedcentral.com/articles/10.1186/1475-925X-12-66', why: 'A survey that covers the gap between simulated and real falls and why evaluation protocols differ.' },
+          { title: 'Hanley and Lippman-Hand (1983), If nothing goes wrong, is everything all right?', href: 'https://doi.org/10.1001/jama.1983.03330370053031', why: 'The source of the rule of three used for zero-alarm footage.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A model scores 99 percent frame accuracy. Why is that number nearly meaningless for fall detection, and what do you report instead?">

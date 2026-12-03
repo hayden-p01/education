@@ -67,7 +67,7 @@ function LinkList({ label, list, className = 'prereqs' }: { label: string; list:
 
 function Prereqs({ entry }: { entry: RouteEntry }) {
   const list = prereqEntries(entry)
-  const label = isAdvanced(entry) || (entry.group !== 'course' && list.some((e) => e.group === 'course')) ? 'Builds on:' : 'Prerequisites:'
+  const label = 'Builds on:'
   return (
     <>
       <LinkList label={label} list={list} />

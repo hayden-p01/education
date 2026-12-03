@@ -1,13 +1,16 @@
-import { Check, Checks, Code, H3, Note, Walk } from '../../../components'
+import { Check, Checks, Code, H3, Note, Walk, Refresher, GoesWrong, InPractice, FurtherReading, Term } from '../../../components'
 import { SmemFigure } from '../figures'
+import { Link } from 'react-router-dom'
 import '../matmul.css'
 
 export default function K3SharedMemory() {
   return (
     <div className="mm">
+      <Refresher>
+        <p><Link to="/deep/matmul/k2-coalescing">Kernel 2</Link> made loads efficient but still reads every element 32 times from global memory. This page needs <Link to="/deep/mindset/06-memory-spaces#shared-memory-32-banks-and-conflicts">shared memory and its 32 banks</Link> and the barrier rules from <Link to="/course/06-cuda#the-memory-rules-that-matter">module 06</Link>.</p>
+      </Refresher>
 
-
-        <p><strong>Idea.</strong> A block computes a BS×BS tile of C. Walk a BS-wide window along K: all threads cooperatively copy one BS×BS tile of A and one of B from global memory into shared memory (each thread copies one element of each), synchronize, then every thread does BS FMAs entirely from shared memory, synchronize again, and slide the window. Each global element is now loaded once per block and reused by BS threads.</p>
+        <p><strong>Idea.</strong> A block computes a BS×BS tile of C. Walk a BS-wide window along K: all threads cooperatively copy one BS×BS tile of A and one of B from global memory into <Term id="shared-memory">shared memory</Term> (each thread copies one element of each), synchronize, then every thread does BS FMAs entirely from shared memory, synchronize again, and slide the window. Each global element is now loaded once per block and reused by BS threads.</p>
 
         <p>The toy below uses an 8×8 problem with BS = 4, so the C tile at block (1,1) takes two window positions. It highlights one thread (row 1, column 2 within the tile) during its four FMAs.</p>
 
@@ -58,7 +61,7 @@ sgemm_smem<32><<<grid, block>>>(M, N, K, alpha, dA, dB, beta, dC);
           <Walk.Step><code>As</code> and <code>Bs</code> are per-block, on-chip, and about an order of magnitude faster than global memory. Two 32×32 float tiles take 2 · 4 KiB = 8 KiB.</Walk.Step>
           <Walk.Step>Pointer arithmetic: after the three <code>+=</code> lines, <code>A[tr*K + tc]</code> is element (tr, tc) of this block's first A tile and <code>B[tr*N + tc]</code> of its first B tile. Adding <code>BS</code> to A moves one tile right; adding <code>BS*N</code> to B moves one tile down.</Walk.Step>
           <Walk.Step>Both loads are coalesced: consecutive <code>tc</code> means consecutive addresses.</Walk.Step>
-          <Walk.Step>First <code>__syncthreads()</code>: a thread must not read <code>As[tr*BS+d]</code> until the thread that loads it has finished. The barrier is a memory fence for shared memory within the block.</Walk.Step>
+          <Walk.Step>First <code><Term id="syncthreads">__syncthreads()</Term></code>: a thread must not read <code>As[tr*BS+d]</code> until the thread that loads it has finished. The barrier is a memory fence for shared memory within the block.</Walk.Step>
           <Walk.Step>Inner loop: <code>As[tr*BS+d]</code> is the same address across a warp (broadcast) and <code>Bs[d*BS+tc]</code> runs across 32 consecutive banks, so there are no bank conflicts.</Walk.Step>
           <Walk.Step>Second <code>__syncthreads()</code>: without it a fast warp could start overwriting <code>As</code> for the next window while a slow warp is still reading the current one.</Walk.Step>
         </Walk>
@@ -77,10 +80,27 @@ sgemm_smem<32><<<grid, block>>>(M, N, K, alpha, dA, dB, beta, dC);
 
         <Note label="What limits it"><p>Each thread produces one output, so for each FMA it needs two shared loads. We have moved the bottleneck one level closer to the ALUs. The remedy is the same idea one level down: let each thread compute <em>several</em> outputs from the same loaded values, keeping operands in registers.</p></Note>
 
+        <GoesWrong title="The second __syncthreads is missing"
+          symptom={<>Tests at small sizes pass. At N = 4096 results differ in a few elements and change from run to run. <code>compute-sanitizer --tool racecheck</code> reports shared-memory hazards.</>}
+          cause={<>Without the barrier at the end of the loop body, a fast warp starts loading the next tile into <code>As</code> and <code>Bs</code> while a slow warp is still reading the current one. The race window is narrow, so it hides on small inputs.</>}
+          fix={<>Keep both barriers: one after the tile load, one after the inner product. Run racecheck on every shared-memory kernel you write.</>} />
+        <GoesWrong title="A bigger tile exceeds the 48 KB static limit"
+          symptom={<>The build fails with a ptxas error saying the entry function uses too much shared data, for example when you try 128 by 64 floats of A plus 64 by 128 floats of B (64 KiB).</>}
+          cause={<>Statically sized <code>__shared__</code> arrays are capped at 48 KB per block. More needs an explicit opt-in.</>}
+          fix={<>Declare <code>extern __shared__</code>, pass the size at launch, and call <code>cudaFuncSetAttribute</code> with <code>cudaFuncAttributeMaxDynamicSharedMemorySize</code>. The ceiling is device-specific, so query <code>cudaDevAttrMaxSharedMemoryPerBlockOptin</code>. Larger tiles also cut occupancy.</>} />
+        <InPractice>
+          <p>Shared memory pays off when data is reused by many threads of one block, and that reuse is a deliberate design choice, not a free cache. Count the bytes per block, since shared memory per block limits both tile size and how many blocks fit on an SM. This is <Term id="cache-blocking">cache-blocking</Term>, and the same pattern sits under every fast matmul and attention kernel.</p>
+        </InPractice>
+
         <Checks>
           <Check q={<>With BS = 32 and K = 4096, how many global floats does one thread load in total?</>}><p>K/BS = 128 window steps, 2 floats per step = 256 floats, versus 2K = 8192 in Kernel 2. The block as a whole loads 2·32·4096 = 262,144 floats for 1024 outputs.</p></Check>
           <Check q={<>Why can't BS be 64?</>}><p>64×64 = 4096 threads, over the 1024-thread block limit. You would need each thread to own several elements, which is exactly what the next kernels do.</p></Check>
         </Checks>
+
+        <FurtherReading items={[
+          { title: 'How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance: a Worklog (Simon Boehm)', href: 'https://siboehm.com/articles/22/CUDA-MMM', why: 'The post this whole ladder follows, with the profiler views behind each step.' },
+          { title: 'CUDA C++ Programming Guide', href: 'https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html', why: 'Reference for shared memory, synchronization and per-device limits.' },
+        ]} />
     </div>
   )
 }

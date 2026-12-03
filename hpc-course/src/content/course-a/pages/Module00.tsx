@@ -1,4 +1,4 @@
-import { Fig, H3, Note, RawSvg, useUid } from '../../../components'
+import { Fig, FurtherReading, GoesWrong, H3, InPractice, Note, RawSvg, Refresher, Term, useUid } from '../../../components'
 import '../course-a.css'
 
 /* Large static diagram, ported verbatim from the source as raw SVG markup (see docs/CONTENT_GUIDE.md). */
@@ -122,9 +122,15 @@ const TIMELINE: [string, string][] = [
 export default function Module00() {
   return (
     <div className="m00">
+      <Refresher>
+        <p>
+          You already know the practical side of this: tensors live on a GPU, a bigger batch size usually raises images per second, and training a large model needs many GPUs. This page names the hardware ideas behind those facts and shows where each one sits in a machine.
+        </p>
+      </Refresher>
+
       <H3>Flynn's taxonomy is a classification, not a timeline</H3>
       <p>
-        In 1966 Michael Flynn sorted computers by two questions. How many <strong>instruction streams</strong> are running? How many <strong>data streams</strong> are they working on? That gives four boxes: SISD, SIMD, MISD and MIMD. MISD (many instructions on one datum) barely exists outside redundant flight computers, so we skip it.
+        In 1966 Michael Flynn sorted computers by two questions (<Term id="flynn-taxonomy">Flynn's taxonomy</Term>). How many <strong>instruction streams</strong> are running? How many <strong>data streams</strong> are they working on? That gives four boxes: <Term id="sisd">SISD</Term>, <Term id="simd">SIMD</Term>, MISD and <Term id="mimd">MIMD</Term>. MISD (many instructions on one datum) barely exists outside redundant flight computers, so we skip it.
       </p>
 
       <Fig
@@ -156,6 +162,13 @@ export default function Module00() {
         </p>
       </Note>
 
+      <GoesWrong
+        title="A batch-size-1 job on a big GPU"
+        symptom={<>You move a detector from CPU to a GPU with 100+ streaming multiprocessors, run one image at a time, and <code>nvidia-smi</code> shows low utilization. Latency improves a little and throughput barely moves when you add a second GPU.</>}
+        cause={<>The nesting above only pays off if there is parallel work for every level. One small image gives each kernel too few independent thread blocks to occupy all the SMs, and a second GPU has no extra work to take.</>}
+        fix={<>Batch several images per forward pass, or run several streams or processes per GPU. Check utilization before you buy more hardware.</>}
+      />
+
       <H3>The actual timeline</H3>
       <p>Each step below happened because the previous approach ran into a physical wall: clock speed, power, memory bandwidth or chip area.</p>
       <ol className="timeline">
@@ -166,6 +179,10 @@ export default function Module00() {
           </li>
         ))}
       </ol>
+
+      <InPractice>
+        <p>Before you pick hardware or a framework option, ask which level of the picture a workload fills: SIMD lanes inside a core, threads across cores, thousands of GPU threads, or ranks across nodes. Each level needs its own kind of independent work, and a workload that cannot supply it will not speed up however much silicon you give it.</p>
+      </InPractice>
 
       <Note kind="mac" label="Setting up">
         <ul>
@@ -183,6 +200,16 @@ export default function Module00() {
           </li>
         </ul>
       </Note>
+
+      <FurtherReading
+        items={[
+          {
+            title: 'Hennessy and Patterson, "A New Golden Age for Computer Architecture" (CACM, February 2019)',
+            href: 'https://cacm.acm.org/magazines/2019/2/234352-a-new-golden-age-for-computer-architecture/abstract',
+            why: 'Why the power wall ended easy clock-speed gains and pushed the industry toward domain-specific hardware.',
+          },
+        ]}
+      />
     </div>
   )
 }

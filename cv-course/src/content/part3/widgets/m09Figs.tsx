@@ -40,7 +40,7 @@ export function WiringFig() {
         <rect className="s-box" x={532} y={34} width={110} height={100} rx={6} />
         <text className="t t-b mid" x={587} y={80}>LLM</text>
         <text className="t t-s mid" x={587} y={98}>decoder, P params</text>
-        <text className="t t-s" x={532} y={160}>prefill cost about 2 P N FLOPs</text>
+        <text className="t t-s end" x={642} y={160}>prefill cost about 2 P N FLOPs</text>
         <text className="t t-s" x={10} y={200}>N = tiles x (H/p)(W/p) / m^2   with p = patch size, m = merge factor</text>
       </svg>
     </Fig>

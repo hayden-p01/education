@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Check, Checks, Controls, H3, Note, Readout, Table, TryIt, Widget, useAnimation } from '../../../components'
+import { Link } from 'react-router-dom'
+import { Check, Checks, Controls, FurtherReading, GoesWrong, H3, InPractice, Note, Readout, Refresher, Table, Term, TryIt, Widget, useAnimation } from '../../../components'
 import { f, fi, pv } from '../fmt'
 import '../flash.css'
 
@@ -124,8 +125,11 @@ function OnlineSoftmaxWidget() {
 export default function F02OnlineSoftmax() {
   return (
     <div className="fl">
+      <Refresher>
+        <p><Link to="/deep/flash/01-attention-recap">Section 01</Link> showed that the N×N matrix S makes a full round trip through HBM. The obstacle to avoiding it is the softmax, which normalizes across a whole row. The mindset deep dive wrote <Link to="/deep/mindset/07-patterns#7d-row-wise-softmax">row-wise softmax</Link> as a reduction pattern, and that is the form this page breaks apart.</p>
+      </Refresher>
       <H3>Safe softmax needs the whole row</H3>
-      <p>Softmax of scores x₁…x_N is <i>p</i><sub><i>j</i></sub> = e<sup><i>x</i><sub><i>j</i></sub></sup> / Σ<sub><i>k</i></sub> e<sup><i>x</i><sub><i>k</i></sub></sup>. In fp16, e<sup>x</sup> overflows for x above about 11, so every implementation subtracts the row maximum first. That does not change the result, because the factor e<sup>−<i>m</i></sup> cancels between numerator and denominator:</p>
+      <p>Softmax of scores x₁…x_N is <i>p</i><sub><i>j</i></sub> = e<sup><i>x</i><sub><i>j</i></sub></sup> / Σ<sub><i>k</i></sub> e<sup><i>x</i><sub><i>k</i></sub></sup>. In fp16, e<sup>x</sup> overflows for x above about 11, so every implementation subtracts the row maximum first (<Term id="safe-softmax">safe softmax</Term>). That does not change the result, because the factor e<sup>−<i>m</i></sup> cancels between numerator and denominator:</p>
       <div className="fl-eq">
         <i>m</i> = max<sub><i>j</i></sub> <i>x</i><sub><i>j</i></sub><br />
         <i>ℓ</i> = Σ<sub><i>j</i></sub> e<sup><i>x</i><sub><i>j</i></sub> − <i>m</i></sup><br />
@@ -134,7 +138,7 @@ export default function F02OnlineSoftmax() {
       <p>Computed directly, this makes three passes over the row: one for <code>m</code>, one for <code>ℓ</code>, one for the output. Each pass needs the previous one finished, which is why the standard pipeline stores S.</p>
 
       <H3>Process the row in blocks</H3>
-      <p>Suppose we have seen the first k blocks and keep three running quantities, defined against the max seen so far, <i>m</i><sup>(<i>k</i>)</sup>:</p>
+      <p>Suppose we have seen the first k blocks and keep three running quantities (this is <Term id="online-softmax">online softmax</Term>), defined against the max seen so far, <i>m</i><sup>(<i>k</i>)</sup>:</p>
       <div className="fl-eq">
         <i>m</i><sup>(<i>k</i>)</sup> = max of all scores in blocks 1…<i>k</i><br />
         <i>ℓ</i><sup>(<i>k</i>)</sup> = Σ<sub><i>j</i> in blocks 1…<i>k</i></sub> e<sup><i>x</i><sub><i>j</i></sub> − <i>m</i><sup>(<i>k</i>)</sup></sup><br />
@@ -150,16 +154,33 @@ export default function F02OnlineSoftmax() {
         <i>ℓ</i><sup>(<i>k</i>+1)</sup> = <i>α</i> · <i>ℓ</i><sup>(<i>k</i>)</sup> + Σ<sub><i>j</i> in block <i>k</i>+1</sub> e<sup><i>x</i><sub><i>j</i></sub> − <i>m</i><sup>(<i>k</i>+1)</sup></sup><br />
         <i>õ</i><sup>(<i>k</i>+1)</sup> = <i>α</i> · <i>õ</i><sup>(<i>k</i>)</sup> + Σ<sub><i>j</i> in block <i>k</i>+1</sub> e<sup><i>x</i><sub><i>j</i></sub> − <i>m</i><sup>(<i>k</i>+1)</sup></sup> <i>v</i><sub><i>j</i></sub>
       </div>
-      <p>By induction, after the last block <code>ℓ</code> and <code>õ</code> equal the full-row sums against the true max, so <code>o = õ / ℓ</code> is the exact result. Only the last step divides. The starting values are <code>m = −∞</code>, <code>ℓ = 0</code>, <code>õ = 0</code>, and the first block gets <i>α</i> = e<sup>−∞</sup> = 0, which wipes the empty state cleanly.</p>
+      <p>By induction, after the last block <code>ℓ</code> and <code>õ</code> equal the full-row sums against the true max, so <code>o = õ / ℓ</code> is the exact result. The unnormalized <Term id="unnormalized-accumulator">õ</Term> is never divided until then. Only the last step divides. The starting values are <code>m = −∞</code>, <code>ℓ = 0</code>, <code>õ = 0</code>, and the first block gets <i>α</i> = e<sup>−∞</sup> = 0, which wipes the empty state cleanly.</p>
       <p>In attention, the block of scores for query row i is a slice of that row of S, and <code>v_j</code> is a whole d-vector, so <code>õ</code> is a d-vector and the new term is a small matmul <code>P_block · V_block</code>. The recurrence is otherwise identical. Try it on eight numbers; the stepper below uses d = 1 (scalar values) so every number fits on screen.</p>
 
       <OnlineSoftmaxWidget />
 
       <p>Look for the two blocks where the max jumps (with the default numbers, blocks 2 and 4). There <code>α &lt; 1</code> shrinks the old <code>ℓ</code> and <code>õ</code>. In the blocks where the max does not change, <code>α = 1</code> and the update is a plain accumulation. At the end, the page computes the ordinary softmax-weighted sum in a second pass and prints both values.</p>
 
+      <GoesWrong
+        title="Softmax without the max subtraction overflows in fp16"
+        symptom={<>Attention outputs turn into <code>NaN</code> after a few training steps, or only on inputs with large logits. A debug print of the scores shows values around 12 or more, and <code>exp(S)</code> contains <code>inf</code>.</>}
+        cause={<>fp16 tops out at 65504 and e<sup>11.09</sup> is already above that, so a score of 12 gives <code>inf</code>, and the row sum is <code>inf</code>, and <code>inf / inf</code> is <code>NaN</code>. Subtracting the row max makes every exponent at most 0, so <code>exp</code> lies in (0, 1].</>}
+        fix={<>Always compute the exponent as <code>exp(x − m)</code> against a running max, and keep the running statistics (m, ℓ, õ) in fp32. The recurrence on this page does both by construction.</>}
+      />
+      <GoesWrong
+        title="Forgetting to rescale the running output when the max changes"
+        symptom={<>The kernel matches the reference on short rows or on random data where the largest score happens to sit in the first block, but is wrong, usually too large, once a later block has a bigger max. Errors are larger for longer rows.</>}
+        cause={<>The sum ℓ was rescaled by α but the output õ was not (or the other way round), so old terms stay in the old max's units while new terms use the new one. The two parts are added in different scales.</>}
+        fix={<>Rescale both ℓ and õ by the same α in every iteration, before adding the new block. Test with scores that increase from block to block (for example sorted ascending), not only with random data.</>}
+      />
+
       <Note label="FlashAttention-1 vs the form used here">
         <p>The original paper keeps <code>o</code> normalized at every step, which costs an extra division and multiplication per block. FlashAttention-2 keeps the unnormalized <code>õ</code> shown above and divides once at the end. The Triton kernel in section 05 does the same.</p>
       </Note>
+
+      <InPractice>
+        <p>You will rarely write this recurrence yourself, but you will meet it: any fused attention, softmax-with-top-k or chunked loss kernel uses it. It also tells you what is safe to change. Keep the running max and sum in fp32, rescale the output whenever the max moves, and divide once at the end. The same merge rule combines results computed on different GPUs or different chunks of a long context, which is how section 09 splits decode across thread blocks.</p>
+      </InPractice>
 
       <Checks>
         <Check q="What happens to the recurrence if a block's max is lower than the running max?">
@@ -173,6 +194,11 @@ export default function F02OnlineSoftmax() {
         <li>Press "New random numbers" until the max jumps in a block other than 2 and 4. Predict α before stepping.</li>
         <li>Write the recurrence in NumPy for a 1000-element row in blocks of 128 and compare with <code>softmax(x) @ v</code> (exercise 1 in section 10).</li>
       </TryIt>
+      <FurtherReading
+        items={[
+          { title: 'Milakov and Gimelshein, Online normalizer calculation for softmax (2018)', href: 'https://arxiv.org/abs/1805.02867', why: 'The short NVIDIA paper that fuses the max and the sum into one pass; safe softmax needs three passes and this needs two.' },
+        ]}
+      />
     </div>
   )
 }

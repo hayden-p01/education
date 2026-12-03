@@ -224,3 +224,24 @@
 .palette-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .palette-foot kbd { margin-right: 3px; }
 @media (max-width: 560px) { .palette-list .sub { display: none; } .palette-list li { grid-template-columns: 40px minmax(0, 1fr); } }
+
+/* Prerequisites */
+.prereqs { margin: 0; font-size: 14px; color: var(--muted); max-width: 64ch; }
+.prereqs b { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-right: 6px; }
+.prereqs a { white-space: normal; }
+
+/* Glossary */
+.glossary .lede { font-size: 18px; color: var(--muted); max-width: 64ch; }
+.palette-list .kind.is-term { color: var(--ok); }
+.glossary .gl-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 18px 0 8px; }
+.glossary .gl-tools input { flex: 1 1 200px; min-width: 0; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--fg); font: inherit; }
+.glossary .gl-count { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.glossary .gl-letter { font-family: var(--mono); font-size: 14px; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: 4px; margin: 28px 0 8px; }
+.glossary dl { margin: 0; max-width: 72ch; }
+.glossary .gl-entry { padding: 8px 0; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.glossary .gl-entry:target { background: var(--accent-soft); border-radius: 6px; padding-left: 8px; }
+.glossary dt { font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.glossary dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.glossary .gl-aka { font-weight: 400; font-size: 13px; color: var(--muted); }
+.glossary .gl-where { font-size: 13.5px; }
+.nav-ref { grid-template-columns: minmax(0, 1fr); }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { HungarianFigure, SahiFigure } from '../widgets/M05Figures'
 import { NmsPlayground } from '../widgets/M05NmsPlayground'
 import { PrCurveBuilder } from '../widgets/M05PrCurve'
@@ -8,6 +8,11 @@ import '../widgets/m45.css'
 export default function M05DetectionCounting() {
   return (
     <div className="m05">
+      <Refresher>
+        <p>
+          Detection sits on the backbone and feature pyramid of <Link to="/course/04-learning-to-see#receptive-fields-and-feature-pyramids">module 04</Link>: every box comes from a feature map whose cells have a stride and a receptive field. Pixel coordinates follow <Link to="/course/01-image-formation#intrinsics-k">module 01</Link>: <M>{String.raw`(u, v)`}</M> with the origin at the top-left. Classification metrics from module 04 (accuracy, top-k) do not carry over, because a detector's output is a set, so this page builds its own.
+        </p>
+      </Refresher>
       <H3>The detection problem</H3>
       <p>
         A classifier answers "what is in this image". A detector answers "what is where, and how many": a variable-size set of tuples <M>{String.raw`(x_1, y_1, x_2, y_2, \text{class}, \text{score})`}</M>.
@@ -134,6 +139,42 @@ model.export(format="onnx")                     # YOLO26 is end-to-end, so the e
           Export to ONNX (or TensorRT, Core ML, OpenVINO) in one call. For an NMS-free model there is no separate NMS op to add to the runtime graph.
         </Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Boxes shifted after a raw ONNX or TensorRT export"
+        symptom="Every box sits too low or too far right by a constant amount, and the error does not shrink on large objects. On a 1920 x 1080 shelf frame the boxes land hundreds of pixels below the products."
+        cause={<>Inference at a square size such as 640 uses <Term id="letterbox">letterboxing</Term>: the frame is scaled by <M>{String.raw`r = \min(640/1920, 640/1080) = 1/3`}</M> to 640 x 360 and padded with 140 gray rows on top and bottom. The model's boxes live in that padded frame. Dividing by <M>r</M> alone leaves the padding in: a box whose top edge is at <M>{String.raw`v = 500`}</M> comes back at <M>{String.raw`920`}</M>, an error of <M>{String.raw`140 / r = 420`}</M> px. The Ultralytics predict call undoes this for you, a hand-written pre and postprocess around an exported model does not.</>}
+        fix={<>Keep the scale and the pad from preprocessing and invert both: <M>{String.raw`u = (u_{\text{net}} - p_x)/r`}</M>, <M>{String.raw`v = (v_{\text{net}} - p_y)/r`}</M>, then clip to the frame. Test with one image where you know a box in the original frame and assert the round trip to within a pixel.</>}
+      />
+      <ReadingPaper
+        paper="You Only Look Once: Unified, Real-Time Object Detection (Redmon, Divvala, Girshick and Farhadi, CVPR 2016)"
+        href="https://arxiv.org/abs/1506.02640"
+        read={[
+          'Section 2.1 (Network Design) with Figure 2: the image is cut into an S x S grid, and each cell predicts boxes and one class. Everything modern one-stage detectors do starts from this.',
+          'Section 2.4 (Limitations of YOLO): it states honestly why one cell with two boxes fails on groups of small objects, the same problem this page returns to under dense scenes.',
+          'Section 4.2 (VOC 2007 Error Analysis) with Figure 4: YOLO makes more localization errors than Fast R-CNN but fewer background errors.',
+        ]}
+        skip={[
+          'Section 2.2 (Training), including the multi-part loss in Equation 3, until you want to reimplement it. Modern code replaces it.',
+          'Sections 4.4 and 4.5 (VOC 2012 and artwork results) and Section 5 (a camera demo), which show breadth, not mechanism.',
+        ]}
+        notation={[
+          ['S, S x S grid', 'feature map of H/stride by W/stride cells', 'each cell is responsible for objects whose center falls inside it; the paper uses 7 x 7'],
+          ['B', 'boxes per cell', 'the paper uses B = 2; anchor-based successors use several shapes per cell'],
+          ['C', 'number of classes', 'the paper uses C = 20 (Pascal VOC); the class probabilities are shared by the cell'],
+          [<M key="a">{String.raw`(x, y, w, h)`}</M>, 'cxcywh, normalized', 'box center relative to the cell, size relative to the image, like the YOLO label files in the table above'],
+          ['confidence', 'score', 'the paper defines it as Pr(Object) times the IoU with the true box'],
+          [<M key="b">{String.raw`\lambda_{\text{coord}}, \lambda_{\text{noobj}}`}</M>, 'loss weights', 'the paper sets 5 and 0.5 so that the many empty cells do not swamp the loss'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 2 (The Model). Find the output tensor, <M>{String.raw`7 \times 7 \times 30`}</M>: 30 is <M>{String.raw`B \cdot 5 + C = 2 \cdot 5 + 20`}</M>. Then check against the table in this lesson: each cell is one candidate location, and the two boxes share a single class guess, which is the root of the small-group failure in Section 2.4.
+          </p>
+        }
+        claims={[
+          ['Real-time detection at useful accuracy.', 'Table 1 (VOC 2007): YOLO 63.4 mAP at 45 fps, Fast YOLO 52.7 mAP at 155 fps, against Faster R-CNN VGG-16 at 73.2 mAP and 7 fps.'],
+          ['Fewer false detections on background than a proposal-based detector.', 'Section 4.2: 13.6 percent of Fast R-CNN top detections are background false positives, and Fast R-CNN is almost 3 times more likely to predict background than YOLO.'],
+        ]}
+      />
 
       <H3>Non-maximum suppression</H3>
       <p>
@@ -150,6 +191,12 @@ model.export(format="onnx")                     # YOLO26 is end-to-end, so the e
         in a crowd two real objects at IoU 0.4 lose one of them. Neither fixes crowded scenes. The usual fixes are <strong><Term id="soft-nms">Soft-NMS</Term></strong> (decay the score of overlapping boxes by <M>{String.raw`e^{-\mathrm{IoU}^2/\sigma}`}</M> instead of deleting them),
         <strong><Term id="weighted-boxes-fusion">Weighted Boxes Fusion</Term></strong> (average the coordinates of a cluster, weighted by score, which also helps when merging several models or tiles), and detectors that learn to suppress duplicates themselves (DETR, YOLOv10 and YOLO26).
       </p>
+      <GoesWrong
+        title="The shelf count drops exactly where products are packed"
+        symptom="The detector's boxes look right on a loose shelf, but the count is low on the packed rows, and the shortfall grows with density. Lowering the score threshold does not bring the items back."
+        cause={<>The items are real neighbors, not duplicates, and their boxes overlap. Ten 100 px wide boxes whose centers are 40 px apart have IoU 0.43 with each neighbor. Greedy NMS at <M>{String.raw`\tau = 0.3`}</M> keeps 5 of the 10, and at 0.5 or 0.7 keeps all 10 (checked with <code>torchvision.ops.nms</code>). A default tuned on sparse COCO scenes is too strict here.</>}
+        fix={<>Plot count against <M>{String.raw`\tau`}</M> on a few packed images with known counts and pick the value where the count is flat. If no value works, use Soft-NMS, an NMS-free head, or tiling with a merge step. Re-check after every model swap, since the IoU between neighbors depends on how tight the boxes are.</>}
+      />
       <Code lang="python" file="nms_ops.py">{String.raw`
 import torch
 from torchvision.ops import box_iou, nms, batched_nms
@@ -392,6 +439,12 @@ AP@[.5:.95] = 0.764
           The last lines recompute AP at IoU thresholds 0.50 to 0.95 and average them. As the threshold rises, small box errors flip matches to FP and AP falls.
         </Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Your mAP does not match the paper's, with the same model"
+        symptom="You evaluate a released checkpoint and get 0.92 where the model card says 0.76, or the reverse, and you cannot tell whether your pipeline or your data is at fault."
+        cause={<>The two numbers are different metrics. Pascal VOC reports AP at a single IoU of 0.5. COCO's headline averages ten thresholds from 0.5 to 0.95. On the toy detections above the same predictions score AP50 = 0.917 and AP@[.5:.95] = 0.764. Other differences stack on top: the cap of 100 detections per image, the interpolation of the precision curve, and whether small, medium and large objects are pooled.</>}
+        fix="Write the protocol next to every number you quote (metric, IoU thresholds, detection cap, dataset split). To compare with a paper, run the official evaluator (pycocotools for COCO) on your predictions in the same box format. Report AP50 and AP75 together so you can see whether the gap is box tightness."
+      />
       <Note kind="warn" label="mAP is not your operating point">
         <p>
           A deployed system runs at one score threshold, not along the whole curve. Choose it from the PR curve and the cost of each error: for a safety alarm, pick the threshold that reaches the recall you need and accept the false alarms; for inventory counting, pick the point where FP and FN balance, since both bias the count.
@@ -574,6 +627,11 @@ MAE 3.08  RMSE 3.88
         <M>{String.raw`\mathrm{MAE} = \frac{1}{n}\sum |\hat c_i - c_i|`}</M> and <M>{String.raw`\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum (\hat c_i - c_i)^2}`}</M>, and the RMSE punishes big misses more.
         In practice use both: density as a cross-check on detector counts (flag an image when they disagree by more than 10 percent), and in regions where boxes are unreliable.
       </p>
+      <InTheWild title="Counting empty frames: MegaDetector on camera traps">
+        <p>
+          Wildlife camera traps shoot millions of frames, and most are empty (wind, shadows, a passing cloud). MegaDetector, built by the Microsoft AI for Good Lab, is a detector with three classes (animal, person, vehicle) that returns a box and a confidence for each. Researchers pick a confidence threshold and discard every frame with no detection above it, so people only review the frames that matter. This is the threshold trade-off of this section applied to a real workflow: the threshold is set for high recall, because a missed animal is a lost record and a false alarm only costs a glance. The project reports that it runs in more than 80 conservation programs, and gives about 5.5 hours per million images at 50 images per second on a GPU. The original method is described in Beery, Morris and Yang, "Efficient Pipeline for Camera Trap Image Review" (2019).
+        </p>
+      </InTheWild>
 
       <H3>Open-vocabulary detection</H3>
       <p>
@@ -689,12 +747,29 @@ for box, score, label in zip(res2["boxes"], res2["scores"], res2["text_labels"])
         </tbody>
       </Table>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Convert to xyxy pixels at the boundary, and test the letterbox round trip on one image with a known box before trusting any exported model.</li>
+          <li>For counting, tune the NMS threshold and the score threshold on packed images with true counts, not on mAP. If neighbors keep being deleted, change the suppression method rather than the model.</li>
+          <li>Quote every metric with its protocol (IoU thresholds, detection cap). Choose the operating point from the PR curve or the count-versus-threshold curve on deployment data.</li>
+          <li>Use tiling plus an overlap-aware merge for small objects, a density map as a cross-check, and an open-vocabulary model to bootstrap labels, not to ship.</li>
+        </ul>
+      </Note>
+
       <TryIt>
         <li>In the NMS playground choose "two touching objects" and sweep the IoU threshold from 0.3 to 0.7. At which values do you lose a real object, and at which do duplicates survive? Is there a threshold that gets it right?</li>
         <li>Drag two boxes of the same object apart with the tags until their IoU is about 0.5, then change the threshold by 0.05 and see the decision flip.</li>
         <li>In the PR builder slide the threshold from 0.95 down to 0.05. Where is precision still 1.00, and how many TPs do you gain for each FP you accept below 0.4? Find the threshold where precision and recall are closest.</li>
         <li>In <code>map_numpy.py</code> change the noise in the detections from 3 to 12 pixels and watch AP50 versus AP@[.5:.95].</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: 'You Only Look Once: Unified, Real-Time Object Detection', href: 'https://arxiv.org/abs/1506.02640', why: 'a short paper that states detection as one regression from image to boxes, and a good first paper to read.' },
+          { title: 'End-to-End Object Detection with Transformers (DETR)', href: 'https://arxiv.org/abs/2005.12872', why: 'the set-prediction and Hungarian matching idea from this page, in its original form.' },
+          { title: 'COCO detection evaluation metrics', href: 'https://cocodataset.org/#detection-eval', why: 'the exact definition of the twelve numbers behind mAP@[.5:.95], including the detection cap.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Two boxes of the same product overlap with IoU 0.6 in a crowded shelf photo. What does greedy NMS at 0.5 do, and what are two ways to avoid losing the real second box?">

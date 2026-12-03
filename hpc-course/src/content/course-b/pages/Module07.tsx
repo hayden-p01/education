@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Controls, Fig, H3, Note, Readout, TryIt, Walk, svg, useAnimation, useUid } from '../../../components'
+import { Check, Checks, Code, Controls, Fig, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Note, ReadingPaper, Readout, Refresher, Term, TryIt, Walk, svg, useAnimation, useUid } from '../../../components'
 import '../course-b.css'
 
 /* ---------------- fusion animation ---------------- */
@@ -121,11 +121,16 @@ function FusionFigure() {
 export default function Module07() {
   return (
     <div className="m07">
+      <Refresher>
+        <p>
+          Module 6 built a <Link to="/course/06-cuda#matmul-on-the-gpu-naive-then-tiled">tiled matmul</Link> by hand, staging tiles in shared memory, and showed that <Link to="/course/06-cuda#the-memory-rules-that-matter">coalescing</Link> decides memory speed. This page asks a compiler to do that staging for you. The case for fusion is the <Link to="/course/02-memory-roofline#arithmetic-intensity-and-the-roofline">roofline</Link> argument again: each memory-bound op costs one pass over HBM.
+        </p>
+      </Refresher>
       <H3>Why the abstraction moved</H3>
       <p>Look again at the <Link to="/course/06-cuda#the-road-to-cublas-speed">module 6 roadmap</Link>: shared-memory staging, bank-conflict padding, register tiling, async copies, Tensor Core fragment layouts, warp specialization. Each changes with every GPU generation. Meanwhile nearly every ML kernel has the same shape: <strong>load tiles, do math on tiles, store tiles</strong>. Two answers emerged:</p>
       <div className="two">
-        <div className="card"><h4>CUTLASS / CuTe (C++)</h4><p>NVIDIA's header-only template library. <strong>CuTe</strong> gives you an algebra of <em>layouts</em> (shape plus stride) for describing how tiles map onto threads, registers and memory. You still write C++, but compose tested building blocks instead of hand-rolling them. FlashAttention-3 and many production GEMMs are built with it. Choose it for the last 10% of performance.</p></div>
-        <div className="card"><h4>Triton (Python DSL)</h4><p>OpenAI's language (Tillet et al., 2019; open-sourced 2021). You program one <strong>program instance</strong> working on a whole tile. The compiler decides the thread mapping, shared-memory staging, coalescing, Tensor Core use and software pipelining. It typically reaches 80–95% of expert CUDA. PyTorch's <code>torch.compile</code> generates Triton.</p></div>
+        <div className="card"><h4><Term id="cutlass">CUTLASS</Term> / CuTe (C++)</h4><p>NVIDIA's header-only template library. <strong>CuTe</strong> gives you an algebra of <em>layouts</em> (shape plus stride) for describing how tiles map onto threads, registers and memory. You still write C++, but compose tested building blocks instead of hand-rolling them. FlashAttention-3 and many production GEMMs are built with it. Choose it for the last 10% of performance.</p></div>
+        <div className="card"><h4><Term id="triton">Triton</Term> (Python DSL)</h4><p>OpenAI's language (Tillet et al., 2019; open-sourced 2021). You program one <strong>program instance</strong> working on a whole tile. The compiler decides the thread mapping, shared-memory staging, coalescing, Tensor Core use and software pipelining. It typically reaches 80–95% of expert CUDA. PyTorch's <code>torch.compile</code> generates Triton.</p></div>
       </div>
 
       <Note label="Key idea: the mental-model shift">
@@ -160,7 +165,7 @@ assert torch.allclose(add(x, y), x + y)
       <p>Compare it line by line with <code>vec_add.cu</code>. <code>program_id</code> plays the role of <code>blockIdx</code>, <code>tl.arange</code> replaces <code>threadIdx</code>, and <code>mask</code> replaces <code>if (i &lt; n)</code>. There is no host-side allocation or copying because PyTorch owns the tensors.</p>
 
       <H3>Fusion: the main win</H3>
-      <p>In eager PyTorch, <code>softmax(x)</code> written by hand as <code>x - x.max()</code>, <code>exp</code>, <code>sum</code>, <code>/</code> launches separate kernels. Each one reads its input from HBM and writes its output back to HBM. Since each op is memory-bound (<Link to="/course/02-memory-roofline">module 2</Link>), the run time is just the number of HBM passes. A <strong>fused</strong> kernel loads a row once, does every step in registers, and writes once.</p>
+      <p>In eager PyTorch, <code>softmax(x)</code> written by hand as <code>x - x.max()</code>, <code>exp</code>, <code>sum</code>, <code>/</code> launches separate kernels. Each one reads its input from HBM and writes its output back to HBM. Since each op is <Term id="memory-bound">memory-bound</Term> (<Link to="/course/02-memory-roofline">module 2</Link>), the run time is just the number of HBM passes. A <Term id="kernel-fusion"><strong>fused</strong></Term> kernel loads a row once, does every step in registers, and writes once.</p>
 
       <FusionFigure />
 
@@ -187,7 +192,7 @@ def softmax(x):
 `}</Code>
 
       <H3>Matmul in Triton</H3>
-      <p>This is the tiled CUDA kernel from <Link to="/course/06-cuda">module 6</Link>, but you only write the tile loop. Shared memory, thread mapping, Tensor Cores (<code>tl.dot</code>) and pipelining are left to the compiler.</p>
+      <p>This is the <Term id="tiling">tiled</Term> CUDA kernel from <Link to="/course/06-cuda">module 6</Link>, but you only write the tile loop. Shared memory, thread mapping, Tensor Cores (<code>tl.dot</code>) and pipelining are left to the compiler.</p>
       <Code lang="python" file="matmul.py">{String.raw`
 @triton.autotune(                                  # try configs, cache the fastest per shape
     configs=[triton.Config({"BM": 128, "BN": 128, "BK": 32}, num_stages=3, num_warps=8),
@@ -226,8 +231,22 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
         <Walk.Step><code>rm[:, None]</code> and <code>rk[None, :]</code> broadcast like NumPy to build a 2D tile of pointers. Strides make the kernel work for any layout, including transposed views.</Walk.Step>
         <Walk.Step><code>tl.dot(a, b)</code> on fp16 or bf16 tiles becomes Tensor Core instructions (<code>mma</code> on Ampere, <code>wgmma</code> on Hopper). You never touch fragment layouts.</Walk.Step>
         <Walk.Step><code>num_stages=3</code> asks the compiler to prefetch the next K tiles while computing the current one. That is the double buffering from module 6, for free.</Walk.Step>
-        <Walk.Step><code>@triton.autotune</code> benchmarks each config the first time it sees a shape. Tile size is the most important tuning knob, just as with CPU tiling.</Walk.Step>
+        <Walk.Step><Term id="autotuning"><code>@triton.autotune</code></Term> benchmarks each config the first time it sees a shape. Tile size is the most important tuning knob, just as with CPU tiling.</Walk.Step>
       </Walk>
+
+      <GoesWrong
+        title="A tile so large it spills registers"
+        symptom={<>You raise <code>BM</code> and <code>BN</code> to 256 and the matmul gets slower than with 128. <code>ptxas -v</code> on the generated code reports spill stores, and Nsight Compute shows heavy local-memory traffic.</>}
+        cause={<>The accumulator tile lives in registers. A 256×256 FP32 tile is 65,536 values. With <code>num_warps=8</code> (256 threads) that is 256 registers per thread for the accumulator alone, past the 255-per-thread limit, so the compiler parks values in local memory, which is backed by HBM. The same happens with a huge <code>BLOCK</code> in the softmax kernel.</>}
+        fix={<>Shrink the tile, or raise <code>num_warps</code> so each thread holds fewer values. Let <code>@triton.autotune</code> search a small grid of <code>BM</code>, <code>BN</code>, <code>num_warps</code> and <code>num_stages</code> and keep the fastest, since the best tile is whatever fits on that GPU.</>}
+      />
+
+      <GoesWrong
+        title="Timing a Triton kernel on its first call"
+        symptom={<>The fused kernel looks 100 times slower than PyTorch on the first call, and then absurdly fast when you time later calls with <code>time.time()</code>.</>}
+        cause={<>The first call JIT-compiles the kernel, and with autotune it also benchmarks every config. Later launches return before the GPU finishes, so the timer sees only the launch.</>}
+        fix={<>Warm up once, then time with <code>triton.testing.do_bench</code>, or call <code>torch.cuda.synchronize()</code> before reading the clock. Report GB/s against the roofline, not just milliseconds.</>}
+      />
 
       <H3>How Triton compiles</H3>
       <div className="flow" role="img" aria-label="Triton compilation pipeline: Python function, Triton IR, TritonGPU IR with layouts, LLVM IR, PTX, then SASS machine code.">
@@ -240,8 +259,45 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
       </div>
       <p>The highlighted stage is where the CUDA-expert decisions are automated. Backends also exist for AMD GPUs and other accelerators. <code>torch.compile</code> traces your model, fuses elementwise and reduction ops with TorchInductor, and emits Triton kernels. Set <code>TORCH_LOGS=output_code</code> to read them; it's a good way to learn Triton.</p>
 
+      <InTheWild title="Inductor writes Triton for you">
+        <p>The PyTorch 2 paper describes TorchInductor, the default <code>torch.compile</code> backend, as translating PyTorch programs into Triton for GPUs and C++ with OpenMP for CPUs. A chain like bias, GELU and dropout becomes one generated Triton kernel instead of one kernel per op. The output is plain Python, so you can read it, copy it and edit it.</p>
+      </InTheWild>
+
+      <ReadingPaper
+        paper="Triton (Tillet, Kung and Cox, MAPL 2019)"
+        href="https://doi.org/10.1145/3315508.3329973"
+        read={[
+          <>Section 1 (introduction) and Figure 2: the whole system on one page, from Triton-C through Triton-IR to the Triton-JIT compiler with its auto-tuner.</>,
+          <>Section 3 (Triton-C), with Listing 1 and the SPMD programming model in 3.3. Compare Listing 1 with <code>matmul.py</code> above.</>,
+          <>Section 5.2, the machine-dependent passes: hierarchical tiling, memory coalescing, shared-memory allocation and synchronization. This is the module 6 checklist, automated.</>,
+          <>Section 5.3 (the auto-tuner) and Section 6.1 (matrix multiplication results).</>,
+        ]}
+        skip={[
+          <>Section 2 (related work): a survey of Tensor Comprehensions, TVM and PlaidML. Read it later.</>,
+          <>Section 4 (Triton-IR) details such as predicated SSA form: compiler internals, not needed to use Triton.</>,
+          <>Section 6.2 and Table 1 (convolutions and shift convolutions): a second case study with the same message.</>,
+        ]}
+        notation={[
+          [<code key="a">get_global_range(axis)</code>, <span key="b"><code>tl.program_id</code> and <code>tl.arange</code></span>, 'The index range this program instance owns, as a tile.'],
+          [<code key="c">tunable int TM = {'{'}16, 32, 64, 128{'}'}</code>, <span key="d"><code>tl.constexpr</code> block sizes plus <code>triton.Config</code></span>, 'A tile size the auto-tuner is allowed to pick.'],
+          [<code key="e">newaxis</code>, <code key="f">x[:, None]</code>, 'Broadcast a tile along a new dimension, as in NumPy.'],
+          ['Predicated statements, the @ prefix', <code key="g">mask=</code>, 'Run an operation only where a tile of booleans is true.'],
+          ['Triton-IR', 'Triton IR in the compile flow above', 'The tile-level IR where the optimization passes run.'],
+        ]}
+        keyFigure={<>Figure 2, the overview. Follow one kernel left to right: you write tile code, the compiler picks tile sizes with the auto-tuner, then the passes in Section 5 choose thread layouts and shared-memory use. The paper's language is Triton-C. Today's Python Triton keeps the model but not the syntax.</>}
+        claims={[
+          [<>Generated matmul kernels are on par with cuBLAS, above 90% of device peak on some tasks, and up to 3× faster than other DSL compilers.</>, <>Figure 8, on a GeForce GTX 1070 against cuBLAS 10.0. That GPU has no Tensor Cores, so read the result as a statement about FP32 tiling.</>],
+          [<>A tile-level IR lets the compiler automate coalescing, shared-memory allocation and synchronization.</>, <>Illustrated by Figures 5 to 7 and supported only indirectly, through the speed of the generated kernels.</>],
+          [<>Triton beats cuDNN's implicit-GEMM convolution on ResNet layers, and fuses the shift in shift-convolutions.</>, <>Figures 10 and 11.</>],
+        ]}
+      />
+
       <H3>FlashAttention: fusion taken to its limit</H3>
-      <p>Standard attention computes <code>S = QKᵀ</code> (an N×N matrix), writes it to HBM, runs softmax, then multiplies by V. For long sequences, that N×N matrix dominates memory traffic. <strong>FlashAttention</strong> (Dao et al., 2022) tiles Q, K and V so blocks of S live only in SRAM and never reach HBM. The trick that makes this possible is the <strong>online softmax</strong>: keep a running max <code>m</code> and running sum <code>ℓ</code> per row, and rescale the partial output whenever a new K block raises the max. Same math, far less memory traffic: memory use goes from O(N²) to O(N) and wall-clock time improves several-fold. It was implemented first in CUDA/CUTLASS, and Triton has a well-known version in its tutorials.</p>
+      <p>Standard attention computes <code>S = QKᵀ</code> (an N×N matrix), writes it to HBM, runs softmax, then multiplies by V. For long sequences, that N×N matrix dominates memory traffic. <Term id="flashattention"><strong>FlashAttention</strong></Term> (Dao et al., 2022) tiles Q, K and V so blocks of S live only in SRAM and never reach HBM. The trick that makes this possible is the <strong>online softmax</strong>: keep a running max <code>m</code> and running sum <code>ℓ</code> per row, and rescale the partial output whenever a new K block raises the max. Same math, far less memory traffic: memory use goes from O(N²) to O(N) and wall-clock time improves several-fold. It was implemented first in CUDA/CUTLASS, and Triton has a well-known version in its tutorials.</p>
+
+      <InTheWild title="FlashAttention behind scaled_dot_product_attention">
+        <p>You rarely call a FlashAttention kernel yourself. PyTorch's <code>scaled_dot_product_attention</code> chooses among a FlashAttention-2 kernel, a memory-efficient kernel and a plain C++ fallback, and <code>torch.nn.attention.sdpa_kernel</code> lets you force or forbid one. If attention is slow, check which backend you actually got.</p>
+      </InTheWild>
 
       <H3>The rest of the tile family</H3>
       <ul>
@@ -250,6 +306,10 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
         <li><strong>Pallas</strong> (JAX): Triton-like kernels that target both GPUs and TPUs.</li>
         <li><strong>Mojo</strong> (Modular), <strong>TileLang</strong>, <strong>NKI</strong> (AWS Trainium): the same idea for other targets.</li>
       </ul>
+
+      <InPractice>
+        <p>Reach for <code>torch.compile</code> first, then a Triton kernel for the one fused op it misses, and CUTLASS only for a hot GEMM you have proven worth the last 10%. Judge every kernel against the roofline: a fused elementwise kernel is done when it reaches HBM bandwidth. Keep the tile small enough to avoid spills, and always autotune on the real shapes you serve.</p>
+      </InPractice>
 
       <Checks>
         <Check q="When would you still write raw CUDA or CUTLASS instead of Triton?">
@@ -268,6 +328,13 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
       <Note label="Go deeper">
         <p>For the tile mental model behind Triton, read <Link to="/deep/mindset">Thinking in Threads and Tiles</Link>. For the attention kernel in full, with online softmax derived and a Triton implementation, read <Link to="/deep/flash">FlashAttention, Step by Step</Link>.</p>
       </Note>
+
+      <FurtherReading
+        items={[
+          { title: 'Triton tutorials', href: 'https://triton-lang.org/main/getting-started/tutorials/index.html', why: 'Vector add, fused softmax, matmul and fused attention, in the order this page follows.' },
+          { title: 'Making Deep Learning Go Brrrr From First Principles', href: 'https://horace.io/brrr_intro.html', why: 'Horace He on compute, bandwidth and overhead, and why fusion is the main win.' },
+        ]}
+      />
     </div>
   )
 }

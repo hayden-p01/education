@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import '../fall.css'
 
 const STAGES: [string, number][] = [['capture', 5], ['detector', 8], ['tracker', 1], ['pose', 6], ['model', 0.5]]
@@ -7,6 +7,11 @@ const STAGES: [string, number][] = [['capture', 5], ['detector', 8], ['tracker',
 export default function F05PrivacyAndEdge() {
   return (
     <div className="fall">
+      <Refresher>
+        <p>
+          This chapter packages the pipeline of <Link to="/deep/fall/02-pose-and-tracking">chapter 02</Link> and the alert logic of <Link to="/deep/fall/04-false-alarms#confirmation-and-escalation">chapter 04</Link> for a small device. It relies on the sensors and infrared imaging of <Link to="/course/01-image-formation#sensors-color-and-exposure">module 01</Link>, and on the export, quantization and edge-hardware sections of <Link to="/course/11-shipping-vision#quantization-and-speed">module 11</Link>.
+        </p>
+      </Refresher>
       <p>
         A fall detector watches people in their bedrooms and bathrooms. That is acceptable only if the design makes the invasive outcome impossible, not just unlikely. This chapter turns privacy into architecture, compares sensors that avoid images altogether, and shows how the pipeline runs on a small device in the room, with INT8 quantization and a C++ inference loop.
       </p>
@@ -158,7 +163,7 @@ print("audit id:", hashlib.sha256(blob.encode()).hexdigest()[:12])
           })}
           <text className="t t-s" x={30} y={28}>ms per frame (assumed): latency sum is 20 ms</text>
           <line className="s-line s-dash" x1={30 + 12.5 * 26} y1={30} x2={30 + 12.5 * 26} y2={90} />
-          <text className="t t-s t-heat" x={30 + 12.5 * 26 + 4} y={28}>12.5 ms: per-frame budget for 4 cameras at 20 fps</text>
+          <text className="t t-s t-heat" x={30 + 12.5 * 26 + 4} y={28}>12.5 ms: budget, 4 cameras at 20 fps</text>
           <text className="t t-s" x={30} y={140}>pipelined throughput = 1 / 8 ms = 125 frames per second</text>
         </svg>
       </Fig>
@@ -168,15 +173,21 @@ print("audit id:", hashlib.sha256(blob.encode()).hexdigest()[:12])
 
       <H3>Quantization and throughput</H3>
       <p>
-        INT8 stores weights and activations as 8-bit integers. A symmetric quantizer picks a scale <M>s</M> from the range and rounds:
+        INT8 <Term id="quantization">quantization</Term> stores weights and activations as 8-bit integers. The <Term id="post-training-quantization">post-training</Term> route used here needs no retraining. A symmetric quantizer picks a scale <M>s</M> from the range and rounds:
       </p>
       <Math>{String.raw`s = \frac{\max|x|}{127}, \qquad q = \operatorname{clip}\!\big(\operatorname{round}(x/s),\,-127,\,127\big), \qquad \hat{x} = s\,q`}</Math>
       <p>
         Worked example: weights in <M>[-1.27, 1.27]</M> give <M>s = 0.01</M>. The weight 0.4137 becomes <M>q = 41</M> and dequantizes to 0.41, an error of 0.0037, which is at most <M>s/2 = 0.005</M>. A tensor with one large outlier gets a coarse scale and loses precision everywhere else, which is why calibration matters. Dynamic quantization computes activation scales at run time. Static or TensorRT-style INT8 fixes them ahead of time from a calibration set, so that set must be representative: include night and infrared frames, clutter and people lying down, not only daytime standing people. TensorRT builds INT8 engines either from a calibration set or from a model with explicit quantize and dequantize nodes, and the recommended route depends on the version, so check the current developer guide.
       </p>
       <p>
-        Check accuracy <em>per stage and at the event level</em>. A detector with unchanged mAP can still change how often it detects a lying person, and a pose model can keep its average accuracy while the keypoint noise on small, low-contrast bodies goes up. Noisy keypoints lead straight to velocity noise and false alarms, as <Link to="/deep/fall/02-pose-and-tracking">chapter 02</Link> showed. The end test is to run the float and INT8 pipelines on the same recorded clips and compare the event lists, as in <Link to="/course/11-shipping-vision">module 11</Link>. Dynamic INT8 on a small model is shown below, along with an ONNX export that feeds ONNX Runtime or TensorRT.
+        Check accuracy <em>per stage and at the event level</em>. A detector with unchanged mAP can still change how often it detects a lying person, and a pose model can keep its average accuracy while the keypoint noise on small, low-contrast bodies goes up. Noisy keypoints lead straight to velocity noise and false alarms, as <Link to="/deep/fall/02-pose-and-tracking">chapter 02</Link> showed. The end test is to run the float and INT8 pipelines on the same recorded clips and compare the event lists, as in <Link to="/course/11-shipping-vision">module 11</Link>. Dynamic INT8 on a small model is shown below, along with an <Term id="onnx">ONNX</Term> export that feeds ONNX Runtime or <Term id="tensorrt">TensorRT</Term>.
       </p>
+      <GoesWrong
+        title="A quantized pose model loses keypoint precision at night"
+        symptom={<>Float and INT8 agree on daytime clips, but on infrared night footage the keypoints jitter, velocity noise rises and false alarms appear only after dark.</>}
+        cause={<>The activation scales were calibrated on daytime frames. Infrared frames have low contrast, so heatmap peaks are weak and use only a few of the 256 integer levels. In a toy check (1D heatmap, peak 0.04 against a scale set for peak 1.0, so the peak spans 5 levels) the mean keypoint error grew from 0.08 to 0.23 heatmap cells, about three times. Real networks differ, but the mechanism is the same.</>}
+        fix={<>Build the calibration set from the deployment mix: night, infrared, clutter and lying people. Compare float and INT8 keypoints and event lists on night clips separately, and keep the first diverging stage in FP16.</>}
+      />
       <Code lang="python" file="quantize.py">{String.raw`
 import io, os, tempfile, time
 import numpy as np
@@ -336,6 +347,21 @@ struct PoseModel {
       <p>
         Port and test the same way you validate quantization: run the C++ pipeline and the Python reference on recorded clips and compare the <em>event lists</em>, not only the keypoints. A deployment is not done until the same clips produce the same alerts at the same times, within a small tolerance, on the actual device, with the lid on.
       </p>
+
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Make privacy an architecture decision: process on the device, send only a small event record, and test the network traffic from outside.</li>
+          <li>Choose radar or thermal for bathrooms and bedrooms, and a camera where it is accepted and data is better.</li>
+          <li>Budget time per stage and size the device by the slowest stage, then re-measure with the lid on.</li>
+          <li>Calibrate INT8 on night and lying-person data, and compare float and INT8 event lists on the same clips.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Jacob et al. (2018), Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference', href: 'https://arxiv.org/abs/1712.05877', why: 'The scheme behind most INT8 runtimes, with the scale and zero-point arithmetic.' },
+          { title: 'NVIDIA TensorRT: Working with Quantized Types', href: 'https://docs.nvidia.com/deeplearning/tensorrt/latest/inference-library/work-quantized-types.html', why: 'The current official route to INT8 engines, including explicit quantization.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Your design promises that no raw video leaves the room. Which parts of the system must be checked to make that true?">

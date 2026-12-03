@@ -101,7 +101,7 @@ export function DiceIouFigure() {
           <g key={j}>
             <circle className="s-heatf" cx={x0 + j * sx} cy={y0 - ((2 * j) / (1 + j)) * sy} r={4.5} />
             <line className="s-grid s-dash" x1={x0 + j * sx} y1={y0} x2={x0 + j * sx} y2={y0 - ((2 * j) / (1 + j)) * sy} />
-            <text className="t t-s" x={x0 + j * sx + 6} y={y0 - ((2 * j) / (1 + j)) * sy + 16}>{`IoU ${j} → Dice ${((2 * j) / (1 + j)).toFixed(3)}`}</text>
+            <text className={j > 0.6 ? 't t-s end' : 't t-s'} x={x0 + j * sx + (j > 0.6 ? -8 : 6)} y={y0 - ((2 * j) / (1 + j)) * sy + 16}>{`IoU ${j} → Dice ${((2 * j) / (1 + j)).toFixed(3)}`}</text>
           </g>
         ))}
         <text className="t t-s mid" x={x0 + sx / 2} y={y0 + 28}>IoU</text>

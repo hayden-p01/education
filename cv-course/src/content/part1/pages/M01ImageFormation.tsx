@@ -1,5 +1,7 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math as DMath, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math as DMath, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { laHref } from '../../laRoutes'
 import { CameraPlayground } from '../widgets/m01CameraPlayground'
 import { DistortionGrid } from '../widgets/m01DistortionGrid'
 
@@ -150,7 +152,7 @@ function RayFigure() {
       <line className="s-line" x1={150} y1={70} x2={150} y2={190} />
       <text className="t t-s mid" x={150} y={62}>image plane</text>
       <line className="s-line" x1={60} y1={floor(60)} x2={620} y2={floor(620)} style={{ stroke: 'var(--muted)' }} />
-      <text className="t t-s" x={470} y={floor(470) + 18}>known plane (table, shelf)</text>
+      <text className="t t-s" x={440} y={floor(440) + 18}>known plane (table, shelf)</text>
       <line className="s-lineheat" x1={60} y1={120} x2={600} y2={ray(600)} markerEnd={`url(#${uid}a)`} />
       <circle className="s-accf" style={{ filter: 'none' }} cx={60} cy={120} r={4} />
       <text className="t t-s" x={46} y={110}>C</text>
@@ -174,6 +176,11 @@ function RayFigure() {
 export default function M01ImageFormation() {
   return (
     <div className="m01">
+      <Refresher>
+        <p>
+          Module 00 fixed the conventions used here: pixels are <M>{String.raw`(u, v)`}</M> with <M>{String.raw`u`}</M> to the right and <M>{String.raw`v`}</M> down, images are indexed <code>img[v, u]</code>, and the camera frame has <M>{String.raw`x`}</M> right, <M>{String.raw`y`}</M> down and <M>{String.raw`z`}</M> forward (see <Link to="/course/00-the-map#conventions-coordinates-tensors-and-units">Conventions</Link>). This page also reads a matrix as a function that turns one vector into another. If that feels shaky, the linear algebra course has <a href={laHref('/course/02-matrix-as-function')}>a matrix is a function</a>.
+        </p>
+      </Refresher>
       <H3>The pinhole model</H3>
       <p>
         Every camera in this course is described by one chain, and the rest of the page unpacks each arrow in it. A 3D point in world coordinates is moved into the camera's frame by a rigid transform, divided by its depth, bent by the lens, and finally mapped to pixels by the intrinsic matrix.
@@ -202,7 +209,7 @@ export default function M01ImageFormation() {
         <PinholeFigure />
       </Fig>
       <p>
-        Equation (1) already explains the main visual effects of perspective. <strong>Far objects shrink</strong>: with <M>{String.raw`f_x = 2912`}</M> px, a 1 m wide object spans 1456 px at <M>{String.raw`Z = 2`}</M> m and 728 px at 4 m. <strong>Parallel lines meet</strong>: lines with direction <M>{String.raw`(a, b, c)`}</M> in camera coordinates converge at the pixel <M>{String.raw`(f_x a / c + c_x,\; f_y b / c + c_y)`}</M>, their vanishing point, and lines parallel to the optical axis (<M>{String.raw`a = b = 0`}</M>) meet exactly at the <Term id="principal-point">principal point</Term>. <strong>Depth is lost</strong>: dividing by <M>{String.raw`Z`}</M> maps every point on a ray from the pinhole to the same pixel, so one image alone cannot tell you <M>{String.raw`Z`}</M>. The last section of this page returns to that ambiguity.
+        Equation (1) already explains the main visual effects of perspective. <strong>Far objects shrink</strong>: with <M>{String.raw`f_x = 2912`}</M> px, a 1 m wide object spans 1456 px at <M>{String.raw`Z = 2`}</M> m and 728 px at 4 m. <strong>Parallel lines meet</strong>: lines with direction <M>{String.raw`(a, b, c)`}</M> in camera coordinates converge at the pixel <M>{String.raw`(f_x a / c + c_x,\; f_y b / c + c_y)`}</M>, their <Term id="vanishing-point">vanishing point</Term>, and lines parallel to the optical axis (<M>{String.raw`a = b = 0`}</M>) meet exactly at the <Term id="principal-point">principal point</Term>. <strong>Depth is lost</strong>: dividing by <M>{String.raw`Z`}</M> maps every point on a ray from the pinhole to the same pixel, so one image alone cannot tell you <M>{String.raw`Z`}</M>. The last section of this page returns to that ambiguity.
       </p>
       <Note label="Why the pinhole model holds for a real lens">
         <p>
@@ -215,6 +222,9 @@ export default function M01ImageFormation() {
       <H3>Homogeneous coordinates</H3>
       <p>
         Division by <M>{String.raw`Z`}</M> is not linear, which makes chains of steps awkward. <Term id="homogeneous-coordinates">Homogeneous coordinates</Term> fix that. Append a 1: the pixel <M>{String.raw`(u, v)`}</M> becomes <M>{String.raw`(u, v, 1)`}</M>, and the rule is that <M>{String.raw`(u, v, 1)`}</M> and <M>{String.raw`(w u, w v, w)`}</M> are the <em>same point</em> for any nonzero <M>{String.raw`w`}</M>. Equality up to that scale is written <M>{String.raw`\simeq`}</M>. To get back to pixels, divide by the last coordinate.
+      </p>
+      <p>
+        Why an extra 1? Scale a camera-frame point by any positive number and it slides along its ray through the pinhole, so it lands on the same pixel. A pixel is therefore not one 3D point but a whole ray, and a vector that is only defined up to scale is the right object to describe it. The scale you cannot recover is the depth <M>{String.raw`Z`}</M>, and dividing by the last coordinate is how you throw it away on purpose.
       </p>
       <p>
         The payoff is that both projection and rigid motion become matrix products, so any chain of steps collapses into one matrix. Projection of a camera-frame point is <M>{String.raw`\mathbf{x} \simeq K\,\mathbf{X}_c`}</M>: the third row of the product holds <M>{String.raw`Z`}</M>, and dividing by it is exactly the perspective division.
@@ -259,7 +269,7 @@ print("P X =", x.round(2), "-> pixel", (x[:2] / x[2]).round(2), "(divide by the 
 
       <H3>Intrinsics K</H3>
       <p>
-        The intrinsic matrix collects the sensor-side numbers of the projection:
+        The <Term id="intrinsics">intrinsic matrix</Term> collects the sensor-side numbers of the projection:
       </p>
       <DMath label="(2)">{String.raw`K = \begin{bmatrix} f_x & s & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix}, \qquad u = f_x\frac{X}{Z} + c_x,\quad v = f_y\frac{Y}{Z} + c_y`}</DMath>
       <p>
@@ -363,11 +373,22 @@ print("pixel before:", u, " after crop+resize:", u_new, " expected:", 2.0 * (u -
       <p>
         The printed matrix has <M>{String.raw`f_x = 5824 = 2 \cdot 2912`}</M> and a principal point back at the center. The check below it applies the transformed <M>{String.raw`K`}</M> to the same 3D point and compares with the pixel you would get by cropping and resizing the original pixel by hand: they agree.
       </p>
+      <GoesWrong
+        title="Using the original K on a resized or cropped image"
+        symptom={<>You shrink 4032 × 3024 phone photos by 4 for speed and back-project a pixel with the K of the full-size image. The point at <M>{String.raw`(0.2, -0.1, 2.0)`}</M> m comes back at <M>{String.raw`(-0.99, -0.80, 2.0)`}</M> m, on the wrong side of the optical axis, and the field of view computed from <M>{String.raw`f_x`}</M> and the new width is 19.6 degrees instead of 69.4.</>}
+        cause={<><M>{String.raw`K`}</M> is in pixels. The pixel moved to (577, 342) in the small image, but <M>{String.raw`f_x, f_y, c_x, c_y`}</M> still describe a 4032 pixel wide one. Nothing crashes, because every number is still a plausible number.</>}
+        fix={<>Rescale <M>{String.raw`K`}</M> with the table above whenever the image changes (crop first, then resize), and store the image size next to every <M>{String.raw`K`}</M>. Test the pipeline once with a point whose 3D position you know.</>}
+      />
       <Note kind="warn" label="EXIF as a first guess, and when it is wrong">
         <p>
           The EXIF focal length is a good first guess for a phone photo, but check what the photo went through. <em>Digital zoom</em> and <em>portrait mode</em> crop, which changes <M>{String.raw`f_x`}</M> in pixels. <em>Multi-camera phones</em> switch between lenses, each with its own <M>{String.raw`K`}</M>, and sometimes report the wide lens even when the image came from a crop. <em>Video stabilization</em> crops by a varying amount. A pipeline that resizes images should also resize <M>{String.raw`K`}</M> with the table above, and a pipeline that stores <M>{String.raw`K`}</M> should store the image size with it.
         </p>
       </Note>
+      <InTheWild title="Phones hand you K, with the image size attached">
+        <p>
+          You rarely need to guess <M>{String.raw`K`}</M> on a recent phone. Apple's AVFoundation gives <code>AVCameraCalibrationData.intrinsicMatrix</code>, a 3×3 matrix in pixels that is valid only for the image size in <code>intrinsicMatrixReferenceDimensions</code>, so you rescale it exactly as in the table above. ARKit exposes the same idea per frame as <code>ARCamera.intrinsics</code>. On Android, Camera2 reports <code>LENS_INTRINSIC_CALIBRATION</code> as the five numbers <M>{String.raw`[f_x, f_y, c_x, c_y, s]`}</M>, in the coordinates of the sensor's pre-correction active array, and the key may be null on some devices. Watch the origin. Apple measures the principal point from the top-left <em>corner</em> of the top-left pixel and Android puts the center of pixel <M>{String.raw`(x, y)`}</M> at <M>{String.raw`(x + 0.5,\ y + 0.5)`}</M>, while OpenCV puts that center at <M>{String.raw`(x, y)`}</M>. Subtract 0.5 from <M>{String.raw`c_x, c_y`}</M> to convert, a half pixel that matters only when you chase sub-pixel accuracy.
+        </p>
+      </InTheWild>
       <p>
         Now experiment. The playground below projects a cube with the same equations: it builds <M>{String.raw`K`}</M> from the sliders and <M>{String.raw`[R \mid \mathbf t]`}</M> from a yaw, a pitch and a camera position, and the readout shows both matrices. Sweep <M>{String.raw`f_x`}</M> with Play and watch the field of view in the top view narrow while the cube grows. Tick dolly zoom and the camera moves back as <M>{String.raw`f_x`}</M> grows, so the cube keeps its size while the perspective flattens.
       </p>
@@ -379,14 +400,18 @@ print("pixel before:", u, " after crop+resize:", u_new, " expected:", 2.0 * (u -
       </p>
       <DMath label="(4)">{String.raw`X_c = R\,X_w + \mathbf{t}, \qquad R^\top R = I,\ \det R = +1`}</DMath>
       <p>
-        Six degrees of freedom: three for the rotation and three for the translation. <M>{String.raw`[R \mid \mathbf t]`}</M> is <em>world-to-camera</em>. The camera's own position in the world, its center, is the point that maps to the camera origin: <M>{String.raw`0 = R C + \mathbf t`}</M>, so
+        To read a rotation matrix, look at its rows and columns. Row <M>{String.raw`i`}</M> of <M>{String.raw`R X_w`}</M> is the dot product of the world point with a fixed vector, that is, how far the point lies along one camera axis. So the three <em>rows</em> of <M>{String.raw`R`}</M> are the camera's <M>{String.raw`x`}</M>, <M>{String.raw`y`}</M> and <M>{String.raw`z`}</M> axes written in world coordinates, and the three <em>columns</em> are the world's axes written in camera coordinates. The conditions <M>{String.raw`R^\top R = I`}</M> and <M>{String.raw`\det R = +1`}</M> say these axes are perpendicular unit vectors forming a right-handed frame, so <M>{String.raw`R`}</M> can turn the frame but never stretch or mirror it. The calibration section uses exactly this: the first two columns <M>{String.raw`\mathbf r_1, \mathbf r_2`}</M> are unit length and perpendicular.
+      </p>
+      <p>
+        Six degrees of freedom: three for the rotation and three for the translation. <M>{String.raw`[R \mid \mathbf t]`}</M> is <em>world-to-camera</em>. The camera's own position in the world, its <Term id="camera-center">center</Term>, is the point that maps to the camera origin: <M>{String.raw`0 = R C + \mathbf t`}</M>, so
       </p>
       <DMath label="(5)">{String.raw`C = -R^\top \mathbf{t}`}</DMath>
-      <Note kind="warn" label="t is not the camera position">
-        <p>
-          The most common extrinsics bug is reading <M>{String.raw`\mathbf t`}</M> as the camera location. Take a camera standing at <M>{String.raw`C = (1, 0, 0)`}</M> with <M>{String.raw`R = I`}</M>. Then <M>{String.raw`\mathbf t = -R C = (-1, 0, 0)`}</M>. A world point at <M>{String.raw`(1, 0, 3)`}</M>, straight ahead of the camera, gets camera coordinates <M>{String.raw`(1,0,3) + (-1,0,0) = (0, 0, 3)`}</M> and lands on the principal point. If you used <M>{String.raw`\mathbf t`}</M> as the position you would place the camera on the wrong side of the origin. The two agree only when <M>{String.raw`R = I`}</M> and <M>{String.raw`C = 0`}</M>.
-        </p>
-      </Note>
+      <GoesWrong
+        title="Reading t as the camera position"
+        symptom={<>Camera frusta or a camera path drawn in a 3D viewer sit in the wrong place. For the camera at <M>{String.raw`C = (1, 0, 0)`}</M> turned 30 degrees about <M>{String.raw`Y`}</M> (the example below), <M>{String.raw`\mathbf t = (-0.87, 0, 0.5)`}</M> puts it 1.9 m from where it stands. With <M>{String.raw`R = I`}</M> the camera is mirrored through the origin, so the bug can hide until the first rotated camera.</>}
+        cause={<><M>{String.raw`\mathbf t`}</M> is where the world origin sits in the camera's frame, not where the camera sits in the world. The camera center is the point that maps to zero, <M>{String.raw`C = -R^\top \mathbf t`}</M>. The two agree only when <M>{String.raw`R = I`}</M> and <M>{String.raw`C = 0`}</M>.</>}
+        fix={<>Convert with <M>{String.raw`C = -R^\top \mathbf t`}</M> (and <M>{String.raw`\mathbf t = -R C`}</M> going back). When you load poses from a dataset, check whether they are world-to-camera or camera-to-world before using them. Test with a world point straight ahead of the camera: it must get <M>{String.raw`Z_c > 0`}</M> and land on the principal point. With <M>{String.raw`C = (1, 0, 0)`}</M> and <M>{String.raw`R = I`}</M>, the point <M>{String.raw`(1, 0, 3)`}</M> becomes <M>{String.raw`(0, 0, 3)`}</M>, and that is the check.</>}
+      />
       <p>
         <strong>Parametrizing R.</strong> A <Term id="rotation-matrix">rotation matrix</Term> has 9 numbers and 3 degrees of freedom, so optimizers and APIs use smaller forms. <em><Term id="axis-angle">Axis-angle</Term></em> (a vector <M>{String.raw`\omega`}</M> whose direction is the axis and whose length is the angle in radians) is what OpenCV uses in <code>rvec</code>, and <code>cv2.Rodrigues</code> converts both ways. <em><Term id="quaternion">Quaternions</Term></em> (4 numbers, unit length) interpolate smoothly and avoid gimbal lock, which is why graphics and SLAM code use them. <em><Term id="euler-angles">Euler angles</Term></em> (yaw, pitch, roll) appear only in the widgets of this course.
       </p>
@@ -544,11 +569,14 @@ print("pixel (520, 240), 200 px right of the center, undistorts to", p.round(1),
         Calibration estimates <M>{String.raw`K`}</M> and the distortion coefficients for a particular camera, by looking at a target of known geometry. The method used by <code>cv2.calibrateCamera</code> is Zhang's. Photograph a flat pattern whose corners have known planar coordinates <M>{String.raw`(X_w, Y_w, 0)`}</M>. Each view then satisfies <M>{String.raw`\mathbf x \simeq K[\mathbf r_1\ \mathbf r_2\ \mathbf t]\,(X_w, Y_w, 1)^\top`}</M>, because the third column of <M>{String.raw`R`}</M> multiplies <M>{String.raw`Z_w = 0`}</M>. That is a homography <M>{String.raw`H = K[\mathbf r_1\ \mathbf r_2\ \mathbf t]`}</M> per view, which you estimate from the corner matches (module 02 builds that estimator).
       </p>
       <p>
-        Since <M>{String.raw`\mathbf r_1`}</M> and <M>{String.raw`\mathbf r_2`}</M> are orthonormal columns of a rotation, each homography gives two equations on <M>{String.raw`K`}</M>:
+        Each homography gives two equations on <M>{String.raw`K`}</M>. The reason is geometric. Since <M>{String.raw`H = K[\mathbf r_1\ \mathbf r_2\ \mathbf t]`}</M> up to scale, the vector <M>{String.raw`K^{-1}\mathbf h_1`}</M> is proportional to <M>{String.raw`\mathbf r_1`}</M> and <M>{String.raw`K^{-1}\mathbf h_2`}</M> to <M>{String.raw`\mathbf r_2`}</M>. Those two columns of a rotation are perpendicular and have the same length. Perpendicular means their dot product is zero, and with <M>{String.raw`B = K^{-\top} K^{-1}`}</M> that dot product is <M>{String.raw`\mathbf h_1^\top B\,\mathbf h_2`}</M>:
       </p>
-      <DMath>{String.raw`\mathbf h_1^\top B\,\mathbf h_2 = 0, \qquad \mathbf h_1^\top B\,\mathbf h_1 = \mathbf h_2^\top B\,\mathbf h_2, \qquad B = K^{-\top} K^{-1}`}</DMath>
+      <DMath>{String.raw`\mathbf h_1^\top B\,\mathbf h_2 = 0, \qquad \mathbf h_1^\top B\,\mathbf h_1 = \mathbf h_2^\top B\,\mathbf h_2`}</DMath>
       <p>
-        <M>{String.raw`B`}</M> is symmetric with 6 unknowns, so at least three views solve it in closed form, and a Cholesky factorization yields <M>{String.raw`K`}</M>. The closed form assumes no distortion, so it only provides a starting point. A nonlinear least-squares refinement then adjusts <M>{String.raw`K`}</M>, the distortion coefficients and every view's pose together to minimize the <Term id="reprojection-error">reprojection error</Term>, the sum over all corners of the squared distance between the detected corner and the projected model point.
+        A homography has 8 free numbers and the pose uses 6 of them (3 rotation, 3 translation), so only 2 are left to constrain <M>{String.raw`K`}</M>. That is why every view adds exactly two equations. <M>{String.raw`B`}</M> is symmetric with 6 unknowns, so three views give 6 equations and solve it in closed form up to scale. Stack the equations into a matrix <M>{String.raw`V`}</M> with <M>{String.raw`V\mathbf b = 0`}</M>, where <M>{String.raw`\mathbf b`}</M> lists the 6 entries of <M>{String.raw`B`}</M>. Noise means no <M>{String.raw`\mathbf b`}</M> makes this exactly zero, so you take the unit vector that <M>{String.raw`V`}</M> shrinks the most: the right singular vector of the smallest singular value (the <a href={laHref('/course/12a-svd')}>SVD</a> lesson explains why). A Cholesky factorization of <M>{String.raw`B`}</M> then yields <M>{String.raw`K`}</M>.
+      </p>
+      <p>
+        This closed form assumes no distortion, so it is only a starting point. A nonlinear least-squares refinement then adjusts <M>{String.raw`K`}</M>, the distortion coefficients and every view's pose together to minimize the <Term id="reprojection-error">reprojection error</Term>, the sum over all corners of the squared distance between the detected corner and the projected model point. Distortion enters here: the projection of each corner now includes equation (7), and the optimizer moves <M>{String.raw`k_1, k_2, \dots`}</M> (starting from zero) until the bent grid of projected corners lines up with the detected ones. Corners near the frame edge pin down these coefficients, because that is where <M>{String.raw`r`}</M> is large.
       </p>
       <h4>Targets and how many views</h4>
       <p>
@@ -686,6 +714,43 @@ print("fx, fy, cx, cy recovered:", K[0, 0].round(1), K[1, 1].round(1), K[0, 2].r
           <li><strong>Store <M>{String.raw`K`}</M> with its camera mode.</strong> A calibration belongs to one resolution, crop and focus setting. Keep the image size beside it, and rescale with the table in the intrinsics section when you change the resolution.</li>
         </ul>
       </Note>
+      <GoesWrong
+        title="Calibration views that are all nearly fronto-parallel"
+        symptom={<>The RMS looks fine (0.42 px in every run below) but <M>{String.raw`f_x`}</M> is nonsense. In a simulation with true <M>{String.raw`f_x = 900`}</M> and 14 boards held exactly parallel to the sensor at different distances, five runs returned 348, 535, 557, 1170 and 5788. With tilts of up to about 3 degrees the spread over 20 runs was still 109 px, and with tilts up to about 30 degrees it was 2 px.</>}
+        cause={<>Parallel boards at different distances differ only by a turn about the board's normal and a shift along it, so their homographies give the same two constraints on <M>{String.raw`K`}</M> as the first view (Zhang's Section 4 proves it). The data cannot tell a longer focal length from a larger distance.</>}
+        fix={<>Tilt the board 30 to 45 degrees about different axes in different views, as in the list above. Check that <M>{String.raw`f_x`}</M> from two disjoint halves of your views agrees before you trust the result.</>}
+      />
+      <ReadingPaper
+        paper="A Flexible New Technique for Camera Calibration (Zhang, 2000; technical report MSR-TR-98-71)"
+        href="https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr98-71.pdf"
+        read={[
+          <Fragment key="r1">Sections 2.2 and 2.3: the homography of a plane at <M>{String.raw`Z = 0`}</M> (equation 2) and the two constraints (equations 3 and 4). This is the whole idea in one page.</Fragment>,
+          <Fragment key="r2">Sections 3.1 to 3.3: the closed-form solution (equations 5 to 9), the maximum likelihood refinement (equation 10) and the radial distortion step (equations 11 to 14).</Fragment>,
+          <Fragment key="r3">Section 4 (degenerate configurations) and Figure 3, which show why the views must be tilted.</Fragment>,
+        ]}
+        skip={[
+          <Fragment key="s1">Section 2.4 (geometric interpretation with the absolute conic) and Section 5.3 (sensitivity to an imprecise pattern), until you need the projective geometry or have a bent board.</Fragment>,
+          <Fragment key="s2">Appendix A (estimating the homography) and Appendix C (the nearest rotation matrix). Read Appendix B when you want the explicit formulas for <M>{String.raw`K`}</M> from <M>{String.raw`B`}</M>.</Fragment>,
+        ]}
+        notation={[
+          [<M key="a">A</M>, <M key="a2">K</M>, 'the intrinsic matrix'],
+          [<M key="b">{String.raw`\alpha, \beta`}</M>, <M key="b2">{String.raw`f_x, f_y`}</M>, 'focal lengths in pixels along u and v'],
+          [<M key="c">{String.raw`\gamma`}</M>, <M key="c2">s</M>, 'skew, near zero for real cameras'],
+          [<M key="d">{String.raw`(u_0, v_0)`}</M>, <M key="d2">{String.raw`(c_x, c_y)`}</M>, 'the principal point in pixels'],
+          [<M key="e">{String.raw`A^{-\top} A^{-1}`}</M>, <M key="e2">{String.raw`B = K^{-\top} K^{-1}`}</M>, 'symmetric matrix whose 6 entries the views solve for; the paper stacks them into the vector b'],
+          [<M key="f">{String.raw`k_1, k_2`}</M>, <M key="f2">{String.raw`k_1, k_2`}</M>, 'radial distortion on normalized coordinates (the paper has no p1, p2, k3)'],
+        ]}
+        keyFigure={
+          <p>
+            Equations 3 and 4 in Section 2.3. Read <M>{String.raw`\mathbf h_1^\top A^{-\top} A^{-1} \mathbf h_2 = 0`}</M> as "the vectors <M>{String.raw`A^{-1}\mathbf h_1`}</M> and <M>{String.raw`A^{-1}\mathbf h_2`}</M> are perpendicular", which is <M>{String.raw`\mathbf r_1 \perp \mathbf r_2`}</M> in disguise. Then look at Figure 3 for what happens when the planes are close to parallel.
+          </p>
+        }
+        claims={[
+          ['The method is accurate under realistic noise.', 'Section 5.1 and Figure 1, three simulated views: at noise sigma = 0.5 px the errors in alpha and beta are under 0.3 percent and the errors in u0 and v0 are around 1 pixel.'],
+          ['It is stable on a real camera and improves with more images.', 'Table 1 (a 640 × 480 camera, 8 × 8 squares): alpha is 830.47 with 2 images (sigma 4.74) and 832.50 with 5 images (sigma 1.41); the final RMS for 5 images is 0.335 px. Table 2 repeats the fit on every set of 4 of the 5 images and alpha varies by only 2.90 (sample deviation).'],
+          ['Tilt matters.', 'Figure 3: with 3 views, the error is smallest for angles around 45 degrees, and at 5 degrees 40 percent of the trials failed because the planes were almost parallel.'],
+        ]}
+      />
 
       <H3>Sensors, color and exposure</H3>
       <p>
@@ -715,7 +780,7 @@ print("fx, fy, cx, cy recovered:", K[0, 0].round(1), K[1, 1].round(1), K[0, 2].r
       </p>
       <DMath>{String.raw`v = \begin{cases} 12.92\,c & c \le 0.0031308 \\ 1.055\,c^{1/2.4} - 0.055 & \text{otherwise} \end{cases}`}</DMath>
       <p>
-        where <M>{String.raw`c`}</M> is linear light in [0, 1] and <M>{String.raw`v`}</M> the stored value. Physical operations (blending, blurring, resizing, averaging, and light-based augmentation) are only right in linear light. Average black and white: in stored values you get 0.5, in light you get 0.5, which as a stored value is 0.735. Blurring an edge in stored values leaves it too dark.
+        where <M>{String.raw`c`}</M> is <Term id="linear-light">linear light</Term> in [0, 1] and <M>{String.raw`v`}</M> the stored value. Physical operations (blending, blurring, resizing, averaging, and light-based augmentation) are only right in linear light. Average black and white: in stored values you get 0.5, in light you get 0.5, which as a stored value is 0.735. Blurring an edge in stored values leaves it too dark.
       </p>
       <Code lang="python" file="srgb_linear.py">{String.raw`
 import numpy as np
@@ -834,12 +899,29 @@ print(f"X = {Xm:.4f} m;  dX/X from dZ: {0.02 / Zm:.1%};  from df: 1.0%;  dX = {X
         <strong>Moving a point between frames.</strong> <Term id="back-projection">Back-project</Term> in frame 1, move it with the pose, and project into frame 2: <M>{String.raw`X_2 = R X_1 + \mathbf t`}</M> and <M>{String.raw`\mathbf x_2 \simeq K_2 X_2`}</M>, with <M>{String.raw`X_1 = Z_1 K_1^{-1}\mathbf x_1`}</M>. This composition reappears in <Link to="/course/03-multi-view-geometry">module 03</Link>, where the unknown depth <M>{String.raw`Z_1`}</M> becomes the line that defines the epipolar constraint.
       </p>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Store <M>{String.raw`K`}</M> and the distortion coefficients with the image size and camera mode they were calibrated at, and rescale <M>{String.raw`K`}</M> whenever a pipeline resizes or crops.</li>
+          <li>Undistort before any geometry (homographies, triangulation, plane intersection). The coefficients live in normalized units and survive a resize, <M>{String.raw`K`}</M> does not.</li>
+          <li>For metric answers from one image, budget the error: relative depth error plus relative focal error, and a cube of it for volumes. Calibrate with tilted boards at the shipping focus and zoom, and check the per-view error.</li>
+          <li>Measure light only in linear light or raw. For training, any consistent pipeline works, as long as train and test do the same thing.</li>
+        </ul>
+      </Note>
+
       <TryIt>
         <li>In the camera playground, set yaw to 25° and sweep <M>{String.raw`f_x`}</M> from 250 to 1200. At which <M>{String.raw`f_x`}</M> does the highlighted vertex leave the 640 × 480 image, and what does the readout say about FOV at that moment?</li>
         <li>Turn on dolly zoom and sweep <M>{String.raw`f_x`}</M>. Watch the cube's size in the image stay roughly constant while the top view shows the camera moving back, then try to explain why the vanishing lines of the cube change.</li>
         <li>In the distortion grid, set <M>{String.raw`k_1 = -0.3`}</M> and then add <M>{String.raw`k_2 = +0.2`}</M>. Describe how the corners move relative to the middle of the edges, and compare the corner shift in the readout with <M>{String.raw`k_2 = 0`}</M>.</li>
         <li>In <code>calibrate_synthetic.py</code>, change the number of views from 14 to 4 and remove <code>CALIB_FIX_K3</code>. Compare the RMS with the error in <M>{String.raw`f_x`}</M> and <M>{String.raw`c_y`}</M>: does a low RMS mean a correct <M>{String.raw`K`}</M>?</li>
       </TryIt>
+      <FurtherReading
+        items={[
+          { title: 'Zhang, A Flexible New Technique for Camera Calibration (MSR-TR-98-71)', href: 'https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr98-71.pdf', why: 'the method behind cv2.calibrateCamera, with the degenerate cases and real-data tables.' },
+          { title: 'OpenCV tutorial: Camera Calibration', href: 'https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html', why: 'the standard checkerboard workflow with undistortion and the reprojection error check, in short code.' },
+          { title: 'Android Camera2: LENS_INTRINSIC_CALIBRATION', href: 'https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics#LENS_INTRINSIC_CALIBRATION', why: 'a clear official statement of the full projection chain, K, pose and distortion, including pixel-center conventions.' },
+        ]}
+      />
+
       <Checks>
         <Check q="Your phone photo is cropped to the center half and resized to the original width. How do fx, fy, cx and cy change?">
           <p>

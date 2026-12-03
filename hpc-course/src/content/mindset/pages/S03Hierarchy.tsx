@@ -1,9 +1,13 @@
-import { Check, Checks, Fig, Note, RawSvg, Table } from '../../../components'
+import { Link } from 'react-router-dom'
+import { Check, Checks, Fig, FurtherReading, GoesWrong, InPractice, InTheWild, Note, RawSvg, Refresher, Table, Term } from '../../../components'
 import '../mindset.css'
 
 export default function S03Hierarchy() {
   return (
     <div className="mnd">
+      <Refresher>
+        <p>Page 01 asked <Link to="/deep/mindset/01-inversion#three-decisions-for-every-kernel">who owns what, where data waits and what must be shared</Link>. Page 02 showed that a <Link to="/deep/mindset/02-hardware#the-streaming-multiprocessor">block lives on one SM</Link> and that its warps share four schedulers. This page lines the answers up level by level.</p>
+      </Refresher>
       <p>Think of the hierarchy as a zoom lens. Zoom out and you see more owners but can coordinate less. Zoom in and you coordinate cheaply but see few owners. Each level owns a different slice of the problem and can talk to its neighbours through a different channel.</p>
       <Fig caption={<><strong>Nested scopes.</strong> Every level has a cheaper, tighter way to cooperate than the one outside it. Good kernels push as much cooperation as possible inward.</>}>
         <RawSvg markup={String.raw`
@@ -45,11 +49,21 @@ export default function S03Hierarchy() {
       <p>Two consequences follow, and both come back repeatedly.</p>
       <ul>
         <li><strong>Blocks must be independent.</strong> The hardware may run block 7 before block 0, or one after the other on a single SM. Waiting inside a kernel for another block's result can deadlock. If your algorithm needs a global barrier, end the kernel (or use atomics with care, as in the reduction patterns).</li>
-        <li><strong>Pick the smallest scope that works.</strong> Combining values within a warp costs a few cycles through shuffles. Within a block it needs shared memory plus a barrier. Across blocks it needs global memory, atomics, or another launch. Hierarchical reductions in section 7 follow exactly this ladder.</li>
+        <li><strong>Pick the smallest scope that works.</strong> Combining values within a warp costs a few cycles through <Term id="warp-shuffle">shuffles</Term>. Within a block it needs shared memory plus a barrier. Across blocks it needs global memory, atomics, or another launch. Hierarchical reductions in section 7 follow exactly this ladder.</li>
       </ul>
+      <GoesWrong title="A block that waits for another block"
+        symptom={<>The kernel works on a small test, then hangs on the real input. <code>nvidia-smi</code> shows 100% GPU utilization and no progress, and the process never returns from <code>cudaDeviceSynchronize()</code>.</>}
+        cause={<>Block 0 spins on a flag that block 500 sets. Blocks are scheduled as SMs free up, so when the grid is larger than what fits on the GPU at once, the waiting blocks occupy every SM and block 500 never starts.</>}
+        fix={<>End the kernel at the point where you need a global barrier and start a second one, or combine with an atomic counter where only the last block to finish does the final step. If you truly need a grid-wide barrier, use a cooperative launch with a grid that fits on the device.</>} />
+      <InTheWild title="Warp shuffles inside library reductions">
+        <p>Production code climbs the ladder from the narrowest scope. PyTorch's CUDA reduction kernel (<code>aten/src/ATen/native/cuda/Reduce.cuh</code>) combines values across lanes with a <code>WARP_SHFL_DOWN</code> macro, and CUB's shuffle-based warp reduction (<code>warp_reduce_shfl.cuh</code>) uses the shuffle-down primitive in the same way. Page 07 builds the same structure by hand.</p>
+      </InTheWild>
       <Note label="Thread block clusters">
-        <p>Hopper added one level between block and grid. A cluster is a group of blocks guaranteed to run at the same time on neighbouring SMs. Blocks in a cluster can read and write each other's shared memory (distributed shared memory) and synchronize with <code>cluster.sync()</code> through the cooperative groups API. They matter for Tensor Core kernels (TMA multicast) and are an advanced topic. You do not need them to write correct kernels.</p>
+        <p>Hopper added one level between block and grid. A <Term id="thread-block-cluster">cluster</Term> is a group of blocks guaranteed to run at the same time on neighbouring SMs. Blocks in a cluster can read and write each other's shared memory (distributed shared memory) and synchronize with <code>cluster.sync()</code> through the cooperative groups API. They matter for Tensor Core kernels (TMA multicast) and are an advanced topic. You do not need them to write correct kernels.</p>
       </Note>
+      <InPractice title="Match the scope to the cost">
+        <p>Use the table when you review a kernel: for each exchange of data, ask which is the smallest scope that contains both sides. Warp-level exchange is nearly free, block-level needs shared memory and a barrier, and grid-level means global memory plus a launch boundary or an atomic. Design so that anything crossing blocks is rare, and never rely on the order in which blocks run.</p>
+      </InPractice>
       <Checks>
         <Check q="Why can't a block wait for another block's output inside the same kernel?">
             <p>Blocks are scheduled as SMs free up. If all resident blocks wait for a block that has not been scheduled, nothing can make progress. The same logic is why a kernel's grid can be far larger than the number of blocks that fit on the GPU at once.</p>
@@ -58,6 +72,10 @@ export default function S03Hierarchy() {
             <p>Warp scope. Five shuffle steps (<code>__shfl_down_sync</code> or <code>__shfl_xor_sync</code>) and no shared memory or barrier.</p>
         </Check>
       </Checks>
+      <FurtherReading items={[
+        { title: 'CUDA C++ Programming Guide', href: 'https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html', why: 'Reference for the thread hierarchy, thread block clusters and cooperative launch.' },
+        { title: 'Using CUDA Warp-Level Primitives', href: 'https://developer.nvidia.com/blog/using-cuda-warp-level-primitives/', why: 'How shuffles, votes and __syncwarp work at warp scope.' },
+      ]} />
     </div>
   )
 }

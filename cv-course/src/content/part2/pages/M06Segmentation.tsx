@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { PromptToMaskSandbox } from '../widgets/m06Sandbox'
 import { DiceIouFigure, UNetFigure } from '../widgets/m06Figures'
 import '../widgets/m67.css'
@@ -262,6 +262,11 @@ for c in sorted(contours, key=cv2.contourArea, reverse=True):
 export default function M06Segmentation() {
   return (
     <div className="m06">
+      <Refresher>
+        <p>
+          Segmentation reuses the backbone and feature pyramid of <Link to="/course/04-learning-to-see#receptive-fields-and-feature-pyramids">module 04</Link> and the detection ideas of module 05: <Link to="/course/05-detection-counting#the-detection-problem">IoU</Link> (now over pixels instead of boxes), <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">average precision</Link> and Hungarian matching. Mask cleanup uses <Link to="/course/02-classical-vision#morphology-and-connected-components">morphology and connected components</Link> from module 02.
+        </p>
+      </Refresher>
       <H3>Three kinds of segmentation</H3>
       <p>
         Segmentation answers a question detection cannot: which pixels? There are three flavors, and the difference is not a detail. It decides whether you can count objects, whether you can separate two touching ones, and how you store the result.
@@ -351,6 +356,12 @@ export default function M06Segmentation() {
           <tr><td>Class imbalance</td><td>weighted CE, <Term id="dice-loss">Dice</Term>, focal, crops</td><td>Use a loss that does not reward predicting background (next sections) and sample training crops that contain the rare class.</td></tr>
         </tbody>
       </Table>
+      <GoesWrong
+        title="Resizing a label mask like a photo"
+        symptom="After you resize masks to the training size, a class that never appears in that region shows up along the boundary between two others, and the model learns a ghost class. Loss spikes appear on boundary pixels."
+        cause={<>Bilinear or bicubic interpolation averages neighboring values, and class IDs are names, not quantities. A 1 next to a 3 averages to 2. In a quick check, an 8 x 8 map holding only classes 1 and 3 had IDs 1, 2 and 3 after a bilinear <code>cv2.resize</code> to 16 x 16, and only 1 and 3 with <code>INTER_NEAREST</code>. The same bug hits augmentation (rotation, scaling) when the mask goes through the image's interpolation mode.</>}
+        fix={<>Resize and warp label maps with nearest-neighbor interpolation, always. Resize the image with bilinear or area interpolation, the mask with nearest. After any transform, assert that <code>np.unique(mask)</code> is a subset of the valid class IDs plus your ignore value.</>}
+      />
 
       <H3>Mask R-CNN and instance masks</H3>
       <p>
@@ -414,6 +425,12 @@ export default function M06Segmentation() {
         <Walk.Step>A one-pixel shift costs a 4 × 4 object 40 percent of its IoU (0.6) and a 40 × 40 object only 5 percent (0.951). Boundary noise matters most on small objects.</Walk.Step>
         <Walk.Step><code>soft_dice_loss</code> is what you would backpropagate through: it uses probabilities, not thresholded masks.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Two IoU numbers for one model"
+        symptom="Your validation IoU is 0.55, a colleague's script reports 0.89 on the same predictions, and a paper's table matches neither."
+        cause={<>The averaging differs. With two images, a large object at IoU 0.90 (900 of 1,000 union pixels) and a tiny one at 0.20 (2 of 10), the mean of per-image IoUs is 0.55, while summing intersections and unions over the dataset first gives 0.893. Per-image averaging weights every image equally and punishes small objects. Dataset-level (or per-class) accumulation weights every pixel equally and lets large objects dominate. Mean IoU adds a third choice: classes absent from an image can be skipped, counted as 0, or counted as 1.</>}
+        fix="Decide the protocol before training and state it with the number: per-image or accumulated, per-class mean, how empty classes are treated, which label is ignored. For counting and measurement of small items, per-instance IoU or mask AP is the number that matches your use. Copy the evaluator of the benchmark when you compare with a paper."
+      />
       <p>
         The metrics you will see: <strong>pixel accuracy</strong> (misleading, as above), <strong>mean IoU</strong> (IoU per class, then average), <strong>Dice</strong>, and <strong><Term id="boundary-iou">boundary IoU</Term></strong> (IoU restricted to a thin band around the contour, to expose edge errors that whole-mask IoU hides on large objects). For instances you report <strong>mask AP</strong>, the same average precision as in module 05 but with <Term id="mask-iou">mask IoU</Term> deciding a match. For panoptic you report <strong><Term id="panoptic-quality">panoptic quality</Term></strong>:
       </p>
@@ -451,11 +468,53 @@ export default function M06Segmentation() {
         <Walk.Step><code>predict(box=..., multimask_output=False)</code> returns one mask per box. With a box prompt the ambiguity is small enough that a single mask is the right choice. For a single point prompt use <code>multimask_output=True</code> and keep the highest-scoring candidate.</Walk.Step>
         <Walk.Step>The area in pixels comes straight from the boolean mask. The next section turns it into physical units.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="A box prompt in the wrong coordinate frame"
+        symptom="SAM returns a small blob, a fragment of the product, or a mask of the wrong object, although the detector's box looks right when you draw it on the thumbnail."
+        cause={<>The detector ran on a 640 x 360 copy of a 1920 x 1080 photo, and its box (266, 140, 333, 207) is in that small frame. SAM was given the full-size image, so the box lands near the upper-left corner and is one third the width and height of the object, 11 percent of its area. The same happens with a letterboxed detector input (see module 05) or a crop.</>}
+        fix={<>Pass the image and the prompt in the same frame. Either scale the box to the image given to <code>set_image</code> (multiply by 1920 / 640 = 3 here, and remove letterbox padding first) or give SAM the resized image. Draw the prompt box on the exact array passed to <code>set_image</code> before you predict.</>}
+      />
       <p>With SAM 3 the same job can start from a word instead of boxes. The image processor takes a text prompt, and the number of returned masks is the count.</p>
       <Code lang="python" file="sam3_text.py">{SAM3_PY}</Code>
       <p>
         For video, SAM 2 and SAM 3 expose a session API: you start a session on a clip, add a prompt on any frame (a click or box in SAM 2, additionally a text phrase in SAM 3), and propagate through the frames. In SAM 2 these are the <code>add_new_points_or_box</code> and <code>propagate_in_video</code> calls on its video predictor.
       </p>
+      <InTheWild title="Promptable segmentation in consumer and science tools">
+        <p>
+          Meta's July 2024 SAM 2 announcement says the original Segment Anything model inspired new image editing tools in its apps, such as Backdrop and Cutouts on Instagram: a tap on a subject gives a mask, and the mask lifts the subject off its background. The same post reports SAM used in marine science to segment sonar images and analyze coral reefs, and in segmenting cellular images. The pattern is the one in this section: a person supplies a cheap prompt, the model supplies the boundary, and a human can correct it with another click.
+        </p>
+      </InTheWild>
+      <ReadingPaper
+        paper="Segment Anything (Kirillov et al., ICCV 2023)"
+        href="https://arxiv.org/abs/2304.02643"
+        read={[
+          'Section 3 (Segment Anything Model) with Figures 3 and 4: the three-part design (image encoder, prompt encoder, mask decoder) and why one ambiguous click returns several masks.',
+          'Section 4 (Data Engine) and Section 5 (Dataset): skim how annotators and the model improved each other in three stages, ending in SA-1B.',
+          'Section 7.1 (zero-shot single point valid mask evaluation) with Figure 9: the clearest test of what the model can do without training on the target data.',
+        ]}
+        skip={[
+          'Section 6 (responsible AI analysis) and the appendices until you need training details or fairness numbers.',
+          'The other zero-shot transfer experiments in Section 7 (edge detection in Figure 10, text-to-mask in Figure 12), which are demonstrations rather than the core design.',
+        ]}
+        notation={[
+          ['prompt (point, box, mask, text)', 'positive and negative points, a box', 'sparse prompts are points, boxes and text; a mask is a dense prompt'],
+          ['image encoder', 'the heavy ViT run once per image', 'MAE-pretrained ViT-H, 1024 x 1024 input, 64 x 64 embedding'],
+          ['mask decoder', 'the light decoder run per prompt', 'about 50 ms per prompt in a browser on a precomputed embedding'],
+          ['valid mask', 'a plausible mask for the prompt', 'ambiguous prompts have several; the model predicts 3 and ranks them'],
+          ['predicted IoU', 'mask quality score', 'a head that estimates each mask\'s IoU, used to rank the candidates'],
+          ['mIoU', 'mean IoU', 'the metric of the single-point evaluation, averaged over datasets'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 4 (the overview). Follow the arrows: the image goes through the encoder once, the prompt goes through its own light encoder, and the two meet in the decoder. Look at which box is expensive and which is cheap, because that asymmetry is the reason you can click interactively and why the code above calls <code>set_image</code> once and <code>predict</code> many times.
+          </p>
+        }
+        claims={[
+          ['One model gives good masks from a single click on datasets it was not trained on.', 'Section 7.1 and Figure 9: on 23 datasets, SAM beats the interactive baseline RITM on 16 by one click, and on all 23 when the best of its three masks is chosen by an oracle.'],
+          ['A model-in-the-loop data engine can build a very large mask dataset.', 'Section 5: SA-1B has 1.1 billion masks on 11 million images, 99.1 percent of the masks generated fully automatically.'],
+          ['Interactive use is feasible.', 'Section 3: the decoder takes about 50 ms per prompt on CPU in a web browser once the image embedding exists.'],
+        ]}
+      />
 
       <H3>From masks to measurements</H3>
       <p>
@@ -485,6 +544,15 @@ export default function M06Segmentation() {
         Finally, masks over time. SAM 2 propagates a mask through a clip from one prompted frame, which gives per-frame masks for one object. To tie those masks to detections from a tracker (<Link to="/course/07-video-motion-pose">module 07</Link> covers tracking), match each propagated mask to a detection by the IoU of the mask with the detection box, and let the track ID of the matched detection name the mask. Re-prompt when a mask drifts or the object reappears after a long occlusion.
       </p>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Pick the label type from the question: regions without a count need semantic, anything you count or measure needs instances.</li>
+          <li>Treat label maps as categories: nearest-neighbor resizing, fixed class IDs, and a stated ignore value. Check <code>np.unique</code> after every transform.</li>
+          <li>Write the metric protocol next to the number (per-image or dataset, per-class, empty classes), and for measurements report the error of the final number, not only IoU.</li>
+          <li>For little labeled data, chain a detector for named boxes with a promptable mask model, and keep prompts and image in one coordinate frame.</li>
+        </ul>
+      </Note>
+
       <TryIt>
         <li>Leave the single positive point on apple A and the tolerance at 0.12. Read the IoU: the mask has leaked into apple B. Add one negative point inside apple B and watch the IoU jump. Then move the negative point close to the overlap and see where the mask boundary lands (the bisector between the two points).</li>
         <li>Remove all points, click once on the plate with tolerance 0.12, then raise the tolerance to 0.4. Does the mask stop at the apples? Why is a high tolerance a poor substitute for a better prompt?</li>
@@ -492,6 +560,14 @@ export default function M06Segmentation() {
         <li>In <code>dice_iou.py</code>, change the shift from 4 to 1 and then 10 pixels and plot Dice against IoU. Check that Dice stays above IoU and equals <M>{String.raw`2J/(1+J)`}</M> every time.</li>
         <li>In <code>mask_measure.py</code>, dilate <code>keep</code> by one pixel with <code>cv2.dilate</code> before measuring. How much do the two areas change, and does the ratio match <M>{String.raw`2\delta / r`}</M>?</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: 'Segment Anything', href: 'https://arxiv.org/abs/2304.02643', why: 'the promptable task, the three-part model and the data engine, in one readable paper.' },
+          { title: 'SAM 2: Segment Anything in Images and Videos', href: 'https://arxiv.org/abs/2408.00714', why: 'the streaming memory that carries a mask through a clip.' },
+          { title: 'Mask R-CNN', href: 'https://arxiv.org/abs/1703.06870', why: 'detect first, segment second, and the RoIAlign argument you computed above.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A model labels all shelf pixels as &quot;product&quot; with 90 percent mIoU. Why can that still be useless for counting, and which segmentation type do you need?">

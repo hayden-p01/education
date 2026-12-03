@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Term, TryIt, Walk } from '../../../components'
 import AlignFigure from '../widgets/AlignFigure'
 import '../shelf.css'
 
 export default function S05PlanogramCompliance() {
   return (
     <div className="shelf">
+      <Refresher>
+        <p>
+          This chapter combines the three before it: facings from <Link to="/deep/shelf/02-dense-detection#evaluating-counts">chapter 02</Link> (and its count MAE), SKU calls with a margin from <Link to="/deep/shelf/03-sku-recognition#embedding-retrieval-against-a-product-gallery">chapter 03</Link>, and boxes in shelf millimetres from <Link to="/deep/shelf/04-shelf-geometry#from-boxes-to-rows-and-slots">chapter 04</Link>. Precision and recall for the gap rule come from <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link>.
+        </p>
+      </Refresher>
       <H3>What a planogram encodes</H3>
       <p>
-        A planogram is the retailer's plan for a bay. For each row it lists ordered slots, the SKU in each slot, and how many facings each SKU gets. Often it adds shelf height and the dimensions of each product. Formats vary (spreadsheets, vendor exports, XML from space-planning tools), so plan an import step that converts every source into one internal schema. The snippet uses a plain dict: rows of <code>(sku, facings)</code> pairs, plus the bay width and the slot width in millimetres.
+        A <Term id="planogram">planogram</Term> is the retailer's plan for a bay. For each row it lists ordered slots, the SKU in each slot, and how many facings each SKU gets. Often it adds shelf height and the dimensions of each product. Formats vary (spreadsheets, vendor exports, XML from space-planning tools), so plan an import step that converts every source into one internal schema. The snippet uses a plain dict: rows of <code>(sku, facings)</code> pairs, plus the bay width and the slot width in millimetres.
       </p>
       <p>
         It is both a target and a prior. As a target, you compare the observed shelf against it. As a prior, it says which SKUs are plausible in a slot, which feeds back into <Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>: if retrieval cannot tell orange juice from apple juice (cosines 0.79 and 0.81) and the slot expects orange, a small bonus for the planned SKU breaks the tie. You must still report the disagreement, because the bonus can hide a real misplacement. Use it to choose among candidates, not to overrule a confident observation.
@@ -141,6 +146,12 @@ print("per slot:", [labels[k] for k in range(len(plan))])
       <p>
         A <strong>gap</strong> is an empty span along a row, in rectified shelf coordinates (<Link to="/deep/shelf/04-shelf-geometry">chapter 04</Link>), wider than a minimum facing, where the shelf back or a peg is visible. Measuring width in millimetres makes the rule portable: a gap of 110 mm in a row of 100 mm slots is one missing facing. A gap of 310 mm is three.
       </p>
+      <GoesWrong
+        title="Slot and gap widths measured in pixels"
+        symptom={<>The same shelf is judged differently from the left and the right end of the bay. A gap that is one missing facing at the near end reads as "less than a slot" at the far end, so out-of-stock alerts appear on one side of every photo.</>}
+        cause={<>Perspective changes the pixel width of a fixed object. In the synthetic bay of chapter 04 (24 degrees of yaw) a 100 mm slot is 22.7 px wide at the left end, 28.2 px in the middle and 34.6 px at the right end, so any single "one slot is N pixels" rule is wrong somewhere.</>}
+        fix={<>Convert boxes and gaps to rectified shelf millimetres with the chapter 04 homography, and compare widths there against the planogram slot width. Keep the pixel image for display only.</>}
+      />
       <Code lang="python" file="gaps.py">{String.raw`
 import numpy as np
 
@@ -182,13 +193,16 @@ for a, b in g:
       <p>
         The first two gaps (110 mm each) coincide with planned slots, no detector score, no density: they are reported as <Term id="out-of-stock">out-of-stock</Term> for Orange and Apple. The third gap, 310 mm wide at the end of the row, has a faint detector response inside it (score 0.3), so it is not declared out-of-stock but sent to check. This is the key distinction: <strong>true out-of-stock</strong> versus <strong>not detected</strong>. Evidence for a real gap: the shelf back is visible, the detector score near the gap is low, the density map is near zero inside it, and the planogram expects a product there. Evidence against: texture or color inside the gap, a weak detection, or a gap right next to a region of low image quality.
       </p>
-      <Note kind="warn" label="Edge cases">
-        <p>A facing pulled forward leaves a hole behind it, which looks like a gap from the side but not from the front. A gap at the end of a bay can be the bay edge plus a divider. Shadows under the next shelf can look like dark products. Put each of these in the test set, with a photo, before you trust the out-of-stock alerts.</p>
-      </Note>
+      <GoesWrong
+        title="Edge cases reported as stock-outs or products"
+        symptom={<>Alerts for out-of-stock appear where a facing was only pulled forward, at bay ends next to a divider, or under dark shadows from the shelf above, and a shadow is sometimes counted as a dark product.</>}
+        cause={<>The rule sees a hole or a dark blob in the front view. A pulled-forward facing leaves a hole behind it that looks like a gap from the side but not from the front. A bay-end gap can be the edge plus a divider.</>}
+        fix={<>Put each of these cases, with a photo, in the test set before trusting the alerts, and send gaps next to a divider, a shadow or a weak detection to review.</>}
+      />
 
       <H3>Share of shelf and facings</H3>
       <p>
-        Share of shelf is the brand's share of the space. By facings:
+        <Term id="share-of-shelf">Share of shelf</Term> is the brand's share of the space. By facings:
       </p>
       <Math label="(2)">{String.raw`\text{share}_{\text{facings}}(b) = \frac{\text{facings}(b)}{\sum_{b'} \text{facings}(b')}, \qquad \text{share}_{\text{width}}(b) = \frac{\sum_{i \in b} w_i}{\sum_i w_i}`}</Math>
       <p>
@@ -263,6 +277,19 @@ print(f"expected wrong slots {expected_wrong:.2f}; review if > {cost_review / co
         <li>In <code>confidence.py</code> change <code>cost_wrong</code> to 100. What happens to the review decision, and what does it say about where to spend effort?</li>
       </TryIt>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Align observed and planned rows as sequences, with substitution costs from SKU similarity, so one missing product is one error.</li>
+          <li>Work in rectified millimetres for every width, gap and share.</li>
+          <li>Call a gap out-of-stock only when several signals agree, and route the rest to review.</li>
+          <li>Report each number with an interval and the planogram version it was compared against.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Jurafsky and Martin, "Speech and Language Processing", chapter 2: edit distance', href: 'https://web.stanford.edu/~jurafsky/slp3/2.pdf', why: 'A clear walk through minimum edit distance and its alignment traceback, the algorithm behind the matching step.' },
+        ]}
+      />
       <Checks>
         <Check q="One product is missing in the middle of a row. Why does naive slot-by-slot comparison mark the rest of the row wrong, and how does alignment fix it?">
           <p>Observed item <M>i</M> is compared with planned slot <M>i</M>. After a missing product every observed item sits one slot too early, so each is compared with the wrong planned SKU. In the snippet, 4 of 8 slots are flagged wrong when only one product is missing. A single gap turns into a cascade.</p>

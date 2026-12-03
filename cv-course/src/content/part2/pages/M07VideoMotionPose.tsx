@@ -1,5 +1,6 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import { FlowFigure, PipelineBudgetFigure, PoseHeatmapFigure } from '../widgets/m07Figures'
 import { TrackerStepper } from '../widgets/m07TrackerWidget'
 import {
@@ -19,6 +20,11 @@ export default function M07VideoMotionPose() {
   const uid = useUid()
   return (
     <div className="m07">
+      <Refresher>
+        <p>
+          Optical flow reuses the image gradients and the structure tensor of <Link to="/course/02-classical-vision#gradients-and-edges">gradients and edges</Link> and <Link to="/course/02-classical-vision#corners-and-keypoints">corners and keypoints</Link>. Tracking starts from what a detector gives you after <Link to="/course/05-detection-counting#non-maximum-suppression">non-maximum suppression</Link>: boxes, scores and IoU between boxes. Pixel coordinates are <M>{String.raw`(u, v)`}</M>, with <i>v</i> growing down.
+        </p>
+      </Refresher>
       <H3>Optical flow</H3>
       <p>
         <Term id="optical-flow">Optical flow</Term> is the per-pixel 2D motion between two frames: for each pixel <M>{String.raw`(x, y)`}</M> a vector <M>{String.raw`(u, v)`}</M> saying where that bit of the scene went. It is the oldest way to add time to vision, and it still sits inside stabilizers, motion detectors, video codecs and the motion cues many fall detectors use.
@@ -28,7 +34,7 @@ export default function M07VideoMotionPose() {
       </p>
       <Math label="(1)">{String.raw`I_x\, u + I_y\, v + I_t = 0`}</Math>
       <p>
-        <M>I_x, I_y</M> are the image gradients and <M>I_t</M> the temporal difference. One equation, two unknowns: this is the <strong>aperture problem</strong> (the same one that makes a straight edge ambiguous in <Link to="/course/02-classical-vision">module 02</Link>). Looking through a small hole at a moving edge you can only see the motion perpendicular to it. The equation fixes the component of <M>{String.raw`(u, v)`}</M> along the gradient, and says nothing about the component along the edge.
+        <M>I_x, I_y</M> are the image gradients and <M>I_t</M> the temporal difference. One equation, two unknowns: this is the <strong><Term id="aperture-problem">aperture problem</Term></strong> (the same one that makes a straight edge ambiguous in <Link to="/course/02-classical-vision">module 02</Link>). Looking through a small hole at a moving edge you can only see the motion perpendicular to it. The equation fixes the component of <M>{String.raw`(u, v)`}</M> along the gradient, and says nothing about the component along the edge.
       </p>
       <p>
         <strong><Term id="lucas-kanade">Lucas-Kanade</Term></strong> resolves it by assuming that all pixels in a small window move together. With <M>n</M> pixels in the window you get <M>n</M> equations in the same two unknowns and solve by least squares: <M>{String.raw`(A^{\top}A)\, \mathbf{d} = -A^{\top}\mathbf{b}`}</M>, where each row of <M>A</M> is <M>{String.raw`(I_x, I_y)`}</M>, <M>b</M> holds the <M>I_t</M> values and <M>{String.raw`\mathbf{d} = (u, v)`}</M>. The matrix <M>{String.raw`A^{\top}A = \sum \begin{bmatrix} I_x^2 & I_x I_y \\ I_x I_y & I_y^2 \end{bmatrix}`}</M> is exactly the structure tensor of the Harris corner detector. It is invertible only when both eigenvalues are large, that is, at a corner. A worked case: in a 5 × 5 window with <M>{String.raw`I_x = 2`}</M>, <M>{String.raw`I_y = 0`}</M> and <M>{String.raw`I_t = -6`}</M> everywhere (a vertical edge), the first row of the system gives <M>{String.raw`u = 3`}</M> but the matrix has a zero eigenvalue, so <M>v</M> is undetermined. On a plain white wall <M>{String.raw`I_x = I_y = 0`}</M> and neither component can be recovered. That is why you track corner-like points with Lucas-Kanade (Shi-Tomasi <code>goodFeaturesToTrack</code> picks the good ones).
@@ -52,6 +58,12 @@ export default function M07VideoMotionPose() {
         Uses and limits: flow gives motion cues (is anything moving, how fast), stabilization and background motion estimation, and temporal smoothing. It fails on occlusion (a pixel that disappears has no match), on large displacements for classical methods, on lighting change (it breaks brightness constancy), on motion blur, and on textureless regions where it can only guess from the neighbors.
       </p>
 
+      <InTheWild title="Video stabilization in the YouTube editor">
+        <p>
+          Google Research's L1 optimal camera path stabilizer (Grundmann, Kwatra and Essa, CVPR 2011) was deployed in the YouTube video editor, and it is the sparse recipe in miniature. It tracks features from frame to frame, rejects outliers with RANSAC inside 50 by 50 pixel grid cells (keeping matches within 2 pixels of the cell's motion), fits a 2D similarity to each frame pair, and then solves a linear program for the smoothest camera path made of constant, linear and parabolic pieces. It needs no 3D reconstruction, and it works on video from any camera. The same four steps (track, fit a robust global motion, smooth the path, warp) are how you would build a stabilizer yourself.
+        </p>
+      </InTheWild>
+
       <GoDeeper to="/course/07a-optical-flow#raft-and-learned-flow">The advanced page derives flow from brightness constancy and shows how RAFT refines it with a cost volume and recurrent updates.</GoDeeper>
 
       <H3>Multi-object tracking</H3>
@@ -74,7 +86,7 @@ export default function M07VideoMotionPose() {
         <Walk.Step>Fed detections with 1.7 px of noise, the filter recovers the velocity (about 4.6, −2.3 against the true 5, −2) and its position error is 1.29 px against 1.97 px for the raw detections, even across a 3-frame gap.</Walk.Step>
       </Walk>
       <p>
-        <strong>Association</strong> matches predicted boxes to detections. Build a cost matrix <M>{String.raw`C_{ij} = 1 - \mathrm{IoU}(\text{pred}_i, \text{det}_j)`}</M> (optionally mixed with an appearance distance), solve the assignment with the <strong>Hungarian algorithm</strong> (<code>scipy.optimize.linear_sum_assignment</code>), then <strong>gate</strong> the result: a pair whose IoU is below a threshold (here 0.2) is rejected even if the solver chose it. The solver minimizes the <em>total</em> cost, which is better than greedy matching when two tracks want the same detection.
+        <strong>Association</strong> matches predicted boxes to detections. Build a cost matrix <M>{String.raw`C_{ij} = 1 - \mathrm{IoU}(\text{pred}_i, \text{det}_j)`}</M> (optionally mixed with an appearance distance), solve the assignment with the <strong><Term id="hungarian-matching">Hungarian algorithm</Term></strong> (<code>scipy.optimize.linear_sum_assignment</code>), then <strong>gate</strong> the result: a pair whose IoU is below a threshold (here 0.2) is rejected even if the solver chose it. The solver minimizes the <em>total</em> cost, which is better than greedy matching when two tracks want the same detection.
       </p>
       <Code lang="python" file="associate.py">{ASSOCIATE_PY}</Code>
       <h4>Walkthrough</h4>
@@ -127,13 +139,45 @@ export default function M07VideoMotionPose() {
         <Walk.Step>Each row stores the center of the box, which is all you need for trajectories, speed and dwell-time analysis. A YOLO26 checkpoint is used the same way.</Walk.Step>
       </Walk>
 
+      <ReadingPaper
+        paper="ByteTrack: Multi-Object Tracking by Associating Every Detection Box (Zhang et al., ECCV 2022)"
+        href="https://arxiv.org/abs/2110.06864"
+        read={[
+          <Fragment key="r1">Section 3 (BYTE) with Algorithm 1: it is one page, and each numbered line maps to a step of the two-pass matching above.</Fragment>,
+          <Fragment key="r2">Figure 2, the three-panel example of an occluded person whose score falls, and the first page of the Introduction that motivates it.</Fragment>,
+          <Fragment key="r3">Section 4.2 (Ablation Studies on BYTE): Table 2 against SORT and DeepSORT, and Figure 3 on the score threshold.</Fragment>,
+        ]}
+        skip={[
+          <Fragment key="s1">Section 2 (related work) and the leaderboard Tables 4 to 6, until you want to compare with another tracker.</Fragment>,
+          <Fragment key="s2">The appendix tables on input size, training data and interpolation, which tune the detector rather than the association.</Fragment>,
+        ]}
+        notation={[
+          [<M key="a">{String.raw`\tau,\ \tau_{\text{high}}`}</M>, 'high-score threshold', 'splits detections into a high group and a low group; Algorithm 1 writes one threshold, Section 4.2 names it'],
+          [<M key="b">{String.raw`\tau_{\text{low}}`}</M>, 'lowest score kept', 'boxes below it are treated as background and never reach the tracker'],
+          [<M key="c">{String.raw`D_{\text{high}},\ D_{\text{low}}`}</M>, 'high and low detections', 'the two groups used by pass 1 and pass 2'],
+          [<M key="d">{String.raw`\mathcal{T},\ \mathcal{T}_{\text{remain}}`}</M>, 'tracks, leftover tracks', 'all tracks, and those with no high-score match: they go on to pass 2'],
+          ['Similarity#1, #2', 'association cost', 'the 1 - IoU cost of each pass (Re-ID distance is optional in pass 1 only)'],
+          ['IDs', <M key="e">IDSW</M>, 'identity switches, the column to watch in Table 2'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 2. Follow the red person across the three frames: the score falls from 0.8 to 0.4 to 0.1 as the person is occluded. In panel (b), with only boxes above 0.5 kept, the track disappears. In panel (c) the Kalman-predicted dashed box is matched by IoU to the low-score box and the ID survives, while the unmatched background box is dropped.
+          </p>
+        }
+        claims={[
+          ['Using low-score boxes helps trackers that already exist.', 'Abstract and Table 3: BYTE raises IDF1 by 1 to 10 points on 9 trackers on MOT17 validation, for example CenterTrack from 64.2 to 74.0.'],
+          ['With the same Kalman filter, it beats SORT at the same speed.', 'Table 2 (MOT17 validation): MOTA 74.6 to 76.6, IDF1 76.9 to 79.3, ID switches 291 to 159, at 29.6 FPS against 30.1.'],
+          ['ByteTrack is accurate and fast.', 'Table 4 (MOT17 test): 80.3 MOTA, 77.3 IDF1 and 63.1 HOTA at about 30 FPS on one V100 GPU.'],
+        ]}
+      />
+
       <H3>Tracking metrics</H3>
       <p>
         <strong><Term id="mota">MOTA</Term></strong> combines three error counts over the whole sequence:
       </p>
       <Math label="(3)">{String.raw`\mathrm{MOTA} = 1 - \frac{\mathrm{FN} + \mathrm{FP} + \mathrm{IDSW}}{\mathrm{GT}}`}</Math>
       <p>
-        FN are missed ground-truth objects, FP are tracker boxes with no object, IDSW are identity switches, and GT is the total number of ground-truth boxes over all frames. In the widget's scene (3 objects, 20 frames, GT = 60), the SORT-style run misses 3 object-frames and has 1 ID switch, so MOTA is <M>{String.raw`1 - (3 + 0 + 1)/60 = 0.933`}</M>, while the ByteTrack run has none and scores 1.0. MOTA can go negative, and because FN and FP count every frame while an ID switch counts once, MOTA is dominated by detection quality and says little about whether an identity is held.
+        FN are missed ground-truth objects, FP are tracker boxes with no object, IDSW are <Term id="id-switch">identity switches</Term> (a ground-truth object whose tracker ID changes from one frame to the next), and GT is the total number of ground-truth boxes over all frames. In the widget's scene (3 objects, 20 frames, GT = 60), the SORT-style run misses 3 object-frames and has 1 ID switch, so MOTA is <M>{String.raw`1 - (3 + 0 + 1)/60 = 0.933`}</M>, while the ByteTrack run has none and scores 1.0. MOTA can go negative, and because FN and FP count every frame while an ID switch counts once, MOTA is dominated by detection quality and says little about whether an identity is held.
       </p>
       <p>
         <strong><Term id="idf1">IDF1</Term></strong> measures identity consistency instead. It first finds the best <em>global</em> one-to-one pairing between ground-truth identities and tracker identities over the whole sequence (one assignment, not one per frame), then counts frames that agree: <M>{String.raw`\mathrm{IDF1} = \dfrac{2\,\mathrm{IDTP}}{2\,\mathrm{IDTP} + \mathrm{IDFP} + \mathrm{IDFN}}`}</M>. A track that changes ID halfway is matched to only one of its two IDs, so half of its frames count as IDFN and half of the other tracker ID as IDFP.
@@ -183,6 +227,13 @@ export default function M07VideoMotionPose() {
         <strong>Failure modes.</strong> Occlusion (a limb behind the body or furniture), unusual poses (a person lying on the floor, seen from above, sitting in a wheelchair), low resolution, low light and motion blur all produce wrong keypoints, and the network is often confident about them. Use the per-keypoint confidence: drop joints below a threshold instead of drawing them, and require several confident joints before deriving a feature from them. Two cheap upgrades: smooth the 2D track of each keypoint over time (a One Euro or Savitzky-Golay filter removes jitter), and <em>lift</em> to 3D by regressing 3D joint positions from a short sequence of 2D poses, which resolves some depth ambiguities.
       </p>
 
+      <GoesWrong
+        title="Keypoints in the wrong units or order"
+        symptom="A fall classifier scores well offline, then fires on every lean or never fires on the deployed camera. Nothing crashes, because the input still has the right shape."
+        cause={<>Ultralytics returns <code>keypoints.xy</code> in pixels and <code>keypoints.xyn</code> normalized by the image width and height separately, so on a 1920 by 1080 frame a 45 degree lean computed from <code>xyn</code> reads 60.6 degrees, and a pixel limb length shrinks by a third at 1280 by 720. Skeletons also differ: COCO has 17 points starting nose, left eye, right eye, while MediaPipe returns 33 landmarks. A mirror augmentation that flips the image without swapping left and right indices teaches the model a mirrored body.</>}
+        fix={<>Pick one representation and build it in a single feature function: pixel coordinates divided by the person's box height for lengths, and angles computed in pixels. Store the keypoint name list next to the model, assert its length, and when you augment by mirroring, swap the left and right indices (Ultralytics calls this <code>flip_idx</code>). Test the feature on one known pose per camera.</>}
+      />
+
       <H3>Temporal action recognition</H3>
       <p>
         Single frames cannot tell a person sitting down from a person falling. <Term id="action-recognition">Action recognition</Term> adds time, and there are two families: <em>appearance clips</em> (feed pixels) and <em>skeleton sequences</em> (feed keypoints).
@@ -225,8 +276,26 @@ export default function M07VideoMotionPose() {
       <p>
         Decode with hardware (NVDEC through GStreamer or DeepStream, or the platform's video API) so the CPU is not the bottleneck. Connect stages with bounded queues and threads, and decide what happens under load: drop the oldest frame, never grow the queue, since latency that grows without bound is worse than a skipped frame. Carry the capture timestamp with every frame through the pipeline, because tracker velocity and the windowed classifier assume uniform spacing, and dropped frames silently break that. Export and edge runtimes are covered in <Link to="/course/11-shipping-vision">module 11</Link>.
       </p>
-      <Note kind="warn" label="Frame rate and tracking">
-        <p>A tracker with a gate of IoU 0.2 assumes consecutive boxes still overlap. A 1.5 m/s walker at 5 FPS moves 30 cm per frame, a full body width in a close shot. At that rate IDs break regardless of the algorithm. If you must lower the frame rate to save compute, lower the <em>detection</em> rate and keep the tracking rate.</p>
+      <GoesWrong
+        title="Dropped frames read as faster motion"
+        symptom="A person walking at a steady 5 px per frame suddenly has a velocity of 15 px per frame after a stall, and the Kalman prediction overshoots the box, so the IoU gate rejects the real detection and the ID breaks."
+        cause={<>The tracker used the frame index as time. When the stream drops two frames, one index step covers three frame intervals, so the velocity computed from the index is 3 times too high. Windows counted in frames (30 frames as one second) also stretch.</>}
+        fix={<>Stamp every frame at capture, and build the transition matrix with the real <M>{String.raw`\Delta t`}</M> between stamps. Cut windows by time, not by count, and log the number of dropped frames per minute so a stalling camera shows up as a metric.</>}
+      />
+      <GoesWrong
+        title="Frame rate too low for the IoU gate"
+        symptom="IDs break on fast movers whatever tracker you pick, and the trouble grows when you lower the frame rate to save compute."
+        cause={<>A gate of IoU 0.2 assumes consecutive boxes still overlap. A 1.5 m/s walker at 5 FPS moves 30 cm per frame, about a body width in a close shot, so the new box does not touch the old prediction.</>}
+        fix={<>Lower the <em>detection</em> rate and keep the tracking rate, with the Kalman filter coasting in between. Check that the displacement per frame stays under about half a box width.</>}
+      />
+
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Start with ByteTrack on a detector run at a low confidence threshold, and add appearance matching only if you see look-alikes swap IDs after crossings.</li>
+          <li>Judge a tracker by IDF1 or HOTA on fixed detections, and look at ID switches per minute; MOTA alone hides identity breaks.</li>
+          <li>Turn keypoints into one documented feature (units, order, confidence cut-off) and test it per camera before training a classifier on it.</li>
+          <li>Budget for the worst frame, carry capture timestamps, and lower the detection rate before the tracking rate.</li>
+        </ul>
       </Note>
 
       <TryIt>
@@ -236,6 +305,14 @@ export default function M07VideoMotionPose() {
         <li>In <code>kalman.py</code>, set <code>q</code> to 5 and then to 0.005. Which setting follows a turning object better, and which smooths noise better?</li>
         <li>In <code>oks.py</code>, shrink <code>area</code> to a quarter. At 5 px of noise, how does OKS change, and why does the same pixel error hurt a small person more?</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: 'ByteTrack: Multi-Object Tracking by Associating Every Detection Box', href: 'https://arxiv.org/abs/2110.06864', why: 'a short, readable tracking paper whose Algorithm 1 is the whole method.' },
+          { title: 'Ultralytics tracking mode', href: 'https://docs.ultralytics.com/modes/track/', why: 'the arguments and tracker config files you will tune when you run ByteTrack or BoT-SORT on a detector.' },
+          { title: 'Auto-Directed Video Stabilization with Robust L1 Optimal Camera Paths', href: 'https://research.google/pubs/auto-directed-video-stabilization-with-robust-l1-optimal-camera-paths/', why: 'optical flow and feature tracks used for something that shipped.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Why does the brightness-constancy equation give one equation for two unknowns, and what does Lucas-Kanade assume to solve it? Where does that assumption break on a plain white wall?">

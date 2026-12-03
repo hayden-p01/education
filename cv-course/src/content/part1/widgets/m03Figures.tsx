@@ -227,7 +227,7 @@ export function ClassicalVsLearnedFig() {
       {['camera poses', 'depth maps', '3D points'].map((s, i) => <text key={s} className="t mid" x={635} y={80 + i * 28}>{s}</text>)}
       {[44, 124, 204].map((y) => <line key={y} className="s-lineacc" x1={530} y1={y} x2={558} y2={y} markerEnd={`url(#${a})`} />)}
       <text className="t t-s" x={10} y={250}>Geometry audits the learned parts: RANSAC on learned matches, bundle adjustment on learned tracks.</text>
-      <text className="t t-s" x={10} y={268}>Feed-forward models trade that audit trail for speed and robustness on hard, low-texture or few-view inputs.</text>
+      <text className="t t-s" x={10} y={268}>Feed-forward models trade that audit trail for speed and robustness on low-texture or few-view inputs.</text>
       <text className="t t-s" x={10} y={286}>Magenta boxes are the learned components.</text>
     </svg>
   )

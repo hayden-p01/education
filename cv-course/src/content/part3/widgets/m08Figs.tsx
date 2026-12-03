@@ -139,7 +139,8 @@ export function SplatFig() {
           </g>
         ))}
         <circle className="s-accf" cx={450} cy={100} r={3} />
-        <text className="t t-s" x={470} y={202}>pixel: C = sum c_i alpha_i prod_(j&lt;i) (1 - alpha_j)</text>
+        <text className="t t-s" x={430} y={190}>pixel: C = sum c_i alpha_i</text>
+        <text className="t t-s" x={430} y={206}>  x prod_(j&lt;i) (1 - alpha_j)</text>
       </svg>
     </Fig>
   )

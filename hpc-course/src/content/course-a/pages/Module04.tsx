@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Checks, Code, Controls, Fig, H3, Note, Readout, TryIt, Walk, Widget, svg, useAnimation, useUid } from '../../../components'
+import { Check, Checks, Code, Controls, Fig, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Note, Readout, ReadingPaper, Refresher, Term, TryIt, Walk, Widget, svg, useAnimation, useUid } from '../../../components'
 import { Link } from 'react-router-dom'
 import '../course-a.css'
 
@@ -273,12 +273,17 @@ function AmdahlWidget() {
 export default function Module04() {
   return (
     <div className="m04">
+      <Refresher>
+        <p>
+          <Link to="/course/02-memory-roofline#the-memory-wall">Module 02</Link> explained cache lines and why memory bandwidth, not arithmetic, often limits a loop. <Link to="/course/03-simd#the-idea">Module 03</Link> used one thread to fill vector lanes. This page adds more cores, and both ideas return: coherence works per cache line, and DRAM bandwidth is shared.
+        </p>
+      </Refresher>
       <H3>The idea</H3>
-      <p>After 2005, clock speed stopped rising (the power wall), so vendors put several cores on one chip. Each core runs its own instruction stream, which is MIMD, and all cores see the same memory. Threads are the software side: independent instruction streams inside one process that share its address space.</p>
+      <p>After 2005, clock speed stopped rising (the power wall), so vendors put several cores on one chip. Each core runs its own instruction stream, which is <Term id="mimd">MIMD</Term>, and all cores see the same memory. Threads are the software side: independent instruction streams inside one process that share its address space.</p>
       <ul>
         <li><strong>Shared memory is convenient</strong>: any thread can read any data, with no copying.</li>
-        <li><strong>Shared memory is dangerous</strong>: two threads writing the same location without coordination is a <em>data race</em>, which is undefined behaviour in C++.</li>
-        <li><strong>Caches must stay coherent.</strong> When one core writes a cache line, copies in other cores' caches are invalidated (the MESI protocol). This is correct, but it can be very slow.</li>
+        <li><strong>Shared memory is dangerous</strong>: two threads writing the same location without coordination is a <Term id="data-race">data race</Term>, which is undefined behaviour in C++.</li>
+        <li><strong>Caches must stay coherent.</strong> When one core writes a <Term id="cache-line">cache line</Term>, copies in other cores' caches are invalidated (the MESI protocol). This is correct, but it can be very slow.</li>
       </ul>
 
       <H3>Code: a parallel sum, done right</H3>
@@ -337,9 +342,24 @@ std::atomic<double> total_a{0.0};                    // fetch_add on double need
 // in each thread:  for (...) partial[t] += x[i];   // partial[0..7] share one 64-byte line
 `}</Code>
 
+      <GoesWrong
+        title="A race on the reduction"
+        symptom={<>The parallel sum of 50 million ones should give 50000000. It gives a different, smaller number on every run, and the error grows with the thread count. With one thread it is exact.</>}
+        cause={<><code>total += x[i]</code> is three steps: load, add, store. Two threads load the same old value, both add, and one store overwrites the other. The loop is also undefined behaviour in C++, so the compiler may keep <code>total</code> in a register and make things worse.</>}
+        fix={<>Give each thread a local accumulator and combine at the end (as in the code above), or use <code>reduction(+:total)</code> in OpenMP. ThreadSanitizer (<code>-fsanitize=thread</code>) reports this race directly.</>}
+      />
+
       <FalseSharingFigure />
 
+      <GoesWrong
+        title="Per-thread slots that still fight"
+        symptom={<>8 threads each update their own slot of <code>partial[]</code>. The answer is correct, yet 8 threads run slower than 1. <code>perf c2c</code> reports cache lines contended by several cores.</>}
+        cause={<>Eight 8-byte doubles fill one 64-byte line, so each write invalidates the other seven cores' copies. This is <Term id="false-sharing">false sharing</Term>, not a race, so no race detector flags it.</>}
+        fix={<>Accumulate in a local variable and write the slot once, or pad each slot to its own line with <code>alignas(64)</code>. Padding only helps if the slots really sit 64 bytes apart.</>}
+      />
+
       <H3>The same thing, with less code</H3>
+      <p><Term id="openmp">OpenMP</Term> and the standard parallel algorithms hide the thread bookkeeping. Both express the sum as a <Term id="reduction">reduction</Term>.</p>
       <Code lang="cpp" file="openmp_and_std.cpp">{String.raw`
 #include <execution>
 #include <numeric>
@@ -360,8 +380,12 @@ double sum_std(const std::vector<double>& x) {
 // build: g++ -O2 -fopenmp openmp_and_std.cpp -ltbb
 `}</Code>
 
+      <InTheWild title="PyTorch's CPU thread pool">
+        <p>PyTorch runs many CPU ops in parallel inside one op. <code>torch.set_num_threads(n)</code> sets how many threads that intra-op parallelism uses, and the docs say to call it before running eager, JIT or autograd code. If you also run several worker processes or a nested parallel library, the thread counts multiply, which is the oversubscription pitfall listed below.</p>
+      </InTheWild>
+
       <H3>The memory model, in one example</H3>
-      <p>Compilers and CPUs reorder memory operations. Atomics with <strong>release/acquire</strong> ordering are how one thread safely publishes data to another:</p>
+      <p>Compilers and CPUs reorder memory operations. The rules for what other threads may see are the <Term id="memory-model">memory model</Term>. <Term id="atomic-operation">Atomics</Term> with <strong>release/acquire</strong> ordering are how one thread safely publishes data to another:</p>
       <Code lang="cpp" file="publish.cpp">{String.raw`
 #include <atomic>
 #include <cassert>
@@ -383,19 +407,60 @@ int main() { std::thread a(producer), b(consumer); a.join(); b.join(); }
 `}</Code>
       <p>Without the release/acquire pair, the compiler or the CPU (especially ARM, including Apple Silicon) may make the flag visible before the payload. Locks (<code>std::mutex</code>) give you these guarantees automatically. Reach for raw atomics only when profiling shows the lock is the problem.</p>
 
+      <GoesWrong
+        title="Relaxed atomics used as a publish flag"
+        symptom={<>The producer and consumer above pass every test on your x86 laptop. On an ARM server or an M-series Mac the consumer occasionally sees <code>ready == true</code> but <code>payload == 0</code>, and the assert fires once in millions of runs.</>}
+        cause={<><code>memory_order_relaxed</code> makes the flag itself atomic but orders nothing around it. x86 keeps stores in order, which hides the bug. ARM may make the flag visible before the payload, and the compiler may reorder too.</>}
+        fix={<>Store the flag with <code>memory_order_release</code> and load it with <code>memory_order_acquire</code>, or use a mutex or condition variable. Test on ARM as well as x86 if you ship on both.</>}
+      />
+
       <H3>How much faster can it get? Amdahl versus Gustafson</H3>
-      <p><strong>Amdahl's law (1967):</strong> if a fraction <em>p</em> of the runtime can be parallelized, speedup on <em>N</em> cores is <code>1 / ((1 − p) + p / N)</code>, which can never exceed <code>1 / (1 − p)</code>. With 5% serial work, you will never go past 20×, even on a million cores. <strong>Gustafson's law (1988)</strong> is the optimistic counterpart: people use more cores to solve <em>bigger</em> problems, and the serial part usually doesn't grow with the problem. Scaled speedup is <code>(1 − p) + p · N</code>. Training larger models on larger clusters is Gustafson's regime.</p>
+      <p><strong><Term id="amdahls-law">Amdahl's law</Term> (1967):</strong> if a fraction <em>p</em> of the runtime can be parallelized, speedup on <em>N</em> cores is <code>1 / ((1 − p) + p / N)</code>, which can never exceed <code>1 / (1 − p)</code>. With 5% serial work, you will never go past 20×, even on a million cores. <strong><Term id="gustafsons-law">Gustafson's law</Term> (1988)</strong> is the optimistic counterpart: people use more cores to solve <em>bigger</em> problems, and the serial part usually doesn't grow with the problem. Scaled speedup is <code>(1 − p) + p · N</code>. Training larger models on larger clusters is Gustafson's regime. Timing a fixed problem on more cores is <Term id="strong-scaling">strong scaling</Term>. Growing the problem with the cores, so each core keeps the same work, is <Term id="weak-scaling">weak scaling</Term>.</p>
 
       <AmdahlWidget />
 
+      <ReadingPaper
+        paper="Gustafson, Reevaluating Amdahl's Law (Communications of the ACM, 1988)"
+        href="https://doi.org/10.1145/42411.42415"
+        read={[
+          <>The whole paper. It is two pages (CACM vol. 31, no. 5, pp. 532 to 533). Start with the opening paragraph, which states the claim and the 1024-processor results.</>,
+          <>The second page: why <em>p</em> depends on <em>N</em>, then the scaled-speedup formula and the two-panel Figure 2.</>,
+        ]}
+        skip={[
+          <>The reference list, unless you want the Sandia technical report that holds the full measurements.</>,
+          <>Amdahl's own 1967 paper (AFIPS Conference Proceedings vol. 30, pp. 483 to 485, doi 10.1145/1465482.1465560). Read it later as history. Gustafson restates the argument, so you do not need it first.</>,
+        ]}
+        notation={[
+          [<code key="k1">s</code>, <code key="k2">1 − p</code>, 'Serial fraction of run time'],
+          [<code key="k3">p</code>, <code key="k4">p</code>, 'Parallelizable fraction of run time'],
+          [<code key="k5">N</code>, <code key="k6">N</code>, 'Number of processors (cores here)'],
+          [<><code key="k7">s′</code>, <code key="k8">p′</code></>, <>the serial and parallel shares of the scaled run</>, 'Times measured on the parallel machine, with the total normalised to 1'],
+          [<code key="k9">N + (1 − N) · s′</code>, <code key="k10">(1 − p) + p · N</code>, 'Scaled speedup, a straight line in N'],
+        ]}
+        keyFigure={<>Figure 1 plots Amdahl speedup for N = 1024 against serial fraction. It is steep near zero. Then look at Figures 2a and 2b side by side: in the fixed-size model the time on the parallel machine is s + p/N, in the scaled-size model it is 1 and the hypothetical serial time is s′ + N·p′. The question changes from "how fast is this job" to "how big a job fits in the same time".</>}
+        claims={[
+          [<>Amdahl's assumption that <em>p</em> is independent of <em>N</em> is "virtually never" true in practice, because users grow the problem to fit the machine.</>, 'Argument only. It rests on the observation that grid size, timesteps and similar settings are tuned to a target run time.'],
+          [<>On a 1024-processor hypercube, three applications with serial fractions of 0.4 to 0.8 percent reached speedups of 1021, 1020 and 1016.</>, <>Measured at Sandia (beam stress, wave simulation, fluid flow). By my arithmetic Amdahl's formula would predict roughly 110x to 200x for those fractions, so the fixed-size reading is far too pessimistic for this regime.</>],
+          [<>Scaled speedup is a line with a gentle slope, so high efficiency on thousands of processors is not ruled out.</>, <>Derived from the formula (credited to E. Barsis). Caveat: it assumes the serial part does not grow with the problem, which fails when communication grows with N.</>],
+        ]}
+      />
+
       <Note kind="warn" label="Pitfalls">
         <ul>
-          <li><strong>Load imbalance</strong>: if some iterations are expensive, static chunks leave threads idle. Use <code>schedule(dynamic, 64)</code> in OpenMP, or work stealing (oneTBB).</li>
+          <li><strong><Term id="load-imbalance">Load imbalance</Term></strong>: if some iterations are expensive, static chunks leave threads idle. Use <code>schedule(dynamic, 64)</code> in OpenMP, or work stealing (oneTBB).</li>
           <li><strong>Oversubscription</strong>: 64 threads on 8 cores just adds context switches. Nested parallel libraries (BLAS inside your OpenMP loop) are a common cause. In PyTorch, see <code>OMP_NUM_THREADS</code>.</li>
           <li><strong>NUMA</strong>: on multi-socket servers, memory belongs to the socket that first <em>touched</em> it. Initialize data in parallel with the same thread layout you compute with ("first touch").</li>
           <li><strong>Memory bandwidth is shared.</strong> A memory-bound loop may stop scaling at 4–6 threads because DRAM is saturated, not the cores.</li>
         </ul>
       </Note>
+
+      <InPractice>
+        <ul>
+          <li>Start every parallel loop with thread-local accumulators or an OpenMP reduction. Never share a hot counter.</li>
+          <li>Before adding cores, estimate the serial fraction and check memory bandwidth. A bandwidth-bound loop stops scaling early, and no thread count fixes that.</li>
+          <li>Decide which regime you are in. Making one fixed job faster is Amdahl territory. Training a bigger model on a bigger cluster is Gustafson territory.</li>
+        </ul>
+      </InPractice>
 
       <Checks>
         <Check q="Your parallel sum scales to 6× on 8 cores, then stays flat at 16 cores. Most likely cause?">
@@ -410,6 +475,13 @@ int main() { std::thread a(producer), b(consumer); a.join(); b.join(); }
         <li>Implement all four sums (racy, atomic, false-sharing, local accumulator) and time them with 1–16 threads. Check that the racy one also returns wrong answers.</li>
         <li>Parallelize the tiled matmul from <Link to="/course/02-memory-roofline">module 2</Link> with <code>#pragma omp parallel for</code> on the <code>ii</code> loop. Compare its scaling against the parallel sum. Matmul should scale far better. Why?</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: "Gustafson, Reevaluating Amdahl's Law (CACM, 1988)", href: 'https://doi.org/10.1145/42411.42415', why: 'Two pages on why large machines are judged with scaled problems.' },
+          { title: 'Amdahl, Validity of the single processor approach (AFIPS, 1967)', href: 'https://doi.org/10.1145/1465482.1465560', why: 'The original argument that Gustafson answers.' },
+        ]}
+      />
     </div>
   )
 }

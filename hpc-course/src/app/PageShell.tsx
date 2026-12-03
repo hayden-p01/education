@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { Link } from 'react-router-dom'
 import { AREAS } from '../content/areas'
-import { neighbours } from '../content/registry'
+import { buildsOnEntries, neighbours, relatedEntries } from '../content/registry'
 import type { RouteEntry } from '../content/types'
 import { MiniToc } from './MiniToc'
 import { progressStore, useProgress } from './progress'
@@ -34,6 +34,27 @@ function eyebrow(entry: RouteEntry): string {
   return `Section ${entry.number}`
 }
 
+/** "NN Title", prefixed with the area label for deep-dive pages. */
+function refLabel(e: RouteEntry): string {
+  const base = `${e.number ? e.number + ' ' : ''}${e.title}`
+  return e.group === 'course' ? base : `${AREAS[e.group].label}: ${base}`
+}
+
+function LinkList({ label, list, className = 'prereqs' }: { label: string; list: RouteEntry[]; className?: string }) {
+  if (list.length === 0) return null
+  return (
+    <p className={className}>
+      <b>{label}</b>
+      {list.map((e, i) => (
+        <span key={e.path}>
+          {i > 0 && ', '}
+          <Link to={e.path}>{refLabel(e)}</Link>
+        </span>
+      ))}
+    </p>
+  )
+}
+
 export function PageShell({ entry }: { entry: RouteEntry }) {
   const progress = useProgress()
   const done = !!progress.done[entry.path]
@@ -64,6 +85,8 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
             </div>
           )}
           {entry.goal && <p className="goal">{entry.goal}</p>}
+          <LinkList label="Builds on:" list={buildsOnEntries(entry)} />
+          <LinkList label="Related (optional):" list={relatedEntries(entry)} className="prereqs related" />
           <div className="title-rule" aria-hidden="true" />
         </header>
 

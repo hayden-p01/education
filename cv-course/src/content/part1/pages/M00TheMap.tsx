@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Note, Refresher, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { laHref } from '../../laRoutes'
 import { TaskLadder } from '../widgets/m00TaskLadder'
 
 /** Figure: which modules are geometry, which are learning, and where they hand off. */
@@ -75,14 +76,19 @@ function RoutesFigure() {
 export default function M00TheMap() {
   return (
     <div className="m00">
+      <Refresher>
+        <p>
+          This is the first page, so it recalls what the course assumes from outside. You should be comfortable with NumPy arrays: <code>shape</code>, indexing and slicing, and broadcasting. You should also be able to read a matrix as a 2D array of numbers and a matrix product as a sum of products over a shared axis. If those feel shaky, the linear algebra course covers <a href={laHref('/course/02t-arrays-and-tensors')}>arrays and tensors in code</a>, and its <a href={laHref('/course/02-matrix-as-function')}>matrix as a function</a> lesson shows what a matrix does to a vector.
+        </p>
+      </Refresher>
       <H3>What computer vision is for</H3>
       <p>
-        A camera turns a 3D scene into a grid of numbers: a 4032 × 3024 phone photo is 12.2 million pixels, 36.6 million 8-bit values. Computer vision is the inverse problem. Given those numbers, recover what is in the scene, where it is, how it moves and how big it is. Everything in this course is a way of answering one of those four questions.
+        A camera turns a 3D scene into a grid of numbers: a 4032 × 3024 phone photo is 12.2 million pixels, 36.6 million 8-bit values. Computer vision is the <Term id="inverse-problem">inverse problem</Term>. Given those numbers, recover what is in the scene, where it is, how it moves and how big it is. Everything in this course is a way of answering one of those four questions.
       </p>
       <p>The tasks that engineers actually ship fall into a short list:</p>
       <ul>
         <li><strong>Classification</strong> says what the image shows (one label, or a few).</li>
-        <li><strong>Detection</strong> says what is where, as boxes with scores.</li>
+        <li><strong>Detection</strong> says what is where, as <Term id="bounding-box">boxes</Term> with scores.</li>
         <li><strong>Segmentation</strong> says which pixels belong to which thing.</li>
         <li><strong>Keypoints and pose</strong> locate named points such as a person's joints.</li>
         <li><strong>Depth and 3D</strong> recover distance and shape.</li>
@@ -92,7 +98,7 @@ export default function M00TheMap() {
         <li><strong>Generation</strong> goes the other way and produces pixels.</li>
       </ul>
       <p>
-        The inverse problem is ill-posed, and that explains most of the field. Projection divides by depth, so a thumb at 30 cm and a person at 3 m can cover the same pixels. Light and material mix: a pixel value is illumination times reflectance times the sensor response, and you only see the product. Objects hide each other. No amount of arithmetic recovers what the camera never recorded, so every method adds a <em>prior</em>: an assumption that picks one answer out of the many that fit. A geometric prior says the table is flat. A learned prior says a mug usually has a handle.
+        The inverse problem is ill-posed, and that explains most of the field. Projection divides by depth, so a thumb at 30 cm and a person at 3 m can cover the same pixels. Light and material mix: a pixel value is illumination times reflectance times the sensor response, and you only see the product. Objects hide each other. No amount of arithmetic recovers what the camera never recorded, so every method adds a <Term id="prior"><em>prior</em></Term>: an assumption that picks one answer out of the many that fit. A geometric prior says the table is flat. A learned prior says a mug usually has a handle.
       </p>
       <Note label="What you own">
         <p>
@@ -120,9 +126,9 @@ export default function M00TheMap() {
       </Fig>
       <p>Modern systems mix the two. A network proposes, and geometry checks or converts. Three patterns you will build later:</p>
       <ul>
-        <li>A detector finds the four corners of a shelf, and a homography rectifies the photo so a facing is a fixed number of pixels wide.</li>
+        <li>A detector finds the four corners of a shelf, and a <Term id="homography">homography</Term> rectifies the photo so a facing is a fixed number of pixels wide.</li>
         <li>A segmentation network finds the food, a depth network gives metric <M>{String.raw`Z`}</M>, and the camera intrinsics turn that into grams.</li>
-        <li>A learned matcher proposes thousands of correspondences, and RANSAC keeps the ones that agree with a single geometric model.</li>
+        <li>A learned matcher proposes thousands of correspondences, and <Term id="ransac">RANSAC</Term> keeps the ones that agree with a single geometric model.</li>
       </ul>
       <Note>
         <p>
@@ -202,8 +208,8 @@ export default function M00TheMap() {
           <tr><th>Topic</th><th>Convention</th></tr>
         </thead>
         <tbody>
-          <tr><td>Pixels</td><td><M>{String.raw`(u, v)`}</M> with <M>{String.raw`u`}</M> to the right (column) and <M>{String.raw`v`}</M> down (row), origin at the top-left. Integers are pixel centers, as in OpenCV.</td></tr>
-          <tr><td>NumPy and PyTorch</td><td><M>{String.raw`img[v, u]`}</M>, shape <M>{String.raw`(H, W, C)`}</M>. PyTorch tensors are <M>{String.raw`(N, C, H, W)`}</M>.</td></tr>
+          <tr><td><Term id="pixel-coordinates">Pixels</Term></td><td><M>{String.raw`(u, v)`}</M> with <M>{String.raw`u`}</M> to the right (column) and <M>{String.raw`v`}</M> down (row), origin at the top-left. Integers are pixel centers, as in OpenCV.</td></tr>
+          <tr><td>NumPy and PyTorch</td><td><M>{String.raw`img[v, u]`}</M>, shape <M>{String.raw`(H, W, C)`}</M>. PyTorch tensors are <Term id="nchw"><M>{String.raw`(N, C, H, W)`}</M></Term>.</td></tr>
           <tr><td>Channels and types</td><td>OpenCV loads <Term id="bgr-order">BGR</Term> <code>uint8</code> in [0, 255]. Models usually want RGB <code>float32</code>, often in [0, 1], then mean and std.</td></tr>
           <tr><td><Term id="camera-frame">Camera frame</Term></td><td>OpenCV: <M>{String.raw`x`}</M> right, <M>{String.raw`y`}</M> down, <M>{String.raw`z`}</M> forward. In front of the camera means <M>{String.raw`Z > 0`}</M>.</td></tr>
           <tr><td>Pose</td><td><M>{String.raw`X_c = R X_w + \mathbf{t}`}</M>, world to camera. The camera center is <M>{String.raw`C = -R^\top \mathbf{t}`}</M>.</td></tr>
@@ -266,6 +272,24 @@ print("patch rows 20:40, cols 150:170 is all red:", bool((patch_ok == (0, 0, 255
           The last line checks the row-first rule: <code>img[20:40, 150:170]</code> is rows 20 to 39 and columns 150 to 169, which is exactly the rectangle you drew.
         </Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Transposed index: img[x, y]"
+        symptom={<>On a non-square image, <code>IndexError: index 160 is out of bounds for axis 0 with size 120</code>. On a square image there is no error: the code reads the wrong pixel, returns black or the wrong patch, and a mask or crop looks mirrored along the diagonal.</>}
+        cause={<>OpenCV drawing and detector outputs use <code>(x, y)</code>, which is <code>(column, row)</code>. NumPy indexes <code>img[row, col]</code>, so a point from one world must be flipped before it indexes the other. Square test images hide the mistake.</>}
+        fix={<>Index as <code>img[y, x]</code> and name variables <code>u, v</code> or <code>x, y</code> consistently. Assert <code>img.shape[:2] == (H, W)</code> at interfaces and test on a non-square synthetic image.</>}
+      />
+      <GoesWrong
+        title="BGR into a model that expects RGB"
+        symptom={<>No error. Accuracy is lower than expected (by how much depends on the model), reds and blues look swapped when you plot the tensor, and the drop is worst on classes that depend on color.</>}
+        cause={<><code>cv2.imread</code> returns BGR, while torchvision, timm and most checkpoints were trained on RGB. Both are <code>(H, W, 3)</code> <code>uint8</code>, so nothing complains.</>}
+        fix={<>Convert once at the boundary with <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code> and write the color order in the name (<code>img_rgb</code>). Test with a pure red image: its RGB value must be <code>[255, 0, 0]</code>.</>}
+      />
+      <GoesWrong
+        title="reshape where you needed permute"
+        symptom={<>The tensor has the right shape <code>(3, H, W)</code> and the model runs, but outputs are garbage: each channel plane holds interleaved pieces of several channels.</>}
+        cause={<><code>reshape</code> only reinterprets memory in order. Moving channels from last to first needs <code>permute(2, 0, 1)</code>, which reorders the axes. On a tiny <code>(2, 3, 3)</code> HWC array, <code>reshape(3, 2, 3)</code> and <code>permute(2, 0, 1)</code> have the same shape and different values.</>}
+        fix={<>Use <code>permute</code> (or <code>np.transpose</code>) to change axis order and <code>reshape</code> only to merge or split axes. Check by printing one pixel before and after: <code>x[1, 2]</code> (all three channels of the HWC array) against <code>t[:, 1, 2]</code>.</>}
+      />
 
       <H3>How to read this course</H3>
       <p>
@@ -282,6 +306,20 @@ print("patch rows 20:40, cols 150:170 is all red:", bool((patch_ok == (0, 0, 255
         <li>In the <Term id="task-ladder">task ladder</Term>, step through all six rungs and write down the shape string of each. Which rung has the largest output, and which one could you label fastest by hand?</li>
         <li>Pick a problem from your own work and place it on the ladder. Which is the lowest rung that answers the question you are paid to answer?</li>
       </TryIt>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Start every project by naming the output type, the data that defines it, the metric and the deployment target. Most failures trace back to one of these four.</li>
+          <li>Pick the lowest rung of the task ladder that answers the business question, because each rung up costs more to label, train and run.</li>
+          <li>Let learning propose and geometry check when both are involved, and use geometry alone when physics defines the answer.</li>
+          <li>Fix conventions at the interfaces: pixel order, channel order, tensor layout and units. Convert once, name the convention, and assert shapes.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Szeliski, Computer Vision: Algorithms and Applications, 2nd edition (free online)', href: 'https://szeliski.org/Book/', why: 'Chapter 1 is a readable tour of the whole field, including why vision is an inverse problem.' },
+          { title: 'NumPy: indexing on ndarrays', href: 'https://numpy.org/doc/stable/user/basics.indexing.html', why: 'The reference for slicing, views and copies, which the conventions above rely on.' },
+        ]}
+      />
       <Checks>
         <Check q="A phone photo of a shelf must return '12 facings of product A'. Which rung of the task ladder is the lowest that suffices, and what does the next rung up add?">
           <p>

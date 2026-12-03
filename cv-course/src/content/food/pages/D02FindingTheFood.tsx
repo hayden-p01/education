@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 
 function RimFigure() {
   // circular rim seen at elevation 60 degrees: minor/major = sin(60) = 0.866
@@ -24,6 +24,11 @@ function RimFigure() {
 export default function D02FindingTheFood() {
   return (
     <div className="food">
+      <Refresher>
+        <p>
+          Masks come from the promptable models of <Link to="/course/06-segmentation#segment-anything-sam-sam-2-sam-3">module 06</Link>, and turning a mask into a measurement is <Link to="/course/06-segmentation#from-masks-to-measurements">its last section</Link>. Cleaning them uses <Link to="/course/02-classical-vision#morphology-and-connected-components">morphology and connected components</Link>. Naming uses <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP embeddings</Link> and the <Link to="/course/09-vision-language-models#wiring-an-encoder-to-an-llm">vision-language models</Link> of module 09. The goal is the item masks that <Link to="/deep/food/01-problem-and-error-budget#an-error-budget">the error budget</Link> calls area.
+        </p>
+      </Refresher>
       <H3>Plates, bowls and mixed dishes</H3>
       <p>
         First decide what an item is, because that is the unit you estimate. On a plate with a chicken breast, rice and beans, each separate food is an item and each gets a mask, a label and a volume. In a stew, a curry or a mixed salad the ingredients are not separable from above. Do not pretend otherwise: define the unit as "the dish" and give it a density for the mixture (a soup is nearly water, a chunky stew is not).
@@ -44,7 +49,7 @@ export default function D02FindingTheFood() {
 
       <H3>Promptable masks for food</H3>
       <p>
-        <Link to="/course/06-segmentation">Module 06</Link> covers the models. For food, the useful modes are: point or box prompts with SAM 2 (a click on the rice returns a mask), automatic mask generation that returns every region and leaves you to filter, and noun-phrase prompts with SAM 3, which returns all instances that match a short phrase such as "rice" or "grilled chicken". The two-stage alternative is a detector first (Grounding DINO or a YOLO model gives boxes) and a segmenter second. If you have labeled food masks, a fine-tuned instance segmenter (Mask R-CNN, Mask2Former) is the most predictable choice for a closed set.
+        <Link to="/course/06-segmentation">Module 06</Link> covers the models. For food, the useful modes are: point or box prompts with <Term id="sam-2">SAM 2</Term> (a click on the rice returns a mask), automatic mask generation that returns every region and leaves you to filter, and noun-phrase prompts with SAM 3, which returns all instances that match a short phrase such as "rice" or "grilled chicken". The two-stage alternative is a detector first (Grounding DINO or a YOLO model gives boxes) and a segmenter second. If you have labeled food masks, a fine-tuned instance segmenter (Mask R-CNN, Mask2Former) is the most predictable choice for a closed set.
       </p>
       <p>
         SAM 2 with a click, in the image predictor API. With <code>multimask_output=True</code> it returns three candidates at different granularity (sub-part, part, whole), which suits food because "rice" may be one grain, a spoon-sized scoop or the whole pile. This needs weights and was only compile-checked.
@@ -87,7 +92,7 @@ for phrase in ["rice", "grilled chicken", "green beans"]:
     print(phrase, len(scores), "instances")
 `}</Code>
       <p>
-        Whatever model you use, raw masks need post-processing before they are items. The script below stubs the model with synthetic masks that have the typical problems: a plate mask, specks on the boundary, and a duplicate fragment of one item. It cleans each mask with morphology and connected components, drops plate leaks and duplicates, resolves overlaps, and prints per-item area.
+        Whatever model you use, raw masks need post-processing before they are items: opening and closing, then keeping one <Term id="connected-components">connected component</Term>. The script below stubs the model with synthetic masks that have the typical problems: a plate mask, specks on the boundary, and a duplicate fragment of one item. It cleans each mask with morphology and connected components, drops plate leaks and duplicates, resolves overlaps, and prints per-item area.
       </p>
       <Code lang="python" file="masks_to_items.py">{String.raw`
 import cv2
@@ -167,6 +172,12 @@ for i, it in enumerate(items):
       <Note kind="warn" label="Rim and shadow pixels">
         <p>Masks near the plate rim and in shadow are where segmenters disagree. For a tall item the rim pixels carry the most height, so a mask that is too tight there costs volume fast. Check this with the sensitivity test at the end of the chapter.</p>
       </Note>
+      <GoesWrong
+        title="A mask that includes the plate rim"
+        symptom="The height map shows a ring of positive height around the food and volume reads high, most of all for flat items. In a synthetic example a 25 mm dome of rice (335 mL) whose mask runs out to a plate rim 12 mm above the plate floor reads 410 mL, 22% too high."
+        cause="A click near the edge returns a plate-sized region, or a mask was grown by dilation. The rim stands above the plate floor, so each rim pixel counts as food of that height."
+        fix="Label the plate as its own class and subtract it, drop masks that cover most of the plate, and erode item masks away from the fitted rim ellipse before integrating. Plot the height map under each mask: a ring of constant height at the border is the signature."
+      />
 
       <H3>Naming items: classifier, retrieval or VLM</H3>
       <p>Each mask becomes a crop and the crop needs a name. There are three designs, and they trade closed-set accuracy against flexibility.</p>
@@ -176,7 +187,7 @@ for i, it in enumerate(items):
         </thead>
         <tbody>
           <tr><td>Crop classifier (Food-101-style classes)</td><td>Fast, calibrated on its classes</td><td>Closed set, weak on regional dishes</td><td>Milliseconds, on device</td></tr>
-          <tr><td>Embedding retrieval (CLIP or SigLIP against a gallery)</td><td>Open set, add a food by adding gallery items</td><td>Needs a good gallery, near-duplicate names confuse it</td><td>Milliseconds, on device</td></tr>
+          <tr><td><Term id="embedding-retrieval">Embedding retrieval</Term> (CLIP or SigLIP against a gallery)</td><td>Open set, add a food by adding gallery items</td><td>Needs a good gallery, near-duplicate names confuse it</td><td>Milliseconds, on device</td></tr>
           <tr><td>VLM with structured output</td><td>Handles unusual dishes, can state preparation</td><td>Latency, can hallucinate, needs validation</td><td>Hundreds of ms to seconds, usually server</td></tr>
         </tbody>
       </Table>
@@ -204,7 +215,7 @@ def name_crop(pil_crop, k=3):
     return [(gallery[i], round(float(s), 3)) for s, i in zip(top.values, top.indices)]
 `}</Code>
       <p>
-        A VLM (<Link to="/course/09-vision-language-models">module 09</Link>) is the fallback for items the gallery misses. Ask for JSON, validate it, and treat low confidence as a user question rather than an answer. The stub below runs as written and shows the wrapper that you keep whichever model you plug in.
+        A <Term id="vision-language-model">VLM</Term> (<Link to="/course/09-vision-language-models">module 09</Link>) is the fallback for items the gallery misses. Ask for JSON, validate it, and treat low confidence as a user question rather than an answer. The stub below runs as written and shows the wrapper that you keep whichever model you plug in.
       </p>
       <Code lang="python" file="vlm_naming.py">{String.raw`
 import json
@@ -242,7 +253,7 @@ print(name_item(b""))
 
       <H3>Evaluating segmentation for volume</H3>
       <p>
-        Mask IoU is a proxy. What you care about is volume. Measure it directly: erode and dilate each mask by 1 and 2 px and recompute volume with your height map. The script shows why the answer depends on the shape. A straight-sided cake and a dome have the same footprint, but eroding the cake mask by 1 px loses 6% of its volume, and the dome only 1.6%, because the dome is low near its rim.
+        <Term id="mask-iou">Mask IoU</Term> is a proxy. What you care about is volume. Measure it directly: erode and dilate each mask by 1 and 2 px and recompute volume with your height map. The script shows why the answer depends on the shape. A straight-sided cake and a dome have the same footprint, but eroding the cake mask by 1 px loses 6% of its volume, and the dome only 1.6%, because the dome is low near its rim.
       </p>
       <Code lang="python" file="mask_sensitivity.py">{String.raw`
 import cv2
@@ -286,6 +297,20 @@ for name, hmap in [("cake", height_cake), ("dome", height_dome)]:
         <li>Change the dome in <code>mask_sensitivity.py</code> to a flat disc of height 10 mm. How does the 2 px erosion change?</li>
         <li>Fit an ellipse to a plate photo of your own with <code>cv2.fitEllipse</code> and compute <M>{String.raw`\arcsin(b/a)`}</M>. Compare with the camera angle you intended.</li>
       </TryIt>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Define the item before you segment: separable foods get masks, a stew gets one dish-level mask and one mixture density.</li>
+          <li>Treat every raw mask as a proposal: clean it, drop plate leaks and duplicates, and give each pixel to one item.</li>
+          <li>Return top-k names with confidences and ask the user when unsure. Log the confirmations, because they become labels.</li>
+          <li>Score masks by volume change under 1 to 2 px of erosion, not by IoU alone, and score naming separately.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'SAM 2: Segment Anything in Images and Videos (Ravi et al., 2024)', href: 'https://arxiv.org/abs/2408.00714', why: 'the promptable model used in the click example, and how its prompts and multi-mask output work.' },
+          { title: 'A Large-Scale Benchmark for Food Image Segmentation (Wu et al., 2021)', href: 'https://arxiv.org/abs/2105.05409', why: 'introduces FoodSeg103 and shows why ingredient-level food masks are hard.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A bowl of curry with rice on one side: what are the items you would estimate, and why might the curry volume be harder than the rice volume?">

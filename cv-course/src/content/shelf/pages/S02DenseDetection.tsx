@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import TilingPlanner from '../widgets/TilingPlanner'
 import '../shelf.css'
 
 export default function S02DenseDetection() {
   return (
     <div className="shelf">
+      <Refresher>
+        <p>
+          You need the detector family and the stride and feature-map picture from <Link to="/course/05-detection-counting#from-two-stage-to-one-stage">module 05</Link>, greedy NMS and IoU from <Link to="/course/05-detection-counting#non-maximum-suppression">non-maximum suppression</Link>, the small-object advice in <Link to="/course/05-detection-counting#small-and-dense-objects">small and dense objects</Link>, and the density-map idea from <Link to="/course/05-detection-counting#counting-detect-and-count-versus-density-maps">counting</Link>. The count target and the held-out stores come from <Link to="/deep/shelf/01-problem-and-data#datasets-and-data-volume">chapter 01</Link>.
+        </p>
+      </Refresher>
       <H3>Why shelves are hard for detectors</H3>
       <p>
         A shelf photo can hold 100 to 300 facings, touching each other, most of them nearly identical. Detectors in <Link to="/course/05-detection-counting">module 05</Link> were designed and benchmarked on scenes with a handful of large, separated objects. Three of their defaults work against you here.
@@ -32,7 +37,7 @@ export default function S02DenseDetection() {
         For the 4032 x 3024 photo with <M>t = 1280</M> and <M>o = 448</M>: <M>n_x = \lceil 3584 / 832 \rceil = 5</M> and <M>n_y = \lceil 2576 / 832 \rceil = 4</M>, so 20 tiles. With a 640 px model input, each tile is downscaled by 2 and costs the same as one full-photo pass, so the work is 20 times a single 640 pass. If you run the model at 1280 instead, each pass costs 4 times the pixels. Relative compute grows with the tile count, and the planner below shows it directly.
       </p>
       <p>
-        <strong>The <Term id="crowded-scene-nms">overlap rule</Term>.</strong> A facing is detected whole if it lies entirely inside at least one tile. A box of size <M>b</M> along an axis is whole in some tile when <M>b \le o</M>, because then at least one tile start places it fully inside. So overlap must be at least the largest facing in both directions. In this shelf the widest facing is 210 px and the tallest is 414 px. An overlap of 256 fixes the x seams but not the y seams, because tall facings are cut by the horizontal tile borders. That is a very common bug: engineers size the overlap by width and forget height.
+        <strong>The <Term id="tile-overlap">overlap rule</Term>.</strong> A facing is detected whole if it lies entirely inside at least one tile. A box of size <M>b</M> along an axis is whole in some tile when <M>b \le o</M>, because then at least one tile start places it fully inside. So overlap must be at least the largest facing in both directions. In this shelf the widest facing is 210 px and the tallest is 414 px. An overlap of 256 fixes the x seams but not the y seams, because tall facings are cut by the horizontal tile borders. That is a very common bug: engineers size the overlap by width and forget height.
       </p>
       <TilingPlanner />
       <p>
@@ -134,6 +139,12 @@ for overlap in (0, 128, 256, 448):
         <Walk.Step><code>sliced_detect</code> flags a box as cut if it touches a tile border that is not the photo border, drops it, then calls <code>torchvision.ops.nms</code> at IoU 0.5 to merge the duplicates in the overlaps.</Walk.Step>
         <Walk.Step>The table is the result: with overlap 0, 128 or 256 about a quarter of the facings are lost (28, 21 and 20 of 84), because the tall ones are cut by the y seams. At overlap 448 (above 414) nothing is missed and the count is exact, for 20 tiles instead of 12.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Tiles without enough overlap cut products in half"
+        symptom={<>The count is about a quarter low and the missing facings sit in lines at the tile borders. In the run above, overlaps of 0, 128 and 256 px lose 28, 21 and 20 of 84 facings. Without the merge step, a facing seen whole in two tiles is counted twice.</>}
+        cause={<>A facing taller or wider than the overlap is whole in no tile. Every tile sees a fragment, and the fragments are dropped as cut boxes or never reach the score threshold. Overlap was sized by width and the tall facings were forgotten.</>}
+        fix={<>Set the overlap above the largest facing in both directions (here 448 px against a 414 px tall facing), drop boxes that touch an interior tile border, then run NMS over the merged boxes. Plot missed boxes against tile borders to confirm the cause.</>}
+      />
       <p>
         The same pipeline in production uses the SAHI library with your trained weights. Cost is linear in tiles, so also consider one extra full-photo pass at low resolution for very large facings (a bulk display or an end cap), and merge its boxes with the same NMS. Train with the same tiling so the scale distribution at training matches inference: crop 1280 px tiles from your labeled photos rather than resizing whole photos.
       </p>
@@ -204,6 +215,12 @@ print(f"soft-NMS gaussian: {len(soft_nms(boxes, conf))} boxes kept")
       <p>
         With <M>\tau = 0.3</M> greedy NMS keeps only 5 boxes: it deletes real neighbours. At 0.5 and 0.7 it keeps 10, the right answer, because the duplicates have IoU 0.89. Soft-NMS replaces deletion with a score decay, <M>{String.raw`s_i \leftarrow s_i \, e^{-\text{IoU}^2 / \sigma}`}</M>, so a neighbour with IoU 0.43 loses only about a third of its score and stays above the 0.3 cut, while a duplicate with IoU 0.89 is crushed. It also keeps 10 here without a hard threshold to tune.
       </p>
+      <GoesWrong
+        title="An NMS threshold tuned on sparse scenes deletes the neighbours"
+        symptom={<>Counts stay a few percent low on the densest bays, and a plot of predicted count against true count bends below the diagonal as density rises. In the script above, true neighbours at IoU 0.43 reduce 10 facings to 5 at <M>\tau = 0.3</M>.</>}
+        cause={<>Boxes that include a shadow or a price-tag lip overlap their neighbours. Greedy NMS treats any overlap above <M>\tau</M> as a duplicate, so the lower-scored real facing is deleted. Mean average precision hides this because it ranks boxes and does not count them.</>}
+        fix={<>Choose <M>\tau</M> by count error on held-out dense bays, not by mAP. Raise it to 0.5 to 0.7 for in-tile NMS, try soft-NMS, or use an NMS-free model with enough queries. Keep a separate, tighter threshold only for duplicates across tile seams.</>}
+      />
       <Table label="Remedies for crowded-scene NMS">
         <thead>
           <tr><th>Remedy</th><th>What it does</th><th>Watch out for</th></tr>
@@ -218,6 +235,33 @@ print(f"soft-NMS gaussian: {len(soft_nms(boxes, conf))} boxes kept")
       <p>
         To find out where NMS breaks for you, plot predicted count against ground-truth count per bay, binned by density. A healthy detector hugs the diagonal. A broken NMS threshold bends below it as density rises, because crowded bays lose more neighbours. Duplicate removal across tile seams is a second NMS problem with different statistics: the duplicates there are near-exact (same object, same tile-independent box), so a threshold of 0.5 to 0.6 is usually fine at seams and only the in-tile neighbours need care.
       </p>
+
+      <ReadingPaper
+        paper="Precise Detection in Densely Packed Scenes (Goldman et al., CVPR 2019)"
+        href="https://arxiv.org/abs/1904.00853"
+        read={[
+          <><b>Section 1</b> and <b>Figure 1</b>: the problem in one picture. A standard detector (RetinaNet) draws overlapping, misfit boxes on a packed shelf, which is the failure this section describes.</>,
+          <><b>Section 3</b> (3.1 to 3.3) with <b>Figure 2</b>: the whole method is a base detector, a layer that predicts how good each box is, and a merge step that replaces NMS.</>,
+          <><b>Section 4</b> and <b>Table 1</b>: how the SKU-110K benchmark compares with other detection datasets in objects per image.</>,
+        ]}
+        skip={[
+          <>Equations 6 to 10 in Section 3.3 on a first pass: the EM updates are standard Gaussian-mixture fitting, and the picture in Figure 3 carries the idea.</>,
+          <>Section 5.3 (CARPK and PUCPR+): car-counting benchmarks, not shelves.</>,
+        ]}
+        notation={[
+          [<M key="c">{String.raw`c^{iou}`}</M>, 'box-quality score', 'the Soft-IoU layer predicts the IoU between a box and its ground truth, a number in [0, 1]'],
+          [<M key="a">{String.raw`\alpha_i`}</M>, 'score weight of box i', 'box i\'s quality score divided by the sum over all boxes'],
+          ['Gaussian per detection', 'box as a blob', 'each box becomes a 2D Gaussian centred on the box, with spread set by its width and height'],
+          [<M key="k">K</M>, 'final count', 'components kept in the merged mixture, one per detected object'],
+          ['IoU', 'IoU', 'same intersection over union as module 05'],
+        ]}
+        keyFigure={<>Figure 3: the merge step drawn as heat maps. Many overlapping boxes around one facing add up to one blob and are fitted by one ellipse, while neighbouring facings stay separate blobs. Look at how a pile of boxes on a single pack collapses to one ellipse: that is duplicate removal without a hand-set IoU threshold.</>}
+        claims={[
+          ['Predicting box quality and merging with EM beats a standard detector on dense shelves.', 'Table 3: AP 0.492 against 0.455 for RetinaNet, and AP at IoU 0.75 of 0.556 against 0.389.'],
+          ['The count improves too, not only the boxes.', 'Table 3: count MAE 14.5 against 16.6 for RetinaNet. The base detector plus merge step without the quality layer is worse (MAE 24.0), so both parts matter.'],
+          ['SKU-110K is large and very dense.', 'Section 4: 11,762 images, 147.4 objects per image on average, with 8,233 images for training, 588 for validation and 2,941 for testing.'],
+        ]}
+      />
 
       <H3>Choosing and training the detector</H3>
       <p>
@@ -328,6 +372,20 @@ print("bays to review first (index, gt, pred):", [(int(i), int(gt[i]), int(pred[
         <li>In <code>tile_merge.py</code> set the tile size to 1024. How many tiles does an overlap of 448 give, and what is the new compute relative to 1280?</li>
       </TryIt>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Judge a detector by small-object recall at your resolution and by count error on held-out dense bays, not by COCO mAP.</li>
+          <li>Size tile overlap above the largest facing in both directions, and train at the tile size you infer at.</li>
+          <li>Pick the NMS threshold on count error, and test it on the densest bays first.</li>
+          <li>Run a density-map or second-opinion count and send photos where the two disagree to review.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Akyon, Altinuc and Temizel, "Slicing Aided Hyper Inference and Fine-tuning for Small Object Detection" (SAHI)', href: 'https://arxiv.org/abs/2202.06934', why: 'The tiling recipe used here, with experiments on how overlap and slice size change small-object recall.' },
+          { title: 'Bodla et al., "Soft-NMS: Improving Object Detection With One Line of Code"', href: 'https://arxiv.org/abs/1704.04503', why: 'The original paper for the score-decay idea behind the crowded-scene remedy.' },
+        ]}
+      />
       <Checks>
         <Check q="Your overlap is smaller than the largest facing. What error appears at tile seams and how would you detect it in the data?">
           <p>Facings wider (or taller) than the overlap are not whole in any tile, so every tile sees only a fragment and the merge step drops them as cut boxes or counts them twice as halves. The count drops, and the missing boxes line up on a regular grid at the seam positions, spaced by the stride <M>t - o</M>.</p>

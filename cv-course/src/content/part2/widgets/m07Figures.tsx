@@ -144,7 +144,7 @@ export function PoseHeatmapFigure({ uid }: { uid: string }) {
         </>
       }
     >
-      <svg viewBox="0 0 520 232" role="img" aria-label="Three panels: a person crop with 17 summed joint heatmaps as blobs, the heatmap grid of the left wrist with its peak cell outlined, and the final skeleton with the right wrist drawn hollow for low confidence.">
+      <svg viewBox="0 0 520 248" role="img" aria-label="Three panels: a person crop with 17 summed joint heatmaps as blobs, the heatmap grid of the left wrist with its peak cell outlined, and the final skeleton with the right wrist drawn hollow for low confidence.">
         <defs>
           <radialGradient id={gid}>
             <stop offset="0%" style={{ stopColor: 'var(--heat)', stopOpacity: 0.95 }} />

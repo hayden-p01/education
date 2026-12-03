@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Fig, H3, Note, RawSvg } from '../../../components'
+import { Check, Checks, Fig, FurtherReading, GoesWrong, H3, InPractice, Note, RawSvg, Refresher, Term } from '../../../components'
 import { OwnershipChooser } from '../widgets/OwnershipChooser'
 import '../mindset.css'
 
 export default function S01Inversion() {
   return (
     <div className="mnd">
+      <Refresher>
+        <p>Module 06 introduced the <Link to="/course/06-cuda#the-execution-model">execution model</Link>: a kernel runs as a grid of blocks of threads, and each thread reads its own index. Module 07 raised the owner from a thread to a <Link to="/course/07-triton#why-the-abstraction-moved">tile</Link>. This page names the one question behind both: who owns which output?</p>
+      </Refresher>
       <p>Writing a GPU kernel is mostly a thinking problem. This page builds the mental model from hardware facts up to a checklist you can run before every kernel: three decisions (<span className="tag">OWNERSHIP</span> <span className="tag stg">STAGING</span> <span className="tag coop">COOPERATION</span>), the same four patterns solved in CUDA and in Triton, and the tools to debug them. It assumes modules <Link to="/course/06-cuda">06</Link> and <Link to="/course/07-triton">07</Link> of the course.</p>
       <H3>Stop looping, start owning</H3>
       <p>On a CPU you write <code>for (i = 0; i &lt; n; i++) out[i] = f(in[i]);</code> and one thread walks the data. On a GPU you cannot write that loop usefully, because a single GPU thread is slow (around a GHz, no out-of-order tricks, 500-cycle memory trips). The speed comes from running tens of thousands of threads at once. So the question changes from "how do I walk the data?" to <strong>"who owns which output?"</strong> You write the body for one owner, using its index to find its piece, and launch as many owners as there are pieces.</p>
@@ -71,7 +74,7 @@ export default function S01Inversion() {
       <div className="mnd-three">
         <div className="mnd-card">
           <span className="mnd-kw">OWNERSHIP</span><span className="mnd-q">Which outputs does each owner compute?</span>
-          <p>The owner can be a thread, a warp, a block, or (in Triton) a program instance that holds a whole tile. This sets how much parallelism you expose, how much work each owner does, and how many registers it needs.</p>
+          <p>The owner can be a thread, a <Term id="warp">warp</Term>, a <Term id="thread-block">block</Term>, or (in Triton) a program instance that holds a whole tile. This sets how much parallelism you expose, how much work each owner does, and how many registers it needs.</p>
         </div>
         <div className="mnd-card stg">
           <span className="mnd-kw">STAGING</span><span className="mnd-q">Where does the data wait on its way in?</span>
@@ -79,14 +82,21 @@ export default function S01Inversion() {
         </div>
         <div className="mnd-card coop">
           <span className="mnd-kw">COOPERATION</span><span className="mnd-q">What must owners share, and at what scope?</span>
-          <p>Nothing (independent), lanes of one warp (shuffles), threads of one block (shared memory plus <code>__syncthreads</code>), or the whole grid (atomics, or a second kernel launch).</p>
+          <p>Nothing (independent), lanes of one warp (shuffles), threads of one block (<Term id="shared-memory">shared memory</Term> plus <code>__syncthreads</code>), or the whole grid (atomics, or a second kernel launch).</p>
         </div>
       </div>
       <p>The three are linked. A bigger ownership unit (a tile instead of an element) makes staging pay off, because neighbouring outputs reuse the same inputs. Staging through shared memory forces cooperation, because the threads that fill the tile must wait for each other before anyone reads it. If you can say "each <em>owner</em> computes ___, stages ___ through ___, and synchronizes with ___ at ___ scope" in one sentence, you can write the kernel.</p>
       <OwnershipChooser />
+      <GoesWrong title="The CPU loop, copied into a kernel"
+        symptom={<>The output is correct, but the kernel is hundreds of times slower than the PyTorch call it replaces. Nsight Systems shows a launch of grid (1, 1, 1) and block (1, 1, 1), and SM throughput well under 1%.</>}
+        cause={<>The kernel body still contains <code>for (i = 0; i &lt; n; i++)</code> and is launched as <code>&lt;&lt;&lt;1, 1&gt;&gt;&gt;</code>. One slow GPU thread walks all the data while the other SMs sit empty.</>}
+        fix={<>Delete the loop. Compute <code>i = blockIdx.x * blockDim.x + threadIdx.x</code>, guard it with <code>i &lt; n</code>, and launch <code>ceil(n / B)</code> blocks. If the data is larger than you want to launch, use a grid-stride loop (page 04), which still gives every thread a different start index.</>} />
       <Note label="How to use the three words">
         <p>Before you write a line, fill in the blanks. <span className="tag">OWNERSHIP</span> decides the index math. <span className="tag stg">STAGING</span> decides where the <code>__shared__</code> arrays (or Triton tiles) are and what the loads look like. <span className="tag coop">COOPERATION</span> decides where the barriers, shuffles and atomics go. Most kernel bugs are a wrong answer to one of the three, not a typo.</p>
       </Note>
+      <InPractice title="Say the three decisions before you open the editor">
+        <p>When you choose or review a kernel, ask for the one-sentence answer first. Batched post-processing of a detector, such as a sigmoid over 100 million scores, is OWNERSHIP per element with no STAGING and no COOPERATION, so the memory system sets the speed and a fused or vectorized version is all you need. A softmax over each row of scores adds COOPERATION, and a convolution or matmul adds STAGING. The answer tells you how much machinery the kernel needs before you write any of it.</p>
+      </InPractice>
       <Checks>
         <Check q="For C = A + B on 100 million floats, state the three decisions.">
             <p><span className="tag">OWNERSHIP</span> one thread per element (or per 4 elements if vectorized). <span className="tag stg">STAGING</span> none: each value is used once, so it goes global to register to global. <span className="tag coop">COOPERATION</span> none. That is why this kernel is memory-bound and trivial to write.</p>
@@ -95,6 +105,10 @@ export default function S01Inversion() {
             <p>It launches only 1,024 threads, which is 32 warps. A GPU wants thousands of warps in flight to hide latency. Each thread also reads its row with a stride of N floats between neighbouring lanes, so loads are uncoalesced. A warp or block per row fixes both.</p>
         </Check>
       </Checks>
+      <FurtherReading items={[
+        { title: 'CUDA C++ Best Practices Guide', href: 'https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/', why: 'The official checklist for exposing parallelism, memory use and launch configuration.' },
+        { title: 'CUDA Pro Tip: Write Flexible Kernels with Grid-Stride Loops', href: 'https://developer.nvidia.com/blog/cuda-pro-tip-write-flexible-kernels-grid-stride-loops/', why: 'Short post on decoupling the launch size from the problem size, the next step after owning one element.' },
+      ]} />
     </div>
   )
 }

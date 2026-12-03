@@ -1,11 +1,18 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
+import { laHref } from '../../laRoutes'
 import { EpipolarExplorer } from '../widgets/m03EpipolarExplorer'
 import { ClassicalVsLearnedFig, EpipolarGeometryFig, FourPosesFig, SfmPipelineFig, SlamFig, StereoRigFig } from '../widgets/m03Figures'
 
 export default function M03MultiViewGeometry() {
   return (
     <div className="m03">
+      <Refresher>
+        <p>
+          From <Link to="/course/01-image-formation#extrinsics-r-t">module 01</Link>: a 3D point lands on the pixel <M>{String.raw`x \simeq K[R \mid t]X`}</M>, the camera center is <M>{String.raw`C = -R^\top t`}</M>, and a pixel <Link to="/course/01-image-formation#back-projection-from-pixel-to-ray">back-projects to a ray</Link>, not a point. From <Link to="/course/02-classical-vision#homography">module 02</Link>: a homography relates two views of a plane, the DLT recipe (one linear equation per match, then the singular vector of the smallest singular value) fits it, <Link to="/course/02-classical-vision#ransac">RANSAC</Link> survives wrong matches, and coordinates are normalized before any DLT. This page reuses all four ideas for two views of a general scene.
+        </p>
+      </Refresher>
       <H3>Two views of one point</H3>
       <p>
         One camera loses depth: every point on a ray through the camera center lands on the same pixel. A second camera at a different position sees that ray as a <em>line</em>. Take a pixel <M>{String.raw`x_1`}</M> in image 1. The 3D point behind it lies somewhere on the ray from camera center <M>{String.raw`C_1`}</M> through <M>{String.raw`x_1`}</M>. Project that ray into image 2 and you get a line. The true match <M>{String.raw`x_2`}</M> must lie on it. That line is the <em><Term id="epipolar-line">epipolar line</Term></em>.
@@ -33,7 +40,7 @@ export default function M03MultiViewGeometry() {
       </p>
       <h4>Two special cases</h4>
       <p>
-        <strong>Pure rotation</strong> (<M>{String.raw`t = 0`}</M>). There is no baseline, so no parallax: the two views are related by the same homography <M>{String.raw`H = K_2 R K_1^{-1}`}</M> for every scene point regardless of depth. You can stitch a panorama, but you cannot recover depth. <M>{String.raw`E = [t]_\times R = 0`}</M> carries no information.
+        <strong>Pure rotation</strong> (<M>{String.raw`t = 0`}</M>). There is no baseline, so no parallax: the two views are related by the same <Term id="homography">homography</Term> <M>{String.raw`H = K_2 R K_1^{-1}`}</M> for every scene point regardless of depth. You can stitch a panorama, but you cannot recover depth. <M>{String.raw`E = [t]_\times R = 0`}</M> carries no information.
       </p>
       <p>
         <strong>Translation.</strong> With a baseline, points at different depths move by different amounts. That parallax is the depth signal. A <em>planar scene</em> is the special case in between: every point lies on a plane <M>{String.raw`n^\top X_1 = d`}</M>, and the views are related by the plane-induced homography <M>{String.raw`H = K_2 (R + t n^\top/d) K_1^{-1}`}</M> from <Link to="/course/02-classical-vision">module 02</Link>. All the matches obey <M>{String.raw`x_2 \simeq H x_1`}</M>, which satisfies the epipolar constraint for a whole family of matrices <M>{String.raw`F = [e_2]_\times H + e_2 v^\top`}</M> (any 3-vector <M>{String.raw`v`}</M>). So <M>{String.raw`F`}</M> is not determined by planar matches, and the <Term id="eight-point-algorithm">8-point algorithm</Term> returns an arbitrary member of that family. The fix is to estimate <M>{String.raw`H`}</M> instead and decompose it (<code>cv2.decomposeHomographyMat</code>), or to make sure the scene has depth.
@@ -89,19 +96,22 @@ print("pure rotation, any depth: error (px):", np.linalg.norm(q[0, :2] / q[0, 2]
         Fix the convention first, because it is easy to get one sign wrong. Camera 1 is the reference, with <M>{String.raw`P_1 = K_1[I \mid 0]`}</M>. A point in camera-1 coordinates <M>{String.raw`X_1`}</M> maps to camera 2 as <M>{String.raw`X_2 = R X_1 + t`}</M>. So <M>{String.raw`[R \mid t]`}</M> is the pose of camera 2 relative to camera 1 as a world-to-camera transform, and the center of camera 2 in camera-1 coordinates is <M>{String.raw`C_2 = -R^\top t`}</M>, not <M>{String.raw`t`}</M>.
       </p>
       <p>
-        The derivation takes three lines. The three vectors <M>{String.raw`X_2`}</M>, <M>{String.raw`t`}</M> and <M>{String.raw`R X_1`}</M> are coplanar (that is the epipolar plane, and <M>{String.raw`X_2 = R X_1 + t`}</M>). So the triple product vanishes: <M>{String.raw`X_2 \cdot (t \times R X_1) = 0`}</M>. Writing the cross product as a matrix, <M>{String.raw`t \times v = [t]_\times v`}</M> with
+        The derivation takes three lines, and it is the one to remember. First, a reminder about two vector operations. The cross product <M>{String.raw`t \times v`}</M> is a vector perpendicular to both <M>t</M> and <M>v</M>. The triple product <M>{String.raw`a \cdot (t \times v)`}</M> is the signed volume of the box spanned by <M>a</M>, <M>t</M> and <M>v</M>, so it is zero exactly when the three vectors lie in one plane. Now the geometry. The three vectors <M>{String.raw`X_2`}</M>, <M>{String.raw`t`}</M> and <M>{String.raw`R X_1`}</M> are coplanar (that is the epipolar plane, and <M>{String.raw`X_2 = R X_1 + t`}</M>, so <M>{String.raw`X_2`}</M> is the sum of the other two). The box they span is flat, and the triple product vanishes: <M>{String.raw`X_2 \cdot (t \times R X_1) = 0`}</M>. Next, write "cross with <M>t</M>" as a matrix. The <Term id="cross-product-matrix">cross-product matrix</Term> <M>{String.raw`[t]_\times`}</M> is defined as the matrix that computes <M>{String.raw`t \times v`}</M> when multiplied by <M>v</M>: <M>{String.raw`t \times v = [t]_\times v`}</M>, with
       </p>
       <Math>{String.raw`[t]_\times = \begin{bmatrix} 0 & -t_z & t_y \\ t_z & 0 & -t_x \\ -t_y & t_x & 0 \end{bmatrix},`}</Math>
       <p>
-        gives the epipolar constraint on normalized coordinates <M>{String.raw`\hat x = K^{-1} x`}</M> (any scale, since the equation is homogeneous):
+        Written as a matrix, the operation can be multiplied with <M>R</M> into a single matrix. Last, replace each 3D point by its depth times its <Term id="normalized-coordinates">normalized coordinates</Term> <M>{String.raw`\hat x = K^{-1} x`}</M> (the pixel as an ideal camera with <M>K = I</M> would see it): <M>{String.raw`X_1 = Z_1 \hat x_1`}</M> and <M>{String.raw`X_2 = Z_2 \hat x_2`}</M>. The depths are nonzero scalars, so they factor out of the zero, and the unknown 3D point disappears from the equation. What is left is the <Term id="epipolar-constraint">epipolar constraint</Term> that links the two pixels of one match, with the <Term id="essential-matrix">essential matrix</Term> <M>E</M>:
       </p>
       <Math label="(1)">{String.raw`\hat x_2^\top E\, \hat x_1 = 0, \qquad E = [t]_\times R`}</Math>
       <p>
-        Substituting <M>{String.raw`\hat x = K^{-1} x`}</M> gives the same constraint on pixels:
+        Substituting <M>{String.raw`\hat x = K^{-1} x`}</M> gives the same constraint on raw pixels, with the <Term id="fundamental-matrix">fundamental matrix</Term> <M>F</M>:
       </p>
       <Math label="(2)">{String.raw`x_2^\top F\, x_1 = 0, \qquad F = K_2^{-\top} E\, K_1^{-1}`}</Math>
       <p>
         The epipolar line in image 2 of a pixel <M>{String.raw`x_1`}</M> is <M>{String.raw`l_2 = F x_1`}</M>, a 3-vector <M>{String.raw`(a, b, c)`}</M> for the line <M>{String.raw`a u + b v + c = 0`}</M>. In the other direction <M>{String.raw`l_1 = F^\top x_2`}</M>. The epipoles are null vectors: <M>{String.raw`F e_1 = 0`}</M> and <M>{String.raw`F^\top e_2 = 0`}</M>. Also <M>{String.raw`e_2 \simeq K_2 t`}</M>, the image of camera 1's center.
+      </p>
+      <p>
+        <strong>Why <M>F</M> has rank 2, in words.</strong> A rank-3 matrix could send pixels to any line in image 2. But every epipolar line must pass through the epipole <M>{String.raw`e_2`}</M>, so the outputs <M>{String.raw`F x_1`}</M> are confined to the lines through one point: a smaller, 2D family. That is what rank 2 means here. The same fact shows up as <M>{String.raw`F e_1 = 0`}</M>: the pixel <M>{String.raw`e_1`}</M> is where camera 2's center appears, its back-projected ray is the baseline itself, and the baseline projects to the single point <M>{String.raw`e_2`}</M> in image 2, not to a line, so there is no epipolar line to return (the output is the zero vector).
       </p>
       <Note kind="key" label="Conventions in OpenCV">
         <p><code>cv2.findFundamentalMat(pts1, pts2)</code> returns an <M>{String.raw`F`}</M> with <M>{String.raw`x_2^\top F x_1 = 0`}</M>, in the same sense as above. <code>cv2.findEssentialMat(pts1, pts2, K)</code> returns <M>{String.raw`E`}</M> for the same direction, and <code>cv2.recoverPose(E, pts1, pts2, K)</code> returns <M>{String.raw`R, t`}</M> with <M>{String.raw`X_2 = R X_1 + t`}</M> and <M>{String.raw`\lVert t \rVert = 1`}</M>. Our course uses exactly these definitions. <code>cv2.computeCorrespondEpilines(pts, 1, F)</code> gives the lines in image 2 for points in image 1.</p>
@@ -114,8 +124,14 @@ print("pure rotation, any depth: error (px):", np.linalg.norm(q[0, :2] / q[0, 2]
       </p>
       <Math>{String.raw`\begin{bmatrix} u_2 u_1 & u_2 v_1 & u_2 & v_2 u_1 & v_2 v_1 & v_2 & u_1 & v_1 & 1 \end{bmatrix} \mathbf{f} = 0`}</Math>
       <p>
-        The <em>8-point algorithm</em> stacks eight or more rows into <M>{String.raw`A \mathbf f = 0`}</M>, takes the right singular vector of the smallest singular value, and then forces rank 2 by zeroing the smallest singular value of the resulting <M>{String.raw`F`}</M>. Normalize the pixel coordinates first (Hartley normalization, as for the homography); without it the result is useless on real images. With known <M>{String.raw`K`}</M>, the <em><Term id="five-point-algorithm">5-point algorithm</Term></em> estimates <M>{String.raw`E`}</M> directly from 5 matches, with up to 10 solutions. Because RANSAC's cost grows as <M>{String.raw`w^{-s}`}</M>, the smaller sample size matters: at <M>{String.raw`w = 0.5`}</M> and 99 percent confidence, 8 points need 1177 iterations and 5 points need only 146. In practice you call <code>cv2.findEssentialMat(..., method=cv2.RANSAC)</code> or <code>cv2.findFundamentalMat</code> and let it run inside RANSAC.
+        The <em>8-point algorithm</em> stacks eight or more rows into <M>{String.raw`A \mathbf f = 0`}</M>. Here is what the next step means. With noisy matches no <M>{String.raw`\mathbf f`}</M> makes every row exactly zero, so we look for the unit-length <M>{String.raw`\mathbf f`}</M> that makes <M>{String.raw`A\mathbf f`}</M> as small as possible (unit length rules out the useless answer <M>{String.raw`\mathbf f = 0`}</M>). Write <M>{String.raw`A = U S V^\top`}</M> (the <a href={laHref('/course/12a-svd')}>SVD</a>; see also <a href={laHref('/course/12b-using-the-svd')}>using the SVD</a>). The rows of <M>{String.raw`V^\top`}</M> are 9 perpendicular unit directions, and <M>{String.raw`A`}</M> stretches a vector along direction <M>i</M> by the singular value <M>{String.raw`s_i`}</M>. The direction that <M>{String.raw`A`}</M> stretches least, the one with the smallest singular value, is the last row of <M>{String.raw`V^\top`}</M> (<code>np.linalg.svd(A)[2][-1]</code>), and reshaped to 3 by 3 it is our estimate of <M>{String.raw`F`}</M>. Noise makes that matrix have three nonzero singular values, but a true <M>{String.raw`F`}</M> has rank 2, so we take the SVD of the 3 by 3 matrix too, set its smallest singular value to zero, and rebuild: the closest rank-2 matrix. Before all of this, <Term id="hartley-normalization">normalize</Term> the pixel coordinates (as for the homography): shift the points of each image to zero mean, scale so their mean distance from the origin is <M>{String.raw`\sqrt 2`}</M>, solve, then undo the two transforms. Without it the result is poor on real images, as the box below shows. With known <M>{String.raw`K`}</M>, the <em><Term id="five-point-algorithm">5-point algorithm</Term></em> estimates <M>{String.raw`E`}</M> directly from 5 matches, with up to 10 solutions. Because <Term id="ransac">RANSAC</Term>'s cost grows as <M>{String.raw`w^{-s}`}</M>, the smaller sample size matters: at <M>{String.raw`w = 0.5`}</M> and 99 percent confidence, 8 points need 1177 iterations and 5 points need only 146. In practice you call <code>cv2.findEssentialMat(..., method=cv2.RANSAC)</code> or <code>cv2.findFundamentalMat</code> and let it run inside RANSAC.
       </p>
+      <GoesWrong
+        title="Eight-point algorithm on raw pixels"
+        symptom={<>You wrote the linear solve yourself, and <M>{String.raw`F`}</M> looks plausible: rank 2, the equation residual on the training matches is small. But the epipolar lines it predicts for new points miss their true matches by tens of pixels. In a synthetic run (1920 by 1080 image, 20 matches, 1 px noise) the true matches lay a median 12 px from their epipolar lines without normalization and under 1 px with it.</>}
+        cause={<>A raw row of <M>A</M> mixes entries of size <M>{String.raw`u_2 u_1 \approx 10^6`}</M> with an entry equal to 1. The least stretched direction of such a lopsided matrix is dominated by rounding and by noise in the large columns, so a tiny change in the data swings the answer. Hartley's paper measures this as a condition number, ratio of largest to smallest stretch.</>}
+        fix={<>Normalize each image's points (zero mean, mean distance <M>{String.raw`\sqrt 2`}</M>), solve, enforce rank 2, then undo with <M>{String.raw`F = T_2^\top F_n T_1`}</M>. Library calls such as <code>cv2.findFundamentalMat(..., cv2.FM_8POINT)</code> already normalize inside, so this bug lives in hand-written code. Always test the result on matches you did not fit: measure the point-to-line distance in pixels.</>}
+      />
       <p>
         To score a match against <M>{String.raw`F`}</M>, <M>{String.raw`x_2^\top F x_1`}</M> alone is not in pixels. Use the <em>epipolar distance</em>, the distance from <M>{String.raw`x_2`}</M> to the line <M>{String.raw`F x_1`}</M>, or the <em><Term id="sampson-error">Sampson error</Term></em>, the first-order approximation of the geometric reprojection error:
       </p>
@@ -168,6 +184,34 @@ print("e1 (pixels):", (e1[:2] / e1[2]).round(1))
         <Walk.Step><code>cv2.findFundamentalMat(x1, x2, cv2.FM_8POINT)</code> recovers the true <M>{String.raw`F`}</M> up to sign and scale from the 50 noise-free matches.</Walk.Step>
         <Walk.Step>The epipole <M>{String.raw`e_2`}</M> from the SVD of <M>{String.raw`F^\top`}</M> equals <M>{String.raw`K t`}</M> projected to pixels, (−3680, 240). It is far outside the 640 × 480 image because the baseline is nearly sideways, which is typical.</Walk.Step>
       </Walk>
+
+      <ReadingPaper
+        paper="In Defense of the Eight-Point Algorithm (Hartley, IEEE TPAMI 19(6), 1997)"
+        href="https://doi.org/10.1109/34.601246"
+        read={[
+          <Fragment key="r1">Section 2 (Outline of the Eight-Point Algorithm), with 2.2 Linear Solution and 2.3 The Singularity Constraint: the whole algorithm of this page in two steps.</Fragment>,
+          <Fragment key="r2">Section 5.1 (Isotropic Scaling): the normalization recipe, three numbered steps. Then the plots of Section 7.3, Figures 6 and 8, which are the entire evidence.</Fragment>,
+          <Fragment key="r3">Section 8 (Conclusions) for the author's summary.</Fragment>,
+        ]}
+        skip={[
+          <Fragment key="s1">Section 4 (Condition of the System of Equations) on a first read. It is the theory behind the fix and uses eigenvalue interlacing. Take its message: a badly scaled matrix makes the answer swing with tiny changes of the data.</Fragment>,
+          <Fragment key="s2">Section 5.2 and Section 6 (non-isotropic scaling, scaling in stage 2) and Section 7.1, the catalogue of eight iterative competitors.</Fragment>,
+        ]}
+        notation={[
+          [<M key="a">{String.raw`\mathbf u' \leftrightarrow \mathbf u`}</M>, <M key="a2">{String.raw`x_2 \leftrightarrow x_1`}</M>, 'a match, as homogeneous pixels; the paper writes u′ᵀ F u = 0'],
+          [<M key="b">F</M>, <M key="b2">F</M>, 'the fundamental matrix, singular (rank 2)'],
+          [<M key="c">A</M>, <M key="c2">A</M>, 'the matrix of equations, one row per match, with A f = 0'],
+          [<M key="d">{String.raw`\mathbf f`}</M>, <M key="d2">{String.raw`\mathbf f`}</M>, 'the nine entries of F as a vector'],
+          [<M key="e">{String.raw`T,\ T'`}</M>, <M key="e2">{String.raw`T_1,\ T_2`}</M>, 'the translate-and-scale transforms applied to image 1 and image 2'],
+          ['"stage 1 / stage 2"', 'solve step / rank-2 step', 'the two steps of the algorithm; Figure 7 normalizes each separately'],
+        ]}
+        keyFigure={<p>Figure 8 (Section 7.3.3): five small plots, one per image pair (House, Statue, Museum, Calibration, Corridor). The horizontal axis is the number of matches N used to fit F, from 8 upward. The vertical axis is the average distance in pixels from the other points to their epipolar lines. Two curves per plot, unnormalized above and normalized below. Look at how far apart they are for few matches and for the noisier image pairs, and notice the Y scales differ between plots.</p>}
+        claims={[
+          ['Normalizing makes the linear system far better conditioned.', 'Figure 6 (House): on its log axis the condition number with normalization sits many orders of magnitude below the unnormalized one, for every number of matches.'],
+          ['Normalized eight-point beats unnormalized on every image pair.', 'Figure 8: on House the unnormalized error stays around 7 to 11 px while the normalized one falls to about 1 px once N is about 12 or more.'],
+          ['The normalized algorithm is close to the best iterative method.', 'Section 7.3.4 and Figure 9: "in all cases the normalized eight-point algorithm performs almost as well as the optimal algorithm" (minimizing point displacement).'],
+        ]}
+      />
 
       <H3>Recovering pose and triangulating</H3>
       <p>
@@ -248,17 +292,23 @@ print("t / |t|:", best[1].round(4), " true t / |t|:", (t_true / np.linalg.norm(t
         <Walk.Step>The selected rotation equals the true one, and <M>{String.raw`t/\lVert t \rVert`}</M> equals the true direction (−0.995, 0, 0.0995).</Walk.Step>
       </Walk>
       <p>
-        <strong>Scale.</strong> The translation is only a direction: <M>{String.raw`E`}</M> is defined up to scale, and so is <M>{String.raw`t`}</M>. Triangulate with <M>{String.raw`\lVert t \rVert = 1`}</M> and you get a 3D reconstruction that is correct up to one global scale factor. Fix it with any known metric quantity: the baseline of a calibrated rig, a known object length, or a metric depth from a sensor or a monocular depth model (<Link to="/course/08-depth-and-3d">module 08</Link>). The food case study fixes scale this way in <Link to="/deep/food/04-volume">from depth to volume</Link>.
+        <strong>Scale.</strong> A photo pair of a dollhouse taken with a 1 cm baseline, 1 m away, has exactly the same pixels as a pair of a real house taken with a 1 m baseline, 100 m away. Multiply every 3D point and <M>{String.raw`t`}</M> by the same number and every ray, angle and pixel stays put. Two views contain angles, not lengths, so the scale ambiguity cannot be removed from the images alone. The translation is only a direction: <M>{String.raw`E`}</M> is defined up to scale, and so is <M>{String.raw`t`}</M>. Triangulate with <M>{String.raw`\lVert t \rVert = 1`}</M> and you get a 3D reconstruction that is correct up to one global scale factor. Fix it with any known metric quantity: the baseline of a calibrated rig, a known object length, or a metric depth from a sensor or a monocular depth model (<Link to="/course/08-depth-and-3d">module 08</Link>). The food case study fixes scale this way in <Link to="/deep/food/04-volume">from depth to volume</Link>.
       </p>
       <p>
         <strong><Term id="triangulation">Triangulation</Term>.</strong> Given <M>{String.raw`P_1`}</M>, <M>{String.raw`P_2`}</M> and a match <M>{String.raw`(x_1, x_2)`}</M>, find <M>{String.raw`X`}</M>. Each view gives <M>{String.raw`x \simeq P X`}</M>, which is two linear equations after eliminating the scale: with <M>{String.raw`p_i^\top`}</M> the rows of <M>{String.raw`P`}</M>,
       </p>
       <Math label="(5)">{String.raw`\begin{bmatrix} u_1 p_{1,3}^\top - p_{1,1}^\top \\ v_1 p_{1,3}^\top - p_{1,2}^\top \\ u_2 p_{2,3}^\top - p_{2,1}^\top \\ v_2 p_{2,3}^\top - p_{2,2}^\top \end{bmatrix} X = 0`}</Math>
       <p>
-        Four equations, four unknowns up to scale: the right singular vector of the smallest singular value is the homogeneous <M>{String.raw`X`}</M>. This linear (DLT) result is then often refined by minimizing the reprojection error, a small nonlinear least squares. In OpenCV, <code>cv2.triangulatePoints(P1, P2, pts1, pts2)</code> takes the two 3 × 4 projection matrices and the points as <em>2 × N float</em> arrays (note: not N × 2), and returns a <em>4 × N homogeneous</em> array. Divide by the last row.
+        Four equations, four unknowns up to scale: the right singular vector of the smallest singular value is the homogeneous <M>{String.raw`X`}</M> (the same recipe as for <M>F</M> above: the direction the stacked matrix stretches least). The picture behind it: each pixel defines a ray from its camera center, and with noise the two rays pass close to each other without touching, so we choose the point that is closest to both. This linear (DLT) result is then often refined by minimizing the reprojection error, a small nonlinear least squares. In OpenCV, <code>cv2.triangulatePoints(P1, P2, pts1, pts2)</code> takes the two 3 × 4 projection matrices and the points as <em>2 × N float</em> arrays (note: not N × 2), and returns a <em>4 × N homogeneous</em> array. Divide by the last row.
       </p>
+      <GoesWrong
+        title="cv2.triangulatePoints with N by 2 points, or without the division"
+        symptom="No error is raised, but the output has the wrong shape (4 by 2 for 3 or for 500 matches) and the points are nonsense. If the shape is right but you skip the division, the 'points' are tiny numbers such as (-0.04, -0.02, -0.98) where the true point is (0.2, 0.1, 5.0)."
+        cause={<>OpenCV reads the point arrays as 2 rows (the <M>u</M> values and the <M>v</M> values) by N columns. An N by 2 array is read as 2 points of N coordinates, and the function does not complain. Its output is homogeneous: the 4th row is the scale, not a coordinate.</>}
+        fix={<>Pass <code>pts1.T</code> and <code>pts2.T</code> (2 by N, <code>float</code>), keep the output as <code>Xh</code> and compute <code>(Xh[:3] / Xh[3]).T</code>. Check the shape and that the median depth is positive and plausible. Remember the scale of the result is the scale of <M>t</M>, which is 1 if you took it from <code>recoverPose</code>.</>}
+      />
       <p>
-        <strong>When triangulation is good.</strong> The rays from two cameras intersect at an angle. A small baseline gives a small angle, a long thin uncertainty ellipsoid along the viewing ray, and noisy depth. A wide baseline gives accurate depth, but the appearance changes more, so matching is harder. SfM pipelines pick image pairs with enough parallax for exactly this reason.
+        <strong>When triangulation is good.</strong> The rays from two cameras intersect at an angle. A small baseline gives a small angle between the rays: a pixel error tilts each ray by a small angle, and when the rays are nearly parallel the point where they meet slides a long way along them. The result is a long thin uncertainty ellipsoid along the viewing ray, and noisy depth. The size is the stereo result of the next section, error about <M>{String.raw`Z^2/(f B)`}</M> times the pixel error: halve the baseline and the depth error doubles. A wide baseline gives accurate depth, but the appearance changes more, so matching is harder. SfM pipelines pick image pairs with enough parallax for exactly this reason.
       </p>
       <Code lang="python" file="two_view_pose.py">{String.raw`
 import cv2
@@ -373,7 +423,7 @@ print("camera center C = -R^T t:", C.ravel().round(3))
         Worked numbers: <M>{String.raw`f_x = 800`}</M> px and <M>{String.raw`B = 0.12`}</M> m give <M>{String.raw`f_x B = 96`}</M> px·m. A disparity of 24 px means <M>{String.raw`Z = 96/24 = 4`}</M> m, and 8 px means 12 m. Disparity is inversely proportional to depth, so near objects move a lot between the images and far ones barely move.
       </p>
       <p>
-        <strong>Why far points are noisy.</strong> Differentiate <M>{String.raw`Z = f_x B / d`}</M>: <M>{String.raw`\mathrm{d}Z = -\frac{f_x B}{d^2}\,\mathrm{d}d = -\frac{Z^2}{f_x B}\,\mathrm{d}d`}</M>. A fixed disparity error therefore costs depth error that grows with <M>{String.raw`Z^2`}</M>.
+        <strong>Why far points are noisy.</strong> Differentiate <M>{String.raw`Z = f_x B / d`}</M>: <M>{String.raw`\mathrm{d}Z = -\frac{f_x B}{d^2}\,\mathrm{d}d = -\frac{Z^2}{f_x B}\,\mathrm{d}d`}</M>. A fixed disparity error therefore costs depth error that grows with <M>{String.raw`Z^2`}</M>. In plain terms: disparity shrinks like <M>{String.raw`1/Z`}</M>, so far points have only a few pixels of disparity and half a pixel is a large share of it. At 12 m the disparity below is 8 px and half a pixel is 6 percent of it; at 1 m it is 96 px and half a pixel is 0.5 percent.
       </p>
       <Table label="Depth error for a 0.5 px disparity error (f = 800 px, B = 0.12 m)">
         <thead><tr><th>Depth Z</th><th>Disparity d</th><th>Depth error</th></tr></thead>
@@ -438,6 +488,12 @@ for Z in (2.0, 6.0):
         <Walk.Step>OpenCV returns disparity in fixed point with 4 fractional bits, so you divide by 16. 97.1 percent of pixels are valid and the mean absolute error is 0.03 px. The box has median disparity 24 and the background 8.</Walk.Step>
         <Walk.Step><M>{String.raw`Z = f_x B/d`}</M> turns these into 4.0 m and 12.0 m. The last lines reproduce the table: 0.5 px at 2 m is 2.1 cm, at 6 m it is 18.8 cm.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="Using StereoSGBM output as pixels"
+        symptom="Every object comes out about 16 times too close. A box that is 4 m away reads as 0.25 m, and the raw disparity array has values like 384 where you expected 24."
+        cause={<><code>StereoSGBM.compute</code> returns an <code>int16</code> array in fixed point with 4 fractional bits: the value is the disparity times 16. Unmatched pixels hold the marker <code>(minDisparity - 1) * 16</code>, which is -16 when <code>minDisparity</code> is 0 and a positive 144 when it is 10, so a plain <code>d &gt; 0</code> test is not a valid-pixel mask in general.</>}
+        fix={<>Convert once: <code>d = sgbm.compute(L, R).astype(np.float32) / 16.0</code>, mask the invalid pixels (<code>d &gt;= minDisparity</code>), then use <M>{String.raw`Z = f_x B / d`}</M> with <M>{String.raw`f_x`}</M> in pixels of the rectified image and <M>{String.raw`B`}</M> in meters. Feeding an unrectified pair gives garbage for a different reason: the match is not on the same row, so the search scans the wrong place.</>}
+      />
       <p>
         <strong>Learned stereo and active sensing.</strong> Learned stereo networks (cost-volume networks, and recent transformer-based ones) replace the matcher and handle textureless and reflective regions better, while keeping the same rectified geometry and the same <M>{String.raw`Z = f_xB/d`}</M> afterwards. For scenes with nothing to match (a white wall), active sensors project their own texture: structured light and active-stereo depth cameras, or time-of-flight sensors, which measure range directly.
       </p>
@@ -469,6 +525,11 @@ colmap automatic_reconstructor \
     --image_path workspace/images \
     --quality medium \
     --dense 0`}</Code>
+      <InTheWild title="The camera poses behind NeRF and Gaussian-splat datasets">
+        <p>
+          Most NeRF and 3D Gaussian splatting demos start from a folder of ordinary photos, and the poses come from the SfM above. The reference Gaussian splatting code expects COLMAP's output in the training folder (<code>images/</code> plus <code>sparse/0/</code> with <code>cameras.bin</code>, <code>images.bin</code> and <code>points3D.bin</code>), and ships a <code>convert.py</code> script that runs COLMAP on your raw photos to produce it. Nerfstudio's <code>ns-process-data</code> uses COLMAP and FFmpeg for the same reason: it needs the camera pose of every image. So when a splat looks like soup, check the SfM first: if COLMAP registered only part of the images, or placed them with a large reprojection error, the training treats the poses it was given as fixed and cannot repair them. The sparse point cloud is a by-product too: the 3D Gaussian splatting paper starts its Gaussians "from sparse points produced during camera calibration".
+        </p>
+      </InTheWild>
       <p>
         <strong>Failure modes.</strong> Drift: small errors accumulate along a long image sequence unless the end meets the start (loop closure: matching a late image to an early one and adding that constraint). Textureless scenes (white walls, glass) give no features, repetitive scenes (identical shelves, facades) give confident wrong matches that geometric verification may accept, and pure rotation gives no baseline. Check the reprojection error and the number of registered images, and look at the cloud.
       </p>
@@ -537,6 +598,14 @@ print(f"{len(pts0)} learned matches, {int(inliers.sum())} geometric inliers")
       <Note kind="key" label="A practical rule">
         <p>Use learned matches plus classical geometry when you need accuracy you can audit (survey, metrology, calibration). Use feed-forward models when you need speed and robustness on hard inputs (few views, low texture, quick previews), then verify or refine with geometry when the result drives a decision.</p>
       </Note>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Pick the model from the scene and the motion. A general 3D scene with a moving camera needs <M>E</M> or <M>F</M>. A flat shelf front, or a camera that only rotates, needs a homography, and <M>F</M> from those matches is arbitrary.</li>
+          <li>Normalize coordinates before any DLT you write yourself, and always check an estimated <M>F</M> in pixels on matches you did not fit (epipolar distance or Sampson error). Library functions normalize for you.</li>
+          <li>State where the scale comes from before you report meters: a calibrated baseline, a known object, a depth sensor. Two views alone give none.</li>
+          <li>For stereo, size the baseline for the farthest object you care about: depth error grows as <M>{String.raw`Z^2/(f_x B)`}</M>. Convert SGBM output (divide by 16) and rectify first.</li>
+        </ul>
+      </Note>
 
       <TryIt>
         <li>In the epipolar explorer, set tz to 0 and yaw to 0. Pick different points and read the line: it should be horizontal at the point's row. Now press Play to sweep the yaw and watch the epipole e2 move.</li>
@@ -547,6 +616,13 @@ print(f"{len(pts0)} learned matches, {int(inliers.sum())} geometric inliers")
       </TryIt>
 
       <GoDeeper to="/course/08a-differentiable-rendering#learned-structure-from-motion-scene-coordinate-regression">The advanced page shows how scene coordinate regression replaces matching with a network that predicts 3D points directly.</GoDeeper>
+
+      <FurtherReading
+        items={[
+          { title: 'OpenCV tutorial: Epipolar Geometry', href: 'https://docs.opencv.org/4.x/da/de9/tutorial_py_epipolar_geometry.html', why: 'a short script that estimates F with findFundamentalMat and draws epipolar lines on real photos.' },
+          { title: 'Structure-from-Motion Revisited (Schonberger and Frahm, CVPR 2016)', href: 'https://openaccess.thecvf.com/content_cvpr_2016/html/Schonberger_Structure-From-Motion_Revisited_CVPR_2016_paper.html', why: 'the paper behind COLMAP: the incremental pipeline of this page, with the engineering that makes it robust.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Given E, why are there four candidate poses and how does the cheirality test pick one? What remains unknown about t?">

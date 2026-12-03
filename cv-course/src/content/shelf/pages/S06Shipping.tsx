@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import CostTable from '../widgets/CostTable'
 import '../shelf.css'
 
 export default function S06Shipping() {
   return (
     <div className="shelf">
+      <Refresher>
+        <p>
+          You need export and runtimes from <Link to="/course/11-shipping-vision#export-and-runtimes">module 11</Link>, its notes on <Link to="/course/11-shipping-vision#evaluation-that-predicts-production">evaluation that predicts production</Link> and <Link to="/course/11-shipping-vision#monitoring-and-drift">monitoring</Link>, the held-out store split from <Link to="/deep/shelf/01-problem-and-data#datasets-and-data-volume">chapter 01</Link>, and the gallery and VLM routing from <Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>.
+        </p>
+      </Refresher>
       <H3>Where inference runs</H3>
       <p>
         There are three options, and the answer is usually the third. <strong>On the phone</strong> gives instant feedback while the rep is still at the bay: blur, framing, coverage, "retake this". The cost is a small model, a fragmented device fleet (many chips, many OS versions) and an update cycle tied to app releases. Export paths are in <Link to="/course/11-shipping-vision">module 11</Link>: Core ML on iPhones, LiteRT (formerly TensorFlow Lite) on Android, ONNX Runtime across both. <strong>In the cloud</strong> runs the full pipeline: tiling at native resolution, the biggest detector, the whole gallery, a VLM verifier. It is easy to update, and costs upload time and money per photo. <strong>Hybrid</strong> puts a light quality check on the device and the heavy pipeline in the cloud.
@@ -135,6 +140,12 @@ print(f"{'total':>22}: {total:.5f} USD per photo, {total * photo['photos_per_day
       <p>
         Evaluate the way production will fail. Hold out stores (<Link to="/deep/shelf/01-problem-and-data">chapter 01</Link>), and report count MAE, per-bay accuracy within tolerance, and compliance accuracy across stores. Pooled image metrics hide the spread: a system at 94 percent pooled can be 99 percent in ten stores and 70 percent in two, and the customer lives in the two. Show the distribution (median, worst decile) across stores, with the formulas from <Link to="/deep/shelf/02-dense-detection">chapter 02</Link>.
       </p>
+      <GoesWrong
+        title="One store-level accuracy number hides per-store and per-SKU failures"
+        symptom={<>The dashboard says 94 percent and stays flat, while a customer complains about two stores and one promoted product. A SKU that is 0.5 percent of crops can be wrong every time and move the pooled accuracy by only half a point.</>}
+        cause={<>Pooling averages over volume, so the many easy stores and common SKUs dominate. The failures sit in a few stores (for example 70 percent in two stores while ten others are at 99) and in rare or new SKUs.</>}
+        fix={<>Report the median and worst decile across stores, per-SKU recall for the SKUs the customer pays for, and the slices by format, lighting and capture type. Compare against the weekly on-site audit, not only against your own labels.</>}
+      />
       <p>
         You also need ground truth that does not come from your own labeling process. Set an <strong><Term id="audit-protocol">audit protocol</Term></strong>: a human recounts a random sample of bays in each store each week, on site, and logs facings, SKUs and gaps. That recount is the only honest test of the system as it runs. Compare the audit with the system's report for the same visit, and track the agreement over time.
       </p>
@@ -144,7 +155,7 @@ print(f"{'total':>22}: {total:.5f} USD per photo, {total * photo['photos_per_day
 
       <H3>Catalog churn and gallery updates</H3>
       <p>
-        New products, new packaging, seasonal packs and discontinued items arrive every week. Treat the gallery as a versioned artifact: each release has a version id, a diff against the previous release (SKUs added, images added, SKUs retired), the validation gate from <Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>, and a rollback. Stores pull the version that matches their embedder.
+        New products, new packaging, seasonal packs and discontinued items arrive every week, which is <Term id="catalog-churn">catalog churn</Term>. Treat the gallery as a versioned artifact, a <Term id="gallery-version">gallery version</Term>: each release has a version id, a diff against the previous release (SKUs added, images added, SKUs retired), the validation gate from <Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>, and a rollback. Stores pull the version that matches their embedder.
       </p>
       <p>
         <strong>Embedding model upgrades are the dangerous change.</strong> Vectors from two different embedding models live in unrelated spaces. A query embedded by model B against a gallery embedded by model A is no better than chance. The fix is not a clever mapping. Re-embed every gallery image with the new model, and keep both versions side by side during rollout so stores that have not updated keep working.
@@ -178,13 +189,19 @@ print("store the pair together:", versions)
       <p>
         With 50 SKUs, queries from model B against gallery A get 0.2 percent top-1, below the 2 percent chance level, and after re-embedding with B they get 100 percent. Store the gallery and the embedder version together, as the last line shows, and refuse to match across versions in code.
       </p>
+      <GoesWrong
+        title="A new embedder or new packaging against a stale gallery"
+        symptom={<>Top-1 accuracy collapses overnight after an embedder upgrade, or the unknown rate climbs in some stores after a packaging change while the gallery still shows the old pack. In the snippet above, model B queries against a model A gallery get 0.2 percent top-1, below the 2 percent chance level.</>}
+        cause={<>Embeddings from two models live in unrelated spaces, so cosines between them mean nothing. A gallery built from the old pack also holds no vector near the new one.</>}
+        fix={<>Store the embedder version with the gallery and refuse mismatched pairs in code. Re-embed every gallery image with the new model, keep both versions during rollout, and add real crops of the new packaging as soon as stores confirm them.</>}
+      />
       <p>
         Close the loop with the stores: shelf photos whose matches a reviewer confirmed become new in-store gallery images for hard SKUs. These are the images that match your real crop style and lighting (synthetic images for launch weeks, from <Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>, are the stopgap they replace).
       </p>
 
       <H3>Monitoring in production</H3>
       <p>
-        You will not have labels for most photos, so track per-photo signals that need none: boxes per image, mean detector score, the unknown rate, the distribution of retrieval margin, the gap rate, and the share of photos sent to review. Alert on drift per store. A rising unknown rate is the best single signal: it means new packaging, a new fixture, a camera problem, or a gallery gap.
+        You will not have labels for most photos, so track per-photo signals that need none: boxes per image, mean detector score, the unknown rate, the distribution of retrieval margin, the gap rate, and the share of photos sent to review. Alert on <Term id="data-drift">drift</Term> per store. A rising <Term id="unknown-rate">unknown rate</Term> is the best single signal: it means new packaging, a new fixture, a camera problem, or a gallery gap.
       </p>
       <Code lang="python" file="drift.py">{String.raw`
 import numpy as np
@@ -232,6 +249,20 @@ print("fleet-wide unknown rate, last week:", fleet.round(3).tolist())
         <li>In <code>gallery_migrate.py</code> make model B less noisy than model A (0.3 instead of 0.5). Does re-embedding still matter, and what if you only re-embed half the gallery?</li>
       </TryIt>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Run a light quality check on the phone and the full pipeline in the cloud, and export the embedder with normalization inside the graph.</li>
+          <li>Find the dominant cost term (here the VLM, not the GPU) before optimizing anything.</li>
+          <li>Judge accuracy per store and per SKU against a weekly on-site audit.</li>
+          <li>Version the gallery with its embedder, and alert on the per-store unknown rate.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Google, "Rules of Machine Learning"', href: 'https://developers.google.com/machine-learning/guides/rules-of-ml', why: 'Practical rules on training-serving skew, monitoring and launching, which map directly onto the gallery and drift sections.' },
+          { title: 'ONNX Runtime documentation', href: 'https://onnxruntime.ai/docs/', why: 'The runtime used for the embedder export: execution providers, mobile builds and performance tuning.' },
+        ]}
+      />
       <Checks>
         <Check q="Your cloud cost per photo doubled after adding a VLM verifier. How do you find out which crops justify it?">
           <p>Log, for every routed crop, the retrieval margin, the retrieval top-1 and the VLM answer. After a review sample gives ground truth, compute the accuracy of retrieval and of the VLM within margin bins. The bins where the VLM beats retrieval are worth it, and the bins where it does not are waste.</p>

@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import { allEntries } from '../content/registry'
 import { DeepOverview } from './DeepOverview'
+import { Glossary } from './Glossary'
 import { Home } from './Home'
 import { Layout } from './Layout'
 import { NotFound } from './NotFound'
@@ -19,6 +20,7 @@ export function App() {
           <Route path="/deep/mindset" element={<DeepOverview group="mindset" />} />
           <Route path="/deep/matmul" element={<DeepOverview group="matmul" />} />
           <Route path="/deep/flash" element={<DeepOverview group="flash" />} />
+          <Route path="/glossary" element={<Glossary />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

@@ -1,13 +1,16 @@
-import { Check, Checks, Code, H3, Note, Table, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, H3, Note, Table, TryIt, Walk, Refresher, GoesWrong, InTheWild, InPractice, FurtherReading, Term } from '../../../components'
 import { ZoomFigure } from '../figures'
+import { Link } from 'react-router-dom'
 import '../matmul.css'
 
 export default function K8Warptiling() {
   return (
     <div className="mm">
+      <Refresher>
+        <p><Link to="/deep/matmul/k6-vectorized">Kernel 6</Link> and the <Link to="/deep/matmul/k7-bank-conflicts">tuning page</Link> settled block tile, thread patch and vector loads. This page adds the warp as a unit, from <Link to="/deep/mindset/04-index-math#warps-are-carved-out-of-the-block-in-x-first-order">how warps are carved out of a block</Link> and <Link to="/course/06-cuda#the-road-to-cublas-speed">the road to cuBLAS speed</Link>.</p>
+      </Refresher>
 
-
-        <p><strong>Idea.</strong> In Kernel 6 which thread computes which patch is an accident of <code>threadIdx</code> arithmetic, and the 32 threads of a warp end up scattered across the block tile. Warptiling makes the warp a first-class unit: each warp owns a contiguous WM×WN region, so the 32 lanes read a small, compact set of As and Bs values (good for shared-memory access patterns and register-file reuse) and the hardware warp scheduler sees independent warps working on disjoint data. The animation zooms through the four levels with a concrete parameter set.</p>
+        <p><strong>Idea.</strong> In Kernel 6 which thread computes which patch is an accident of <code>threadIdx</code> arithmetic, and the 32 threads of a warp end up scattered across the block tile. <Term id="warptiling">Warptiling</Term> makes the warp a first-class unit: each warp owns a contiguous WM×WN region, so the 32 lanes read a small, compact set of As and Bs values (good for shared-memory access patterns and register-file reuse) and the hardware <Term id="warp">warp</Term> scheduler sees independent warps working on disjoint data. The animation zooms through the four levels with a concrete parameter set.</p>
 
         <ZoomFigure />
 
@@ -135,6 +138,21 @@ sgemm_warptile<128, 128, 16, 64, 64, 2, 4, 4, 128><<<grid, block>>>(M, N, K, alp
 
         <Note label="The pattern across the ladder"><p>Every step does the same thing at a different level of the memory hierarchy: take data from a slow level, hold it in a faster level, and reuse it across more arithmetic. K3 reused across threads through shared memory. K4 and K5 reused across FMAs through registers. K8 organizes that reuse around the warp, the unit the scheduler issues. Tensor Cores, next, keep the same structure but replace the FMA inner loop with a hardware matrix instruction.</p></Note>
 
+        <GoesWrong title="128 accumulators per thread spill or cut occupancy"
+          symptom={<>After raising WNITER or the thread patch, throughput falls. <code>-Xptxas -v</code> shows spill stores, or Nsight Compute shows only a few warps per SM.</>}
+          cause={<>This kernel keeps 128 accumulators plus operand registers per thread. Past the 255-register limit the compiler spills to local memory, and high usage reduces resident warps.</>}
+          fix={<>Change one parameter at a time, read the ptxas register count each time, and keep <code>__launch_bounds__(NUM_THREADS)</code> so the compiler knows the block size.</>} />
+        <GoesWrong title="Comparing percent of cuBLAS across different GPUs"
+          symptom={<>A blog post's 93.7% looks reproducible, but your A100 run gives 85% or 100%.</>}
+          cause={<>The ratio depends on the card, the cuBLAS version and the problem size, and tuned parameters do not transfer between GPUs.</>}
+          fix={<>Re-measure your own cuBLAS baseline on your own hardware and size, and report percent of that.</>} />
+        <InTheWild title="CUTLASS organizes GEMM as threadblock, warp and instruction tiles">
+          <p>The CUTLASS efficient GEMM documentation decomposes a GEMM into a threadblock tile, a warp tile (warps read operands from shared memory into registers and issue the math), and a thread or instruction tile. That is the same block, warp, thread hierarchy as this kernel, with Tensor Core instructions replacing the scalar FMAs at the lowest level.</p>
+        </InTheWild>
+        <InPractice>
+          <p>Design tiles around the hardware levels: the block fits shared memory, the warp is the scheduling unit, and the thread patch fits the register file. Hand-written SGEMM is worth knowing for understanding. For production, use cuBLAS or CUTLASS, and tune in your own units: percent of the library on your GPU.</p>
+        </InPractice>
+
         <Checks>
           <Check q={<>Verify the static_assert: with WM = WN = 64, TM = TN = 4, WNITER = 2, is every identity satisfied?</>}><p>WMITER = 4096/(32·16·2) = 4; WSUBM = 16, WSUBN = 32; 16 % 4 = 0, 32 % 4 = 0; (16/4)·(32/4) = 32. NUM_THREADS = (128/64)·(128/64)·32 = 128. All hold.</p></Check>
           <Check q={<>Why is the accumulator index <code>(wm*TM+i)*(WNITER*TN) + wn*TN + j</code> and not <code>(wm*TM+i)*TN + ...</code>?</>}><p>The accumulator array is a row-major matrix of WMITER·TM rows and WNITER·TN columns, so its row stride is WNITER·TN. Using TN would make different sub-tiles overlap.</p></Check>
@@ -142,6 +160,11 @@ sgemm_warptile<128, 128, 16, 64, 64, 2, 4, 4, 128><<<grid, block>>>(M, N, K, alp
         <TryIt>
           <li>Change WNITER to 1. What does WMITER become, and which static_assert fires? (Hint: the thread layout per sub-tile.)</li>
           <li>Switch the epilogue to <code>float4</code> stores, and compare.</li></TryIt>
+
+        <FurtherReading items={[
+          { title: 'How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance: a Worklog (Simon Boehm)', href: 'https://siboehm.com/articles/22/CUDA-MMM', why: 'The post this whole ladder follows, with the profiler views behind each step.' },
+          { title: 'CUTLASS: Efficient GEMM in CUDA', href: 'https://github.com/NVIDIA/cutlass/blob/main/media/docs/cpp/efficient_gemm.md', why: 'The threadblock, warp and thread tile hierarchy in the library.' },
+        ]} />
     </div>
   )
 }

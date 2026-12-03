@@ -103,8 +103,8 @@ export function SkeletonTimeline() {
             </g>
           )
         })}
-        <text className="t t-s" x={PLOT_X0} y={VB_H - 1}>0 s</text>
-        <text className="t t-s end" x={PLOT_X1} y={VB_H - 1}>{(seq.frames.length - 1) / seq.fps} s</text>
+        <text className="t t-s" x={PLOT_X0} y={VB_H - 5}>0 s</text>
+        <text className="t t-s end" x={PLOT_X1} y={VB_H - 5}>{(seq.frames.length - 1) / seq.fps} s</text>
       </svg>
       </div>
       <Readout ref={anim.readout} live />

@@ -1,7 +1,8 @@
+import type { GlossaryTerm } from '../content/glossary'
 import type { RouteEntry } from '../content/types'
 
 export type SearchItem = {
-  kind: 'page' | 'heading'
+  kind: 'page' | 'heading' | 'term'
   /** text shown as the main line */
   title: string
   /** secondary line: group and number, or the page a heading belongs to */
@@ -15,7 +16,7 @@ const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g
 
 const groupLabel = { course: 'Course', mindset: 'Thinking in Threads and Tiles', matmul: 'Matmul, Kernel by Kernel', flash: 'FlashAttention, Step by Step' } as const
 
-export function buildIndex(entries: RouteEntry[]): SearchItem[] {
+export function buildIndex(entries: RouteEntry[], terms: GlossaryTerm[] = []): SearchItem[] {
   const items: SearchItem[] = []
   for (const e of entries) {
     const label = e.number ? `${e.number} ${e.title}` : e.title
@@ -36,6 +37,16 @@ export function buildIndex(entries: RouteEntry[]): SearchItem[] {
         haystack: norm(h.text),
       })
     }
+  }
+  for (const t of terms) {
+    items.push({
+      kind: 'term',
+      title: t.term,
+      subtitle: 'Glossary',
+      path: '/glossary',
+      hash: t.id,
+      haystack: norm(`${t.term} ${(t.aka ?? []).join(' ')}`),
+    })
   }
   return items
 }

@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
+import { laHref } from '../../laRoutes'
 import { KernelPlayground } from '../widgets/m02KernelPlayground'
 import { HomographyLab } from '../widgets/m02HomographyLab'
+import { FrequencyFig, StructureTensorFig } from '../widgets/m02IntuitionFigs'
 import { CannyFig, ConvWorkedFig, DescriptorFig, HarrisFig, MorphFig, UnsharpFig } from '../widgets/m02Figures'
 
 export default function M02ClassicalVision() {
   return (
     <div className="m02">
+      <Refresher>
+        <p>
+          Pixels are <M>(u, v)</M> and arrays are indexed <code>img[v, u]</code>, as set in <Link to="/course/00-the-map#conventions-coordinates-tensors-and-units">module 00</Link>. The homography section uses homogeneous coordinates (a pixel as <M>(u, v, 1)</M>, equal up to scale) from <Link to="/course/01-image-formation#homogeneous-coordinates">module 01</Link> and the matrix <M>K</M> from <Link to="/course/01-image-formation#intrinsics-k">intrinsics</Link>. The DLT step needs the SVD, refreshed in the <a href={laHref('/course/12a-svd')}>linear algebra course</a>.
+        </p>
+      </Refresher>
       <H3>Images as arrays and convolution</H3>
       <p>
         A digital image is a sampled, quantized measurement of light. Sampling puts the scene on a grid of <M>{String.raw`H \times W`}</M> pixels, and quantization rounds each measurement to one of 256 levels (8 bits). In code the image is an array of shape <M>{String.raw`(H, W)`}</M> for gray or <M>{String.raw`(H, W, C)`}</M> for color, indexed <code>img[v, u]</code> (row first, as in the conventions of <Link to="/course/00-the-map">module 00</Link>). A 4032 × 3024 photo with three channels is a <code>uint8</code> array of 4032 × 3024 × 3 = 36.6 MB, which is why the first thing a pipeline usually does is shrink it.
@@ -25,9 +32,12 @@ export default function M02ClassicalVision() {
       <p>
         Equation (1) is <em><Term id="cross-correlation">correlation</Term></em>: the kernel is used as written. True <em><Term id="convolution">convolution</Term></em> rotates the kernel by 180 degrees (flips rows and columns) first. For symmetric kernels such as a box or a Gaussian the two are identical. For an asymmetric kernel such as Sobel the sign flips, as the figure shows.
       </p>
-      <Note kind="warn" label="Name trap">
-        <p><code>cv2.filter2D</code> computes correlation, despite the name. Deep learning layers (<code>torch.nn.Conv2d</code>) compute correlation too: the "convolution" in a CNN is correlation with learned weights. If you port a textbook convolution to OpenCV, flip the kernel with <code>k[::-1, ::-1]</code> yourself.</p>
-      </Note>
+      <GoesWrong
+        title="filter2D is correlation, not convolution"
+        symptom={<>You port a textbook kernel (or a Sobel kernel written for true convolution) to <code>cv2.filter2D</code> and the edge response has the opposite sign, or an asymmetric blur or shift moves the picture the wrong way. With the asymmetric kernel in <code>conv_demo.py</code> below, the value at one pixel is 305 where textbook convolution gives -123. Symmetric kernels (box, Gaussian) never show it.</>}
+        cause={<><code>cv2.filter2D</code> uses the kernel as written (correlation). <code>torch.nn.Conv2d</code> does the same: the "convolution" in a CNN is correlation with learned weights, so a flipped kernel there only means different learned numbers.</>}
+        fix={<>When a formula says convolution, pass the kernel flipped by 180 degrees: <code>k[::-1, ::-1]</code>. Test with a single bright pixel on black: convolution reproduces the kernel as written, correlation reproduces it flipped.</>}
+      />
       <p>
         Play with it below. The image is 32 × 32 cells: a bright disk, a vertical step edge and Gaussian noise. The filtered result is computed in the browser as a correlation with border replicate, the way <code>cv2.filter2D(img, -1, k, borderType=cv2.BORDER_REPLICATE)</code> does it. Press Play to slide the kernel over every pixel, or click a pixel to jump there. The readout lists the 3 × 3 patch, the kernel and the dot product that becomes the output pixel.
       </p>
@@ -96,6 +106,12 @@ for name, mode in [("zero", cv2.BORDER_CONSTANT), ("reflect", cv2.BORDER_REFLECT
       <p>
         Filters answer one of two questions: <em>remove what is small</em> (noise) or <em>keep what is edge</em> (structure). The box filter averages a window: simple, but it leaks and rings. The Gaussian filter weights the window by <M>{String.raw`e^{-(x^2+y^2)/2\sigma^2}`}</M>, which is smooth in both space and frequency and separable. Its single parameter <M>{String.raw`\sigma`}</M> (in pixels) sets the scale: features much smaller than <M>{String.raw`\sigma`}</M> vanish. A kernel of half-width <M>{String.raw`\lceil 3\sigma \rceil`}</M> captures 99.7 percent of the weights, so <code>cv2.GaussianBlur(img, (0, 0), 1.5)</code> builds an 11 × 11 kernel for you.
       </p>
+      <p>
+        Two words from signal processing explain what a blur removes. The <em><Term id="image-frequency">frequency</Term></em> of a pattern is how fast brightness changes as you move across pixels, with no Fourier transform needed: a slow wave that takes 32 pixels to repeat is low frequency, a wiggle that repeats every 4 pixels is high frequency. Every row of an image mixes both. A blur averages neighbors, so a fast wiggle, which goes up and down inside the window, cancels itself, while a slow wave barely changes. In the figure, a 5-pixel box blur keeps 38.5 of the 40 levels of the slow wave and cuts the 6-level wiggle to 1.2. A blur is therefore a <em>low-pass</em> filter (it passes slow, removes fast), and pixel noise, which changes randomly from one pixel to the next, is mostly high frequency. The unsharp mask below is the opposite, a <em>high-pass</em> filter.
+      </p>
+      <Fig caption={<><strong>Frequency on one image row.</strong> Top: brightness along a row, a slow wave plus a fast wiggle (gray), and the same row after a 5-pixel box blur (cyan). Bottom: the change from each pixel to the next. The blurred row has a smooth change; the raw row's change is jagged, because the wiggle swings it as much as the slow wave does (next section).</>}>
+        <FrequencyFig />
+      </Fig>
       <p>
         Linear filters spread noise instead of removing it. Salt-and-pepper noise is not small: a stuck pixel at 255 among pixels at 60 drags a 3 × 3 mean up by 22. The <em><Term id="median-filter">median filter</Term></em> replaces each pixel by the median of its window. An isolated outlier can never be the median, so it disappears, while a straight edge survives because half the window sits on each side. It is nonlinear, so it has no kernel and no convolution form. <code>cv2.medianBlur(img, 3)</code> needs odd sizes, and sizes above 5 are slow on large images.
       </p>
@@ -181,6 +197,15 @@ print("edge after :", sharp[64, 24:34].tolist(), "(overshoot on both sides of th
         The magnitude says how strong the edge is, and the direction points across it toward the brighter side. On a step of height <M>h</M>, Sobel's magnitude is <M>4h</M>, so raw Sobel values are 4 times the gray jump (a jump from 60 to 180 gives 480). For the left edge of the rectangle in the code below the response is <M>{String.raw`G_x = 396,\; G_y = 0`}</M>, angle 0 degrees: the gradient points right, toward the bright rectangle.
       </p>
       <p>
+        Why do derivatives amplify noise? A derivative measures how fast brightness changes, so it responds most to the fastest changes, which are the wiggles. In the bottom panel of the frequency figure the wiggle is only 6 gray levels on a 40-level wave and is hard to see in the signal. After taking pixel-to-pixel differences it swings the result by 6, almost as much as the slow wave (7.8). Noise that was minor in the image becomes comparable to the signal in its derivative. Blurring first removes the wiggle, which is why the cyan derivative is smooth, and why every edge detector smooths before it differentiates.
+      </p>
+      <GoesWrong
+        title="Sobel on a uint8 image loses every edge that goes from bright to dark"
+        symptom={<>You run <code>cv2.Sobel(img, -1, 1, 0)</code> on a bright square on black. The left edge shows up (as 255) and the right edge is exactly 0, so the detector finds 44 edge pixels where there are 88. Gradient magnitude and angle are then wrong on half the contours.</>}
+        cause={<>With <code>ddepth=-1</code> the output has the input type, <code>uint8</code>, which cannot hold negative numbers. A bright-to-dark step has a negative response (here -800) and is clipped to 0, and the positive 800 on the left edge is clipped to 255.</>}
+        fix={<>Ask for a signed float output, <code>cv2.Sobel(img, cv2.CV_32F, 1, 0)</code> (or <code>cv2.CV_16S</code>), compute magnitude and angle on that, and convert back with <code>cv2.convertScaleAbs</code> only for display. The same applies to <code>cv2.Laplacian</code> and any difference of two <code>uint8</code> images.</>}
+      />
+      <p>
         <strong><Term id="canny-edge-detector">Canny</Term></strong> turns the gradient into thin, connected, binary edges in five steps. (1) Smooth with a Gaussian to suppress noise. (2) Compute the gradient magnitude and direction. (3) <em>Non-maximum suppression</em>: keep a pixel only if its magnitude is at least that of its two neighbors along the gradient direction, which thins a band of strong pixels to a one-pixel ridge. (4) <em>Double threshold</em>: pixels above the high threshold are strong edges, pixels between low and high are weak candidates, the rest are dropped. (5) <em><Term id="hysteresis-thresholding">Hysteresis</Term></em>: keep a weak pixel only if a chain of weak pixels connects it to a strong one. This keeps faint stretches of a real contour and rejects isolated noise.
       </p>
       <Fig wide caption={<><strong>Canny in five panels</strong>, computed in your browser on a 36 × 36 synthetic image (rectangle, disk, noise). The strong pixels (cyan) seed the final edges. The weak pixels (magenta) survive only where they touch a strong chain.</>}>
@@ -250,7 +275,13 @@ for x1, y1, x2, y2 in (lines.reshape(-1, 4) if lines is not None else [])[:6]:
       </p>
       <Math label="(5)">{String.raw`M = \sum_{(u,v) \in w} \begin{bmatrix} I_u^2 & I_u I_v \\ I_u I_v & I_v^2 \end{bmatrix}`}</Math>
       <p>
-        The eigenvalues <M>{String.raw`\lambda_1 \ge \lambda_2`}</M> of <M>M</M> are the squared gradient strengths along the two principal directions. Flat: both small. Edge: one large, one near zero. Corner: both large. <Term id="harris-corner">Harris</Term> avoids the eigen-decomposition with the response
+        A picture makes <M>M</M> concrete. Take every pixel in the window and plot its gradient <M>(G_u, G_v)</M> as a dot. <M>M</M> summarizes the spread of that cloud of dots. Its two eigenvalues say how much the gradients vary along the cloud's two principal directions (an eigenvector of <M>M</M> is a direction that <M>M</M> only stretches, and the eigenvalue is the stretch). In a flat window every dot sits at the origin. At an edge all gradients point across the edge, so the dots lie on one line: the gradient varies in one direction only, which is the aperture problem again. At a corner there are two edge directions, and the cloud spreads along two lines.
+      </p>
+      <Fig caption={<><strong>Gradient clouds.</strong> Each dot is the gradient of one pixel in the window above it. The eigenvalues of <M>M</M> measure the spread along the cloud's two principal directions.</>}>
+        <StructureTensorFig />
+      </Fig>
+      <p>
+        So the eigenvalues <M>{String.raw`\lambda_1 \ge \lambda_2`}</M> of <M>M</M> are the squared gradient strengths along those two directions. Flat: both small. Edge: one large, one near zero. Corner: both large. <Term id="harris-corner">Harris</Term> avoids the eigen-decomposition with the response
       </p>
       <Math label="(6)">{String.raw`R = \det(M) - k\,\operatorname{trace}(M)^2 = \lambda_1 \lambda_2 - k(\lambda_1 + \lambda_2)^2, \qquad k \approx 0.04 \text{ to } 0.06`}</Math>
       <p>
@@ -308,7 +339,7 @@ print("Shi-Tomasi corners:", sorted(map(tuple, pts.reshape(-1, 2).astype(int).to
         <strong>SIFT</strong> takes the patch at the keypoint's scale, estimates a dominant orientation from a histogram of gradient directions, and rotates the patch to it. It then splits the patch into a 4 × 4 grid and, in each cell, builds an 8-bin histogram of gradient orientations weighted by magnitude. That is <M>{String.raw`4 \times 4 \times 8 = 128`}</M> numbers, normalized to resist brightness changes. Descriptors are compared with L2 distance. Gradients, not raw intensities, make it robust to brightness shifts, and the histograms tolerate small misregistration.
       </p>
       <p>
-        <strong>ORB</strong> pairs an oriented FAST detector with <em>rotated BRIEF</em>: 256 pairs of pixel locations are sampled in the patch (rotated by the keypoint angle), and each pair contributes one bit, whether the first pixel is darker than the second. The result is a 256-bit string, 32 bytes. Comparison is Hamming distance: XOR two strings and count the 1 bits, a handful of integer instructions. ORB is much faster than SIFT and small enough to index millions of descriptors, at some cost in robustness to large viewpoint and scale changes.
+        <strong>ORB</strong> pairs an oriented FAST detector with <em>rotated BRIEF</em>: 256 pairs of pixel locations are sampled in the patch (rotated by the keypoint angle), and each pair contributes one bit, whether the first pixel is darker than the second. The result is a 256-bit string, 32 bytes. Comparison is <Term id="hamming-distance">Hamming distance</Term>: XOR two strings and count the 1 bits, a handful of integer instructions. ORB is much faster than SIFT and small enough to index millions of descriptors, at some cost in robustness to large viewpoint and scale changes.
       </p>
       <Fig caption={<><strong>Two ways to describe a patch.</strong> SIFT summarizes gradient directions in a grid (128 floats, 512 bytes). ORB records the outcome of 256 intensity comparisons (32 bytes).</>}>
         <DescriptorFig />
@@ -382,6 +413,33 @@ for name, det, norm in [("SIFT", sift, cv2.NORM_L2), ("ORB", orb, cv2.NORM_HAMMI
         Learned features (SuperPoint with LightGlue) beat both when the view changes a lot or the lighting differs; <Link to="/course/03-multi-view-geometry#where-learning-takes-over">module 03</Link> covers where.
       </p>
 
+      <ReadingPaper
+        paper="Distinctive Image Features from Scale-Invariant Keypoints (Lowe, IJCV 60(2), 2004)"
+        href="https://www.cs.ubc.ca/~lowe/papers/ijcv04.pdf"
+        read={[
+          <>Section 3 (scale-space extrema): Figure 1 (a ladder of Gaussians and their differences) and Figure 2 (a point compared with its 26 neighbors across space and scale), which is the DoG idea of this page.</>,
+          <>Sections 5 and 6.1: the 36-bin orientation histogram and Figure 7, the 4 × 4 grid of 8-bin gradient histograms that makes the 128 numbers.</>,
+          <>Section 7.1 with Figure 11: why the distance ratio, not the distance itself, separates right matches from wrong ones.</>,
+        ]}
+        skip={[
+          <>Section 2 (related research) and Section 4 (sub-pixel localization and edge rejection) until you need them.</>,
+          <>Sections 7.2 to 7.4 and 8 (nearest-neighbor indexing, Hough clustering, affine pose, recognition examples): they build an object recognizer on top of the features, and this course uses RANSAC instead.</>,
+        ]}
+        notation={[
+          [<M key="a">{String.raw`(x, y)`}</M>, <M key="a2">{String.raw`(u, v)`}</M>, 'pixel coordinates; the paper writes column then row as x, y'],
+          [<M key="b">{String.raw`L(x, y, \sigma)`}</M>, <M key="b2">{String.raw`G_\sigma * I`}</M>, 'the image blurred with a Gaussian of scale sigma'],
+          [<M key="c">{String.raw`D(x, y, \sigma)`}</M>, <M key="c2">{String.raw`G_{k\sigma} * I - G_\sigma * I`}</M>, 'difference of Gaussians, whose extrema in space and scale are the keypoints'],
+          [<M key="d">{String.raw`m(x, y),\ \theta(x, y)`}</M>, <M key="d2">{String.raw`\lVert \nabla I \rVert,\ \theta`}</M>, 'gradient magnitude and orientation, from pixel differences of L (equation 4 here)'],
+          ['r, n', '8, 4', 'orientation bins per histogram and the n × n grid of histograms; descriptor size is r n² = 128'],
+        ]}
+        keyFigure={<p>Figure 11 (Section 7.1). It plots, for correct and incorrect matches, how often each ratio of closest to second-closest distance occurs. Look at how little the two curves overlap below about 0.8: that gap is the whole reason the ratio test works. This page uses 0.75, a common OpenCV value, a little stricter than the paper's 0.8.</p>}
+        claims={[
+          ['Rejecting matches whose distance ratio is above 0.8 removes 90% of the false matches and loses fewer than 5% of the correct ones.', 'Section 7.1 and Figure 11: a database of 40,000 keypoints, a 30 degree depth rotation and 2% image noise.'],
+          ['A 4 × 4 grid with 8 orientations is the best descriptor size.', 'Figure 8 (Section 6.2): correct nearest-neighbor matches rise up to that size and then fall, for a 50 degree viewpoint change with 4% noise.'],
+          ['Matching stays above 50% accuracy out to a 50 degree change of viewpoint.', 'Section 6.3 and Figure 9, for a plane rotated in depth.'],
+        ]}
+      />
+
       <GoDeeper to="/course/07b-tracking-and-3d-from-motion#sparse-correspondence-and-invariant-descriptors">The advanced page explains what makes a descriptor invariant and connects sparse matching to dense motion estimation.</GoDeeper>
 
       <H3>Homography</H3>
@@ -404,8 +462,19 @@ for name, det, norm in [("SIFT", sift, cv2.NORM_L2), ("ORB", orb, cv2.NORM_HAMMI
       </p>
       <Math>{String.raw`\begin{bmatrix} -x & -y & -1 & 0 & 0 & 0 & ux & uy & u \\ 0 & 0 & 0 & -x & -y & -1 & vx & vy & v \end{bmatrix} \mathbf{h} = \mathbf{0}`}</Math>
       <p>
-        Four pairs give 8 equations, exactly enough for 8 unknowns up to scale. Stack them into <M>{String.raw`A\mathbf{h} = 0`}</M> and take the singular vector of <M>A</M> with the smallest singular value (the last row of <M>{String.raw`V^\top`}</M> in the SVD). With more than four pairs the same SVD gives the least-squares solution. <em>Normalize the coordinates first</em> (shift to zero mean, scale so the mean distance from the origin is <M>{String.raw`\sqrt{2}`}</M>), because raw pixel coordinates up to 4000 make <M>A</M> badly conditioned.
+        Four pairs give 8 equations, exactly enough for 8 unknowns up to scale. Stack them into <M>{String.raw`A\mathbf{h} = 0`}</M> and take the singular vector of <M>A</M> with the smallest singular value (the last row of <M>{String.raw`V^\top`}</M> in the SVD). With more than four pairs the same SVD gives the least-squares solution. <em><Term id="hartley-normalization">Normalize the coordinates</Term> first</em> (shift to zero mean, scale so the mean distance from the origin is <M>{String.raw`\sqrt{2}`}</M>), because raw pixel coordinates up to 4000 make <M>A</M> badly conditioned.
       </p>
+      <Note kind="key" label="Result and intuition: the smallest singular vector">
+        <p>
+          <strong>Result.</strong> The best <M>{String.raw`\mathbf{h}`}</M> is the last column of <M>V</M> in <M>{String.raw`A = U \Sigma V^\top`}</M>. <strong>Intuition.</strong> We want <M>{String.raw`A\mathbf{h} = 0`}</M>, but noisy matches make that impossible, so we ask for the unit vector (<M>{String.raw`\lVert\mathbf{h}\rVert = 1`}</M>, which rules out the useless answer <M>{String.raw`\mathbf{h} = 0`}</M>) for which <M>{String.raw`\lVert A\mathbf{h}\rVert`}</M> is as small as possible. The SVD finds it directly: <M>A</M> stretches space by the singular values in <M>{String.raw`\Sigma`}</M> along the perpendicular directions in the columns of <M>V</M>, and the direction stretched least is the one for the smallest singular value. That stretch is the leftover error. With four exact pairs it is 0 and <M>{String.raw`\mathbf{h}`}</M> solves the equations exactly. Refreshers: <a href={laHref('/course/12a-svd')}>the SVD</a>, <a href={laHref('/course/12b-using-the-svd')}>using the SVD</a> (this exact homogeneous least-squares problem) and <a href={laHref('/course/07-least-squares')}>least squares</a>.
+        </p>
+      </Note>
+      <GoesWrong
+        title="A homography fitted on raw pixel coordinates"
+        symptom={<>A hand-written DLT works on your 640 × 480 test image and drifts on a 4000 × 3000 photo. Example: 12 matches inside a 300 px patch of a 4000 × 3000 image, 0.3 px of noise. The condition number of <M>A</M> is 4.9e10 on raw pixels and 840 after normalization, and the median error inside the patch is 2.1 px against 0.2 px.</>}
+        cause={<>The columns of <M>A</M> mix entries of size 1, about 4000 (a pixel coordinate) and about 16,000,000 (a product of two coordinates). The SVD then treats the large columns as the only information and the small ones as noise.</>}
+        fix={<>Normalize both point sets first (zero mean, mean distance <M>{String.raw`\sqrt{2}`}</M>), solve, then undo it as <code>dlt()</code> below does. <code>cv2.findHomography</code> already does this internally (0.26 px on the same data), so the bug appears in your own DLT, or in code ported from a paper's pseudocode.</>}
+      />
       <p>
         With a perfect set of matches that is the whole story: <code>cv2.getPerspectiveTransform</code> for exactly 4 points, <code>cv2.findHomography</code> for more, and <code>cv2.warpPerspective(img, H, size)</code> to map a source image forward with <M>H</M>. Real matches contain outliers, and a least-squares fit to them is garbage. The next section fixes that. Uses: rectifying a shelf bay so products become rectangles, document scanning, panorama stitching, and mapping ground-plane pixels to a floor plan.
       </p>
@@ -464,6 +533,11 @@ print("rectified mean value:", round(float(rect.mean()), 1), "(180 means the qua
       <p>
         See the same idea applied to a real store in <Link to="/deep/shelf/04-shelf-geometry">shelf geometry</Link>, and the plane-induced form again in <Link to="/course/03-multi-view-geometry#two-views-of-one-point">module 03</Link>.
       </p>
+      <InTheWild title="Panorama stitching in OpenCV">
+        <p>
+          <code>cv2.Stitcher.create()</code> in its default panorama mode is this page's pipeline plus a few steps. In the OpenCV 4.x source, the default feature finder is ORB. The matcher, <code>BestOf2NearestMatcher</code>, keeps a match only when its distance is below 0.7 times the second-best distance (its <code>match_conf</code> of 0.3), then fits a homography between each overlapping pair with <code>findHomography</code> and RANSAC. A rotating camera is the pure-rotation case of the plane homography above, so the pairwise <M>H</M> is exact for any scene depth. The stitcher then refines the rotation of every image at once with bundle adjustment (<Link to="/course/03-multi-view-geometry#structure-from-motion">module 03</Link>), warps the images onto a sphere, chooses seams with a graph cut and blends with multi-band blending. Its <code>SCANS</code> mode swaps the homography for an affine model, for flat documents moved under a fixed camera.
+        </p>
+      </InTheWild>
 
       <H3>RANSAC</H3>
       <p>
@@ -477,7 +551,7 @@ print("rectified mean value:", round(float(rect.mean()), 1), "(180 means the qua
         <Walk.Step>After the loop, <strong>refit</strong> on all inliers of the best model with least squares.</Walk.Step>
       </Walk>
       <p>
-        How many iterations? One random sample of size <M>s</M> is all <Term id="inlier">inliers</Term> with probability <M>{String.raw`w^s`}</M>, where <M>w</M> is the inlier ratio. After <M>N</M> iterations, the chance that every sample contained at least one outlier is <M>{String.raw`(1 - w^s)^N`}</M>. Demanding that this be at most <M>{String.raw`1 - p`}</M> gives
+        How many iterations? A quick probability refresher: if the draws are independent, the probability that all of them have some property is the product of the probabilities, as with several coin flips that must all land heads. Call <M>w</M> the inlier ratio, the fraction of matches that are <Term id="inlier">inliers</Term>. One match is an inlier with probability <M>w</M>, so one random sample of size <M>s</M> is all inliers with probability <M>{String.raw`w \cdot w \cdots w = w^s`}</M> (for <M>w = 0.5</M> and <M>s = 4</M>, one sample in 16; drawing without replacement from hundreds of matches is close enough to independent). After <M>N</M> iterations, the chance that every sample contained at least one outlier is <M>{String.raw`(1 - w^s)^N`}</M>. Demanding that this be at most <M>{String.raw`1 - p`}</M> gives
       </p>
       <Math label="(9)">{String.raw`N = \frac{\log(1 - p)}{\log(1 - w^s)}`}</Math>
       <p>
@@ -664,6 +738,15 @@ print("contours:", len(cnts), " areas:", sorted(int(cv2.contourArea(c)) for c in
         <Walk.Step><code>findContours</code> with <code>RETR_EXTERNAL</code> returns the same 5 blobs as polygons. Their <code>contourArea</code> values are a little lower than the pixel counts, because the contour runs through pixel centers.</Walk.Step>
       </Walk>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Take gradients in <code>CV_32F</code>, and smooth first. A <code>uint8</code> output silently drops half the edges, and noise grows in every derivative.</li>
+          <li>Choose the descriptor with its distance: SIFT with L2, ORB with Hamming. Apply the ratio test (0.7 to 0.8) before anything else, and expect some wrong matches to survive it.</li>
+          <li>Never fit a homography to raw matches. Use RANSAC with a pixel threshold of 1 to 3 px at your image size, then refit on the inliers, and check where the inliers lie in the image.</li>
+          <li>Clean masks with opening and closing and count components with an area filter before you trust a blob count.</li>
+        </ul>
+      </Note>
+
       <TryIt>
         <li>In the kernel playground, type your own kernel: set the center to 0.5 and the eight neighbors to 0.0625 so the sum is 1 again. How does the blur compare with the box blur, and does the readout still say separable?</li>
         <li>Set the kernel to Sobel x and click a pixel on the disk's left edge. Predict the sign of the dot product, then tick the flip toggle and check.</li>
@@ -671,6 +754,13 @@ print("contours:", len(cnts), " areas:", sorted(int(cv2.contourArea(c)) for c in
         <li>In <code>match_h.py</code> change the ratio test from 0.75 to 0.95 and the RANSAC threshold from 3.0 to 0.3. How do the inlier counts change, and why?</li>
         <li>In <code>filters.py</code> change the bilateral <code>sigmaColor</code> from 50 to 200 and watch the PSNR fall toward the Gaussian's.</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: 'Fischler and Bolles, Random Sample Consensus (Communications of the ACM, 1981)', href: 'https://www.sri.com/publication/artificial-intelligence-pubs/random-sample-consensus-a-paradigm-for-model-fitting-with-applications-to-image-analysis-and-automated-cartography/', why: 'the original RANSAC paper; short, and the first pages already contain the whole idea.' },
+          { title: 'OpenCV tutorial: Feature Matching + Homography to find Objects', href: 'https://docs.opencv.org/4.x/d1/de0/tutorial_py_feature_homography.html', why: 'this page\'s pipeline in about thirty lines on real photos, with the inlier mask drawn.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Why is a 3×3 Gaussian applied as two 1D passes cheaper, and for which kernels does the trick fail?">

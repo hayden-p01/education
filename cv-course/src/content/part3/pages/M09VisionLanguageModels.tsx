@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { TokenBudget } from '../widgets/m09Budget'
 import { WiringFig } from '../widgets/m09Figs'
 
 export default function M09VisionLanguageModels() {
   return (
     <div className="m09">
+      <Refresher>
+        <p>
+          A VLM starts from a contrastively trained image encoder: <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP and image-text embeddings</Link> in module 04, on top of the <Link to="/course/04-learning-to-see#vision-transformers">patch tokens of a vision transformer</Link>. The grounding section reuses boxes and IoU from <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link>, and the last section compares a VLM with the detectors from <Link to="/course/05-detection-counting#open-vocabulary-detection">open-vocabulary detection</Link>.
+        </p>
+      </Refresher>
       <H3>Wiring an encoder to an LLM</H3>
       <p>
-        A <Term id="vision-language-model">vision-language model</Term> (VLM) is a language model that can read images. The standard recipe has three parts. A vision transformer pretrained with a contrastive objective (CLIP, SigLIP or SigLIP 2, see <Link to="/course/04-learning-to-see">module 04</Link>) turns an image into a grid of patch embeddings. A <em><Term id="projector">projector</Term></em> maps those embeddings into the LLM's embedding space. The LLM then reads them as ordinary tokens next to the text prompt and writes the answer.
+        A <Term id="vision-language-model">vision-language model</Term> (VLM) is a language model that can read images. The standard recipe has three parts. A vision transformer pretrained with a contrastive objective (CLIP, SigLIP or SigLIP 2, see <Link to="/course/04-learning-to-see">module 04</Link>) turns an image into a grid of patch embeddings. A <em><Term id="projector">projector</Term></em> maps those embeddings into the LLM's embedding space. The LLM then reads them as ordinary tokens (<Term id="visual-token">visual tokens</Term>) next to the text prompt and writes the answer.
       </p>
       <WiringFig />
       <p>The projector is where designs differ:</p>
@@ -21,7 +26,7 @@ export default function M09VisionLanguageModels() {
         </tbody>
       </Table>
       <p>
-        Most open models you can use today, such as LLaVA-OneVision, Qwen2.5-VL, Qwen3-VL, InternVL and PaliGemma 2, put visual tokens directly in the sequence. That makes the token count the main cost knob. For a ViT with patch size <M>{String.raw`p`}</M> (14 or 16 px), an <M>{String.raw`H \times W`}</M> image gives <M>{String.raw`(H/p)(W/p)`}</M> patches. Merging neighboring patches, with a 2 by 2 merge or an equivalent pixel-shuffle step, divides that by <M>{String.raw`m^2`}</M>. Dynamic tiling cuts a large image into tiles plus a low-resolution thumbnail, and each tile pays the full price.
+        Most open models you can use today, such as LLaVA-OneVision, Qwen2.5-VL, Qwen3-VL, InternVL and PaliGemma 2, put visual tokens directly in the sequence. That makes the token count the main cost knob. For a ViT with patch size <M>{String.raw`p`}</M> (14 or 16 px), an <M>{String.raw`H \times W`}</M> image gives <M>{String.raw`(H/p)(W/p)`}</M> patches. Merging neighboring patches, with a 2 by 2 merge or an equivalent pixel-shuffle step, divides that by <M>{String.raw`m^2`}</M>. <Term id="dynamic-tiling">Dynamic tiling</Term> cuts a large image into tiles plus a low-resolution thumbnail, and each tile pays the full price.
       </p>
       <Math label="(1)">{String.raw`N_{\text{visual}} = \text{tiles} \times \frac{(H/p)(W/p)}{m^2}`}</Math>
       <p>
@@ -128,6 +133,37 @@ print(reply)
       <Note kind="warn" label="Needs weights, checked against current docs">
         <p>This snippet downloads a model, so it is only compile-checked here. The class names follow the Hugging Face docs for Qwen2.5-VL and Qwen3-VL at the time of writing. Qwen3-VL also has its own class (<code>Qwen3VLForConditionalGeneration</code>), and <code>AutoModelForImageTextToText</code> loads either. <code>min_pixels</code> and <code>max_pixels</code> in the processor are the pixel cap from the widget above.</p>
       </Note>
+      <ReadingPaper
+        paper="Visual Instruction Tuning, the LLaVA paper (Liu, Li, Wu and Lee, NeurIPS 2023)"
+        href="https://arxiv.org/abs/2304.08485"
+        read={[
+          'Section 4.1 (Architecture) with Figure 1 and Equation 1: a CLIP ViT-L/14 encoder, one trainable matrix W, and the Vicuna LLM. About half a page, and it is this lesson\'s first section in miniature.',
+          'Section 4.2 (Training): the two stages above, with what is frozen and what is trained in each.',
+          'Section 3 (data generation): how a text-only GPT-4 was given captions and boxes in place of the image and asked to write conversations. This is where the "quirks from LLM-made data" come from.',
+        ]}
+        skip={[
+          'Section 2 (related work) and Section 5.2 (ScienceQA) with Tables 7 and 8, until you need a benchmark comparison.',
+          'The appendices (prompts, example conversations, training hyperparameters) until you want to reproduce the data.',
+        ]}
+        notation={[
+          [<M key="a">{String.raw`X_v`}</M>, 'image', 'the input image'],
+          [<M key="b">{String.raw`Z_v = g(X_v)`}</M>, 'patch embeddings', 'grid features from the frozen vision encoder g'],
+          [<M key="c">{String.raw`W`}</M>, 'projector', 'one trainable linear layer here; the table above shows the MLPs that replaced it in later models'],
+          [<M key="d">{String.raw`H_v = W Z_v`}</M>, 'visual tokens', 'projected features with the LLM embedding width, the N_visual tokens of equation (1) above'],
+          [<M key="e">{String.raw`X_q,\ X_a`}</M>, 'prompt, answer', 'the instruction and the response in a training conversation'],
+          [<M key="f">{String.raw`\theta = \{W, \phi\}`}</M>, 'trainable weights', 'stage 1 trains W only, stage 2 trains W and the LLM weights phi'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 1 together with Equation 1: follow one image from <M>{String.raw`X_v`}</M> to <M>{String.raw`H_v`}</M>, then find where <M>{String.raw`H_v`}</M> joins the language tokens. Then read the first lines of Section 4.2 and mark which of the three blocks (encoder, <M>{String.raw`W`}</M>, LLM) is trainable in stage 1 and stage 2.
+          </p>
+        }
+        claims={[
+          ['Instruction data made by a text-only GPT-4 is enough to teach an image-chat model.', '158K samples (58K conversations, 23K detailed descriptions, 77K reasoning). On LLaVA-Bench (COCO) the model reaches 85.1% of text-only GPT-4 that sees captions and boxes (Table 4).'],
+          ['Instruction tuning matters more than alignment alone.', 'Table 4: with no instruction tuning the relative score is 21.5, against 85.1 for the full data.'],
+          ['It also holds up on a science benchmark.', 'ScienceQA accuracy 90.92% alone, and 92.53% when GPT-4 arbitrates between its answer and the model\'s, a new best at the time (abstract and Table 7).'],
+        ]}
+      />
 
       <H3>Grounding and pointing</H3>
       <p>
@@ -136,6 +172,12 @@ print(reply)
       <p>
         The bugs are in parsing and conventions. Qwen3-VL's docs use coordinates in a relative grid (0 to 1000), while other models emit absolute pixels of the resized image, or normalized 0 to 1 values, or order the corners differently (y first in some location-token formats). The model card tells you which. A parser that assumes pixels on a relative reply gives boxes that are off by the ratio of image size to 1000, and often fall outside the image. Reject boxes outside the image instead of clipping them silently.
       </p>
+      <GoesWrong
+        title="A box in the model's coordinate frame, read as pixels"
+        symptom={<>Every box is a small square near the top-left corner, or the boxes are the right shape but shifted and too small. In a check on a 4032 by 3024 photo, the reply <code>[500, 400, 600, 500]</code> on a 0 to 1000 grid is a 403 by 302 px box centred in the frame. Read as pixels it is a 100 by 100 px box in the corner, with IoU 0.0 against the right one. Nothing raises an error.</>}
+        cause={<>The reply is in a frame you did not apply. Some models answer on a 0 to 1000 grid or 0 to 1, others in pixels of the <em>resized</em> image the encoder saw (not your original), and the processor may have downscaled your photo silently. Qwen2.5-VL used absolute pixels, and Qwen3-VL went back to a relative 0 to 1000 grid, so swapping checkpoints changes the convention.</>}
+        fix={<>Read the model card for the frame, convert with the <em>original</em> width and height (<code>x_px = x / 1000 * W</code>), and keep the resized size from the processor if the model answers in pixels. Assert <code>0 &lt;= x1 &lt; x2 &lt;= W</code> as <code>parse_boxes</code> does, and draw five parsed boxes on one image whenever you change model or processor settings.</>}
+      />
       <Code lang="python" file="grounding_parse.py">{String.raw`
 import json, re
 import numpy as np
@@ -231,6 +273,17 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
       <Note kind="key" label="A hybrid option">
         <p>For strict accuracy on small text (a batch code, a serial number), use a classic OCR engine for transcription and an LLM for structure: map "RICE 1.99 2 x" to <code>{'{"item": "rice", "price": 1.99, "qty": 2}'}</code>. The OCR engine does not hallucinate characters that are not there, and it gives you character boxes to check against.</p>
       </Note>
+      <GoesWrong
+        title="Small text lost to the processor's downscale"
+        symptom={<>Prices and batch codes come back fluent and confident but wrong, or with digits dropped, while large text on the same photo is read perfectly. There is no error and no warning.</>}
+        cause={<>The processor shrinks the image to its pixel cap before the encoder sees it. With <code>max_pixels = 1280 * 28 * 28</code>, the cap in <code>vlm_infer.py</code>, a 4032 by 3024 photo shrinks by 0.29 per side, so 12 px letters become 3.4 px. The model cannot read them and writes a likely string instead.</>}
+        fix={<>Compute the letter height after resizing before you trust a read-out (aim for 10 px or more). Crop to the tag or label and send the crop, raise <code>max_pixels</code> only when the token budget allows it, and check numbers against an OCR engine when an error is costly.</>}
+      />
+      <InTheWild title="Be My AI: a photo, a prompt and a follow-up question">
+        <p>
+          Be My Eyes, an app for blind and low-vision users, announced Be My AI in 2023, built on OpenAI's GPT-4 image-to-text model. The user sends a photo and gets a written description, then asks follow-up questions about the same photo. It is the wiring of this module in a product: an image encoder, a language model, and a prompt that tells the model how to describe. It also shows why the failure modes below matter. Users point it at packaging and signs, which are the small-text and hallucination cases, so its answers are help to check and not proof.
+        </p>
+      </InTheWild>
 
       <H3>Zero-shot, few-shot or fine-tune</H3>
       <p>
@@ -270,6 +323,12 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
           <tr><td>Prompt sensitivity</td><td>ask the same question in 2 or 3 phrasings, flag disagreement for review</td></tr>
         </tbody>
       </Table>
+      <GoesWrong
+        title="A hallucinated object counted as a detection"
+        symptom={<>A shelf audit lists a product that is not on the shelf, or reports 14 cans where a person counts 11. The extra items read as plausible, repeat across images of the same store, and carry no score you could threshold.</>}
+        cause={<>A VLM writes the most likely continuation of the prompt, and "list the products" or "where is the fork?" presupposes that they exist. A box or a count in the reply is text, not a measurement, and the model has no per-item confidence.</>}
+        fix={<>Treat every item as a claim to verify. Crop each claimed item and ask a neutral yes/no question, or confirm it with a detector from <Link to="/course/05-detection-counting">module 05</Link>, and count only what survives. Build a POPE-style probe set from your own images (objects you know are absent) and track the yes-rate on it next to accuracy.</>}
+      />
 
       <H3>Evaluating a VLM on your task</H3>
       <p>
@@ -357,6 +416,23 @@ print(f"overall label accuracy (failures count as wrong): {overall:.2f}")
         <Walk.Step><code>parse_json</code> extracts the first <code>{'{...}'}</code> object, and <code>validate</code> checks required keys and types (bool is rejected as an int). The two error counts that come out, <code>type:count</code> and <code>missing:count</code>, are format failures.</Walk.Step>
         <Walk.Step>Failures count as wrong answers in every metric, so the label accuracy on the "dim" slice drops to 0.50 even though the model named the label right in one of its failures. The "clutter" slice shows a count MAE of 3.0, which a global average would hide.</Walk.Step>
       </Walk>
+
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Budget visual tokens first: tiles, pixel cap and merge factor set both cost and what text stays readable.</li>
+          <li>Parse model output as untrusted text. Convert coordinates with the right frame, validate geometry and schema, and count a parse failure as an error.</li>
+          <li>Use a VLM where its flexibility pays (open prompts, audits, labeling), and distill or hand off to a detector when you need speed, scores or a count you can defend.</li>
+          <li>Evaluate on your own slices, with absent-object probes, before you trust a public benchmark number.</li>
+        </ul>
+      </Note>
+
+      <FurtherReading
+        items={[
+          { title: 'Visual Instruction Tuning (LLaVA)', href: 'https://arxiv.org/abs/2304.08485', why: 'the shortest path from an encoder and an LLM to a working VLM; Section 4 is the whole recipe.' },
+          { title: 'Vision Language Models Explained (Hugging Face blog)', href: 'https://huggingface.co/blog/vlms', why: 'a readable tour of architectures, grounding and benchmarks, with code for inference and fine-tuning.' },
+          { title: 'Evaluating Object Hallucination in Large Vision-Language Models (POPE)', href: 'https://arxiv.org/abs/2305.10355', why: 'the polling method used in the failure-modes section, short and easy to copy for your own probe set.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Your app sends 12-megapixel photos to a VLM and latency is too high. Which levers cut visual tokens, and which of them hurt reading small text?">

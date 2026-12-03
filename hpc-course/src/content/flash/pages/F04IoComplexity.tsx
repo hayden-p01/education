@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Check, Checks, H3, Readout, Widget } from '../../../components'
+import { Link } from 'react-router-dom'
+import { Check, Checks, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Readout, Refresher, Term, Widget } from '../../../components'
 import '../flash.css'
 
 const fmtB = (b: number) => (b >= 2 * Math.pow(2, 30) ? (b / Math.pow(2, 30)).toFixed(1) + ' GiB' : (b / Math.pow(2, 20)).toFixed(0) + ' MiB')
@@ -50,7 +51,10 @@ function IoCalculator() {
 export default function F04IoComplexity() {
   return (
     <div className="fl">
-      <p>The FlashAttention paper states the result in terms of M, the size of SRAM in elements. Standard attention needs <code>Θ(Nd + N²)</code> HBM accesses. FlashAttention needs <code>Θ(N²d²/M)</code>. The paper also shows that no exact attention algorithm can beat this bound across a range of M, so the algorithm is optimal in that sense. For typical d (64 to 128) and M (about 100 KB per SM, tens of thousands of elements), d² is much smaller than M, so the second expression is much smaller than N².</p>
+      <Refresher>
+        <p>Module 02 defined the <Link to="/course/02-memory-roofline#arithmetic-intensity-and-the-roofline">roofline</Link>: time is set by bytes moved when intensity is low. <Link to="/deep/flash/01-attention-recap">Section 01</Link> counted 520 MiB for standard attention, and <Link to="/deep/flash/03-tiled-algorithm">section 03</Link> gave the tiled loop whose traffic this page counts. Tile reuse here is the same idea as in <Link to="/deep/matmul/00-setup#minimum-traffic-and-the-best-possible-intensity">the matmul traffic bound</Link>.</p>
+      </Refresher>
+      <p>The FlashAttention paper states the result in terms of M, the size of SRAM in elements. Standard attention needs <code>Θ(Nd + N²)</code> HBM accesses (this count is the <Term id="io-complexity">IO complexity</Term>). FlashAttention needs <code>Θ(N²d²/M)</code>. The paper also shows that no exact attention algorithm can beat this bound across a range of M, so the algorithm is optimal in that sense. For typical d (64 to 128) and M (about 100 KB per SM, tens of thousands of elements), d² is much smaller than M, so the second expression is much smaller than N².</p>
 
       <H3>Where the formula comes from</H3>
       <p>Fix the tile sizes. The Q tile (B<sub>r</sub>×d), K tile and V tile (B<sub>c</sub>×d each) and the S tile (B<sub>r</sub>×B<sub>c</sub>) must all fit in SRAM, which forces B<sub>r</sub>·d and B<sub>c</sub>·d to be on the order of M. In the paper's analysis B<sub>c</sub> = ⌈M/4d⌉ and B<sub>r</sub> = min(⌈M/4d⌉, d). So each tile holds Θ(M/d) rows.</p>
@@ -72,6 +76,21 @@ export default function F04IoComplexity() {
       </ul>
       <p>For measured speed, take the papers' own statements. The FlashAttention paper reports a 3× speedup on GPT-2 (sequence length 1K) and 2.4× on long-range arena (sequence lengths 1K to 4K) over standard implementations, and the FlashAttention-2 paper describes the original as giving 2 to 4× over optimized baselines. These depend on hardware and shapes, so treat them as the papers' claims, not as predictions for your GPU.</p>
 
+      <GoesWrong
+        title="Expecting the N/d speedup, then seeing almost nothing at d = 128"
+        symptom={<>A hand-written tiled kernel with 64-row Q tiles and head dimension 128 benchmarks no faster than the unfused version on a short sequence, even though S is never written to HBM.</>}
+        cause={<>The traffic ratio for large N is about 2·B<sub>r</sub>/d. With B<sub>r</sub> = 64 and d = 128 that is 1, so the K/V re-reads cost as many bytes as S and P did. Large d eats the tile height, since the Q, K and V tiles all scale with d and must fit in SRAM.</>}
+        fix={<>Raise B<sub>r</sub> (more registers or shared memory per block, fewer stages), rely on L2 hits for the K/V re-reads, and measure with a profiler's DRAM bytes, not from the formula. The footprint win (no N×N allocation) holds regardless of tile size.</>}
+      />
+
+      <InTheWild title="What the paper measured">
+        <p>Figure 2 (left) of the FlashAttention paper profiles GPT-2 medium (sequence length 1024, head dimension 64, 16 heads, batch 64, A100), forward plus backward. Standard attention: 66.6 GFLOPs, 40.3 GB of HBM reads and writes, 41.7 ms. FlashAttention: 75.2 GFLOPs (more, because of recomputation), 4.4 GB, 7.3 ms. FLOPs went up 13% while traffic fell about 9x and runtime fell about 5.7x, which is the whole argument in one row.</p>
+      </InTheWild>
+
+      <InPractice>
+        <p>When a kernel is slow, count bytes before FLOPs. For attention the question is how many times the big operand streams through HBM, and the answer is N divided by the tile height. Anything that grows the tile (smaller head dimension, more SRAM, fewer pipeline stages) cuts traffic, and anything that forces a re-read (an explicit mask, a separate softmax kernel) adds it.</p>
+      </InPractice>
+
       <Checks>
         <Check q="If SRAM per SM doubled, what happens to the tiled kernel's HBM traffic?">
           <p>B<sub>r</sub> can roughly double, so the number of passes over K and V halves and the K/V traffic halves. Compute is unchanged. This is one reason newer GPUs with larger shared memory and register files help attention.</p>
@@ -80,6 +99,11 @@ export default function F04IoComplexity() {
           <p>No. It does the same matmul FLOPs (slightly more non-matmul work, and more matmul work in backward because of recomputation). The speedup comes entirely from moving fewer bytes and from fusing the three kernels.</p>
         </Check>
       </Checks>
+      <FurtherReading
+        items={[
+          { title: 'FlashAttention (arXiv 2205.14135), Section 3.2', href: 'https://arxiv.org/abs/2205.14135', why: 'Theorem 2 and the lower bound, with the profile of FLOPs against HBM traffic against runtime.' },
+        ]}
+      />
     </div>
   )
 }

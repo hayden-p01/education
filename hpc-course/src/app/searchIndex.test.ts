@@ -35,4 +35,9 @@ describe('search index', () => {
   it('respects the limit', () => {
     expect(search(index, 'o', 2)).toHaveLength(2)
   })
+  it('indexes glossary terms by name and aka, linking to the glossary anchor', () => {
+    const withTerms = buildIndex(entries, [{ id: 'false-sharing', term: 'False sharing', aka: ['cache-line ping-pong'], def: 'Two threads write different variables on one cache line.', where: '/course/04-threads' }])
+    const r = search(withTerms, 'ping-pong')
+    expect(r[0]).toMatchObject({ kind: 'term', title: 'False sharing', path: '/glossary', hash: 'false-sharing' })
+  })
 })

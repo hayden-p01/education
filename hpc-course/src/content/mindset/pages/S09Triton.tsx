@@ -1,20 +1,23 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, Note, TryIt } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Note, Refresher, Term, TryIt } from '../../../components'
 import { TilePointers } from '../widgets/TilePointers'
 import '../mindset.css'
 
 export default function S09Triton() {
   return (
     <div className="mnd">
-      <p>Triton moves the owner up one level. A <strong>program instance</strong> is roughly a CUDA block, and its variables are not scalars but <strong>tiles</strong>: small N-dimensional arrays that the compiler distributes over the block's threads. You never write <code>threadIdx</code>. You write array operations on tiles, and the compiler decides which thread holds which element. Here are the rules of the mindset.</p>
+      <Refresher>
+        <p>Page 03 introduced the <Link to="/deep/mindset/03-hierarchy">hierarchy</Link> and page 04 the <Link to="/deep/mindset/04-index-math#the-formulas">index formulas</Link> that Triton's <code>pid * BLOCK + arange</code> compresses. Page 07 built the <Link to="/deep/mindset/07-patterns#7b-reduction">reduction</Link> by hand, and <Link to="/course/07-triton">module 07</Link> motivated tiles and fusion. Here is the same toolbox with the thread removed.</p>
+      </Refresher>
+      <p><Term id="triton">Triton</Term> moves the owner up one level. A <strong>program instance</strong> is roughly a CUDA block, and its variables are not scalars but <strong>tiles</strong>: small N-dimensional arrays that the compiler distributes over the block's threads. You never write <code>threadIdx</code>. You write array operations on tiles, and the compiler decides which thread holds which element. Here are the rules of the mindset.</p>
       <ol className="body">
-        <li><strong>The program owns a tile.</strong> <code>pid = tl.program_id(0)</code> is your <code>blockIdx</code>. The tile it owns is <code>pid * BLOCK + tl.arange(0, BLOCK)</code>.</li>
+        <li><strong>The program owns a tile.</strong> <code>pid = <Term id="program-id">tl.program_id(0)</Term></code> is your <code>blockIdx</code>. The tile it owns is <code>pid * BLOCK + tl.arange(0, BLOCK)</code>.</li>
         <li><strong>Values are tiles.</strong> <code>x = tl.load(...)</code> returns a whole tile. <code>x * 2</code>, <code>tl.exp(x)</code> and <code>x + y</code> act on every element. There is no loop over elements.</li>
         <li><strong>Pointers are tiles of pointers.</strong> <code>x_ptr + offs</code> is a tile of addresses, one per element. <code>tl.load</code> and <code>tl.store</code> take such a tile.</li>
         <li><strong>Masks replace bounds checks.</strong> Where a CUDA thread says <code>if (i &lt; n)</code>, a Triton program passes <code>mask=offs &lt; n</code> and a fallback <code>other=</code> for the masked lanes of a load.</li>
         <li><strong>Broadcasting builds 2D tiles.</strong> <code>rm[:, None]</code> is a column, <code>rn[None, :]</code> a row, and combining them gives a full 2D tile of offsets or of masks, as in NumPy.</li>
         <li><strong>Block sizes are <code>tl.constexpr</code> and powers of two.</strong> The compiler specializes the kernel for each value and needs tile shapes it can divide evenly over threads. Ragged sizes are handled by masks, not by odd block sizes. <code>triton.next_power_of_2(n)</code> is the usual helper.</li>
-        <li><strong><code>num_warps</code> and <code>num_stages</code> are the knobs.</strong> <code>num_warps</code> says how many warps execute a program (so 32 × num_warps threads share the tile). <code>num_stages</code> says how many pipeline stages to use when a loop loads tiles, so loads for iteration k+1 overlap compute for iteration k.</li>
+        <li><strong><Term id="num-warps"><code>num_warps</code></Term> and <code>num_stages</code> are the knobs.</strong> <code>num_warps</code> says how many warps execute a program (so 32 × num_warps threads share the tile). <code>num_stages</code> says how many pipeline stages to use when a loop loads tiles, so loads for iteration k+1 overlap compute for iteration k.</li>
       </ol>
       <H3>Building a 2D tile of pointers</H3>
       <p>The one idea that unlocks all 2D Triton code is this line, for a row-major matrix with row stride <code>stride_m</code>:</p>
@@ -271,7 +274,7 @@ for (int c = threadIdx.x; c < cols; c += blockDim.x)
 `}</Code>
         </div>
       </div>
-      <p>The CUDA kernel reads the row three times from global memory (or relies on L1 and L2 to absorb the repeats). The Triton kernel loads the row once into the tile and keeps it in registers, so it reads once and writes once. That is the fusion advantage of the tile model. The limit is that the whole row must fit in registers: with <code>BLOCK = 65536</code> floats and 16 warps, that is 128 floats per thread, which starts to spill. For longer rows, loop over chunks with the online (m, d) update from section 7d.</p>
+      <p>The CUDA kernel reads the row three times from global memory (or relies on L1 and L2 to absorb the repeats). The Triton kernel loads the row once into the tile and keeps it in registers, so it reads once and writes once. That is the <Term id="kernel-fusion">fusion</Term> advantage of the tile model. The limit is that the whole row must fit in registers: with <code>BLOCK = 65536</code> floats and 16 warps, that is 128 floats per thread, which starts to spill. For longer rows, loop over chunks with the online (m, d) update from section 7d.</p>
       <h4>A matmul loop, for the pipelining knob</h4>
       <Code lang="python" file="matmul_triton_core.py">{String.raw`
 import triton
@@ -306,7 +309,7 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
     c_ptrs = c_ptr + rm[:, None] * stride_cm + rn[None, :] * stride_cn
     tl.store(c_ptrs, acc.to(c_ptr.dtype.element_ty), mask=(rm[:, None] < M) & (rn[None, :] < N))
 `}</Code>
-      <p>The loop body is the staging step: each iteration loads a <code>BM × BK</code> and a <code>BK × BN</code> tile and multiplies them into a register accumulator. The three configurations differ in tile size, <code>num_warps</code> and <code>num_stages</code>; the autotuner times each and keeps the best per shape. Tile sizes, pipelining depth and the search over them are developed in the <Link to="/deep/matmul/12-triton">matmul deep dive</Link>.</p>
+      <p>The loop body is the staging step: each iteration loads a <code>BM × BK</code> and a <code>BK × BN</code> tile and multiplies them into a register accumulator. The three configurations differ in tile size, <code>num_warps</code> and <code>num_stages</code>; the <Term id="autotuning">autotuner</Term> times each and keeps the best per shape. Tile sizes, pipelining depth and the search over them are developed in the <Link to="/deep/matmul/12-triton">matmul deep dive</Link>.</p>
       <Note kind="warn" label="Pitfalls">
         <ul>
           <li><strong>A non-power-of-two <code>tl.arange</code></strong> fails to compile. Use the next power of two and a mask.</li>
@@ -317,6 +320,20 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
           <li><strong>Non-contiguous inputs.</strong> A kernel that assumes unit stride on the last axis gives wrong results on a transposed view. Pass strides, or call <code>.contiguous()</code> first.</li>
         </ul>
       </Note>
+      <GoesWrong title="An autotune key that ignores the shapes"
+        symptom={<>The matmul is fast on the first shape you try and much slower on the next. <code>TRITON_PRINT_AUTOTUNING=1</code> shows the tuner ran once and never again.</>}
+        cause={<>Triton re-runs the search only when an argument named in <code>key</code> changes value. With <code>key=[]</code>, or a key that omits <code>M</code>, <code>N</code> and <code>K</code>, the config tuned for the first shape is reused for every later one.</>}
+        fix={<>List every argument that changes the best config, as the matmul above does with <code>key=["M", "N", "K"]</code>. Round large shapes to buckets if you see too many re-tunes.</>} />
+      <GoesWrong title="A fixed grid with an autotuned BLOCK"
+        symptom={<>Output is correct for the first quarter of the array and zeros or stale values after it, only for some configs.</>}
+        cause={<>The grid was computed with <code>BLOCK = 1024</code> outside the kernel call, but the autotuner picked <code>BLOCK = 256</code>. Each program now covers 256 elements and only a quarter of the programs exist.</>}
+        fix={<>Make the grid a function of the chosen config: <code>grid = lambda meta: (triton.cdiv(n, meta["BLOCK"]),)</code>.</>} />
+      <InTheWild title="Where Triton kernels already run for you">
+        <p>PyTorch's <code>torch.compile</code> uses TorchInductor, which generates Triton kernels for GPU code and fuses chains of elementwise and reduction ops into one kernel. Set <code>TORCH_COMPILE_DEBUG=1</code> and open <code>output_code.py</code> to read them, and you will recognise the tile pattern of this page. LinkedIn's open-source Liger Kernel is a library of hand-written Triton kernels for LLM training (RMSNorm, RoPE, SwiGLU, fused linear cross-entropy and others) that plugs into Hugging Face models.</p>
+      </InTheWild>
+      <InPractice>
+        <p>Start a new fused op in Triton: write the three decisions, load a tile with a mask, and compare with the PyTorch reference on shapes like 1, 31 and 1,001. Before trusting a number, check that the autotune key and the grid match the config being timed. If the profile later points at lane-level control, move to CUDA using the table on the next page.</p>
+      </InPractice>
       <Checks>
         <Check q={<>A Triton program has <code>BLOCK = 512</code> and <code>num_warps = 4</code>. How many elements does each thread hold, and can the load be vectorized?</>}>
             <p>4 warps × 32 = 128 threads, so 512 / 128 = 4 elements per thread. With four fp32 elements contiguous per thread and a 16-byte-aligned base, that is one 16-byte vector load per thread.</p>
@@ -333,6 +350,9 @@ def matmul_kernel(a_ptr, b_ptr, c_ptr, M, N, K,
         <li>Time it against <code>torch.softmax</code> for 8192 × 4096. Then sweep <code>num_warps</code> in 1, 2, 4, 8, 16 and find the best.</li>
         <li>Set the environment variable <code>TRITON_INTERPRET=1</code> and run the saxpy kernel on CPU tensors with a deliberately wrong mask. Observe the out-of-bounds error.</li>
       </TryIt>
+      <FurtherReading items={[
+        { title: 'Triton tutorials', href: 'https://triton-lang.org/main/getting-started/tutorials/index.html', why: 'Vector add, fused softmax, matmul and fused attention, each a runnable kernel in the style of this page.' },
+      ]} />
     </div>
   )
 }

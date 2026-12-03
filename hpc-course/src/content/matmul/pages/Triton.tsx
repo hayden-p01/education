@@ -1,4 +1,4 @@
-import { Check, Checks, Code, H3, Note, Table, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Note, Refresher, Table, Term, Walk } from '../../../components'
 import { Link } from 'react-router-dom'
 import { PidFigure } from '../figures'
 import '../matmul.css'
@@ -6,9 +6,11 @@ import '../matmul.css'
 export default function Triton() {
   return (
     <div className="mm">
+      <Refresher>
+        <p>This is the <Link to="/deep/matmul/k3-shared-memory">K3 tile loop</Link> written for <Term id="triton">Triton</Term>, where one program owns one tile, as in <Link to="/course/07-triton">module 07</Link>. The <Link to="/deep/matmul/10-tensor-cores">Tensor Core page</Link> explains what <code>tl.dot</code> lowers to, and <Link to="/deep/matmul/k7-bank-conflicts#autotuning">K7</Link> covered <Term id="autotuning">autotuning</Term>.</p>
+      </Refresher>
 
-
-        <p>In CUDA you write for one thread and build the tile out of thread indices. In Triton you write for one <em>program</em>, which owns a BLOCK_M×BLOCK_N tile of C, and you operate on whole tile-shaped tensors. <code>tl.dot</code> on two tiles is the block-level matmul. The compiler decides how many threads cooperate, how the tile is spread over their registers, and how data is staged. See <Link to="/deep/mindset/01-inversion">Thinking in Threads and Tiles</Link> for the model in general; this section is the matmul case.</p>
+        <p>In CUDA you write for one thread and build the tile out of thread indices. In Triton you write for one <em>program</em> (see <Term id="program-id">program id</Term>), which owns a BLOCK_M×BLOCK_N tile of C, and you operate on whole tile-shaped tensors. <code>tl.dot</code> on two tiles is the block-level matmul. The compiler decides how many threads cooperate, how the tile is spread over their registers, and how data is staged. See <Link to="/deep/mindset/01-inversion">Thinking in Threads and Tiles</Link> for the model in general; this section is the matmul case.</p>
 
       <Code lang="python" file="triton_matmul.py">{String.raw`
 import torch
@@ -105,11 +107,26 @@ if __name__ == "__main__":
           <li>Block dimensions must be powers of two, and larger tiles with high <code>num_stages</code> can exceed shared memory or registers, in which case that config fails to compile or launch. The listed configs are reasonable starting points for recent NVIDIA GPUs but are not tuned for any specific one.</li>
           <li>For FP32 tensors, recent Triton versions may use TF32 Tensor Cores in <code>tl.dot</code> by default, which reduces precision. Request IEEE FP32 with <code>input_precision="ieee"</code> if you need it.</li></ul></Note>
 
+        <GoesWrong title="A Triton block size that spills registers"
+          symptom={<>The 128×256 config with <code>num_warps=4</code> is slower than a 64×128 config, and the compiled kernel metadata reports register spills. Or a config with a high <code>num_stages</code> fails with an out-of-shared-memory error and is skipped.</>}
+          cause={<>The accumulator holds BLOCK_M·BLOCK_N FP32 values spread over <code>num_warps</code>·32 threads. 128×256 over 128 threads is 256 registers per thread for the accumulator alone, past the 255 limit, so values go to <Term id="local-memory">local memory</Term>. Each extra stage also needs another (BLOCK_M + BLOCK_N)·BLOCK_K tile of shared memory.</>}
+          fix={<>Raise <code>num_warps</code> to 8 for big tiles, lower BLOCK_N or <code>num_stages</code>, and let the autotuner discard failing configs. Include a few small configs in the list so every shape has a working choice.</>} />
+
         <H3>Grouped program ordering and L2 reuse</H3>
         <p>The hardware runs programs roughly in program-id order, and only a limited number are resident at the same moment (call it a wave). Each program reads a BLOCK_M×K panel of A and a K×BLOCK_N panel of B. If consecutive ids sweep along a row of tiles (row-major order), a wave of W programs needs <strong>1 A panel and W different B panels</strong>. If the ids instead cover a compact 2D block of tiles, the wave needs fewer distinct panels, so more of what is read comes from L2 instead of HBM. The code in step 1 produces that compact block: it walks <code>GROUP_M</code> tile-rows down first, then moves one column over, and repeats.</p>
         <p>The animation uses a grid of 8×8 tiles and waves of 8 programs. Pick a GROUP_M and step through the waves. The readout counts distinct A row-panels and B column-panels each wave touches. With GROUP_M = 1 (plain row-major) it is 1 + 8 = 9, at GROUP_M = 2 or 4 it is 6, and at GROUP_M = 8 it is back to 8 + 1 = 9, because a tall column of tiles is as wasteful as a wide row. The best shape is as square as the wave allows.</p>
 
         <PidFigure />
+
+        <GoesWrong title="No grouped ordering on a large matmul"
+          symptom={<>A 8192³ FP16 kernel with a plain row-major tile order reaches noticeably fewer TFLOP/s than the tutorial kernel, and the profiler shows a lower L2 hit rate and higher DRAM traffic, with the same instruction count.</>}
+          cause={<>Programs launched together sweep one long row of C tiles. Each needs its own B panel, so a wave touches many distinct panels and L2 cannot hold them. The Triton tutorial reports a gain of more than 10% from grouping on some hardware (about 220 to 245 TFLOPS on an A100). The effect is largest when the matrices are large and L2 is small compared with the panels.</>}
+          fix={<>Use <Term id="grouped-ordering">grouped ordering</Term> with GROUP_M around 8, as in step 1 of the code, and measure GROUP_M = 1 against 8 on your GPU.</>} />
+
+        <GoesWrong title="TF32 silently lowers FP32 precision"
+          symptom={<>A FP32 model gives results that differ in the 4th decimal from the CPU or from last month's run, and <code>torch.allclose</code> with a tight tolerance fails, while the matmul got faster.</>}
+          cause={<>TF32 keeps 10 mantissa bits. In PyTorch, <code>torch.set_float32_matmul_precision("high")</code> allows TensorFloat32 for FP32 matmuls, and the default "highest" keeps full FP32. cuDNN convolutions allow TF32 by default, matmuls do not (PyTorch notes on CUDA semantics). Triton's <code>tl.dot</code> on FP32 inputs may do the same unless you pass <code>input_precision</code>.</>}
+          fix={<>Decide on purpose. Keep the default for reference runs and tests, enable "high" for training or inference where you have checked the metric, and pin <code>input_precision="ieee"</code> in kernels that must be exact.</>} />
 
         <p>The effect is not free of caveats. It depends on the L2 size relative to the panels a wave touches, and on how many programs are actually resident, which the hardware decides. The grouped ordering is cheap and rarely hurts, which is why the standard Triton matmul uses it. The same swizzle idea appears in CUTLASS as threadblock rasterization.</p>
 
@@ -129,10 +146,23 @@ if __name__ == "__main__":
           </tbody></Table>
         <p>That division of labour is the reason Triton is attractive: you stay at the level of Kernel 3's algorithm, and the compiler supplies the level-of-detail that took five CUDA kernels. What you give up is the ability to dictate the exact mapping when the compiler's choice is wrong.</p>
 
+        <InTheWild title="Triton matmul inside torch.compile">
+          <p>With <code>torch.compile(mode="max-autotune")</code>, TorchInductor generates candidate GEMM kernels from Triton templates with different tile sizes, warp counts and stages, benchmarks them on the real hardware, and keeps the fastest, which may still be the cuBLAS call for some shapes (PyTorch blog, 2026). That is the same loop as the <code>@triton.autotune</code> above, run by the compiler.</p>
+        </InTheWild>
+
+        <InPractice>
+          <p>Write a Triton matmul when you need to fuse something into the epilogue (a bias, a dequantization, an activation) or when the shape is unusual. Start from the tutorial kernel, keep GROUP_M, autotune on <code>["M","N","K"]</code>, and always compare with <code>torch.matmul</code> at your real shapes. A plain GEMM is rarely worth replacing.</p>
+        </InPractice>
+
         <Checks>
           <Check q={<>Grid is 8×8 tiles, GROUP_M = 4. Which (pid_m, pid_n) does pid 9 get?</>}><p>num_pid_in_group = 4·8 = 32; group_id = 0; first_pid_m = 0; group_size_m = 4. pid_m = 0 + 9 % 4 = 1; pid_n = (9 % 32) // 4 = 2. So tile (1, 2).</p></Check>
           <Check q={<>Why does the kernel use <code>other=0.0</code> in the K-edge loads?</>}><p>Out-of-range K positions must contribute nothing to the dot product. Loading zero for both operands in those positions makes the extra products zero.</p></Check>
         </Checks>
+
+        <FurtherReading items={[
+          { title: 'Triton tutorial: Matrix Multiplication', href: 'https://triton-lang.org/main/getting-started/tutorials/03-matrix-multiplication.html', why: 'The reference version of this kernel, with the L2 grouping explained.' },
+          { title: 'Generating State-of-the-Art GEMMs with TorchInductor\'s CuteDSL backend (PyTorch blog)', href: 'https://pytorch.org/blog/gemms-torchinductor-cutedsl-backend/', why: 'How torch.compile autotunes GEMMs across ATen, Triton and CUTLASS-family backends.' },
+        ]} />
     </div>
   )
 }

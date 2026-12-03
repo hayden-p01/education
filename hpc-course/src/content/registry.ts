@@ -16,6 +16,14 @@ export const entriesByGroup = (g: Group): RouteEntry[] => allEntries.filter((e) 
 const byPath = new Map(allEntries.map((e) => [e.path, e]))
 export const findEntry = (path: string): RouteEntry | undefined => byPath.get(path)
 
+const resolve = (paths: string[] | undefined): RouteEntry[] => (paths ?? []).map((p) => byPath.get(p)).filter((e): e is RouteEntry => !!e)
+
+/** Pages a lesson truly needs, in manifest order. */
+export const buildsOnEntries = (e: RouteEntry): RouteEntry[] => resolve(e.buildsOn)
+
+/** Optional, helpful context, in manifest order. */
+export const relatedEntries = (e: RouteEntry): RouteEntry[] => resolve(e.related)
+
 export function neighbours(path: string): { prev?: RouteEntry; next?: RouteEntry; index: number } {
   const index = allEntries.findIndex((e) => e.path === path)
   return { prev: allEntries[index - 1], next: allEntries[index + 1], index }

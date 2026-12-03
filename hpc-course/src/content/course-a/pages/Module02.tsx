@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Checks, Code, Controls, Fig, H3, Note, Readout, TryIt, Widget, svg, useAnimation } from '../../../components'
+import { Link } from 'react-router-dom'
+import { Check, Checks, Code, Controls, Fig, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Note, Readout, ReadingPaper, Refresher, Term, TryIt, Widget, svg, useAnimation } from '../../../components'
 import '../course-a.css'
 
 /* ------------------------------------------------------------------ */
@@ -225,8 +226,14 @@ function RooflineWidget() {
 export default function Module02() {
   return (
     <div className="m02">
+      <Refresher>
+        <p>
+          <Link to="/course/01-single-core#code-latency-bound-versus-throughput-bound">Module 01</Link> showed that a core only reaches its peak when independent work keeps the arithmetic units busy. This page asks what happens when the data does not arrive fast enough to feed them. It also reuses <Link to="/course/01-single-core#the-idea">latency and throughput</Link>, now measured in bytes per second.
+        </p>
+      </Refresher>
+
       <H3>The memory wall</H3>
-      <p>From the 1980s on, processor speed grew much faster than DRAM speed. Today a core can do hundreds of floating-point operations in the time one value arrives from main memory. Hardware hides the gap with a <strong>hierarchy</strong> of small, fast memories close to the core:</p>
+      <p>From the 1980s on, processor speed grew much faster than DRAM speed, a gap called the <Term id="memory-wall">memory wall</Term>. Today a core can do hundreds of floating-point operations in the time one value arrives from main memory. Hardware hides the gap with a <strong><Term id="cache-hierarchy">hierarchy</Term></strong> of small, fast memories close to the core:</p>
 
       <div className="ladder" role="img" aria-label="Memory hierarchy latencies: registers about 1 cycle, L1 about 4 to 5 cycles, L2 about 14, L3 about 40 to 70, DRAM about 300 cycles.">
         <div className="rung"><span className="nm">Registers</span><div className="bar" style={{ width: '6%' }}><span>~1 cycle</span></div><span className="sz">~1–2 KB / core</span></div>
@@ -235,11 +242,11 @@ export default function Module02() {
         <div className="rung"><span className="nm">L3 cache</span><div className="bar" style={{ width: '68%' }}><span>~40–70 cycles</span></div><span className="sz">tens of MB, shared</span></div>
         <div className="rung"><span className="nm">DRAM</span><div className="bar slow" style={{ width: '100%' }}><span>~300 cycles (~80–100 ns)</span></div><span className="sz">GBs to TBs</span></div>
       </div>
-      <p className="small-note">Bar length is on a log scale. Figures are typical for recent desktop CPUs and vary by chip. GPUs have the same shape: registers, shared memory/L1, L2, then HBM.</p>
+      <p className="small-note">Bar length is on a log scale. Figures are typical for recent desktop CPUs and vary by chip. GPUs have the same shape: registers, shared memory/L1, L2, then <Term id="hbm">HBM</Term>.</p>
 
       <p>Two rules make caches work:</p>
       <ul>
-        <li><strong>Data moves in cache lines</strong>, not single values: 64 bytes on x86 (16 floats), 128 bytes on Apple M-series. Touching one float loads its neighbours too, which is <em>spatial locality</em>.</li>
+        <li><strong>Data moves in <Term id="cache-line">cache lines</Term></strong>, not single values: 64 bytes on x86 (16 floats), 128 bytes on Apple M-series. Touching one float loads its neighbours too, which is <em>spatial <Term id="locality">locality</Term></em>.</li>
         <li><strong>Recently used data stays nearby</strong>, which is <em>temporal locality</em>. Reusing a value while it is still in L1 is about 50–100× cheaper than fetching it again from DRAM.</li>
       </ul>
 
@@ -274,6 +281,13 @@ void matmul_ikj(const float* A, const float* B, float* C, int N) {
 
       <CacheLineFigure />
 
+      <GoesWrong
+        title="Strided access wastes most of every cache line"
+        symptom={<>The <code>i-j-k</code> loop gets slower much faster than N^3 as N grows past the cache size, while <code>i-k-j</code> does not. <code>perf stat</code> shows far more L1 and last-level cache misses for the same FLOPs.</>}
+        cause={<>The inner loop reads <code>B[k * N + j]</code>, jumping N floats each step. Each access pulls in a 64-byte line and uses 4 bytes of it, about 1/16. By the time the loop returns to that line, it has been evicted.</>}
+        fix={<>Reorder loops so the inner loop has stride 1, or tile so that a block stays in cache while it is reused. Check the access pattern before you tune anything else.</>}
+      />
+
       <h4>Going further: tiling (blocking)</h4>
       <p>Even <code>i-k-j</code> streams all of <code>B</code> through the cache once for every row of <code>A</code>. Tiling works on small square blocks that fit in cache, so each loaded value is reused many times before it is evicted. <strong>This is the single most important optimization in HPC.</strong> You will see the same shape again in CUDA shared memory (module 6), Triton (module 7) and TPU systolic arrays (module 8).</p>
       <Code lang="cpp" file="matmul_tiled.cpp">{String.raw`
@@ -295,20 +309,63 @@ void matmul_tiled(const float* A, const float* B, float* C, int N) {
 `}</Code>
 
       <H3>Arithmetic intensity and the roofline</H3>
-      <p>To decide whether a kernel can be sped up by more compute or only by better memory use, measure its <strong>arithmetic intensity</strong>:</p>
+      <p>To decide whether a kernel can be sped up by more compute or only by better memory use, measure its <strong><Term id="arithmetic-intensity">arithmetic intensity</Term></strong>:</p>
       <p className="formula">AI = FLOPs performed / bytes moved to or from memory</p>
       <ul>
-        <li><strong>SAXPY</strong> <code>y = a·x + y</code>: 2 FLOPs per element, 12 bytes moved (read x, read y, write y). AI ≈ 0.17. Hopelessly memory-bound.</li>
-        <li><strong>Matmul</strong> N×N: 2N³ FLOPs over about 3N² values. AI grows with N (≈ N/6 in FP32). It can be compute-bound, but only if tiling actually achieves the reuse.</li>
+        <li><strong>SAXPY</strong> <code>y = a·x + y</code>: 2 FLOPs per element, 12 bytes moved (read x, read y, write y). AI ≈ 0.17. Hopelessly <Term id="memory-bound">memory-bound</Term>.</li>
+        <li><strong>Matmul</strong> N×N: 2N³ FLOPs over about 3N² values. AI grows with N (≈ N/6 in FP32). It can be <Term id="compute-bound">compute-bound</Term>, but only if tiling actually achieves the reuse.</li>
       </ul>
-      <p>The <strong>roofline model</strong> (Williams, Waterman and Patterson, 2009) says attainable performance = <code>min(peak FLOP/s, AI × memory bandwidth)</code>. Plotted on log-log axes it looks like a roof: a slanted bandwidth line rising to a flat compute ceiling. The corner is the <strong>ridge point</strong>. Move the slider, or pick a kernel:</p>
+      <p>The <strong><Term id="roofline-model">roofline model</Term></strong> (Williams, Waterman and Patterson, 2009) says attainable performance = <code>min(peak FLOP/s, AI × memory bandwidth)</code>. Plotted on log-log axes it looks like a roof: a slanted bandwidth line rising to a flat compute ceiling. The corner is the <strong><Term id="ridge-point">ridge point</Term></strong>. Move the slider, or pick a kernel:</p>
 
       <RooflineWidget />
       <p className="small-note">H100 figures are NVIDIA's published dense BF16 peak (~989 TFLOP/s) and HBM3 bandwidth (3.35 TB/s). The CPU is a representative 8-core part (~1 TFLOP/s FP32 with AVX2 FMA, ~80 GB/s DRAM). Kernel intensities are rounded.</p>
 
+      <GoesWrong
+        title="Reading the roofline against the wrong ceiling"
+        symptom={<>You plot an FP32 matmul against the H100's 989 TFLOP/s dense BF16 peak and conclude the kernel reaches 7% of the roof. A second kernel looks memory-bound on the chart but its profiler shows the DRAM bandwidth mostly idle.</>}
+        cause={<>The roof must match the precision and unit the kernel really uses. The H100 SXM lists 67 TFLOP/s for FP32 on the regular cores, and the 989 TFLOP/s figure applies only to BF16 on tensor cores. The second kernel is limited by a different level, such as L2 or shared memory, not DRAM, so the DRAM slope is the wrong ceiling.</>}
+        fix={<>Pick the roof for the data type and unit in use, then compare against the bandwidth of the memory level that is actually saturated. Nsight Compute's roofline charts come in per-precision variants (double, single, half, tensor core) for this reason.</>}
+      />
+
       <Note kind="key">
         <p>On an H100 the ridge is near <strong>300 FLOP per byte</strong>. Below that you are paying for compute you cannot feed. Elementwise ops, norms, softmax and batch-1 LLM decoding all sit far to the left. This one chart explains why kernel fusion, FlashAttention, batching, quantization and the HBM-heavy inference chips of module 8 exist. Each one either moves a workload to the right or raises the slanted line.</p>
       </Note>
+
+      <InTheWild title="Batch-1 LLM decode reads every weight for every token">
+        <p>In decode, each new token needs all the model weights streamed from HBM once, at about 2 bytes per parameter in 16-bit. A 52B-parameter model is then about 104 GB of weights, and on one A100 with 1.5 TB/s that floors out near 69 ms per token (Kipply, 2022). The same article's measured 13B run took 22.0 ms against a 16.8 ms estimate, so the bound is a floor, not a prediction. Batching reuses the loaded weights across sequences and moves the kernel right on the roofline.</p>
+      </InTheWild>
+
+      <InTheWild title="Why PyTorch fuses elementwise ops">
+        <p>An op like <code>x.cos()</code> does almost no math per byte, so it is memory-bound. Run unfused, <code>x.cos().cos()</code> writes the intermediate tensor to GPU memory and reads it back. A fused kernel skips that round trip and, by Horace He's estimate, takes about half the memory traffic and nearly the same time as one <code>cos</code>. That is the roofline argument for compilers like <code>torch.compile</code>.</p>
+      </InTheWild>
+
+      <ReadingPaper
+        paper="Roofline: An Insightful Visual Performance Model for Multicore Architectures (Williams, Waterman and Patterson, CACM 52(4), April 2009)"
+        href="https://dl.acm.org/doi/10.1145/1498765.1498785"
+        read={[
+          <>The opening pages and Figure 1: why a bound-and-bottleneck model, and how the two roofs are built.</>,
+          <>The part that adds ceilings (Figure 2): which optimization moves you under which roof.</>,
+          <>The discussion of the four kernels on the four machines, for the ridge-point comparison (Figures 3 and 4).</>,
+        ]}
+        skip={[
+          <>The per-machine hardware details and Table 1 on a first pass. They explain the numbers but not the idea.</>,
+          <>The autotuning and kernel implementation detail. It is background for the measurements, not the model.</>,
+        ]}
+        notation={[
+          ['Operational intensity', 'Arithmetic intensity', 'FLOPs per byte. The paper counts only bytes that reach DRAM after the caches filter them, so it predicts the DRAM bandwidth a kernel needs. This lesson counts bytes moved at the level we discuss, so the two differ when caches reuse data.'],
+          ['Ridge point', 'Ridge point', 'Where the slanted bandwidth roof meets the flat compute roof. Kernels left of it are memory-bound, right of it compute-bound.'],
+          ['Ceilings', 'Missing optimizations', 'Lower horizontal or slanted lines marking what you get without ILP, SIMD, prefetching or unit stride.'],
+        ]}
+        keyFigure={<>Figure 1a: the 2.2 GHz AMD Opteron X2 with 17.6 GFlop/s double-precision peak and 15 GB/s measured DRAM bandwidth, on log-log axes from 0.25 to 16 FLOP per byte. Find where the slanted and flat lines meet, then follow a kernel's operational intensity straight up to its bound. Then look at Figure 2, where lower ceilings show what each missing optimization costs.</>}
+        claims={[
+          ["A kernel's performance is bounded by the lower of the compute roof and the bandwidth roof at its operational intensity.", 'The model is drawn for one machine, then checked against measured performance of four kernels on four multicore systems.'],
+          ['The ridge point tells you how hard peak is to reach on a machine.', 'Comparing the machines in Figures 3 and 4: one ridge sits at 4.4 FLOP per byte, while the Sun T2+, with the highest memory bandwidth, sits at just 0.33.'],
+        ]}
+      />
+
+      <InPractice>
+        <p>Before optimizing, compute the kernel's arithmetic intensity and compare it with the ridge point of your hardware and data type. Left of the ridge, spend effort on moving fewer bytes: fusion, tiling, batching, lower precision. Right of it, spend effort on arithmetic: vector or tensor units, better instruction mix. Confirm with a profiler chart, such as Nsight Compute's roofline, rather than guessing.</p>
+      </InPractice>
 
       <Checks>
         <Check q="What is the arithmetic intensity of a dot product of two FP32 vectors of length n?">
@@ -323,6 +380,21 @@ void matmul_tiled(const float* A, const float* B, float* C, int N) {
         <li>Time <code>ijk</code>, <code>ikj</code> and tiled matmul for N = 256, 512, 1024 and 2048. Report GFLOP/s = 2N³ / seconds / 1e9.</li>
         <li>Sweep tile size T from 16 to 256 and find the best value for your machine. Relate it to your L1 and L2 sizes.</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          {
+            title: 'Horace He, Making Deep Learning Go Brrrr From First Principles',
+            href: 'https://horace.io/brrr_intro.html',
+            why: 'Compute, bandwidth and overhead as three regimes, with operator fusion as the main fix for memory-bound ops.',
+          },
+          {
+            title: 'Kipply, Transformer Inference Arithmetic',
+            href: 'https://kipp.ly/transformer-inference-arithmetic/',
+            why: 'The roofline argument applied to LLM decode, with worked A100 numbers.',
+          },
+        ]}
+      />
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import ErrorBudgetWidget from '../widgets/ErrorBudgetWidget'
 
 const STEPS = [
@@ -43,6 +43,11 @@ function PipelineFigure() {
 export default function D01ProblemAndErrorBudget() {
   return (
     <div className="food">
+      <Refresher>
+        <p>
+          This chapter leans on the camera model of <Link to="/course/01-image-formation#the-pinhole-model">module 01</Link>: a pixel covers <M>{String.raw`Z/f_x`}</M> millimeters at depth <M>Z</M>, where <M>{String.raw`f_x`}</M> is the focal length in pixels from <Link to="/course/01-image-formation#intrinsics-k">the intrinsics K</Link>. It also uses the map of <Link to="/course/00-the-map#how-the-case-studies-use-the-map">module 00</Link> that places food portions next to the other case studies.
+        </p>
+      </Refresher>
       <H3>From photo to grams</H3>
       <p>
         A food-portion feature takes one phone photo and returns grams and nutrients per item. You cannot read grams off pixels, so the work splits into six steps. Per item, the core relation is <M>{String.raw`m = \rho \, V`}</M>, mass equals density times volume, and nutrients follow as <M>{String.raw`m \times`}</M> nutrient per gram. Everything before the multiplication exists to produce <M>V</M> in milliliters.
@@ -82,9 +87,12 @@ export default function D01ProblemAndErrorBudget() {
       <p>
         <strong>Worked example.</strong> Take 10% area, 8% height, 3% scale and 15% density. The terms are 10%, 8%, 9% and 15%. Their squares are 100, 64, 81 and 225, which sum to 470, so the total is <M>{String.raw`\sqrt{470} \approx 21.7\%`}</M>. Density dominates with 48% of the variance. Removing it entirely gives <M>{String.raw`\sqrt{245} = 15.7\%`}</M>. Halving it gives 17.4%. Removing the scale term gives only 19.7%: at 3%, scale is cheap to ignore, but at 8% it contributes 24%, more than any other term. The point of the exercise is the ranking, not the third digit.
       </p>
-      <Note kind="warn" label="Correlated errors">
-        <p>Quadrature assumes independence. Area and height are not independent when they share a scale error: both move together. Folding scale into them as <M>{String.raw`2s`}</M> and <M>{String.raw`s`}</M> and combining those in quadrature gives <M>{String.raw`\sqrt{5}\,s`}</M>, while the true effect is <M>{String.raw`2s + s = 3s`}</M>. The widget below shows this gap. Mask area and height can also correlate through a shadow that grows the mask and raises the apparent height.</p>
-      </Note>
+      <GoesWrong
+        title="Adding shared errors in quadrature"
+        symptom={<>The budget says a 3% focal-length error costs 6.7% of mass, but weighed plates are off by 9% when the phone's <M>{String.raw`f_x`}</M> is 3% wrong. The budget looks healthy and the product drifts.</>}
+        cause={<>Quadrature assumes independent errors. Area and height share one scale error <M>s</M>: they scale as <M>{String.raw`2s`}</M> and <M>{String.raw`s`}</M> and move together. Combined in quadrature they give <M>{String.raw`\sqrt{5}\,s = 6.7\%`}</M>, while the true effect is <M>{String.raw`2s + s = 3s = 9\%`}</M>. A shadow that grows the mask and raises the apparent height links area and height in the same way.</>}
+        fix={<>Keep scale as its own term <M>{String.raw`3\sigma_s`}</M> outside area and height, as in equation (1). For other shared causes, draw one random number and use it in both factors, as <code>error_budget_mc.py</code> does. The widget below shows the gap.</>}
+      />
       <ErrorBudgetWidget />
       <p>
         Check the formula by simulation. This script draws the four errors, builds the mass ratio exactly (with the cube), and compares the spread to equation (1).
@@ -145,6 +153,12 @@ print(f"scale only, naive independent: {naive:.4f}   correct: {3 * sig['scale']:
       <p>
         Dataset gaps also bite: staged cafeteria plates versus home plates, one cuisine mix, one camera height. Build a validation set of your own from real use early: 100 meals, weighed per item, from the phones and tables your users have.
       </p>
+      <GoesWrong
+        title="Test plates that also appear in training"
+        symptom="Held-out error looks excellent, and weighed plates from real users are much worse. Retakes of one plate and near-identical frames score almost perfectly."
+        cause={<>The split was made by image or by frame. Meals are often photographed several times, and in Nutrition5k each plate is scanned again after every added item, so one plate appears as many near-copies. Nutrition5k keeps all scans of an incremental plate on one side of its split for this reason (Section 3.5 of the paper).</>}
+        fix={<>Split by plate, then by meal, user and device, so no food or camera setup is in both sets. <Link to="/deep/food/05-grams-and-evaluation#end-to-end-evaluation">Chapter 05</Link> covers the evaluation.</>}
+      />
 
       <H3>What accuracy is useful</H3>
       <p>
@@ -171,6 +185,20 @@ print(f"scale only, naive independent: {naive:.4f}   correct: {3 * sig['scale']:
         <li>Set scale to 10% and read the exact cube against <M>{String.raw`3s`}</M>. How much does linearising understate it?</li>
         <li>In <code>error_budget_mc.py</code>, make <code>area</code> and <code>height</code> share one random draw (correlation 1) and see how the std changes.</li>
       </TryIt>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Write the error budget before you build. Spend effort on the largest term, which is usually density, not on a better depth model.</li>
+          <li>Keep scale as its own cubed term, and add a reference object or a depth anchor when it leads.</li>
+          <li>Collect about 100 weighed meals from your users' phones early, and report bias next to MAE.</li>
+          <li>Set the target from the product: 15 to 20% per meal is useful for trends, and it is not accurate enough to dose insulin.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Nutrition5k dataset repository (Google Research)', href: 'https://github.com/google-research-datasets/Nutrition5k', why: 'the README lists what each scan contains and how to download it, which tells you which pipeline steps the data can supervise.' },
+          { title: 'Im2Calories: Towards an Automated Mobile Vision Food Diary (Meyers et al., ICCV 2015)', href: 'https://openaccess.thecvf.com/content_iccv_2015/papers/Meyers_Im2Calories_Towards_an_ICCV_2015_paper.pdf', why: 'an early end-to-end photo to calories pipeline, and an honest account of how its errors accumulate.' },
+        ]}
+      />
 
       <Checks>
         <Check q="With the budget formula, what scale error equals a 10% density error in effect on mass, assuming everything else is zero?">

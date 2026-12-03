@@ -1,11 +1,17 @@
+import { Fragment } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, GoDeeper, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoDeeper, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { DepthCloudViewer } from '../widgets/m08Viewer'
 import { NerfRayFig, ScanlineFig, SplatFig } from '../widgets/m08Figs'
 
 export default function M08DepthAnd3d() {
   return (
     <div className="m08">
+      <Refresher>
+        <p>
+          Depth becomes 3D through the intrinsics <Link to="/course/01-image-formation#intrinsics-k">K</Link> and the <Link to="/course/01-image-formation#back-projection-from-pixel-to-ray">back-projected ray</Link> of module 01. The disparity of a <Link to="/course/03-multi-view-geometry#stereo-and-disparity">stereo pair</Link> and the camera poses from <Link to="/course/03-multi-view-geometry#structure-from-motion">structure from motion</Link> come from module 03. Depth here is always <M>Z</M> along the optical axis.
+        </p>
+      </Refresher>
       <H3>Depth from one image</H3>
       <p>
         A single image does not determine depth. Every point on a ray through the pixel projects to the same place, so the geometry from <Link to="/course/01-image-formation">module 01</Link> leaves one unknown per pixel. A network fills it in with priors it learned from data: familiar object sizes, which object occludes which, texture getting finer with distance, and the ground plane rising toward the horizon. Models you will meet are MiDaS, Depth Anything V2 and Marigold, which reuses the prior of an image diffusion model.
@@ -23,11 +29,17 @@ export default function M08DepthAnd3d() {
       </Table>
       <ScanlineFig />
       <p>
-        Why do models output the middle kind? Training sets come from different sensors. Stereo rigs, LiDAR, structure from motion and synthetic renders each have their own scale and often an unknown offset. A loss that compares metric values directly would punish the network for a scale it cannot know. So MiDaS-style training uses a scale-and-shift-invariant loss: for every training image, solve for the best <M>{String.raw`s, t`}</M> first, then penalize what is left. The network learns shape; the units are left out on purpose. The practical consequence: the raw output of a relative model cannot be measured. A card that is 85 mm wide has no width in disparity units.
+        Why do models output the middle kind? Training sets come from different sensors. Stereo rigs, LiDAR, structure from motion and synthetic renders each have their own scale and often an unknown offset. A loss that compares metric values directly would punish the network for a scale it cannot know. So MiDaS-style training uses a <Term id="scale-shift-invariant-loss">scale-and-shift-invariant loss</Term>: for every training image, solve for the best <M>{String.raw`s, t`}</M> first, then penalize what is left. The network learns shape; the units are left out on purpose. The practical consequence: the raw output of a relative model cannot be measured. A card that is 85 mm wide has no width in disparity units.
       </p>
+      <GoesWrong
+        title="Relative depth read as meters"
+        symptom="The same plate gives different widths in two photos of one table. A mapping from model output to meters fitted on one image is wrong on the next: in a synthetic check, a point truly at 1.0 m came out at 1.45 m in the second image."
+        cause={<>The scale <M>s</M> and shift <M>t</M> of an affine-invariant model are chosen by the network for each image, so no fixed formula turns its output into meters. The raw numbers are also inverse depth, so even the units of a difference are not meters.</>}
+        fix={<>Treat the raw map as a shape. Anchor every image with its own fit of <M>(s, t)</M> (a reference card, a known plane, sparse LiDAR), spread over near and far points, or use a metric model and verify it against a known length in the scene.</>}
+      />
       <Note kind="key" label="Depth versus disparity">
         <p>
-          MiDaS and Depth Anything predict inverse depth (disparity), where larger means nearer. The affine ambiguity lives in that space: <M>{String.raw`d \approx s \cdot \tfrac{1}{Z} + t`}</M>, not in <M>{String.raw`Z`}</M>. Fit and invert in the space the model predicts, as the code below does. Depth <M>{String.raw`Z`}</M> is always along the optical axis, never the range to the camera center (see the conventions in <Link to="/course/01-image-formation">module 01</Link>).
+          MiDaS and Depth Anything predict inverse depth (<Term id="disparity">disparity</Term>), where larger means nearer. The affine ambiguity lives in that space: <M>{String.raw`d \approx s \cdot \tfrac{1}{Z} + t`}</M>, not in <M>{String.raw`Z`}</M>. Fit and invert in the space the model predicts, as the code below does. Depth <M>{String.raw`Z`}</M> is always along the optical axis, never the range to the camera center (see the conventions in <Link to="/course/01-image-formation">module 01</Link>).
         </p>
       </Note>
       <h4>Aligning a relative map by least squares</h4>
@@ -161,6 +173,13 @@ print("estimated focal length (px):", float(post["focal_length"]))
         </p>
       </Note>
 
+      <GoesWrong
+        title="Glass, mirrors and shiny plates give holes or wrong depth"
+        symptom="A depth sensor returns holes on a glass plate or a steel tray, or a flat depth of the floor behind it, and the portion volume of that item comes out near zero or wildly off."
+        cause={<>Structured-light, stereo and time-of-flight sensors assume that the light they see came from the first surface it hit. Glass passes the pattern through and a polished surface mirrors it, so the sensor reports no match, or the depth of a reflection. Intel's RealSense optical-filter note lists air-glass interfaces, clear coatings and reflections from shiny floors or glass doors as causes of holes and incorrect depth.</>}
+        fix={<>Count valid depth pixels inside each object mask and flag items below, say, 90 percent. Fill small holes only from a fitted plane or neighbours you trust. Reduce glare with a polarizing filter or a matte reference layout, and do not apply a metric depth model's output to a reflective item without an independent length check.</>}
+      />
+
       <H3>Point clouds and meshes</H3>
       <p>
         Once depth is metric, every pixel becomes a 3D point. With the intrinsics from <Link to="/course/01-image-formation">module 01</Link>, back-projection is
@@ -169,6 +188,12 @@ print("estimated focal length (px):", float(post["focal_length"]))
       <p>
         Take a 1600 by 1200 image with <M>{String.raw`f_x = f_y = 800`}</M> px and <M>{String.raw`(c_x, c_y) = (800, 600)`}</M>. A pixel at <M>{String.raw`(u, v) = (1000, 660)`}</M> with <M>{String.raw`Z = 0.9`}</M> m becomes <M>{String.raw`X = 200 \cdot 0.9 / 800 = 0.225`}</M> m, <M>{String.raw`Y = 60 \cdot 0.9/800 = 0.0675`}</M> m. One pixel at that depth covers <M>{String.raw`(Z/f_x)(Z/f_y) = (0.9/800)^2 \approx 1.27`}</M> mm². That pixel footprint is what the volume integral in the food case study sums.
       </p>
+      <GoesWrong
+        title="A K that does not match the image the model saw"
+        symptom="The cloud is the right shape but the wrong size or skewed, and the error changes when you change the input resolution. With the 1600 by 1200 camera above resized to 800 by 600, pixel (500, 300) at 0.9 m back-projects to X = -0.619 m with the old K, against the correct -0.3375 m."
+        cause={<>Resizing or cropping moves the pixels but not the numbers in K. Depth models that resize internally (many do, to a fixed input size) also return a map at their own resolution, so back-projecting it with the original K mixes two pixel grids.</>}
+        fix={<>After a resize by factor <M>s</M>, use <M>f' = s f</M> and <M>c' = s (c + 0.5) - 0.5</M> (integer coordinates are pixel centers); after a crop, subtract the crop origin from <M>c_x, c_y</M>. Resize the depth map back to the image your K belongs to, or rescale K to the depth map, and check that the cloud of a known flat wall is flat.</>}
+      />
       <p>
         The viewer below makes the equation visible. It holds a synthetic 64 by 48 depth map of a tilted floor, a 0.6 m box and a sphere. The "model" gives relative values whose true alignment is <M>{String.raw`s = 2, t = 0.5`}</M> m, and the true focal length is 56 px. Start from the wrong settings and watch what happens to the floor and the box, then use the fit button.
       </p>
@@ -376,7 +401,7 @@ print("round trip max error:", float(np.abs(back[:, :3] - pts).max()))
         A <Term id="nerf">neural radiance field</Term> stores a scene as a function. A coordinate MLP takes a 3D position <M>{String.raw`\mathbf{x}`}</M> and a viewing direction and returns a density <M>{String.raw`\sigma`}</M> (how much this point blocks light) and a color <M>{String.raw`\mathbf{c}`}</M>. Raw coordinates give a blurry result because MLPs favor low frequencies, so the input goes through a positional encoding, sines and cosines at geometrically growing frequencies: <M>{String.raw`\gamma(p) = (\sin(2^0 \pi p), \cos(2^0 \pi p), \dots, \sin(2^{L-1} \pi p), \cos(2^{L-1} \pi p))`}</M>.
       </p>
       <p>
-        To render a pixel, cast the ray <M>{String.raw`\mathbf{r}(t) = \mathbf{o} + t\,\mathbf{d}`}</M> from the camera center through it, sample points along the ray, query the network at each and composite:
+        To render a pixel, cast the ray <M>{String.raw`\mathbf{r}(t) = \mathbf{o} + t\,\mathbf{d}`}</M> from the camera center through it, sample points along the ray, query the network at each and composite with <Term id="volume-rendering">volume rendering</Term>:
       </p>
       <Math label="(3)">{String.raw`C = \sum_i T_i \left(1 - e^{-\sigma_i \delta_i}\right) \mathbf{c}_i, \qquad T_i = \exp\!\Big(-\sum_{j<i} \sigma_j \delta_j\Big)`}</Math>
       <p>
@@ -424,8 +449,45 @@ print("pixel color with 4 samples:", C4.round(3), " total opacity:", w4.sum().ro
         Training minimizes the squared difference between rendered and photographed pixel colors over many rays. Everything in (3) is differentiable, so gradients reach the MLP weights. The practical setup is COLMAP poses (module 03) for every training photo, then hours of optimization for the original recipe, or minutes with Instant-NGP style multiresolution hash grids that replace most of the MLP with a learned lookup table.
       </p>
       <Note kind="warn" label="Limits">
-        <p>NeRF needs many posed views, assumes a static scene (moving people leave ghosts), and produces floaters in empty space where few views constrain the density. Geometry extracted from the density field is noisy, and the original method renders slowly because every pixel needs hundreds of network queries.</p>
+        <p>NeRF needs many posed views, assumes a static scene (moving people leave ghosts), and produces <Term id="floater">floaters</Term> in empty space where few views constrain the density. Geometry extracted from the density field is noisy, and the original method renders slowly because every pixel needs hundreds of network queries.</p>
       </Note>
+
+      <InTheWild title="Indoor NeRFs in Google Maps Immersive View">
+        <p>
+          Google's Immersive View shows the inside of restaurants and cafes, and the indoor views are NeRFs (Seefelder and Duckworth, Google Research, 2023). A photographer captures a venue with a DSLR in about an hour. Structure from motion recovers each photo's camera parameters. Google trains one model per venue, built on mip-NeRF 360 and conditioned on each photo's exposure (read from its metadata), which helps in dimly lit venues. The result is not served as a live NeRF: it is rendered to a 360 degree fly-through video, since real-time rendering is too resource-intensive to serve live. The capture rules are the limits above in practice: white balance and aperture fixed, and a frozen scene, with lighting changes and movement avoided.
+        </p>
+      </InTheWild>
+      <ReadingPaper
+        paper="NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis (Mildenhall et al., ECCV 2020)"
+        href="https://arxiv.org/abs/2003.08934"
+        read={[
+          <Fragment key="r1">Section 3 (the 5D function and its MLP) and Section 4 (Volume Rendering with Radiance Fields): the integral (1) and its sum (3) are this page's equation (3).</Fragment>,
+          <Fragment key="r2">Section 5.1 (Positional encoding) with Figure 4, which shows the oversmoothed result without it, and the start of Section 5.2 on hierarchical sampling.</Fragment>,
+          <Fragment key="r3">Section 6.4 (Ablation studies) and Table 2: one row per design choice, so you see what each part buys.</Fragment>,
+        ]}
+        skip={[
+          <Fragment key="s1">Section 2 (related work) and the per-scene Tables 3 to 5 in the appendix, until you compare methods.</Fragment>,
+          <Fragment key="s2">The appendix details of the network (Figure 7) and the extra comparisons, until you reimplement it.</Fragment>,
+        ]}
+        notation={[
+          [<M key="a">{String.raw`F_\Theta`}</M>, 'the coordinate MLP', 'maps position and viewing direction to color and density'],
+          [<M key="b">{String.raw`\sigma(\mathbf x)`}</M>, <M key="b2">{String.raw`\sigma_i`}</M>, 'volume density at a point or sample'],
+          [<M key="c">{String.raw`T(t)`}</M>, <M key="c2">{String.raw`T_i`}</M>, 'transmittance: the chance the ray reaches this point'],
+          [<M key="d">{String.raw`\gamma(p),\ L`}</M>, <M key="d2">{String.raw`\gamma(p)`}</M>, 'positional encoding; the paper uses L = 10 for position and L = 4 for direction'],
+          [<M key="e">{String.raw`N_c,\ N_f`}</M>, 'samples per ray', 'coarse and fine samples (64 and 128), from hierarchical sampling'],
+          [<M key="f">{String.raw`\hat C(\mathbf r)`}</M>, <M key="f2">C</M>, 'the rendered color of a ray, compared with the pixel in the loss'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 2, the four panels (a) to (d): sample 5D coordinates along rays, run the MLP, composite with volume rendering, compare with the photograph. Then read Figure 4: the right-hand panel without positional encoding is visibly blurred, and the one without view dependence loses the shine on the bulldozer's tread.
+          </p>
+        }
+        claims={[
+          ['Higher quality than earlier view-synthesis methods.', 'Table 1: on Realistic Synthetic 360 the PSNR is 31.01 against 26.05 (NV), 24.88 (LLFF) and 22.26 (SRN); on real forward-facing scenes 26.50 against 24.13 for LLFF, though LLFF has the better LPIPS (0.212 against 0.250).'],
+          ['Positional encoding and view dependence matter most.', 'Table 2: PSNR 31.01 for the full model, 28.77 without positional encoding, 27.66 without view dependence and 30.06 without hierarchical sampling.'],
+          ['A scene fits in a small model, at the price of training time.', 'Section 6.3: 5 MB of weights against over 15 GB for LLFF on one scene. Section 5.3: about 1 to 2 days of training per scene on one V100.'],
+        ]}
+      />
 
       <GoDeeper to="/course/08a-differentiable-rendering#volume-rendering-from-first-principles">The advanced page derives the volume rendering integral that NeRF optimizes.</GoDeeper>
 
@@ -534,6 +596,14 @@ print("pixel at image center:", C[48, 64].round(3), " transmittance left:", T[48
       <p>
         Rules of thumb. One phone photo and you need grams: metric monocular depth plus a plane or reference object, with an explicit scale check. Many photos and you need photoreal views: splatting. A few unposed views and you need geometry quickly: a feed-forward model, with an anchor if you need units.
       </p>
+
+      <FurtherReading
+        items={[
+          { title: 'NeRF project page (Mildenhall et al.)', href: 'https://www.matthewtancik.com/nerf', why: 'the supplementary videos show what the PSNR numbers look like, which the paper itself asks you to watch.' },
+          { title: 'Depth Anything V2', href: 'https://arxiv.org/abs/2406.09414', why: 'a current monocular depth paper; read how it is trained and what its output means before you measure with it.' },
+          { title: 'Reconstructing indoor spaces with NeRF', href: 'https://research.google/blog/reconstructing-indoor-spaces-with-nerf/', why: 'a shipped NeRF pipeline, with the capture rules that make it work.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A relative depth model gives disparity values on a plate scene. You know the table plane is flat and a card of known size lies on it. How would you recover metric depth, and which values would you fit?">

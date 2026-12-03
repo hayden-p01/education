@@ -71,3 +71,48 @@ describe('filled advanced lessons', () => {
     })
   }
 })
+
+/**
+ * Core modules and case-study chapters carry the same lesson elements as the advanced track
+ * (AGENTS.md), retrofitted in the 2026-12 update pass. Pages whose existing last section already is
+ * the practical takeaway list it here instead of adding an "In practice" note.
+ */
+const TAKEAWAY_SECTIONS: Record<string, string> = {
+  '/course/04-learning-to-see': 'choosing-and-adapting-a-backbone',
+  '/course/08-depth-and-3d': 'choosing-a-3d-method',
+}
+describe('core pages and case-study chapters', () => {
+  const prefix: Record<string, string> = { course: 'M', shelf: 'S', fall: 'F', food: 'D' }
+  const core = allEntries.filter((e) => e.track !== 'advanced')
+  const fileOf = (group: string, num: string) =>
+    Object.keys(sources).find((f) => new RegExp(`/(part\\d|${group})/pages/${prefix[group]}${num}[A-Z]`).test(f))
+  for (const e of core) {
+    const isModule = e.group === 'course'
+    it(`${e.path} has the lesson elements`, () => {
+      const file = fileOf(e.group, e.number ?? '')
+      const src = file ? sources[file] : ''
+      expect(src, 'page source').not.toBe('')
+      const count = (tag: string) => src.match(new RegExp(`<${tag}\\b`, 'g'))?.length ?? 0
+      expect(count('Refresher'), 'one Refresher').toBe(1)
+      expect(src.indexOf('<Refresher'), 'Refresher before the first H3').toBeLessThan(src.indexOf('<H3'))
+      expect(count('GoesWrong'), 'one to three How this goes wrong boxes').toBeGreaterThanOrEqual(1)
+      expect(count('GoesWrong'), 'one to three How this goes wrong boxes').toBeLessThanOrEqual(3)
+      expect(count('FurtherReading'), 'one FurtherReading').toBe(1)
+      expect(count('ReadingPaper'), 'at most one Reading the paper').toBeLessThanOrEqual(1)
+      if (isModule && e.number !== '00') {
+        expect(count('ReadingPaper'), 'Reading the paper').toBe(1)
+        expect(count('InTheWild'), 'In the wild').toBeGreaterThanOrEqual(1)
+      }
+      const takeaway =
+        /<Note\b[^>]*label="In practice/.test(src) ||
+        e.headings.some((h) => /^In practice/.test(h.text)) ||
+        e.headings.some((h) => h.id === TAKEAWAY_SECTIONS[e.path])
+      expect(takeaway, 'an "In practice" takeaway').toBe(true)
+      const checks = count('Check')
+      expect(checks, 'three or four Check questions').toBeGreaterThanOrEqual(3)
+      expect(checks, 'three or four Check questions').toBeLessThanOrEqual(4)
+      const terms = new Set([...src.matchAll(/<Term id="([^"]+)"/g)].map((m) => m[1]))
+      expect(terms.size, 'distinct glossary links').toBeGreaterThanOrEqual(isModule ? 5 : 3)
+    })
+  }
+})

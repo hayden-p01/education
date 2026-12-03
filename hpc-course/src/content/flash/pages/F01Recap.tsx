@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Controls, Fig, H3, Note, Readout, Table, svg, useAnimation } from '../../../components'
+import { Check, Checks, Controls, Fig, FurtherReading, GoesWrong, H3, InPractice, InTheWild, Note, Readout, Refresher, Table, Term, svg, useAnimation } from '../../../components'
 import '../flash.css'
 
 type Xfer = { n: string; mb: number; rd: boolean; txt: string }
@@ -102,6 +102,9 @@ function HbmFigure() {
 export default function F01Recap() {
   return (
     <div className="fl">
+      <Refresher>
+        <p>Module 02 introduced <Link to="/course/02-memory-roofline#arithmetic-intensity-and-the-roofline">arithmetic intensity and the roofline</Link>: a kernel that does few FLOPs per byte is limited by memory, not math. <Link to="/course/07-triton#flashattention-fusion-taken-to-its-limit">Module 07</Link> sketched FlashAttention as fusion taken to its limit. This page puts real byte counts on that claim, using the <Link to="/deep/mindset/06-memory-spaces">memory ladder</Link> (HBM, then on-chip SRAM) from the mindset deep dive.</p>
+      </Refresher>
       <p>For one attention head, the inputs are three matrices <code>Q</code>, <code>K</code>, <code>V</code>, each N×d: N is the sequence length and d the head dimension. A model runs <code>batch × heads</code> independent copies of this computation, so a kernel launches one unit of work per (batch, head) and the analysis below is per head.</p>
       <div className="fl-eq">
         <i>S</i> = <i>Q</i> <i>K</i><sup>T</sup> / √<i>d</i> &nbsp;&nbsp;<span className="cm">N×N scores</span><br />
@@ -123,11 +126,11 @@ export default function F01Recap() {
         </tbody>
       </Table>
       <p>The factor 2 in <code>2·N²·d</code> counts a multiply and an add for each of the N² · d products. The softmax adds a handful of FLOPs per element of S, tiny next to the matmuls.</p>
-      <p>The standard implementation runs three separate kernels: a GEMM for S, a softmax, a GEMM for O. Each kernel reads its inputs from HBM and writes its result back. Press Play and watch the traffic accumulate.</p>
+      <p>The standard implementation runs three separate kernels: a GEMM for S, a softmax, a GEMM for O. Each kernel reads its inputs from <Term id="hbm">HBM</Term> and writes its result back. Press Play and watch the traffic accumulate.</p>
 
       <HbmFigure />
 
-      <p>Adding the six transfers: 4 + 128 + 128 + 128 + 130 + 2 = <strong>520 MiB</strong> (about 545 MB) of HBM traffic for 34.4 GFLOP. That is an arithmetic intensity of 34.4e9 / 545e6 ≈ <strong>63 FLOP/byte</strong>. Module 02 of the <Link to="/course/02-memory-roofline">main course</Link> put the H100 ridge point near 300 FLOP/byte, so the whole pipeline sits well left of the ridge and is memory-bound.</p>
+      <p>Adding the six transfers: 4 + 128 + 128 + 128 + 130 + 2 = <strong>520 MiB</strong> (about 545 MB) of HBM traffic for 34.4 GFLOP. That is an <Term id="arithmetic-intensity">arithmetic intensity</Term> of 34.4e9 / 545e6 ≈ <strong>63 FLOP/byte</strong>. Module 02 of the <Link to="/course/02-memory-roofline">main course</Link> put the H100 ridge point near 300 FLOP/byte, so the whole pipeline sits well left of the ridge and is <Term id="memory-bound">memory-bound</Term>.</p>
       <p>The per-kernel picture is worse. Using approximate H100 SXM figures (989 TFLOP/s dense fp16 and 3.35 TB/s HBM, vendor numbers; 989 is also the number the FlashAttention-3 paper quotes):</p>
       <Table>
         <thead><tr><th>Kernel</th><th>HBM traffic</th><th>Time at 3.35 TB/s</th><th>Math time at 989 TFLOP/s</th></tr></thead>
@@ -141,9 +144,24 @@ export default function F01Recap() {
       <p>The math would take 35 µs if the Tensor Cores were fed continuously. The memory system makes it about 4.6 times slower. These are lower bounds from bandwidth alone; real kernels add launch gaps and imperfect bandwidth.</p>
       <p>The second cost is capacity. S alone is 128 MiB per head at N = 8192. A batch of 4 with 32 heads holds 128 matrices, so S takes 16 GiB, and P and the saved softmax output for backward take as much again. Memory grows with N², which caps the context length long before compute does.</p>
 
+      <GoesWrong
+        title="Saving P for the backward pass: out of memory at long sequence"
+        symptom={<>Training works at N = 2048, then <code>torch.cuda.OutOfMemoryError</code> appears at N = 16384 even with a small batch. The memory report shows one allocation of tens of GiB inside the attention module.</>}
+        cause={<>A hand-written attention (<code>softmax(q @ k.T) @ v</code>) lets autograd keep S and P for backward. At N = 16384 and fp16, one N×N matrix is 512 MiB per head. Batch 4 with 32 heads is 128 matrices, so 64 GiB for S alone, and P doubles it. The growth is N², so doubling the context quadruples it.</>}
+        fix={<>Call <code>torch.nn.functional.scaled_dot_product_attention</code>, which dispatches to a fused kernel that never materializes S or P (sections 03 and 06). Check that the fused path is really taken, since PyTorch silently falls back to the math backend when no fused kernel fits.</>}
+      />
+
       <Note label="The idea in one sentence">
-        <p>Do the three steps inside one kernel, one tile at a time, so S and P live only in on-chip SRAM and registers. The obstacle is softmax, which seems to need an entire row of S before it can produce anything. Section 02 removes that obstacle.</p>
+        <p>Do the three steps inside one <Term id="kernel-fusion">kernel</Term>, one tile at a time, so S and P live only in on-chip SRAM and registers. The obstacle is softmax, which seems to need an entire row of S before it can produce anything. Section 02 removes that obstacle.</p>
       </Note>
+
+      <InTheWild title="PyTorch picks a fused attention kernel for you">
+        <p>PyTorch's <code>scaled_dot_product_attention</code> has three implementations according to its documentation: a FlashAttention-2 kernel, a memory-efficient attention kernel, and a plain C++ (math) fallback that does materialize the N×N matrix. All are enabled by default and one is chosen from the inputs, device and dtype. The <code>torch.nn.attention.sdpa_kernel</code> context manager restricts the choice, and disabling the math backend makes PyTorch warn with the reasons if no fused kernel fits.</p>
+      </InTheWild>
+
+      <InPractice>
+        <p>Never write attention as three tensor operations on long sequences. Use the fused call, and when you profile a model, look for a large <code>softmax</code> kernel and N×N-sized allocations: they mean the fused path was not taken. For a quick estimate of whether a shape is worth fusing, compute S in bytes (N² × 2 per head in fp16) and compare it with Q, K, V.</p>
+      </InPractice>
 
       <Checks>
         <Check q="Why is the softmax kernel the most expensive of the three even though it does almost no math?">
@@ -153,6 +171,12 @@ export default function F01Recap() {
           <p>Less. The N² traffic for S and P is independent of d, while the FLOPs grow with d, so intensity rises. FlashAttention matters most for small d and long N.</p>
         </Check>
       </Checks>
+      <FurtherReading
+        items={[
+          { title: 'Dao et al., FlashAttention (arXiv 2205.14135)', href: 'https://arxiv.org/abs/2205.14135', why: 'The paper that made this byte counting the central argument; section 2 covers the standard implementation.' },
+          { title: 'Horace He, Making Deep Learning Go Brrrr From First Principles', href: 'https://horace.io/brrr_intro.html', why: 'The compute, bandwidth and overhead way of thinking behind this page.' },
+        ]}
+      />
     </div>
   )
 }

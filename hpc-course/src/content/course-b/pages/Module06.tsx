@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Controls, Fig, H3, Note, RawSvg, Readout, TryIt, Walk, svg, useAnimation } from '../../../components'
+import { Check, Checks, Code, Controls, Fig, FurtherReading, GoesWrong, H3, InPractice, Note, RawSvg, Readout, Refresher, Term, TryIt, Walk, svg, useAnimation } from '../../../components'
 import '../course-b.css'
 
 /* ---------------- static figures ---------------- */
@@ -319,13 +319,18 @@ function CoalesceFigure() {
 export default function Module06() {
   return (
     <div className="m06">
+      <Refresher>
+        <p>
+          <Link to="/course/02-memory-roofline#arithmetic-intensity-and-the-roofline">Arithmetic intensity and the roofline</Link> tell you whether a kernel waits on memory or on arithmetic, and <Link to="/course/02-memory-roofline#the-memory-wall">the memory wall</Link> explains why neighbouring addresses are cheap. <Link to="/course/01-single-core#the-idea">Latency hiding</Link> by running independent work is the same idea this page applies with thousands of threads. Module 4 introduced the threads-share-memory model, with its <Link to="/course/04-threads#code-a-parallel-sum-done-right">races and reductions</Link>.
+        </p>
+      </Refresher>
       <H3>The idea: spend transistors on throughput</H3>
-      <p>A CPU core spends most of its area on making <em>one</em> thread fast: big caches, branch predictors, out-of-order logic. A GPU drops most of that and spends the area on many simple arithmetic units. It hides memory latency not with caches but by keeping <strong>thousands of threads</strong> resident and switching to another group whenever one stalls.</p>
+      <p>A CPU core spends most of its area on making <em>one</em> thread fast: big caches, branch predictors, out-of-order logic. A GPU drops most of that and spends the area on many simple arithmetic units. It <Term id="latency-hiding">hides memory latency</Term> not with caches but by keeping <strong>thousands of threads</strong> resident and switching to another group whenever one stalls.</p>
 
       <Fig
         caption={
           <>
-            <strong>Where the silicon goes.</strong> Each small square on the right is a streaming multiprocessor (SM): its own scheduler, register file, shared memory and many arithmetic lanes. An H100 has 132 SMs and can hold over 250,000 threads in flight at once.
+            <strong>Where the silicon goes.</strong> Each small square on the right is a <Term id="streaming-multiprocessor">streaming multiprocessor</Term> (SM): its own scheduler, register file, shared memory and many arithmetic lanes. An H100 has 132 SMs and can hold over 250,000 threads in flight at once.
           </>
         }
       >
@@ -334,10 +339,10 @@ export default function Module06() {
 
       <H3>The execution model</H3>
       <ul>
-        <li>You write a <strong>kernel</strong>: a function that one thread runs.</li>
-        <li>You launch it on a <strong>grid</strong> of <strong>blocks</strong>, each block holding up to 1024 <strong>threads</strong>. Each thread finds its data from <code>blockIdx</code>, <code>blockDim</code> and <code>threadIdx</code>. SPMD again.</li>
-        <li>The hardware assigns each block to one SM. A block's threads can share fast on-chip <strong>shared memory</strong> and synchronize with <code>__syncthreads()</code>. Different blocks cannot synchronize with each other inside a kernel.</li>
-        <li>Inside an SM, threads run in <strong>warps of 32</strong> that execute the same instruction together. That is the SIMD underneath SIMT.</li>
+        <li>You write a <Term id="cuda-kernel"><strong>kernel</strong></Term>: a function that one thread runs.</li>
+        <li>You launch it on a <Term id="cuda-grid"><strong>grid</strong></Term> of <Term id="thread-block"><strong>blocks</strong></Term>, each block holding up to 1024 <strong>threads</strong>. Each thread finds its data from <code>blockIdx</code>, <code>blockDim</code> and <code>threadIdx</code>. SPMD again.</li>
+        <li>The hardware assigns each block to one SM. A block's threads can share fast on-chip <Term id="shared-memory"><strong>shared memory</strong></Term> and synchronize with <Term id="syncthreads"><code>__syncthreads()</code></Term>. Different blocks cannot synchronize with each other inside a kernel.</li>
+        <li>Inside an SM, threads run in <Term id="warp"><strong>warps of 32</strong></Term> that execute the same instruction together. That is the SIMD underneath <Term id="simt">SIMT</Term>.</li>
       </ul>
 
       <Fig
@@ -399,9 +404,16 @@ int main() {
         <Walk.Step>This kernel is about as memory-bound as SAXPY (AI ≈ 0.08). On an H100 it should reach 80–90% of HBM bandwidth, which is good, but the Tensor Cores sit idle. Next we make the GPU do real arithmetic.</Walk.Step>
       </Walk>
 
+      <GoesWrong
+        title="A launch error nobody checks"
+        symptom={<>The output buffer is all zeros, or stale values from a previous run, and the program exits cleanly. A kernel that "takes 0.01 ms" for 16M elements never ran.</>}
+        cause={<>The <code>{'<<<>>>'}</code> launch returns nothing and the kernel runs asynchronously, so a bad configuration, such as 2048 threads per block when the limit is 1024, is recorded as an error code and then ignored. A fault inside the kernel, such as an out-of-bounds write, only surfaces at a later call.</>}
+        fix={<>Call <code>cudaGetLastError()</code> right after every launch, which catches bad configurations. In debug builds, follow it with <code>cudaDeviceSynchronize()</code> and check that result as well, which catches faults during execution. Wrap both in a macro, and run suspicious kernels under <code>compute-sanitizer</code>.</>}
+      />
+
       <H3>The memory rules that matter</H3>
       <h4>Coalescing</h4>
-      <p>When a warp loads memory, the hardware merges the 32 addresses into as few 32-byte sectors (grouped in 128-byte lines) as possible. If consecutive threads read consecutive addresses, the load is <strong>coalesced</strong> and costs one wide transaction. Strided access wastes most of every transaction.</p>
+      <p>When a warp loads memory, the hardware merges the 32 addresses into as few 32-byte sectors (grouped in 128-byte lines) as possible. If consecutive threads read consecutive addresses, the load is <Term id="memory-coalescing"><strong>coalesced</strong></Term> and costs one wide transaction. Strided access wastes most of every transaction.</p>
       <CoalesceFigure />
 
       <h4>Divergence</h4>
@@ -413,6 +425,14 @@ if (threadIdx.x % 2 == 0) pathA(); else pathB();
 // Whole warps agree (32 consecutive threads take the same branch): no divergence.
 if ((threadIdx.x / 32) % 2 == 0) pathA(); else pathB();
 `}</Code>
+      <p>Divergence costs time only when lanes of the same warp disagree, so a data-dependent branch (for example, skipping low-confidence detections in a box-filtering kernel) can silently halve throughput.</p>
+
+      <GoesWrong
+        title="Array of structs: uncoalesced loads"
+        symptom={<>A kernel over detection boxes reaches about a quarter of HBM bandwidth. Nsight Compute flags uncoalesced global accesses, with about 16 sectors per load request where 4 would do.</>}
+        cause={<>With <code>struct Box {'{'} float x, y, w, h; {'}'}</code>, thread <em>i</em> reading <code>boxes[i].x</code> touches addresses 16 bytes apart. A warp's 32 loads span 512 bytes, 16 sectors, and use 4 bytes out of every 16.</>}
+        fix={<>Store each field in its own array (structure of arrays, as in <Link to="/course/03-simd#branches-become-masks-layouts-matter">module 3</Link>), so consecutive threads read consecutive floats. If you need the whole struct, load it as one <code>float4</code>.</>}
+      />
 
       <H3>Matmul on the GPU: naive, then tiled</H3>
       <p>One thread per output element. The naive kernel reads a row of A and a column of B straight from HBM for every output, so every value is fetched N times.</p>
@@ -428,7 +448,7 @@ __global__ void matmul_naive(const float* A, const float* B, float* C, int N) {
     }
 }
 `}</Code>
-      <p>The fix is <Link to="/course/02-memory-roofline">module 2</Link>'s tiling, using shared memory as a cache you manage yourself. A block of 32×32 threads loads one 32×32 tile of A and one of B into shared memory. Every thread then reuses those values 32 times before the next tile loads.</p>
+      <p>The fix is <Link to="/course/02-memory-roofline">module 2</Link>'s <Term id="tiling">tiling</Term>, using shared memory as a cache you manage yourself. A block of 32×32 threads loads one 32×32 tile of A and one of B into shared memory. Every thread then reuses those values 32 times before the next tile loads.</p>
 
       <div style={{ maxWidth: 560 }}>
         <Fig
@@ -490,7 +510,7 @@ __global__ void matmul_tiled(const float* A, const float* B, float* C, int N) {
         <li><strong>Register tiling.</strong> Each thread computes a 4×4 or 8×8 patch of C instead of one element, so values read from shared memory are reused from registers.</li>
         <li><strong>Vectorized loads</strong> (<code>float4</code>) and padding to avoid shared-memory bank conflicts.</li>
         <li><strong>Double buffering / async copies.</strong> Load tile t+1 while computing tile t (<code>cp.async</code> on Ampere, the TMA engine on Hopper).</li>
-        <li><strong>Tensor Cores.</strong> Dedicated units doing a small matrix multiply-accumulate (for example 16×16×16) per warp-level instruction, in FP16, BF16, FP8 or FP4. They provide most of a modern GPU's FLOPs, roughly 15× the FP32 cores on an H100.</li>
+        <li><strong><Term id="tensor-core">Tensor Cores</Term>.</strong> Dedicated units doing a small matrix multiply-accumulate (for example 16×16×16) per warp-level instruction, in FP16, BF16, FP8 or FP4. They provide most of a modern GPU's FLOPs, roughly 15× the FP32 cores on an H100.</li>
       </ol>
       <Code lang="cpp" file="wmma_sketch.cu  (sketch)">{String.raw`
 #include <mma.h>
@@ -524,9 +544,13 @@ __device__ void warp_tile(const half* A, const half* B, float* C,
         <ul>
           <li><strong>Launch overhead</strong> is about 2–5 µs per kernel. Thousands of tiny kernels (common in eager-mode PyTorch) are launch-bound. Fixes: fusion (<Link to="/course/07-triton">module 7</Link>) and CUDA Graphs.</li>
           <li><strong>Hidden synchronizations</strong>: <code>cudaMemcpy</code>, <code>.item()</code> and printing a tensor all stall the CPU until the GPU catches up.</li>
-          <li><strong>Occupancy</strong>: too many registers or too much shared memory per block means fewer warps resident on each SM, and less latency hiding.</li>
+          <li><strong><Term id="occupancy">Occupancy</Term></strong>: too many registers or too much shared memory per block means fewer warps resident on each SM, and less latency hiding.</li>
         </ul>
       </Note>
+
+      <InPractice>
+        <p>Before writing any kernel, count bytes and use the roofline: most ML ops are memory-bound, and the fix is fewer trips to HBM, not more threads. Check <code>cudaGetLastError()</code>, keep consecutive threads on consecutive addresses, and keep warps branch-uniform. Measure in Nsight Systems first and Nsight Compute second, so you tune the kernel that actually dominates.</p>
+      </InPractice>
 
       <Checks>
         <Check q="Why does a GPU need so many more threads than it has arithmetic lanes?">
@@ -545,6 +569,13 @@ __device__ void warp_tile(const half* A, const half* B, float* C,
       <Note label="Go deeper">
         <p>The thread, warp and block ideas here get a slower treatment in <Link to="/deep/mindset">Thinking in Threads and Tiles</Link>, which sets CUDA and Triton side by side. To climb from the tiled kernel above to Tensor Core speed one step at a time, read <Link to="/deep/matmul">Matmul, Kernel by Kernel</Link>.</p>
       </Note>
+
+      <FurtherReading
+        items={[
+          { title: 'CUDA C++ Programming Guide', href: 'https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html', why: 'The reference for the execution model, memory spaces and launch semantics used on this page.' },
+          { title: 'How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance', href: 'https://siboehm.com/articles/22/CUDA-MMM', why: 'Simon Boehm walks the tiled kernel up to over 90% of cuBLAS, with the profiler output at each step.' },
+        ]}
+      />
     </div>
   )
 }

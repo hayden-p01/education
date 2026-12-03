@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import RetrievalDemo from '../widgets/RetrievalDemo'
 import '../shelf.css'
 
 export default function S03SkuRecognition() {
   return (
     <div className="shelf">
+      <Refresher>
+        <p>
+          You need backbones and embeddings from <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP and image-text embeddings</Link> and <Link to="/course/04-learning-to-see#self-supervised-pretraining">self-supervised pretraining</Link>, open-vocabulary detection from <Link to="/course/05-detection-counting#open-vocabulary-detection">module 05</Link>, the VLM trade-offs in <Link to="/course/09-vision-language-models#zero-shot-few-shot-or-fine-tune">module 09</Link>, generative data from <Link to="/course/10-generative-world-models#generative-models-as-data-engines">module 10</Link>, and the facing crops that <Link to="/deep/shelf/02-dense-detection">chapter 02</Link> produces.
+        </p>
+      </Refresher>
       <H3>Closed-set classification and its limits</H3>
       <p>
         The first idea is a classifier: crop each detected facing, run a backbone from <Link to="/course/04-learning-to-see">module 04</Link> (a ConvNeXt or a ViT), and put a linear head with one output per SKU on top. With a fixed catalog and enough crops per SKU (tens to hundreds), this is simple, fast and accurate, and it is the right answer when the catalog is a few dozen items that never change.
@@ -16,6 +21,12 @@ export default function S03SkuRecognition() {
         <li><strong>Unknown items get forced into a known class.</strong> Softmax outputs sum to 1 by construction. Take an unseen product and three known classes with logits (2.0, 1.8, −1.0): the probabilities are 0.535, 0.438 and 0.027. The model reports "SKU 1, 54 percent" for a product it has never seen. A confidence threshold on this number is brittle: it moves with temperature, with the number of classes, and with training length. Calibration (temperature scaling fit on a validation set) helps the numbers match accuracy on known classes, but it does not teach the model what it does not know.</li>
         <li><strong>The <Term id="long-tail">long tail</Term>.</strong> In a catalog of thousands, most SKUs have only a handful of labeled crops. A classifier head overfits them or ignores them.</li>
       </ul>
+      <GoesWrong
+        title="A closed-set classifier forced to name a product it has never seen"
+        symptom={<>A new flavour launches and the report shows the old flavour's facings rising, with a confident "SKU 1, 54 percent". Nothing in the logs says unknown, so the error looks like a genuine misplacement downstream.</>}
+        cause={<>Softmax makes the class probabilities sum to 1, so some known class always wins. With logits (2.0, 1.8, −1.0) the probabilities are 0.535, 0.438 and 0.027 for a crop that matches none of the three.</>}
+        fix={<>Add an explicit unknown outcome. Use retrieval with a similarity floor and a margin (below), calibrate on a validation set that includes unrelated and lookalike products, and send unknown crops to the catalog team.</>}
+      />
       <p>
         These three problems share a cause: the classifier bakes the catalog into its weights. The fix is to move the catalog out of the weights and into a gallery you can edit, which is <Term id="embedding-retrieval">retrieval</Term>.
       </p>
@@ -142,6 +153,12 @@ def embed(crops: list[Image.Image]) -> np.ndarray:
       <p>
         Put 3 to 10 images per SKU in the gallery: a front view, an angled view, and (the most valuable) a crop from a real store photo under store lighting. Match the crop style to the detector: if the detector crops include a bit of the shelf lip, the gallery crops must too, or you will measure a <Term id="domain-gap">domain gap</Term> between studio packshots and in-store crops. For storage, a flat index is enough for most catalogs: 5,000 SKUs times 8 images is 40,000 vectors of 768 dimensions, about 123 MB in float32, and a query costs 40,000 times 768 = 31 million multiply-adds, so 140 crops are 4.3 billion. That runs in tens of milliseconds on a GPU or about a second on a CPU. An approximate index (HNSW, IVF) matters once you pass hundreds of thousands of vectors, and then you trade recall for latency: measure retrieval recall against the flat index on your own gallery.
       </p>
+      <GoesWrong
+        title="A gallery of studio pack shots, queried with in-store crops"
+        symptom={<>Retrieval is perfect on the catalog images and noticeably worse on real crops: right SKU ranked low, lookalikes winning, more "ambiguous" answers in dim or glare-heavy stores. The domain-gap snippet later in this chapter shows the shape of it: a gallery with only off-domain images for a SKU gives recall 1.00 at gap 0 but 0.82 at gap 2.0 and 0.58 at 2.5 on real photos.</>}
+        cause={<>Studio images have flat light, no shelf lip, no neighbours and no glare, so their embeddings sit in a different region from crops cut by the detector. Validating on more studio images hides it.</>}
+        fix={<>Add at least a few real in-store crops per SKU (the snippet recovers to 1.00 with 3), cut gallery crops the same way the detector does, and always measure on real crops from held-out stores.</>}
+      />
       <p>
         <strong>Fine-tuning the embedding.</strong> When off-the-shelf features confuse similar packs, fine-tune with a metric-learning loss on shelf crops. The triplet loss pulls an anchor <M>a</M> toward a positive <M>p</M> (same SKU) and pushes it away from a negative <M>n</M> (a different SKU, ideally a lookalike) by a margin <M>\alpha</M>:
       </p>
@@ -459,6 +476,20 @@ for g in (0.0, 1.0, 1.5, 2.0, 2.5):
         <li>In <code>route_vlm.py</code> set <code>vlm_acc_on_hard</code> to 0.95. How does the best routing threshold move?</li>
       </TryIt>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Keep the catalog in an editable gallery, not in classifier weights, so a launch is a data change and not a retrain.</li>
+          <li>Return unknown and ambiguous as first-class answers, with thresholds set on real lookalike and unrelated crops.</li>
+          <li>Build the gallery from in-store crops cut the way the detector cuts them, and measure only on real photos.</li>
+          <li>Spend a VLM call only on the low-margin crops, and measure the VLM's accuracy on those crops first.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Oquab et al., "DINOv2: Learning Robust Visual Features without Supervision"', href: 'https://arxiv.org/abs/2304.07193', why: 'The source of the general-purpose image embeddings used for the gallery, with retrieval results.' },
+          { title: 'Schroff, Kalenichenko and Philbin, "FaceNet: A Unified Embedding for Face Recognition and Clustering"', href: 'https://arxiv.org/abs/1503.03832', why: 'The classic account of triplet loss and hard-negative mining behind the fine-tuning paragraph.' },
+        ]}
+      />
       <Checks>
         <Check q="A new flavour launches next week with a pack nearly identical to an existing one. What is the process, from gallery entry to release gate?">
           <p>Source 5 to 10 images: manufacturer packshots, a few real photos at store lighting if you can get them before launch, and synthetic variants only as a supplement. Embed them, add them under the new product id, and run the conflict check against the existing gallery. A maximum cosine above your threshold (0.75 in the snippet) flags the lookalike pair.</p>

@@ -16,8 +16,8 @@ export type RouteEntry = {
   part?: 1 | 2 | 3 // course entries only
   track?: 'advanced' // optional advanced-mode page (group stays 'course')
   parent?: string // advanced pages: path of the core module this page follows
-  prereqs?: string[] // route paths of pages to read first (fixed in the manifest)
-  related?: string[] // advanced pages: optional, helpful context (never required; earlier pages only)
+  prereqs?: string[] // required reading, shown as "Builds on": only what the page truly needs (earlier pages only)
+  related?: string[] // optional, helpful context, shown as "Related (optional)" (never required; earlier pages only)
   background?: LaRef[] // advanced pages: lessons of the sibling Linear Algebra course worth knowing (optional reading)
   status?: 'outline' // set while the page is an outline (the advanced track); unset once written
   headings: Heading[] // h3s: search + mini TOC

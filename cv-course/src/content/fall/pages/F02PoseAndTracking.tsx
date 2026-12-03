@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { SkeletonTimeline } from '../widgets/SkeletonTimeline'
 import '../fall.css'
 
@@ -22,6 +22,11 @@ const STATES: { name: string; x: number; y: number }[] = [
 export default function F02PoseAndTracking() {
   return (
     <div className="fall">
+      <Refresher>
+        <p>
+          This chapter builds on the detectors and non-maximum suppression of <Link to="/course/05-detection-counting#non-maximum-suppression">module 05</Link>, the tracking-by-detection loop and ByteTrack of <Link to="/course/07-video-motion-pose#sort-deepsort-and-bytetrack">module 07</Link>, and top-down pose estimation from <Link to="/course/07-video-motion-pose#human-pose-estimation">the same module</Link>. From the fall study, it uses the event definition and metrics of <Link to="/deep/fall/01-problem-and-metrics#event-level-versus-frame-level-metrics">chapter 01</Link>.
+        </p>
+      </Refresher>
       <p>
         The perception front end turns video into one clean pose sequence per person. Everything downstream, from the rules in <Link to="/deep/fall/03-temporal-classifier">chapter 03</Link> to the alert logic in chapter 04, assumes that sequence is stable. This chapter is where most real-world error is introduced, so it is where most of your measurement effort should go.
       </p>
@@ -76,7 +81,7 @@ print({tid: len(seq) for tid, seq in tracks.items()})
 
       <H3>Tracking through occlusion</H3>
       <p>
-        Detection gives boxes per frame. A fall classifier needs a pose <em>sequence</em> per person, which requires associating boxes across frames. The standard tracking-by-detection recipe (<Link to="/course/07-video-motion-pose">module 07</Link>) predicts each track's box with a motion model, matches predictions to new boxes by IoU with the Hungarian algorithm and updates. ByteTrack adds one idea that suits this problem: after matching high-score boxes, it matches the leftover tracks to <em>low-score</em> boxes. A person half hidden behind a sofa produces a weak detection, and the second pass uses it to keep the identity instead of dropping the track.
+        Detection gives boxes per frame. A fall classifier needs a pose <em>sequence</em> per person, which requires associating boxes across frames. The standard <Term id="tracking-by-detection">tracking-by-detection</Term> recipe (<Link to="/course/07-video-motion-pose">module 07</Link>) predicts each track's box with a motion model, matches predictions to new boxes by IoU with the Hungarian algorithm and updates. <Term id="bytetrack">ByteTrack</Term> adds one idea that suits this problem: after matching high-score boxes, it matches the leftover tracks to <em>low-score</em> boxes. A person half hidden behind a sofa produces a weak detection, and the second pass uses it to keep the identity instead of dropping the track.
       </p>
       <Fig
         wide
@@ -197,13 +202,16 @@ print("track ids ever created:", nid)
         <Walk.Step>In <code>step</code> the first pass uses boxes with score at least 0.5. The second pass uses only boxes with score between 0.1 and 0.5 and may only update existing tracks. Low-score boxes never start tracks, which prevents phantom tracks from noise.</Walk.Step>
         <Walk.Step>The demo walks a person in, hides most of the body for 10 frames (score 0.25), then shows nothing for 15 frames. The output shows the track going lost and back to confirmed with the same id, and that only one id is ever created.</Walk.Step>
       </Walk>
-      <p>
-        ID switches are the second failure. If two people cross or one occludes the other, the track can jump, and the pose sequence then contains a teleport that looks like a fall to the classifier. In multi-person homes, add an appearance embedding (BoT-SORT style) to the association cost and, as a safety measure, reset the classifier's history whenever a track's box jumps by more than a threshold in one frame.
-      </p>
+      <GoesWrong
+        title="A carer walks past and the track ID switches"
+        symptom={<>An alert names the wrong person, or a fall is cut into two short tracks that each look too brief to classify. A resident's pose sequence also contains a sudden teleport that the classifier reads as a fast hip drop.</>}
+        cause={<>When two boxes cross or overlap, IoU matching can hand the resident's identity to the carer (or the reverse) for a few frames. The pose history of one person is then glued to another person's pose, or a new id starts with no past.</>}
+        fix={<>Add an appearance embedding (BoT-SORT style) to the association cost. Reset the classifier history whenever a track starts or its box jumps by more than a threshold in one frame, and treat an id change as a gap in the alert logic, not as evidence. Count id switches on your own crossing clips.</>}
+      />
 
       <H3>Pose per track</H3>
       <p>
-        With a stable track you can estimate pose by <em>top-down</em> inference: crop the tracked box, resize to the pose model's fixed input, and predict 17 COCO keypoints with a confidence for each. RTMPose, ViTPose, HRNet and the YOLO pose models all output this layout. A bottom-up model finds all joints and then groups them, which costs less when many people are present but is rarely the right choice for a home with one to three residents.
+        With a stable track you can estimate pose by <em><Term id="top-down-pose">top-down</Term></em> inference: crop the tracked box, resize to the pose model's fixed input, and predict 17 COCO keypoints with a confidence for each. RTMPose, ViTPose, HRNet and the YOLO pose models all output this layout. A bottom-up model finds all joints and then groups them, which costs less when many people are present but is rarely the right choice for a home with one to three residents.
       </p>
       <Table label="The COCO-17 layout and how fall features use it">
         <thead>
@@ -255,6 +263,12 @@ print("track ids ever created:", nid)
       <p>
         <strong>Missing keypoints</strong> need a policy, not a silent fill. Keypoints with confidence below about 0.3 should be masked. Interpolate over short gaps (a few frames), leave long gaps empty, and give the classifier the confidence so it can discount what was filled. Finally, <strong>normalize</strong> so features do not depend on the camera: express keypoints relative to the hip centre and divide by a body scale, <M>{String.raw`\hat{p}_k = (p_k - p_\text{hip}) / L`}</M>, where <M>L</M> is the torso length or the standing body height of this track.
       </p>
+      <GoesWrong
+        title="Low-confidence keypoints filled with zeros"
+        symptom={<>The torso angle jumps to about 45 degrees (or the box aspect ratio explodes) for a few frames whenever a shoulder drops out, and the rule or model reads it as a body tilting.</>}
+        cause={<>A missing keypoint often arrives as <code>(0, 0)</code>, the top-left image corner. Feeding it to the feature code pulls the shoulder line, the box and the velocity toward that corner. Example: shoulders at (320, 200) and hips at (320, 300) give 0 degrees. With both shoulders zero-filled the angle is 46.8 degrees.</>}
+        fix={<>Mask keypoints below a confidence threshold, interpolate short gaps, leave long gaps as NaN and skip features that need them, and pass the confidences to the model. Normalize after masking, never before.</>}
+      />
       <Code lang="python" file="one_euro.py">{String.raw`
 import numpy as np
 
@@ -360,6 +374,21 @@ print("filled gap x:", filled[19:25, 0])
       <Note>
         <p>Scene context is cheap and strong. Keep a per-room <em>zone map</em> that marks beds, sofas and floor areas, and give the classifier the zone of the hip as a feature. Zone maps are part of the installation record from <Link to="/deep/fall/01-problem-and-metrics">chapter 01</Link>.</p>
       </Note>
+
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Set the detection threshold low and let the tracker and pose confidences filter. Measure detection recall on lying people separately.</li>
+          <li>Give every lost track a time budget, and reset downstream history on new ids and box jumps.</li>
+          <li>Smooth before you differentiate, with a speed-adaptive filter, and put the added delay in the latency budget.</li>
+          <li>Never decide from posture alone: combine hip velocity, zone and what happens next.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'ByteTrack: Multi-Object Tracking by Associating Every Detection Box (Zhang et al.)', href: 'https://arxiv.org/abs/2110.06864', why: 'The two-pass association with low-score boxes used here.' },
+          { title: 'The 1 Euro Filter (Casiez, Roussel, Vogel)', href: 'https://gery.casiez.net/1euro/', why: 'Short explanation, tuning guidance and code for the adaptive filter.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A track is lost for two seconds behind a sofa, then reappears. What does the tracker do, and what can go wrong for the downstream fall classifier?">

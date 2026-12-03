@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import HeightMapWidget from '../widgets/HeightMapWidget'
 
 function PlaneFigure() {
@@ -18,7 +18,7 @@ function PlaneFigure() {
       <text className="t t-heat" x={70} y={214}>fitted plane, tilted: wrong h everywhere</text>
       <circle className="s-heatf" cx={540} cy={172} r={4} />
       <text className="t t-s mid" x={540} y={156}>pivot</text>
-      <text className="t t-s" x={470} y={196}>error grows with distance from the pivot</text>
+      <text className="t t-s end" x={630} y={196}>error grows with distance from the pivot</text>
     </svg>
   )
 }
@@ -26,13 +26,24 @@ function PlaneFigure() {
 export default function D04Volume() {
   return (
     <div className="food">
+      <Refresher>
+        <p>
+          Volume starts from the metric depth of <Link to="/deep/food/03-metric-scale#the-table-plane">chapter 03</Link> and the back-projection <M>{String.raw`X = Z\,K^{-1}(u,v,1)^\top`}</M> of <Link to="/course/01-image-formation#back-projection-from-pixel-to-ray">module 01</Link>. The plane fit uses <Link to="/course/02-classical-vision#ransac">RANSAC</Link>, and the depth side is <Link to="/course/08-depth-and-3d#point-clouds-and-meshes">point clouds</Link> from module 08. The last section uses the views of <Link to="/course/03-multi-view-geometry#structure-from-motion">structure from motion</Link>.
+        </p>
+      </Refresher>
       <H3>Fitting the plate or table plane</H3>
       <p>
-        Volume is measured above a reference surface, so first get that surface. Back-project each metric depth value to a camera-frame point with <M>{String.raw`\mathbf{X} = Z\,K^{-1}(u, v, 1)^\top`}</M> (<Link to="/course/08-depth-and-3d">module 08</Link>), take the points around the food (table pixels outside a margin around the mask, or the plate rim), and fit a plane <M>{String.raw`\mathbf{n}^\top\mathbf{X} + c = 0`}</M> with unit normal <M>{String.raw`\mathbf{n}`}</M> pointing toward the camera side. RANSAC makes this robust to the food and a hand in the region (<Link to="/course/02-classical-vision">module 02</Link>): sample three points, build a plane, count points within a threshold of a few millimeters, keep the best, then refit by least squares on the inliers.
+        Volume is measured above a reference surface, so first get that surface. <Term id="back-projection">Back-project</Term> each metric depth value to a camera-frame point with <M>{String.raw`\mathbf{X} = Z\,K^{-1}(u, v, 1)^\top`}</M> (<Link to="/course/08-depth-and-3d">module 08</Link>), take the points around the food (table pixels outside a margin around the mask, or the plate rim), and fit a plane <M>{String.raw`\mathbf{n}^\top\mathbf{X} + c = 0`}</M> with unit normal <M>{String.raw`\mathbf{n}`}</M> pointing toward the camera side. <Term id="ransac">RANSAC</Term> makes this robust to the food and a hand in the region (<Link to="/course/02-classical-vision">module 02</Link>): sample three points, build a plane, count points within a threshold of a few millimeters, keep the best, then refit by least squares on the inliers.
       </p>
       <p>
         Which plane: the table is flat and large and gives the best fit, but a plate is raised a few millimeters above it and the food sits on the plate floor. If the plate is thick or sits on a stand, fit the plate rim and floor instead. Re-fit per photo; do not reuse a plane from a previous capture.
       </p>
+      <GoesWrong
+        title="The table plane fitted with the food in it"
+        symptom="Table pixels around the plate read negative height, and volume is far too low. In the synthetic cap scene below, a least-squares fit over every pixel puts the plane 4.8 mm too high and volume reads 23.6% low, with no visible tilt."
+        cause={<>The food pulls the plane toward the camera. A least-squares fit has no way to ignore it, and RANSAC with a loose threshold (40 mm here) counts the food as inliers. A tight threshold (5 mm) recovers the table and gives 0.6% error.</>}
+        fix="Fit only on pixels outside a dilated mask, use a threshold of a few millimeters, refit on the inliers, and check that the median height of the table ring is near zero. A table ring with every pixel below zero means the plane is wrong."
+      />
       <Fig caption={<><strong>Why tilt matters.</strong> The plane is defined by points away from the food, so a small angular error pivots about them. Food a distance <M>d</M> from the pivot gets a height error of about <M>{String.raw`d\tan\theta`}</M>, added to every pixel.</>}>
         <PlaneFigure />
       </Fig>
@@ -60,6 +71,12 @@ export default function D04Volume() {
       <p>
         <strong>A bias you should know about.</strong> Equation (2) assigns each pixel the footprint at the surface, but the volume you want is height times the area the column occupies on the base plane. For overhead views of a dome these differ, because the cell that a pixel covers on the surface projects to a different base area (a perspective, not a pixel, effect). On a synthetic cap, equation (2) reads low by about 0.7 times the ratio of food height to camera distance. <Term id="volume-integration">Integrating</Term> the base-plane area of each pixel cell (project the points onto the plane, take the cross product of neighbouring points) removes it. The two integrals agree on a flat surface, so check with a known shape.
       </p>
+      <GoesWrong
+        title="Pixel footprint taken on the food's top surface"
+        symptom="A dome of known volume reads low, and the shortfall grows with height over distance: 2.7% low at h/Z of 0.04, 6.4% at 0.09, 9.6% at 0.13 in the script below. Heights and the plane are fine."
+        cause={<>The footprint <M>{String.raw`(Z/f_x)(Z/f_y)`}</M> at the top surface is not the base area the food column stands on. The surface point sits at a different lateral position than the ray's hit on the table, so the cell is mis-sized.</>}
+        fix={<>Sum <M>h</M> times the base-plane area of each pixel cell: project the points onto the plane and take the cross product of neighbouring points, as <code>v_mesh</code> does. Test on a known cap or box before you trust a volume. Moving the camera farther only shrinks the bias.</>}
+      />
       <HeightMapWidget />
       <p>
         The widget renders a 64 x 48 depth map by ray casting a spherical cap (base radius 60 mm, height 35 mm) with <M>{String.raw`f = 100`}</M> px and the camera 380 mm away. The analytic volume is <M>{String.raw`V = \pi h (3a^2 + h^2)/6 = 220.4`}</M> mL. The plane slider tilts the true plane about a table point 90 mm behind the food. The camera angle slider changes from overhead to oblique. The RANSAC option fits the plane from noisy table pixels around the mask instead.
@@ -199,9 +216,12 @@ for deg in (-2, -1, 0, 1, 2):
       <p>
         Uncertainty: propagate depth noise and plane tilt by Monte Carlo (resample the noise, refit the plane, re-integrate) and report an interval from the percentiles. Compare with a voxel or mesh integration of the point cloud, which does not need the footprint approximation.
       </p>
-      <Note kind="warn" label="Dark and shiny food">
-        <p>Depth models and sensors have their largest errors on dark sauces and glossy surfaces, which are also where heights are largest. Flag low-confidence regions and widen the interval rather than integrating them as if they were exact.</p>
-      </Note>
+      <GoesWrong
+        title="Metric depth on reflective plates and glossy sauces"
+        symptom="The height map has holes, spikes or a smooth wrong dome on a shiny sauce, a glass bowl or a glazed plate, and two photos of the same plate give volumes that differ by tens of percent."
+        cause="Depth sensors lose the return from dark, specular and transparent surfaces, and a monocular network reads a reflection as if it were geometry behind the surface. These regions are often where heights are largest."
+        fix="Mark pixels with holes, impossible slopes or disagreement between frames as low confidence. Fill them from the plane or a class shape prior, cap heights per class, widen the interval instead of integrating them as exact, and ask for a retake at another angle."
+      />
 
       <H3>The hidden underside</H3>
       <p>
@@ -233,6 +253,19 @@ for deg in (-2, -1, 0, 1, 2):
         <li>Switch to the RANSAC plane at 4 mm noise, then lower the camera angle to 45. What changes in the heat view and the tilt error?</li>
         <li>In <code>plane_volume.py</code>, set <code>dist</code> to 800 and print the footprint bias. Does it match <M>{String.raw`0.7\,h/Z`}</M>?</li>
       </TryIt>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Fit the plane away from the food, re-fit it for every photo, and print the median height of the table ring as a health check.</li>
+          <li>Validate the integration on a known shape (a cap, a box) before any real plate, because tilt and footprint errors can cancel and look like a good result.</li>
+          <li>Report an interval from Monte Carlo over depth noise and plane fit, and widen it on shiny or dark regions.</li>
+          <li>Pair single-photo volume with a per-class correction from weighed meals, and ask for a short sweep when the item hides its own underside.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Im2Calories: Towards an Automated Mobile Vision Food Diary (Meyers et al., ICCV 2015)', href: 'https://openaccess.thecvf.com/content_iccv_2015/papers/Meyers_Im2Calories_Towards_an_ICCV_2015_paper.pdf', why: 'a predicted depth map turned into food volume and then calories, with volume error measured per meal.' },
+        ]}
+      />
 
       <Checks>
         <Check q="How does a 2 degree tilt error in the plane normal change the height of food 10 cm from the plane center?">

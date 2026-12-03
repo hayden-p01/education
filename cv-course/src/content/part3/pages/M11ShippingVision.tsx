@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, InTheWild, M, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import M11Budget from '../widgets/m11BudgetWidget'
 
 /** 20 frames from 4 stores: a random split puts near-duplicate neighbours on both sides, a grouped split does not. */
@@ -35,6 +35,11 @@ function SplitFigure() {
 export default function M11ShippingVision() {
   return (
     <div className="m11">
+      <Refresher>
+        <p>
+          Evaluation here reuses the metrics of <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link> (mAP, precision and recall), and model-assisted labeling uses the masks of <Link to="/course/06-segmentation#segment-anything-sam-sam-2-sam-3">Segment Anything</Link> in module 06. Export is where the OpenCV conventions of <Link to="/course/00-the-map#conventions-coordinates-tensors-and-units">module 00</Link> bite: BGR order, <code>(N, C, H, W)</code> tensors and <code>uint8</code> frames.
+        </p>
+      </Refresher>
       <H3>Data first: collection and labeling</H3>
       <p>
         Most shipped vision systems fail on data before they fail on architecture. Collect from the distribution you will deploy on: the same camera models, mounting heights, lighting, sites and seasons, plus the rare cases that cause incidents. A few thousand real frames from the actual cameras usually beat a hundred thousand mismatched stock images, because the model learns the nuisance factors of the data it sees (lens, compression, background) along with the object.
@@ -237,14 +242,18 @@ print("batch 5 shape:", sess.run(None, {"images": x5})[0].shape)
         <Walk.Step><code>dynamic_axes</code> marks dimension 0 of the input and the output as variable. Without it the graph is fixed to batch 2 and a later call with batch 5 fails.</Walk.Step>
         <Walk.Step>The parity check prints a max absolute difference around 3e-6 against logits of scale 1.6, which is float32 rounding. A difference near 1e-2 or larger means an operator was exported differently (often a resize or a normalization mode), so investigate before you quantize.</Walk.Step>
       </Walk>
-      <Note kind="warn" label="Export pitfalls">
-        <ul>
-          <li>Unsupported or custom ops fail at export or in the target compiler. Look for them early, with the smallest model that contains them.</li>
-          <li>Where pre/post-processing lives: if NMS is outside the graph, the runtime's speed number leaves out a CPU step that can dominate at high detection counts.</li>
-          <li>Dynamic shapes cost optimization opportunities on some runtimes. Prefer a few fixed shapes (profiles) over fully dynamic ones when you can.</li>
-          <li>Version mismatches between exporter, ONNX opset and runtime are the most common source of mysterious failures. Pin versions and keep the exported file in CI.</li>
-        </ul>
-      </Note>
+      <GoesWrong
+        title="Training preprocessing and runtime preprocessing disagree"
+        symptom={<>The exported model matches PyTorch on the saved test tensors but scores several points lower on live frames, and colors look off (a red label behaves like a blue one). Nothing raises an error. On a synthetic reddish frame, feeding BGR instead of RGB moved the normalized input by 0.69 on average, more than the input's own standard deviation of 0.40.</>}
+        cause={<>Three silent differences: channel order (OpenCV returns BGR, most models trained on RGB), scale and normalization (<code>/ 255</code>, then mean and standard deviation, or not), and resizing (stretch or letterbox, <code>INTER_LINEAR</code> or an area filter, with or without antialiasing). Each one shifts the input distribution a little, and the parity check above never sees them because it starts from a tensor.</>}
+        fix={<>Write preprocessing once and test it. Save the model-input tensors that the training pipeline produces for 5 to 10 real frames, run the runtime's decode and preprocessing on the same files, and assert the tensors agree to a small tolerance and the outputs agree. Where the runtime allows it, put resize and normalization inside the exported graph so there is one copy.</>}
+      />
+      <GoesWrong
+        title="A fixed shape, or one unsupported operator, in the exported model"
+        symptom={<>A model exported with a fixed batch fails the first time you send a different one: ONNX Runtime reports <code>Got invalid dimensions for input: images ... index: 0 Got: 4 Expected: 1</code>. A model that does run is far slower on the device than its benchmark, with the accelerator mostly idle.</>}
+        cause={<>The export traced one input shape, so the graph keeps it. On accelerators, an operator the compiler cannot map moves work to the CPU. Google's Edge TPU compiler, for example, splits the graph at the first operation it does not support, and that operation and everything after it run on the CPU even if later operations are supported. A NMS or decoding step kept outside the graph also adds CPU time that the engine's speed number leaves out.</>}
+        fix={<>Set <code>dynamic_axes</code> (or a few fixed profiles) and run the exported file at several shapes in CI. Read the compiler or runtime log for how the graph was partitioned, and swap or rewrite the offending operator early, with the smallest model that contains it. Time the whole pipeline on the device. Pin the exporter, opset and runtime versions, and keep the exported file in CI.</>}
+      />
       <Table label="Runtimes by target">
         <thead>
           <tr><th>Runtime</th><th>Hardware</th><th>Model format</th><th>Quantization</th><th>Typical use</th></tr>
@@ -348,7 +357,7 @@ int main() {
         Lower precision helps for two reasons. Weights and activations take fewer bytes (INT8 is a quarter of FP32), which cuts memory traffic, and many vision models are memory-bound, so bytes moved matter as much as FLOPs. And integer and low-precision units on accelerators run at several times the FP32 rate. A 25-million-parameter model is 100 MB in FP32, 50 MB in FP16 and 25 MB in INT8.
       </p>
       <p>
-        INT8 <Term id="post-training-quantization">post-training quantization</Term> (PTQ) maps each tensor to 8-bit integers with a scale, <M>{String.raw`q=\mathrm{round}(x/s)`}</M>, and chooses scales by running a calibration set of representative inputs through the model and recording activation ranges. Use real frames from deployment, a few hundred of them, covering the lighting and scenes you serve. Quantization-aware training (QAT) puts fake-quantization in the training graph and recovers accuracy where PTQ loses it. Layers that are often sensitive: detection heads (small box regressions), attention softmax, and the first and last layers.
+        INT8 <Term id="post-training-quantization">post-training quantization</Term> (PTQ) maps each tensor to 8-bit integers with a scale, <M>{String.raw`q=\mathrm{round}(x/s)`}</M>, and chooses scales by running a <Term id="calibration-set">calibration set</Term> of representative inputs through the model and recording activation ranges. Use real frames from deployment, a few hundred of them, covering the lighting and scenes you serve. <Term id="quantization-aware-training">Quantization-aware training</Term> (QAT) puts fake-quantization in the training graph and recovers accuracy where PTQ loses it. Layers that are often sensitive: detection heads (small box regressions), attention softmax, and the first and last layers.
       </p>
       <Code lang="python" file="quantize_int8.py">{String.raw`
 import os
@@ -387,9 +396,51 @@ print("same top-1 class:", int(a.argmax()) == int(b.argmax()))
         <Walk.Step>The size drops by about 4x (47 MB to 12 MB here; weights go from 4 bytes to 1). ONNX Runtime prints warnings about conv biases and suggests a pre-processing step; they are harmless for this demo, and the pre-processing step is worth adding for real models. The QDQ format inserts quantize and dequantize nodes, which runtimes such as TensorRT and ONNX Runtime know how to fuse.</Walk.Step>
         <Walk.Step>The drift line compares logits between the FP32 and INT8 models on one input. Small drift in logits is not the same as small drift in accuracy. Always re-evaluate on your golden set, by slice, not only overall mAP.</Walk.Step>
       </Walk>
+      <GoesWrong
+        title="INT8 calibrated on data that does not cover deployment"
+        symptom={<>The quantized model matches FP32 on the daytime validation set and is worse on night frames, or the reverse. In a toy check with the ResNet-18 above (random weights, noise inputs), calibrating on day-like inputs and then running 10-times darker inputs gave a relative logit error of 0.087, against 0.017 when the calibration included dark inputs, and the top-1 changed on 1 input in 20. Calibrating on dark inputs only and then running day-like ones gave a relative error of 0.68 and no top-1 agreement at all.</>}
+        cause={<>Each activation gets one scale from the calibration ranges. If deployment values are much smaller than the calibrated range they use only a few of the 256 levels, and if they are larger they are clipped at the range edge. Both lose information, and an overall mAP over a mostly daytime set hides it.</>}
+        fix={<>Build the calibration set from deployment frames across cameras, times of day and scenes, a few hundred in total. Compare INT8 against FP32 on every slice of the golden set, not only overall. If one slice still drops, keep the sensitive layers in FP16, or move to QAT.</>}
+      />
+      <InTheWild title="Coral Edge TPU: INT8 is the entry ticket">
+        <p>
+          Google's Coral Edge TPU, a small accelerator for cameras and single-board computers, runs only TensorFlow Lite models that are fully 8-bit quantized and then compiled for it. Coral's documentation names two routes: quantization-aware training (recommended), or full-integer post-training quantization, which needs you to supply a representative dataset, the calibration set above. A shipped detector on such a device is therefore an INT8 model by construction, and its accuracy is only as good as that calibration data.
+        </p>
+      </InTheWild>
       <p>
         Try FP16 or BF16 first, since they often cost almost nothing in accuracy, then INT8. Speed work beyond precision: a smaller input resolution (cost scales with its square), pruning, <Term id="knowledge-distillation">distillation</Term> into a smaller model, batching where latency allows, and pipelining pre- and post-processing with inference. For the memory hierarchy, roofline reasoning and writing your own kernels (CUDA, Triton), see <a href={`${import.meta.env.BASE_URL}../hpc-course/`}>From SISD to Silicon</a>, the sibling course.
       </p>
+      <ReadingPaper
+        paper="Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference (Jacob et al., CVPR 2018)"
+        href="https://arxiv.org/abs/1712.05877"
+        read={[
+          'Section 2.1 (Quantization scheme), one equation: a real value is a scale times an integer minus a zero point. Read how the zero point makes real 0 exactly representable.',
+          'Section 3 (Training with simulated quantization), the first two paragraphs and Figure 1.1: why post-training quantization hurts small models, and what the fake-quantization nodes in the training graph do.',
+          'Section 4.2.1 (MobileNets on ImageNet) with Figure 1.1c: the latency-versus-accuracy plot is the real argument.',
+        ]}
+        skip={[
+          'Sections 2.2 to 2.4 (integer-only matrix multiplication, zero-point handling, fused layers) unless you write kernels. They explain how the hardware gets its speed.',
+          'Section 3.1 (learning ranges), Section 3.2 (batch-norm folding) and Sections 4.3 to 4.5 (detection and face experiments) on a first pass.',
+        ]}
+        notation={[
+          [<M key="a">{String.raw`r`}</M>, <M key="a2">{String.raw`x`}</M>, 'the real (float) value'],
+          [<M key="b">{String.raw`q`}</M>, <M key="b2">{String.raw`\mathrm{round}(x/s)`}</M>, 'the stored integer; the paper writes r = S(q - Z)'],
+          [<M key="c">{String.raw`S`}</M>, <M key="c2">{String.raw`s`}</M>, 'scale: the real size of one integer step'],
+          [<M key="d">{String.raw`Z`}</M>, 'zero point', 'the integer that stands for real 0 (the formula q = round(x / s) on this page has Z = 0)'],
+          ['activation range [a, b]', 'calibration range', 'the min and max a tensor is clamped to; set by calibration, or learned in training'],
+          ['simulated quantization', 'fake quantization in QAT', 'round and clamp in the forward pass, gradients passed straight through'],
+        ]}
+        keyFigure={
+          <p>
+            Figure 1.1: panel a is the integer-only inference graph, panel b is the training graph with the same rounding simulated in floating point, and panel c is the result. Compare a and b: the training graph has extra weight-quant and act-quant nodes, and nothing else differs.
+          </p>
+        }
+        claims={[
+          ['8-bit integer-only inference gives a better latency-versus-accuracy trade-off than float on phone CPUs.', 'Section 4.2.1 and Figure 1.1c: for MobileNets on a Snapdragon 835 LITTLE core, an accuracy gap of about 10 percent in favour of the 8-bit models at the 33 ms needed for 30 fps.'],
+          ['Training with simulated quantization keeps the loss small.', 'Table 4.1: ResNet-50 on ImageNet falls from 76.4% in float to 74.9% integer-quantized, ResNet-100 from 78.0% to 76.6%.'],
+          ['Quantizing after training works for large models but not for small ones.', 'Section 3: for small networks it can cause large drops, from weight ranges that differ by more than 100 times across output channels and from outlier weights that stretch the range.'],
+        ]}
+      />
 
       <H3>Edge hardware</H3>
       <p>
@@ -442,12 +493,29 @@ print("rule of thumb: PSI < 0.1 stable, 0.1 to 0.25 watch, > 0.25 investigate")
         Alerts should lead to action. Send a sampled slice for human review, feed corrected samples back into the labeling loop, and version every model together with the data and thresholds that produced it. Roll out through canary releases (a few devices first) with a tested rollback.
       </p>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Write preprocessing once, test it with saved tensors, and split data by site so the number you quote is the one production will see.</li>
+          <li>Try FP16 before INT8. For INT8, calibrate on deployment frames and compare against FP32 on every slice.</li>
+          <li>Budget the whole pipeline on the real device, including decode, resize and NMS, not the engine alone.</li>
+          <li>Monitor label-free input statistics and score distributions together, because a model can stay confident while its inputs change. Version the model with its data and thresholds, and roll out in canaries.</li>
+        </ul>
+      </Note>
+
       <TryIt>
         <li>In the calculator, choose Medium, FP32, CPU and 30 FPS target. Which single change (precision, resolution, device, model) gets closest to the target, and which gets there at the lowest weight memory?</li>
         <li>Sweep resolution with Play on the Jetson-class device in FP16. At which resolution does Large fall below 30 FPS?</li>
         <li>In <code>group_split.py</code>, replace <code>GroupShuffleSplit</code> with <code>train_test_split</code> and recompute the shared-store set. How many stores are shared?</li>
         <li>In <code>drift_check.py</code>, make the shift smaller (mean 0.47) and see where PSI crosses 0.1.</li>
       </TryIt>
+
+      <FurtherReading
+        items={[
+          { title: 'Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference', href: 'https://arxiv.org/abs/1712.05877', why: 'the scheme behind most INT8 toolchains; Section 2.1 and Figure 1.1 are short.' },
+          { title: 'ONNX Runtime: Quantize ONNX models', href: 'https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html', why: 'official guide to the static and dynamic quantization used in quantize_int8.py, with calibration options.' },
+          { title: 'Coral: TensorFlow models on the Edge TPU', href: 'https://coral.ai/docs/edgetpu/models-intro/', why: 'a hardware vendor spelling out exactly what a fully INT8 model must satisfy and what falls back to the CPU.' },
+        ]}
+      />
 
       <Checks>
         <Check q="A detector scores 0.9 mAP on a random split and 0.6 on a split by store. What happened, and what would you change in your data pipeline?">

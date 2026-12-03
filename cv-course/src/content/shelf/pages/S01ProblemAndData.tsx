@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, Note, Table, Term, TryIt, Walk, useUid } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, Note, Refresher, Table, Term, TryIt, Walk, useUid } from '../../../components'
 import '../shelf.css'
 
 function PipelineFigure() {
@@ -50,6 +50,11 @@ function PipelineFigure() {
 export default function S01ProblemAndData() {
   return (
     <div className="shelf">
+      <Refresher>
+        <p>
+          This chapter uses the task ladder from <Link to="/course/00-the-map#the-task-ladder">module 00</Link> to turn a business ask into a task, the lens and pinhole picture from <Link to="/course/01-image-formation#the-pinhole-model">module 01</Link> to reason about pixels per product, and the labeling and held-out evaluation habits from <Link to="/course/11-shipping-vision#data-first-collection-and-labeling">module 11</Link>.
+        </p>
+      </Refresher>
       <H3>What the retailer wants to know</H3>
       <p>
         "How many products are on the shelf?" sounds like one question. It is at least three, and a CV system can answer each of them with a different accuracy.
@@ -62,9 +67,12 @@ export default function S01ProblemAndData() {
       <p>
         A photo gives you these three directly. It does not give you units. Depth hides stock: a facing with five packs behind it looks exactly like a facing with one pack behind it. So the counter reports facings and gaps, and you must say so to the customer on day one. "Out of stock" in this chapter means "the facing is empty", which is what a photo can show.
       </p>
-      <Note kind="warn" label="Pitfall">
-        <p>If the contract says "count products", you have agreed to count units, which no front photo can do. Pin the word to facings, SKUs or gaps in writing, and state the accuracy target for each.</p>
-      </Note>
+      <GoesWrong
+        title='The contract says "count products"'
+        symptom={<>The dashboard shows 14 cola facings and the customer's own stock count says 56 bottles. They call it a 75 percent undercount, and every later accuracy review turns into an argument about the unit.</>}
+        cause={<>A front photo shows one pack per facing. Packs stacked behind the front row are invisible, so no model, however good, can count units from this viewpoint.</>}
+        fix={<>Pin the word to facings, SKUs or gaps in writing, and state an accuracy target for each. If the customer needs units, offer facings times the planned depth and label it an assumption, or propose a different sensor.</>}
+      />
       <p>
         The business questions map onto those three counts. <strong><Term id="on-shelf-availability">On-shelf availability</Term></strong> needs gaps against the <Term id="planogram">planogram</Term>. <strong><Term id="share-of-shelf">Share of shelf</Term></strong> against a competitor needs facings per brand, or linear width per brand (<Link to="/deep/shelf/05-planogram-compliance">chapter 05</Link>). <strong><Term id="planogram-compliance">Planogram compliance</Term></strong> needs SKU per slot. <strong>Price-tag presence</strong> needs a second object class. Each has a different tolerance: a category manager can live with share of shelf within 2 points, but an on-shelf-availability alert for a single missing facing needs near-perfect gap detection.
       </p>
@@ -208,6 +216,12 @@ print("group split:        stores shared between train and test =", len(set(stor
 print(f"memorising model, random split accuracy {nearest_store_mean_accuracy(rand_train, rand_test):.2f}")
 print(f"memorising model, store split accuracy  {nearest_store_mean_accuracy(g_train, g_test):.2f}")
 `}</Code>
+      <GoesWrong
+        title="A random image split on shelf photos"
+        symptom={<>Validation accuracy is high and stable, then the first new store gets a much worse count. In the snippet above a model that can only memorize each store's average scores 0.89 on a random split, where all 29 test stores also appear in training, and 0.36 on a split by store.</>}
+        cause={<>Photos from one store share lighting, fixtures and often the same bay on consecutive visits. A random split puts near-copies of each test photo into training.</>}
+        fix={<>Split by store (for example <code>GroupShuffleSplit</code> with the store id as the group), keep the test stores untouched until the end, and report the metric per store.</>}
+      />
       <p>
         Volume rules of thumb, as starting points to check against your own learning curves: a few hundred to a few thousand labeled in-domain photos per store format for the box detector once you start from SKU-110K weights; for SKU recognition, a closed-set classifier wants tens to hundreds of crops per SKU, while retrieval works from 3 to 10 reference images per SKU (<Link to="/deep/shelf/03-sku-recognition">chapter 03</Link>). That asymmetry is why retrieval wins when the catalog has thousands of items and changes weekly.
       </p>
@@ -236,6 +250,20 @@ print(f"memorising model, store split accuracy  {nearest_store_mean_accuracy(g_t
         <li>Write the one-paragraph spec for a customer who asks for "stock levels". What do you promise, and what do you refuse to promise?</li>
       </TryIt>
 
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Write the unit (facing, SKU or gap) and a per-unit accuracy target into the contract before any modeling.</li>
+          <li>Put numeric rules in the label spec (an occlusion threshold, a truncation flag) and measure two-annotator agreement on 50 images first.</li>
+          <li>Split train and test by store, and start from SKU-110K weights rather than training the box head from scratch.</li>
+          <li>Give each of the four stages its own metric and its own interface so a regression points at one stage.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'Goldman et al., "Precise Detection in Densely Packed Scenes" (CVPR 2019)', href: 'https://arxiv.org/abs/1904.00853', why: 'The paper that introduced SKU-110K. Section 4 explains how the benchmark was built and why it is hard; chapter 02 reads the method.' },
+          { title: 'SKU-110K dataset and code', href: 'https://github.com/eg4000/SKU110K_CVPR19', why: 'The authors\' repository: download instructions, annotation format and the original detector.' },
+        ]}
+      />
       <Checks>
         <Check q="A customer asks for 'how many bottles are on the shelf'. Which of facings, SKUs or gaps can you deliver from one photo, and which can you not?">
           <p>You can deliver all three as long as the unit is the facing: 14 cola facings, 3 SKUs among them, and 2 gaps of one slot each. A photo shows the front row only, so you cannot deliver the number of bottles, which depends on depth. A facing with a stack of four behind it and one with a single bottle look the same.</p>

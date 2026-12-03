@@ -96,6 +96,15 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
           <DeepGroup key={g} group={g} onNavigate={onNavigate} />
         ))}
       </ul>
+
+      <p className="group-h">Reference</p>
+      <ul className="deeps">
+        <li>
+          <NavLink to="/glossary" className="nav-item nav-ref" onClick={onNavigate}>
+            <span className="t">Glossary</span>
+          </NavLink>
+        </li>
+      </ul>
     </nav>
   )
 }

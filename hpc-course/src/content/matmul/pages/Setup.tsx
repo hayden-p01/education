@@ -1,4 +1,4 @@
-import { Check, Checks, Code, H3, Note, Table, Walk } from '../../../components'
+import { Check, Checks, Code, H3, Note, Table, Walk, Refresher, GoesWrong, InTheWild, InPractice, FurtherReading, Term } from '../../../components'
 import { Link } from 'react-router-dom'
 import { TileCalculator } from '../figures'
 import '../matmul.css'
@@ -6,19 +6,21 @@ import '../matmul.css'
 export default function Setup() {
   return (
     <div className="mm">
-
+      <Refresher>
+        <p>Module 02 showed that <Link to="/course/02-memory-roofline#arithmetic-intensity-and-the-roofline">arithmetic intensity</Link> against machine balance decides whether a kernel is limited by memory or by compute. Module 06 introduced <Link to="/course/06-cuda#matmul-on-the-gpu-naive-then-tiled">naive and tiled matmul</Link> and <Link to="/course/06-cuda#the-memory-rules-that-matter">the memory rules</Link>. This page fixes the yardstick used by every kernel after it.</p>
+      </Refresher>
 
         <p>This page assumes you have read the course's <Link to="/course/02-memory-roofline">module 02 (memory and roofline)</Link> and <Link to="/course/06-cuda">module 06 (CUDA basics)</Link>, and ideally <Link to="/deep/mindset/01-inversion">Thinking in Threads and Tiles</Link>. The kernels here build directly on the thread, warp, block and shared-memory vocabulary from those pages.</p>
 
         <H3>The operation</H3>
-        <p>SGEMM is single-precision general matrix multiply: <code>C = α·A·B + β·C</code>. The shapes are <code>A: M×K</code>, <code>B: K×N</code>, <code>C: M×N</code>, all stored <strong>row-major</strong> in global memory, so element <code>A[i][k]</code> lives at <code>A[i*K + k]</code> and <code>B[k][j]</code> at <code>B[k*N + j]</code>. With <code>β = 0</code> and <code>α = 1</code> it is the plain product.</p>
+        <p><Term id="sgemm">SGEMM</Term> is single-precision general matrix multiply: <code>C = α·A·B + β·C</code>. The shapes are <code>A: M×K</code>, <code>B: K×N</code>, <code>C: M×N</code>, all stored <strong><Term id="row-major">row-major</Term></strong> in global memory, so element <code>A[i][k]</code> lives at <code>A[i*K + k]</code> and <code>B[k][j]</code> at <code>B[k*N + j]</code>. With <code>β = 0</code> and <code>α = 1</code> it is the plain product.</p>
 
-        <p>Each output element is a dot product of length K: K multiplies and K adds, or K fused multiply-adds (FMA, one instruction doing <code>acc += a*b</code>). Counting an FMA as two FLOPs:</p>
+        <p>Each output element is a dot product of length K: K multiplies and K adds, or K fused multiply-adds (<Term id="fma">FMA</Term>, one instruction doing <code>acc += a*b</code>). Counting an FMA as two FLOPs:</p>
         <p className="mm-formula"><strong>FLOPs = 2 · M · N · K</strong></p>
         <p>For the square size N = 4096 that is 2 · 4096³ ≈ 137.4 GFLOP. Every kernel in this page does exactly this much arithmetic. They differ only in how many bytes they move to feed it.</p>
 
         <H3>Minimum traffic and the best possible intensity</H3>
-        <p>Even a perfect kernel must read A and B once and write C once. For N = 4096 in FP32 each matrix is 4096² · 4 B = 64 MiB, so the minimum is 3 · 64 MiB = 192 MiB ≈ 201 MB (with β ≠ 0, C is also read, adding 64 MiB). The best achievable <strong>arithmetic intensity</strong> (FLOPs per byte moved) is therefore:</p>
+        <p>Even a perfect kernel must read A and B once and write C once. For N = 4096 in FP32 each matrix is 4096² · 4 B = 64 MiB, so the minimum is 3 · 64 MiB = 192 MiB ≈ 201 MB (with β ≠ 0, C is also read, adding 64 MiB). The best achievable <strong><Term id="arithmetic-intensity">arithmetic intensity</Term></strong> (FLOPs per byte moved) is therefore:</p>
         <p className="mm-formula">137.4 GFLOP / 201 MB ≈ <strong>683 FLOP/byte</strong> (in general N/6 for square matrices)</p>
 
         <Table>
@@ -30,7 +32,7 @@ export default function Setup() {
             <tr><td>Time for 137 GFLOP at peak FP32</td><td className="num">≈ 3.5 ms</td><td className="num">≈ 7.0 ms</td></tr>
             <tr><td>Time to move 201 MB at peak bandwidth</td><td className="num">≈ 0.26 ms</td><td className="num">≈ 0.13 ms</td></tr>
           </tbody></Table>
-        <p>The roofline reading: a perfect 4096³ SGEMM needs 683 FLOP/byte against a machine balance of 12 to 50, so it is <strong>compute-bound</strong> with a huge margin. Memory is not the fundamental limit. It becomes the limit only through poor reuse, and the whole ladder is a campaign to raise the intensity the kernel actually achieves toward that ceiling while keeping the FMA units fed. The A6000 numbers are the card Simon Boehm measured on (he quotes roughly 30 TFLOP/s and 750 GB/s; the spec-sheet figures above are slightly higher). Both columns are rounded published numbers, so treat them as ±5%.</p>
+        <p>The roofline reading: a perfect 4096³ SGEMM needs 683 FLOP/byte against a machine balance of 12 to 50, so it is <strong><Term id="compute-bound">compute-bound</Term></strong> with a huge margin. Memory is not the fundamental limit. It becomes the limit only through poor reuse, and the whole ladder is a campaign to raise the intensity the kernel actually achieves toward that ceiling while keeping the FMA units fed. The A6000 numbers are the card Simon Boehm measured on (he quotes roughly 30 TFLOP/s and 750 GB/s; the spec-sheet figures above are slightly higher). Both columns are rounded published numbers, so treat them as ±5%.</p>
 
         <H3>Interactive: how tile size sets global intensity</H3>
         <p>If a thread block computes a BM×BN tile of C, it reads a BM×K panel of A and a K×BN panel of B from global memory. Global traffic is about <code>4·M·N·K·(1/BN + 1/BM)</code> bytes, so intensity is <code>BM·BN / (2·(BM+BN))</code> FLOP/byte. The naive kernel is the BM = BN = 1 case. Move the selects and watch the numbers that every later kernel trades against each other.</p>
@@ -38,7 +40,7 @@ export default function Setup() {
         <TileCalculator />
 
         <H3>The host harness</H3>
-        <p>Every kernel below is launched through the same host code, so the comparison is fair. It allocates matrices, fills them with random values, computes a reference with cuBLAS, runs your kernel, compares with a tolerance, then times it with CUDA events over several runs and reports GFLOP/s.</p>
+        <p>Every kernel below is launched through the same host code, so the comparison is fair. It allocates matrices, fills them with random values, computes a reference with cuBLAS, runs your kernel, compares with a tolerance, then times it with <Term id="cuda-events">CUDA events</Term> over several runs and reports <Term id="gflops">GFLOP/s</Term>.</p>
 
         <Note label="cuBLAS is column-major">
           <p>cuBLAS follows the Fortran convention: matrices are stored column-major. A row-major matrix <code>X</code> of shape R×C, reinterpreted as column-major, is the transpose <code>Xᵀ</code> of shape C×R with the same leading dimension C. Since <code>(AB)ᵀ = BᵀAᵀ</code>, asking cuBLAS for <code>Cᵀ = Bᵀ·Aᵀ</code> in column-major produces exactly the row-major C. So swap the operands and the M/N arguments: <code>cublasSgemm(h, N, N, n, m, k, &amp;α, dB, n, dA, k, &amp;β, dC, n)</code>. No transpose kernel is needed.</p></Note>
@@ -150,10 +152,30 @@ int main() {
 
         <Note kind="warn" label="Pitfall"><p>Do not time with <code>clock()</code> around an asynchronous launch. The launch returns immediately and you would measure only the enqueue. Events recorded on the stream measure the GPU timeline.</p></Note>
 
+        <GoesWrong title="A benchmark that times the launch, not the kernel"
+          symptom={<>The harness reports 60,000 GFLOP/s on a card whose FP32 peak is 38.7 TFLOP/s, or the first kernel you try is mysteriously 30% slower than the second.</>}
+          cause={<>Kernel launches are asynchronous, so a host clock stops when the launch is queued. Without <code>cudaEventSynchronize</code> on the stop event, even event timing reads before the GPU finishes. Without warm-up runs the first launch also pays one-time costs such as context setup, lazy module loading and clock ramp-up.</>}
+          fix={<>Run a few untimed warm-up launches, record two events around the loop, call <code>cudaEventSynchronize(t1)</code>, then read <code>cudaEventElapsedTime</code>. Reject any result above the card's peak as a harness bug.</>} />
+        <GoesWrong title="Row-major matrices handed to cuBLAS without the swap"
+          symptom={<>The correctness check prints thousands of mismatches with a max error as large as the values themselves, although your kernel is fine. With non-square shapes cuBLAS may instead return an error about invalid dimensions.</>}
+          cause={<>cuBLAS reads column-major data. Passing <code>A</code>, <code>B</code> and <code>M</code>, <code>N</code> in the normal order computes a different product from the one your row-major kernel computes.</>}
+          fix={<>Ask for <code>Cᵀ = Bᵀ·Aᵀ</code> by swapping the operands and the M and N arguments as in the harness, and validate the reference itself on a tiny 2 by 3 times 3 by 2 example before trusting it.</>} />
+        <InTheWild title="PyTorch does not use TF32 for matmul by default">
+          <p>This page's reference is full FP32. In PyTorch, <code>torch.backends.cuda.matmul.allow_tf32</code> controls whether matmuls on float32 tensors may use TF32 tensor cores, and the PyTorch notes say it defaults to <code>False</code> in 1.12 and later. <code>torch.set_float32_matmul_precision</code> sets the same trade more broadly. Turning TF32 on trades mantissa bits for a large speedup, which is the Tensor Core story of <Link to="/deep/matmul/10-tensor-cores">page 10</Link>.</p>
+        </InTheWild>
+        <InPractice>
+          <p>Before you tune anything, fix a yardstick: FLOPs, minimum bytes, a trusted reference, a tolerance and a synchronized timer. Report percent of the reference library (cuBLAS here), not raw GFLOP/s, because absolute numbers do not move between cards. The same discipline applies when you benchmark a detector in PyTorch: warm up, synchronize, then time.</p>
+        </InPractice>
+
         <Checks>
           <Check q={<>For N = 2048, what is the best possible arithmetic intensity?</>}><p>Square: N/6 ≈ 341 FLOP/byte. Directly: FLOPs = 2·2048³ = 17.2 G; bytes = 3·2048²·4 = 50.3 MB; ratio ≈ 341.</p></Check>
           <Check q={<>Why can a kernel with intensity 30 FLOP/byte be compute-bound on the A100 but memory-bound on the A6000?</>}><p>Balance on the A100 is about 12.5 FLOP/byte at FP32, so 30 is above it and compute-bound. On the A6000 the balance is about 50, so 30 falls below it and the kernel is limited by bandwidth. The A6000 has much more FP32 per byte of bandwidth.</p></Check>
         </Checks>
+
+        <FurtherReading items={[
+          { title: 'How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance: a Worklog (Simon Boehm)', href: 'https://siboehm.com/articles/22/CUDA-MMM', why: 'The post this whole ladder follows, with the profiler views behind each step.' },
+          { title: 'PyTorch CUDA semantics: TensorFloat-32 (TF32) on Ampere and later devices', href: 'https://docs.pytorch.org/docs/stable/notes/cuda.html', why: 'Official text on allow_tf32 and float32 matmul precision.' },
+        ]} />
     </div>
   )
 }

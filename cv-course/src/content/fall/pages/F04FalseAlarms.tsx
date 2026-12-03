@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, Fig, H3, M, Math, Note, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, Fig, FurtherReading, GoesWrong, H3, M, Math, Note, Refresher, Table, Term, TryIt, Walk } from '../../../components'
 import { AlarmTradeoff } from '../widgets/AlarmTradeoff'
 import '../fall.css'
 
@@ -9,17 +9,28 @@ const THR = 0.6
 export default function F04FalseAlarms() {
   return (
     <div className="fall">
+      <Refresher>
+        <p>
+          This chapter turns the scores of <Link to="/deep/fall/03-temporal-classifier#windows-strides-and-latency">chapter 03</Link> into alerts, using the false-alarm budget set in <Link to="/deep/fall/01-problem-and-metrics#the-cost-of-an-error">chapter 01</Link> and the thresholds and precision-recall curves of <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link>.
+        </p>
+      </Refresher>
       <p>
         A fall classifier outputs a score. A product outputs an alert. This chapter covers the gap: choosing an <Term id="operating-point">operating point</Term> against a budget, turning noisy scores into one decision per event, confirming and escalating, and measuring the false-alarm rate with enough footage to trust it. The numbers in the code and in the widget are synthetic and illustrative.
       </p>
 
       <H3>The operating point</H3>
       <p>
-        Every threshold gives a pair: event-level sensitivity and false alarms per camera-day. Sweep the threshold and plot the pairs to get the tradeoff curve. A detection error tradeoff (DET) curve plots the miss rate against the false-alarm rate, usually with a logarithmic false-alarm axis, because the interesting range spans a factor of 100. A precision-recall curve is the alternative (see thresholds and precision/recall in <Link to="/course/05-detection-counting">module 05</Link>), but precision depends on the base rate of falls, so for planning the false-alarm rate per day is the better x-axis.
+        Every threshold gives a pair: event-level sensitivity and false alarms per camera-day. Sweep the threshold and plot the pairs to get the tradeoff curve. A detection error tradeoff (DET) curve plots the miss rate against the false-alarm rate, usually with a logarithmic false-alarm axis, because the interesting range spans a factor of 100. A <Term id="precision-recall">precision-recall</Term> curve is the alternative (see thresholds and precision/recall in <Link to="/course/05-detection-counting">module 05</Link>), but precision depends on the base rate of falls, so for planning the false-alarm rate per day is the better x-axis.
       </p>
       <p>
         Choose the point from the cost target set in <Link to="/deep/fall/01-problem-and-metrics">chapter 01</Link>: <em>the highest sensitivity at or under the false-alarm ceiling</em>. Suppose the ceiling is 1 false alarm per camera-day. In the simulated week below (14 falls and 420 non-fall episodes) the best threshold under the ceiling catches 13 of 14 falls, a sensitivity of 0.93. The 95% Wilson interval for 13 of 14 is 0.69 to 0.99. The point estimate looks like a solid result, but the lower end says you may be missing one fall in three.
       </p>
+      <GoesWrong
+        title="Thresholds tuned on a balanced test set"
+        symptom={<>The model looks excellent offline (96.5% accuracy on a 50/50 test set) and the first home produces dozens of alerts a day.</>}
+        cause={<>A 2% false-positive rate on a balanced set sounds small. A home has about 2,000 confusable windows a day (the chapter 03 assumption), so 2% is 40 false alarms per day. A budget of 1 per day needs a false-positive rate of 0.05%, 40 times lower.</>}
+        fix={<>Choose the threshold from the negative score distribution of a realistic hard-negative stream and a budget in alarms per camera-day, as in <code>threshold_for_budget</code> of chapter 03. Confirm in shadow mode before release.</>}
+      />
       <Note kind="warn">
         <p>With few falls the curve is noisy and the pick is optimistic, because you chose the threshold on the same data you report. Be conservative: prefer a threshold a little above the one the curve suggests, report intervals, and reserve a set of events you never tuned on.</p>
       </Note>
@@ -256,6 +267,21 @@ for cancel in (5, 60, None):
       <p>
         The field pilot is the final test of the operating point. Track alerts, cancels (a person pressing "I am OK" is a false alarm that the system caught itself), caregiver feedback and the time from alert to response. If a pilot shows many cancels at the first stage, the system is too sensitive. If caregivers stop responding, you have lost the trust that the false-alarm budget protects.
       </p>
+
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Choose the threshold from a false-alarm ceiling per camera-day, never from accuracy on a balanced set.</li>
+          <li>Use K-of-N, a refractory period and inactivity to turn scores into one alert per event, and price the delay each adds.</li>
+          <li>Stage the response so most false alarms end at a local prompt, and compute the worst-case time to a human.</li>
+          <li>Measure with days of shadow-mode footage, with intervals, before any release.</li>
+        </ul>
+      </Note>
+      <FurtherReading
+        items={[
+          { title: 'scikit-learn: Detection error tradeoff (DET) curve', href: 'https://scikit-learn.org/stable/auto_examples/model_selection/plot_det.html', why: 'Shows a DET curve next to a ROC curve and how to pick an operating point.' },
+          { title: 'Hanley and Lippman-Hand (1983), If nothing goes wrong, is everything all right?', href: 'https://doi.org/10.1001/jama.1983.03330370053031', why: 'The rule of three behind the days-of-footage arithmetic.' },
+        ]}
+      />
 
       <Checks>
         <Check q="Two models have the same AUC. Why might one still be unusable at your false-alarm ceiling?">

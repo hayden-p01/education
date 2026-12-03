@@ -1,13 +1,16 @@
-import { Check, Checks, Code, H3, Note, Walk } from '../../../components'
+import { Check, Checks, Code, H3, Note, Walk, Refresher, GoesWrong, InPractice, FurtherReading, Term } from '../../../components'
 import { VectorFigure } from '../figures'
+import { Link } from 'react-router-dom'
 import '../matmul.css'
 
 export default function K6Vectorized() {
   return (
     <div className="mm">
+      <Refresher>
+        <p><Link to="/deep/matmul/k5-2d-blocktiling">Kernel 5</Link> made the FMAs dominate but still issues scalar 4-byte loads and reads <code>As</code> with a bad stride. This page uses <Link to="/deep/mindset/06-memory-spaces#shared-memory-32-banks-and-conflicts">shared-memory banks</Link> and <Link to="/deep/mindset/06-memory-spaces#global-memory-coalescing-and-32-byte-sectors">coalescing</Link>, so a wider load must stay contiguous across the warp.</p>
+      </Refresher>
 
-
-        <p><strong>Idea.</strong> A <code>float4</code> access moves 16 bytes with one instruction (<code>LDG.128</code>, <code>LDS.128</code>, <code>STS.128</code>), so a quarter as many load instructions are issued. Two places benefit. First, the global-to-shared copies: each thread loads 4 consecutive floats at once. Second, the shared-to-register loads: if the TM values a thread needs from A are adjacent in shared memory, they can be fetched as two <code>float4</code> loads.</p>
+        <p><strong>Idea.</strong> A <code>float4</code> access moves 16 bytes with one <Term id="vectorized-load">vectorized load</Term> instruction (<code>LDG.128</code>, <code>LDS.128</code>, <code>STS.128</code>), so a quarter as many load instructions are issued. Two places benefit. First, the global-to-shared copies: each thread loads 4 consecutive floats at once. Second, the shared-to-register loads: if the TM values a thread needs from A are adjacent in shared memory, they can be fetched as two <code>float4</code> loads.</p>
         <p>Row-major As (BM×BK) stores a thread's TM values for a fixed d at stride BK: not adjacent. Store A <strong>transposed</strong>, as BK×BM, and the TM values for fixed d become contiguous. The transposition is free: it happens while the data passes through registers on the way in. The animation steps through the load of a toy 4×8 A tile.</p>
 
         <VectorFigure />
@@ -101,7 +104,7 @@ sgemm_vectorized<128, 128, 8, 8, 8><<<grid, block>>>(M, N, K, alpha, dA, dB, bet
         <H3>Traffic math</H3>
         <ul>
           <li>Shared-load <em>instructions</em> per FMA drop from 0.25 to <strong>0.0625</strong>: 4 <code>LDS.128</code> per d step for 64 FMAs, versus 16 scalar loads. The bytes moved are the same; the issue pressure is a quarter.</li>
-          <li>Global-load instructions also fall by 4. The access remains coalesced: a warp's 32 float4 loads cover 512 contiguous bytes.</li>
+          <li>Global-load instructions also fall by 4. The access remains <Term id="memory-coalescing">coalesced</Term>: a warp's 32 float4 loads cover 512 contiguous bytes.</li>
           <li>Measured by Simon Boehm on an RTX A6000: <strong>18237.3 GFLOP/s, 78.4% of cuBLAS</strong>, 1.14 times Kernel 5.</li>
         </ul>
 
@@ -109,9 +112,22 @@ sgemm_vectorized<128, 128, 8, 8, 8><<<grid, block>>>(M, N, K, alpha, dA, dB, bet
           <li><code>reinterpret_cast</code> to <code>float4</code> requires 16-byte alignment. A pointer offset by an odd number of floats, or a matrix with <code>K % 4 != 0</code>, faults or reads garbage.</li>
           <li>The scalar stores into the transposed <code>As</code> can still conflict on banks (lanes with the same row and different float4 column land on addresses that are multiples of 128 floats apart). That residual cost is part of why Kernel 7 exists.</li></ul></Note>
 
+        <GoesWrong title="A float4 cast on a misaligned address"
+          symptom={<>The kernel dies with <code>misaligned address</code> (CUDA error 716), or with a sub-matrix view it silently loads shifted values.</>}
+          cause={<><code>reinterpret_cast&lt;float4*&gt;</code> promises the compiler a 16-byte aligned address. A pointer offset by an odd number of floats, a row length not divisible by 4, or a leading dimension of 1023 breaks that promise.</>}
+          fix={<>Assert <code>K % 4 == 0</code> and <code>N % 4 == 0</code> on the host, check <code>(uintptr_t)ptr % 16 == 0</code> for views, and use a scalar fallback for the ragged edge.</>} />
+        <InPractice>
+          <p>Wider loads cut instruction count, not bytes, so they help once the kernel is limited by issue slots. They also make alignment part of your API: say in the function contract which shapes and pointers are allowed, and check them. PyTorch tensors from <code>cudaMalloc</code> are well aligned, but slices are not always.</p>
+        </InPractice>
+
         <Checks>
           <Check q={<>For thread tid = 5 with BK = 8, which four As elements does it write and from where do they come?</>}><p><code>innerRowA = 5/2 = 2</code>, <code>innerColA = 5%2 = 1</code>. It loads <code>A[row 2][cols 4..7]</code> (relative to the tile) and writes <code>As[4*BM+2], As[5*BM+2], As[6*BM+2], As[7*BM+2]</code>.</p></Check>
         </Checks>
+
+        <FurtherReading items={[
+          { title: 'How to Optimize a CUDA Matmul Kernel for cuBLAS-like Performance: a Worklog (Simon Boehm)', href: 'https://siboehm.com/articles/22/CUDA-MMM', why: 'The post this whole ladder follows, with the profiler views behind each step.' },
+          { title: 'CUDA Pro Tip: Increase Performance with Vectorized Memory Access', href: 'https://developer.nvidia.com/blog/cuda-pro-tip-increase-performance-with-vectorized-memory-access/', why: 'Short NVIDIA post on vector loads and their alignment requirements.' },
+        ]} />
     </div>
   )
 }
