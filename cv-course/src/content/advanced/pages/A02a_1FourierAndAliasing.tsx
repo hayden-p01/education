@@ -1,18 +1,16 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Table, Term, TryIt, Walk } from '../../../components'
+import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InTheWild, M, Math, Note, ReadingPaper, Refresher, Term, TryIt, Walk } from '../../../components'
 import { AliasingExplorer } from '../widgets/a02a/AliasingExplorer'
-import { FilterShapesFig, Gratings2DFig, KernelResponseFig, PyramidBandsFig, ReplicasFig, SinusoidAnatomyFig, TwoPlaneFig } from '../widgets/a02a/Figs'
+import { FilterShapesFig, Gratings2DFig, KernelResponseFig, ReplicasFig, SinusoidAnatomyFig, TwoPlaneFig } from '../widgets/a02a/Figs'
 import { FrequencyPlayground } from '../widgets/a02a/FrequencyPlayground'
-import { PyramidExplorer } from '../widgets/a02a/PyramidExplorer'
-import { ResizeLab } from '../widgets/a02a/ResizeLab'
 import '../styles/a02a.css'
 
-export default function A02aSignalsAndFrequency() {
+export default function A02a_1FourierAndAliasing() {
   return (
     <div className="a02a">
       <Refresher>
         <p>
-          You need the sliding-window picture of filtering from <Link to="/course/02-classical-vision#images-as-arrays-and-convolution">module 02</Link> (a kernel, a weighted sum at every pixel), the note that big kernels switch to the FFT in <Link to="/course/02-classical-vision#separable-kernels-borders-and-the-fft">separable kernels, borders and the FFT</Link>, and the sensor and pinhole picture from <Link to="/course/01-image-formation#the-pinhole-model">module 01</Link>. No signal processing is assumed: every term below gets a picture first.
+          You need the sliding-window picture of filtering from <Link to="/course/02-1-filters-and-edges#images-as-arrays-and-convolution">lesson 02.1</Link> (a kernel, a weighted sum at every pixel), the note that big kernels switch to the FFT in <Link to="/course/02-1-filters-and-edges#separable-kernels-borders-and-the-fft">separable kernels, borders and the FFT</Link>, and the sensor and pinhole picture from <Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link>. No signal processing is assumed: every term below gets a picture first.
         </p>
       </Refresher>
       <p>
@@ -28,14 +26,14 @@ export default function A02aSignalsAndFrequency() {
       </p>
       <Math>{String.raw`L(x, y, z, \theta, \phi, \lambda, t)`}</Math>
       <p>
-        Position <M>{String.raw`(x, y, z)`}</M>, direction <M>{String.raw`(\theta, \phi)`}</M>, wavelength <M>{String.raw`\lambda`}</M> and time <M>{String.raw`t`}</M>. A pinhole camera, the model of <Link to="/course/01-image-formation#the-pinhole-model">module 01</Link>, keeps a single position <M>{String.raw`(x, y, z)`}</M>, one instant (the exposure), and three wavelength bands (red, green, blue). What is left is a 2D slice indexed by direction, which is exactly the pixel grid. The pinhole model throws away <em>where the ray came from</em>, and that is the information a light field keeps.
+        Position <M>{String.raw`(x, y, z)`}</M>, direction <M>{String.raw`(\theta, \phi)`}</M>, wavelength <M>{String.raw`\lambda`}</M> and time <M>{String.raw`t`}</M>. A pinhole camera, the model of <Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link>, keeps a single position <M>{String.raw`(x, y, z)`}</M>, one instant (the exposure), and three wavelength bands (red, green, blue). What is left is a 2D slice indexed by direction, which is exactly the pixel grid. The pinhole model throws away <em>where the ray came from</em>, and that is the information a light field keeps.
       </p>
       <p>
         In free space, where light travels in straight lines and nothing blocks it, one 4D function is enough. Describe every ray by where it crosses two parallel planes: <M>{String.raw`(u, v)`}</M> on the first and <M>{String.raw`(s, t)`}</M> on the second. This two-plane parameterization <M>{String.raw`L(u, v, s, t)`}</M> is the light field rendering of Levoy and Hanrahan (1996), and the Lumigraph of Gortler et al. (1996) is the same idea. A pinhole camera placed at <M>{String.raw`(u, v)`}</M> collects the rays through that point, which is the 2D slice <M>{String.raw`I(s, t) = L(u, v, s, t)`}</M>. Move the camera and you read a different slice.
       </p>
       <TwoPlaneFig />
       <p>
-        The practical meaning: parallax and refocusing are not special effects, they are resampling. Pick one ray from each camera position that passes through the same point on a chosen plane, add them up, and everything on that plane is sharp while the rest blurs (refocusing). Step from one slice to its neighbour and near objects shift more than far ones (parallax), which is the depth cue that module 03 turns into triangulation. You will not need the 4D array again in this lesson. What you need is the habit of seeing an image as <em>samples of something continuous</em>, so that the questions "how finely were we sampling?" and "what did we throw away?" make sense.
+        The practical meaning: parallax and refocusing are not special effects, they are resampling. Pick one ray from each camera position that passes through the same point on a chosen plane, add them up, and everything on that plane is sharp while the rest blurs (refocusing). Step from one slice to its neighbour and near objects shift more than far ones (parallax), which is the depth cue that lesson 03.1 turns into triangulation. You will not need the 4D array again in this lesson. What you need is the habit of seeing an image as <em>samples of something continuous</em>, so that the questions "how finely were we sampling?" and "what did we throw away?" make sense.
       </p>
 
       <H3>The Fourier basis</H3>
@@ -53,7 +51,7 @@ export default function A02aSignalsAndFrequency() {
       <Gratings2DFig />
       <h4>Any image is a sum of gratings</h4>
       <p>
-        Here is the idea that makes the rest work. Take a 32 by 32 image, which is 1024 numbers. You can also describe it by 1024 other numbers: how much of each grating <M>{String.raw`(k_x, k_y)`}</M> to add, and with what phase, so that the sum reproduces the image exactly. That second description is the <Term id="sig-dft">discrete Fourier transform</Term> (DFT). In the language of module 02 and the linear algebra course it is a change of basis, from the pixel basis (one number per position) to the grating basis (one number per frequency). Nothing is lost in either direction.
+        Here is the idea that makes the rest work. Take a 32 by 32 image, which is 1024 numbers. You can also describe it by 1024 other numbers: how much of each grating <M>{String.raw`(k_x, k_y)`}</M> to add, and with what phase, so that the sum reproduces the image exactly. That second description is the <Term id="sig-dft">discrete Fourier transform</Term> (DFT). In the language of lesson 02.1 and the linear algebra course it is a change of basis, from the pixel basis (one number per position) to the grating basis (one number per frequency). Nothing is lost in either direction.
       </p>
       <Note kind="key" label="Quick refresher: complex numbers as amplitude and phase">
         <p>
@@ -87,7 +85,7 @@ export default function A02aSignalsAndFrequency() {
 
       <H3>The convolution theorem</H3>
       <p>
-        Module 02 introduced filtering as a sliding weighted sum. The Fourier view gives a second way to compute the same thing, and a much better way to <em>think</em> about it: instead of asking what the kernel does to a neighbourhood, ask what it does to each grating. The answer is simple enough to draw. Each grating comes out as the same grating, scaled by a number that depends only on the kernel and the frequency. That number is the <Term id="sig-frequency-response">frequency response</Term> of the kernel.
+        Lesson 02.1 introduced filtering as a sliding weighted sum. The Fourier view gives a second way to compute the same thing, and a much better way to <em>think</em> about it: instead of asking what the kernel does to a neighbourhood, ask what it does to each grating. The answer is simple enough to draw. Each grating comes out as the same grating, scaled by a number that depends only on the kernel and the frequency. That number is the <Term id="sig-frequency-response">frequency response</Term> of the kernel.
       </p>
       <p>
         <b>Result (convolution theorem).</b> Convolving a signal <M>f</M> with a kernel <M>h</M> multiplies each frequency by the kernel's response there:
@@ -118,7 +116,7 @@ export default function A02aSignalsAndFrequency() {
         </Walk.Step>
       </Walk>
       <p>
-        This is the linear-algebra statement "all circulant matrices share the same eigenvectors", and those eigenvectors are the Fourier modes. It also explains <em>why</em> sinusoids are the natural basis for filtering: they are the only patterns that a shift-invariant linear operation cannot change in shape. With zero or reflected borders (module 02) the theorem is only approximate near the edges, because circular indexing wraps the right edge around to the left. FFT-based filters pad the image first so the wrap-around falls on padding.
+        This is the linear-algebra statement "all circulant matrices share the same eigenvectors", and those eigenvectors are the Fourier modes. It also explains <em>why</em> sinusoids are the natural basis for filtering: they are the only patterns that a shift-invariant linear operation cannot change in shape. With zero or reflected borders (lesson 02.1) the theorem is only approximate near the edges, because circular indexing wraps the right edge around to the left. FFT-based filters pad the image first so the wrap-around falls on padding.
       </p>
       <Code lang="python" file="a02a_convolution_theorem.py">{String.raw`
 import numpy as np
@@ -166,7 +164,7 @@ for name, kern in [("box 5", box), ("gaussian s=1.5", gauss), ("derivative", der
       <h4>What the response tells you about a filter</h4>
       <KernelResponseFig />
       <p>
-        A Gaussian blur is a Gaussian low-pass: the transform of a Gaussian of width <M>{String.raw`\sigma`}</M> is a Gaussian of width <M>{String.raw`1/(2\pi\sigma)`}</M>, so a bigger blur keeps a narrower band of low frequencies, and the response falls smoothly to zero with no bumps. The 5-tap box filter looks similar for the first half, but its response has sidelobes: it dips to exactly zero at 0.2 cycles per pixel, then rises again to 0.247 at 0.3. Some fine detail slips through a box blur, and a few frequencies even come back with flipped sign. That is the ringing you see on a box-blurred edge, and one reason to prefer the Gaussian. A derivative kernel is the opposite of a blur: gain zero at zero frequency (flat regions vanish) and growing with frequency, so it boosts fine detail, and with it noise. This is the frequency-domain reason behind the advice in module 02 to smooth before taking gradients.
+        A Gaussian blur is a Gaussian low-pass: the transform of a Gaussian of width <M>{String.raw`\sigma`}</M> is a Gaussian of width <M>{String.raw`1/(2\pi\sigma)`}</M>, so a bigger blur keeps a narrower band of low frequencies, and the response falls smoothly to zero with no bumps. The 5-tap box filter looks similar for the first half, but its response has sidelobes: it dips to exactly zero at 0.2 cycles per pixel, then rises again to 0.247 at 0.3. Some fine detail slips through a box blur, and a few frequencies even come back with flipped sign. That is the ringing you see on a box-blurred edge, and one reason to prefer the Gaussian. A derivative kernel is the opposite of a blur: gain zero at zero frequency (flat regions vanish) and growing with frequency, so it boosts fine detail, and with it noise. This is the frequency-domain reason behind the advice in lesson 02.1 to smooth before taking gradients.
       </p>
       <p>
         There is a cost reading as well. A direct convolution with a <M>{String.raw`k \times k`}</M> kernel costs about <M>{String.raw`N^2 k^2`}</M> multiplies on an <M>{String.raw`N \times N`}</M> image. Transforming, multiplying and transforming back costs about <M>{String.raw`N^2 \log N`}</M> whatever the kernel size, which is why OpenCV switches algorithms for large kernels and why <code>scipy.signal.fftconvolve</code> exists. For small kernels (3 by 3, 5 by 5) direct is faster.
@@ -206,165 +204,18 @@ for name, kern in [("box 5", box), ("gaussian s=1.5", gauss), ("derivative", der
         title="Shrinking without a blur, so price tags shimmer"
         symptom={<>Stripes and small text on shelf photos flicker from frame to frame after resizing. A barcode shows a slow diagonal band that was not in the full resolution photo. Detection scores on tags go up and down with tiny camera shifts.</>}
         cause={<>The resize picks or blends only a few source pixels per output pixel, so frequencies above the new Nyquist limit fold into low ones. A small camera shift changes which samples are picked, so the false pattern moves.</>}
-        fix={<>Low-pass before reducing: <code>cv2.INTER_AREA</code>, a Gaussian blur with <M>{String.raw`\sigma \approx n/2`}</M> before taking every <M>n</M>-th pixel, or a framework resize with its anti-alias option on. The table in the last section compares them.</>}
+        fix={<>Low-pass before reducing: <code>cv2.INTER_AREA</code>, a Gaussian blur with <M>{String.raw`\sigma \approx n/2`}</M> before taking every <M>n</M>-th pixel, or a framework resize with its anti-alias option on. The table in <Link to="/course/02a-2-pyramids-and-resizing#in-practice-resizing-aliasing-and-filtering">the resizing section of 02A.2</Link> compares them.</>}
       />
       <Note kind="warn" label="A sensor already blurs a little, but not enough for you">
         <p>
           A real pixel integrates light over its own area, which is a small box filter, and the lens blurs a little too. That protects the original capture to some degree. It does nothing for a later 8x shrink, which asks the grid to hold stripes 8 times coarser than the sensor's own limit.
         </p>
       </Note>
-
-      <H3>Gaussian and Laplacian pyramids</H3>
-      <p>
-        You now have a recipe for shrinking safely: blur, then drop every second pixel. Apply it repeatedly and you get a stack of images, each half the width of the one before. That stack is the <Term id="sig-gaussian-pyramid">Gaussian pyramid</Term>. Level 0 is the image. Level 1 is blurred and halved, level 2 does it again, and so on. A small blur kernel is enough, since a single step only needs to remove the top half of the remaining frequencies. The standard choice is the binomial kernel <M>{String.raw`[1, 4, 6, 4, 1]/16`}</M>, a close cousin of a Gaussian, which is also what <code>cv2.pyrDown</code> uses.
-      </p>
-      <p>
-        Each level holds a lower band of frequencies than the one before, but it also repeats everything in the lower bands. The <Term id="sig-laplacian-pyramid">Laplacian pyramid</Term> of Burt and Adelson (1983) removes the repetition. Define level <M>i</M> as what the blur removed:
-      </p>
-      <Math label="(4)">{String.raw`L_i = G_i - \operatorname{up}(G_{i+1})`}</Math>
-      <p>
-        Here <M>{String.raw`\operatorname{up}`}</M> is the reverse of the shrink step: insert zeros between pixels, blur, and multiply by 4 so flat areas keep their brightness. <M>{String.raw`L_i`}</M> is the difference of two blur levels, so it holds just the frequency band that step threw out, a band-pass picture. Its energy sits at edges and fine texture, and flat areas are near zero.
-      </p>
-      <PyramidBandsFig />
-      <p>
-        <b>Result.</b> The Laplacian levels plus the coarsest Gaussian level rebuild the image exactly: <M>{String.raw`G_i = L_i + \operatorname{up}(G_{i+1})`}</M> is equation (4) rearranged, so you start at the top and add one band at a time. <b>Intuition.</b> The pyramid is a lossless split into frequency bands, and since every step halves the size, it costs only about one third more storage than the image itself (<M>{String.raw`1 + 1/4 + 1/16 + \dots = 4/3`}</M> in 2D). Scale each band up or down separately and you have a filter that acts on detail at one scale at a time. The explorer uses a 32 pixel version of the price tag.
-      </p>
-      <PyramidExplorer />
-      <TryIt label="Things to try">
-        <li>Leave the gain at 1: the readout says the rebuilt image differs from the original by exactly 0.000. Nothing was lost in the split.</li>
-        <li>Set the gain on the finest band L0 to 0. The barcode blurs out, and the outer corners of the spectrum, the highest frequencies, fade. Set it to 3 and edges sharpen into a halo, which is unsharp masking from module 02 done on one band.</li>
-        <li>Zero the coarse band L2 and keep the fine ones. The overall shape is wrong but the edges of the label remain.</li>
-      </TryIt>
-      <Code lang="python" file="a02a_pyramid.py">{String.raw`
-import cv2
-import numpy as np
-
-# A synthetic 128x128 "price tag": bright label, dark bars (a barcode), a soft shadow.
-img = np.full((128, 128), 70, np.float32)
-cv2.rectangle(img, (20, 30), (108, 98), 220, -1)
-for i, x in enumerate(range(30, 100, 4)):
-    cv2.rectangle(img, (x, 42), (x + (1 if i % 3 else 2), 80), 20, -1)
-img = cv2.GaussianBlur(img, (0, 0), 1.0)
-
-levels = 4
-gauss = [img]
-for _ in range(levels):
-    gauss.append(cv2.pyrDown(gauss[-1]))                       # blur with a 5x5 binomial, keep every 2nd pixel
-lap = [g - cv2.pyrUp(g_next, dstsize=g.shape[::-1]) for g, g_next in zip(gauss[:-1], gauss[1:])]
-print("gaussian shapes", [g.shape for g in gauss])
-print("laplacian band energy (std)", [round(float(l.std()), 2) for l in lap])
-
-rec = gauss[-1]                                                 # start from the coarsest Gaussian level
-for l in reversed(lap):
-    rec = cv2.pyrUp(rec, dstsize=l.shape[::-1]) + l
-print("reconstruction max error:", float(np.abs(rec - img).max()))
-
-lap2 = [l.copy() for l in lap]; lap2[0] *= 0                   # drop the finest band (the barcode detail)
-rec = gauss[-1]
-for l in reversed(lap2):
-    rec = cv2.pyrUp(rec, dstsize=l.shape[::-1]) + l
-print("without the finest band, max change:", round(float(np.abs(rec - img).max()), 1))
-
-# prints:
-# gaussian shapes [(128, 128), (64, 64), (32, 32), (16, 16), (8, 8)]
-# laplacian band energy (std) [12.32, 12.92, 18.75, 25.38]
-# reconstruction max error: 0.0
-# without the finest band, max change: 58.9
-`}</Code>
-      <p>
-        Level shapes halve from 128 to 8, the band std values (12.3, 12.9, 18.8, 25.4 for L0 to L3) rise toward coarse levels because this tag is mostly large flat regions with sharp boundaries, and the reconstruction error is exactly 0.0 because each band is defined by the same <code>pyrUp</code> that reconstruction uses. Dropping the finest band changes pixels by up to 58.9 gray levels, around the barcode edges.
-      </p>
-      <InTheWild title="Pyramid blending stitches mosaics without seams">
+      <InTheWild title="Camera makers blur the image on purpose, in glass, before the sensor">
         <p>
-          Burt and Adelson's multiresolution spline (ACM Transactions on Graphics, 1983) splits two images into Laplacian bands, joins the bands separately along the seam, and adds the results. Low-frequency bands are blended over a wide strip and high-frequency bands over a short one, so the seam disappears in the smooth shading while the detail stays sharp. A single wide feather would ghost the fine detail instead. This multi-band blending is the standard way panorama and 360-degree video pipelines hide seams.
+          Most digital cameras put an optical low-pass filter, also called an anti-aliasing or blur filter, directly in front of the sensor. A common design stacks two layers of birefringent crystal that split each point of light into a small cluster of four points, so detail finer than the pixel grid is smeared over neighbouring pixels before it is sampled. This is the "filter before sampling" rule built in hardware, and it has a price: slightly softer images. Some models remove or cancel the filter to gain sharpness. Nikon's D800E, for example, kept the filter stack but added a second layer designed to cancel the first one's blur, and reviewers reported more moire and false color than on the D800 with the normal filter. The same choice applies in your software: a sharper downsample is a more aliased one.
         </p>
       </InTheWild>
-      <p>
-        A pyramid also gives a continuous cousin. Blur an image with ever larger <M>{String.raw`\sigma`}</M> and you get a stack with a continuous scale parameter: <Term id="scale-space">scale space</Term>. Blob and keypoint detectors such as SIFT (module 02) look for features that stay strong across scales, so a feature's best scale tells you its size. The CNN feature pyramids of <Link to="/course/04-learning-to-see#receptive-fields-and-feature-pyramids">module 04</Link> follow the same idea with learned features: coarse levels see big structure cheaply, fine levels keep detail.
-      </p>
-
-      <H3>In practice: resizing, aliasing and filtering</H3>
-      <p>
-        The rules follow from the frequency picture. Shrinking by a factor <M>n</M> moves the Nyquist limit down by <M>n</M>, so everything between the old and the new limit must be removed first. Look at it on a barcode.
-      </p>
-      <ResizeLab />
-      <TryIt label="Things to try">
-        <li>Method nearest, shrink 4x, period 5: the stripes survive as false stripes with a period of 5 output pixels. Switch to blur and they vanish.</li>
-        <li>Slide the period up to 16 px. Now the stripes are below the new Nyquist and every method keeps them. Aliasing only hits detail that is too fine for the new grid.</li>
-        <li>Switch on bars and use area average with a period equal to the shrink factor: the stripes cancel exactly, but a period of 5 at 4x leaves a partial residue. The box has sidelobes.</li>
-      </TryIt>
-      <p>
-        Numbers from the same experiment in 2D (script below): stripes of period 6 pixels (0.167 cycles per pixel) shrunk 8x, where the new Nyquist limit is 0.0625. The correct result is a flat gray, so the residual contrast is the error.
-      </p>
-      <Table>
-        <thead><tr><th>Method</th><th>Residual stripe contrast (gray levels)</th><th>Verdict</th></tr></thead>
-        <tbody>
-          <tr><td><code>INTER_NEAREST</code></td><td className="num">71.2</td><td>full-strength false stripes</td></tr>
-          <tr><td><code>INTER_LINEAR</code> (cv2 default)</td><td className="num">62.2</td><td>does not prefilter when shrinking</td></tr>
-          <tr><td><code>INTER_CUBIC</code></td><td className="num">73.9</td><td>same problem, with overshoot</td></tr>
-          <tr><td><code>INTER_AREA</code></td><td className="num">15.6</td><td>box average: mostly fixed, sidelobes leak</td></tr>
-          <tr><td>PyTorch bilinear, <code>antialias=True</code></td><td className="num">2.8</td><td>filter widened with the factor</td></tr>
-          <tr><td>Gaussian blur, then subsample</td><td className="num">0.01</td><td>clean</td></tr>
-        </tbody>
-      </Table>
-      <Code lang="python" file="a02a_resize_ablation.py">{String.raw`
-import cv2
-import numpy as np
-import torch
-import torch.nn.functional as F
-
-# Vertical stripes with a period of 6 px (0.167 cycles/pixel), like a barcode seen up close.
-H = W = 256
-u = np.arange(W)
-img = (127.5 + 100 * np.cos(2 * np.pi * u / 6.0))[None, :].repeat(H, 0).astype(np.float32)
-print("source", img.shape, "stripe frequency", round(1 / 6, 3), "cycles/pixel")
-
-n = 8                                        # shrink factor
-out = (H // n, W // n)                       # 32 x 32; Nyquist after shrinking is 1/(2n) = 0.0625 c/px of the source
-# Stripes at 0.167 c/px are far above the new Nyquist (0.0625), so a correct shrink leaves a flat 127.5.
-ref = np.full(out, 127.5, np.float32)
-
-def blur_then_subsample(x, n):
-    blurred = cv2.GaussianBlur(x, (0, 0), 0.5 * n)          # sigma = n / 2
-    return blurred[n // 2::n, n // 2::n]
-
-results = {
-    "nearest":            cv2.resize(img, out[::-1], interpolation=cv2.INTER_NEAREST),
-    "bilinear (cv2)":     cv2.resize(img, out[::-1], interpolation=cv2.INTER_LINEAR),
-    "cubic (cv2)":        cv2.resize(img, out[::-1], interpolation=cv2.INTER_CUBIC),
-    "INTER_AREA":         cv2.resize(img, out[::-1], interpolation=cv2.INTER_AREA),
-    "blur + subsample":   blur_then_subsample(img, n),
-    "torch bilinear AA":  F.interpolate(torch.from_numpy(img)[None, None], size=out, mode="bilinear", antialias=True)[0, 0].numpy(),
-}
-print("output shape", ref.shape, " ideal output: flat gray 127.5")
-for name, r in results.items():
-    rmse = float(np.sqrt(((r - ref) ** 2).mean()))
-    print(f"{name:18s} shape={r.shape}  RMSE vs flat 127.5 = {rmse:6.2f}   stripe contrast (std) = {r.std():6.2f}")
-
-# prints:
-# source (256, 256) stripe frequency 0.167 cycles/pixel
-# output shape (32, 32)  ideal output: flat gray 127.5
-# nearest            shape=(32, 32)  RMSE vs flat 127.5 =  71.26   stripe contrast (std) =  71.24
-# bilinear (cv2)     shape=(32, 32)  RMSE vs flat 127.5 =  62.19   stripe contrast (std) =  62.19
-# cubic (cv2)        shape=(32, 32)  RMSE vs flat 127.5 =  73.85   stripe contrast (std) =  73.85
-# INTER_AREA         shape=(32, 32)  RMSE vs flat 127.5 =  15.55   stripe contrast (std) =  15.55
-# blur + subsample   shape=(32, 32)  RMSE vs flat 127.5 =   0.01   stripe contrast (std) =   0.01
-# torch bilinear AA  shape=(32, 32)  RMSE vs flat 127.5 =   2.81   stripe contrast (std) =   2.81
-`}</Code>
-      <p>
-        So <b>shrink with <code>cv2.INTER_AREA</code> or an anti-aliased resize</b> and not the default <code>INTER_LINEAR</code>. OpenCV documents INTER_AREA as a preferred method for decimation because it gives moire-free results; the table shows it is not perfect, since the box filter leaks, which is the sidelobe effect from the convolution theorem section. For enlarging, the defaults are fine, since nothing needs to be removed.
-      </p>
-      <InTheWild title="Resizing alone moves a published metric">
-        <p>
-          Parmar, Zhang and Zhu (arXiv 2104.11222, 2021) showed that low-level preprocessing, in particular resizing with a fixed-width filter that aliases, substantially changes GAN evaluation scores such as FID, and that different libraries resize differently. Two teams could report different numbers for the same generator because of the resize call. They released a reference implementation.
-        </p>
-      </InTheWild>
-      <GoesWrong
-        title="Trained with one resize, served with another"
-        symptom={<>Offline validation looks fine. On the device, accuracy is a few points lower, mostly on small or textured items such as rice, tags and fabric.</>}
-        cause={<>Training used one library's resize (an anti-aliased one) and deployment used another's cheap bilinear. The two feed the network different high-frequency content, so the model sees a mild distribution shift.</>}
-        fix={<>Pin the resize in one shared function with its method and anti-alias setting, call it in training, evaluation and serving, and compare outputs once on a fixed image across the stack.</>}
-      />
       <h4>Strided layers alias too</h4>
       <p>
         A strided convolution or a max pool keeps every second position, which is sampling without a prior low-pass. So a CNN is not exactly shift-invariant: move the input by one pixel and the output can change, because a different set of positions is kept. Zhang's BlurPool adds the missing step: compute the dense output, blur it, <em>then</em> subsample. It costs a few lines in each downsampling layer and, in the paper's experiments, improved both shift consistency and accuracy.
@@ -387,7 +238,7 @@ for name, r in results.items():
           [<M key="s">{String.raw`\mathrm{Blur}_m`}</M>, 'low-pass filter', 'blur with an m-tap kernel: Rect-2, Tri-3 or Bin-5'],
           [<M key="s">{String.raw`\mathrm{Subsample}_s`}</M>, 'sampling', 'keep every s-th pixel, which aliases without a blur first'],
           [<M key="s">{String.raw`\mathrm{BlurPool}_{m,s}`}</M>, 'anti-aliased downsampling', 'Subsample after Blur, in that order'],
-          ['Bin-5 [1, 4, 6, 4, 1]', 'Gaussian pyramid kernel', 'the same binomial kernel as cv2.pyrDown'],
+          ['Bin-5 [1, 4, 6, 4, 1]', 'binomial blur kernel', 'the kernel cv2.pyrDown uses, met again in lesson 02A.2'],
         ]}
         keyFigure={<>Equation (4) and Figure 3 of the paper. MaxPool becomes a dense max (stride 1), then a blur, then subsampling. Look at where the blur sits: between the nonlinearity and the stride, which is exactly the "filter before sampling" rule.</>}
         claims={[
@@ -396,32 +247,17 @@ for name, r in results.items():
           ['It also helps robustness to corruption.', 'ImageNet-C mean corruption error falls from 60.6 to 58.1 for ResNet50 (Table 2).'],
         ]}
       />
-      <h4>Other practical points</h4>
-      <p>
-        <b>Choose resolution by the smallest object.</b> Resizing shrinks every object by the same factor. A 12 pixel price tag in a 4096 pixel photo is 3 pixels after a 4x shrink to 1024, and 3 pixels carry only the coarsest shape. Anti-aliasing does not fix this, because the information is below the grid's limit, not misplaced. The fixes are to run the detector on native-resolution tiles (see <Link to="/deep/shelf/02-dense-detection#resolution-and-tiling">resolution and tiling</Link> in the shelf case study), to raise the input size, or to crop the region of interest before resizing.
-      </p>
-      <p>
-        <b>Food photos.</b> A phone photo of a plate, 4032 by 3024 pixels, shrunk to a 640 pixel model input is a factor of about 6. Fine regular textures such as rice, a checkered cloth or a printed menu are exactly what aliases. Use an anti-aliased resize once, in one place, and let the portion model see the same preprocessing at training and serving time.
-      </p>
-      <p>
-        <b>Big kernels.</b> For a blur with a kernel more than about 11 by 11 use an FFT-based routine; for small kernels stay direct. <b>Subsampling labels.</b> Masks and class maps are not images: use nearest for them, since averaging class ids invents classes.
-      </p>
-      <Table>
-        <thead><tr><th>Situation</th><th>Default</th><th>Why</th></tr></thead>
-        <tbody>
-          <tr><td>Shrink a photo for a model</td><td><code>INTER_AREA</code> or anti-aliased resize</td><td>removes frequencies above the new Nyquist limit</td></tr>
-          <tr><td>Shrink by 8x or more</td><td>Gaussian blur, <M>{String.raw`\sigma \approx n/2`}</M>, then subsample</td><td>the box leaks sidelobes at large factors</td></tr>
-          <tr><td>Enlarge</td><td>bilinear or bicubic</td><td>nothing to remove</td></tr>
-          <tr><td>Shrink a mask or label map</td><td>nearest</td><td>averaging class ids makes up classes</td></tr>
-          <tr><td>Small objects vanish</td><td>tile at native resolution, or raise the input size</td><td>information below the grid limit cannot be recovered</td></tr>
-          <tr><td>Strided CNN layer, shift sensitivity</td><td>BlurPool or a blurred stride</td><td>same low-pass-before-sampling rule</td></tr>
-          <tr><td>Kernel larger than about 11 by 11</td><td>FFT convolution</td><td>cost does not grow with the kernel</td></tr>
-        </tbody>
-      </Table>
+      <Note kind="key" label="In practice">
+        <ul>
+          <li>Any step that keeps fewer samples (a resize, a stride, a pooling layer, dropping frames) needs a low-pass first. Blurring afterwards cannot remove an alias, because the false stripe is indistinguishable from a real one.</li>
+          <li>To shrink by a factor <M>n</M> with a Gaussian, use <M>{String.raw`\sigma \approx n/2`}</M> before keeping every <M>n</M>-th pixel. The finest pattern a grid holds has a period of 2 pixels, so stripes with a period under <M>2n</M> input pixels will alias.</li>
+          <li>Pick a filter from its frequency response, not its look: a Gaussian falls to zero with no bumps, a box has sidelobes that leak fine detail, a derivative kernel boosts noise. Use an FFT routine only for large kernels.</li>
+          <li>Moire or shimmer that moves when the camera moves is an aliasing symptom. Fix it before the sampling step (anti-aliased resize, a blurred stride), not by cleaning the output.</li>
+          <li>Sizes and the table of resize methods are in <Link to="/course/02a-2-pyramids-and-resizing#in-practice-resizing-aliasing-and-filtering">lesson 02A.2</Link>.</li>
+        </ul>
+      </Note>
       <FurtherReading
         items={[
-          { title: 'Burt and Adelson, "A Multiresolution Spline with Application to Image Mosaics" (1983)', href: 'https://persci.mit.edu/pub_pdfs/spline83.pdf', why: 'Short and readable: the pyramid, and why blending bands separately hides seams.' },
-          { title: 'Parmar, Zhang and Zhu, "On Aliased Resizing and Surprising Subtleties in GAN Evaluation"', href: 'https://arxiv.org/abs/2104.11222', why: 'A concrete case of resize libraries disagreeing, with pictures.' },
           { title: 'Sander Dieleman, "Diffusion is spectral autoregression" (2024)', href: 'https://sander.ai/2024/09/02/spectral-autoregression.html', why: 'The same spectra from this lesson, used to explain how diffusion models generate images from low to high frequency.' },
         ]}
       />
@@ -432,8 +268,8 @@ for name, r in results.items():
         <Check q="A sensor row has 200 pixels. What is the highest horizontal frequency it can record, in cycles per frame width, and what do you do before halving the resolution?">
           <p>One sample per pixel gives <M>f_s = 1</M>, so Nyquist is 0.5 cycles per pixel. Over 200 pixels that is <M>{String.raw`0.5 \times 200 = 100`}</M> cycles per frame width: alternating bright and dark pixels. Halving to 100 pixels lowers the limit to 50 cycles per frame width, so first remove everything between 50 and 100 with a low-pass, for example a Gaussian with <M>{String.raw`\sigma \approx 1`}</M> pixel, or use <code>INTER_AREA</code>.</p>
         </Check>
-        <Check q="Your detector misses 12 pixel objects after you resize 4096 pixel images to 1024. Estimate their size after resizing and give two fixes.">
-          <p>The factor is 4, so a 12 pixel object becomes 3 pixels. Anti-aliasing cannot help, because this is a loss of detail, not an aliasing artifact. Fix one: run the detector on native-resolution tiles with overlap and merge the boxes. Fix two: raise the input size (for example 2048, giving 6 pixels) or crop the shelf region before resizing so the objects keep their size. A third: retrain at the new scale with anchors and features suited to 3 pixel objects, which usually helps less than keeping resolution.</p>
+        <Check q="A camera samples one value per pixel. A fabric has stripes with a period of 1.25 pixels. What stripe period appears in the photo, and can you remove it afterwards with a blur?">
+          <p>The frequency is <M>{String.raw`f = 1/1.25 = 0.8`}</M> cycles per pixel, above the Nyquist limit of 0.5. It folds to <M>{String.raw`|0.8 - 1| = 0.2`}</M> cycles per pixel, which is a period of 5 pixels. A blur applied afterwards cannot help. Stripes at 0.2 cycles per pixel look the same whether they are real or an alias, so a blur strong enough to remove the false stripes also removes real detail at that scale. The only fix is before sampling: more resolution, a lens or optical filter that blurs the fabric detail, or a different distance.</p>
         </Check>
       </Checks>
     </div>

@@ -16,6 +16,11 @@ function Tick({ on }: { on: boolean }) {
   )
 }
 
+/** Estimated minutes, shown muted at the right of a sidebar item. */
+function Mins({ m }: { m?: number }) {
+  return m == null ? <span /> : <span className="mins" aria-label={`about ${m} minutes`}>≈{m} min</span>
+}
+
 function DeepGroup({ group, onNavigate }: { group: Group; onNavigate: () => void }) {
   const { pathname } = useLocation()
   const area = AREAS[group]
@@ -49,6 +54,7 @@ function DeepGroup({ group, onNavigate }: { group: Group; onNavigate: () => void
               <NavLink to={e.path} className="nav-item" onClick={onNavigate}>
                 <span className="n">{e.number}</span>
                 <span className="t">{e.short ?? e.title}</span>
+                <Mins m={e.minutes} />
                 <Tick on={!!progress.done[e.path]} />
               </NavLink>
             </li>
@@ -97,6 +103,7 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
                 {e.short ?? e.title}
                 {e.track === 'advanced' && <span className="adv-badge" title="Advanced track">Adv</span>}
               </span>
+              <Mins m={e.minutes} />
               <Tick on={!!progress.done[e.path]} />
             </NavLink>
           </li>

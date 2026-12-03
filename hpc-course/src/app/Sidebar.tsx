@@ -7,6 +7,11 @@ import { countDone, useProgress } from './progress'
 
 const DEEP: Group[] = ['mindset', 'matmul', 'flash']
 
+/** Estimated minutes, shown muted at the right of a sidebar item. */
+function Mins({ m }: { m?: number }) {
+  return m == null ? <span /> : <span className="mins" aria-label={`about ${m} minutes`}>≈{m} min</span>
+}
+
 function Tick({ on }: { on: boolean }) {
   return (
     <span className={on ? 'tick on' : 'tick'} aria-hidden={!on} title={on ? 'Done' : undefined}>
@@ -47,7 +52,8 @@ function DeepGroup({ group, onNavigate }: { group: Group; onNavigate: () => void
               <NavLink to={e.path} className="nav-item" onClick={onNavigate}>
                 <span className="n">{e.number}</span>
                 <span className="t">{e.short ?? e.title}</span>
-                <Tick on={!!progress.done[e.path]} />
+                <Mins m={e.minutes} />
+              <Tick on={!!progress.done[e.path]} />
               </NavLink>
             </li>
           ))}
@@ -84,6 +90,7 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
             <NavLink to={e.path} className="nav-item" onClick={onNavigate}>
               <span className="n">{e.number}</span>
               <span className="t">{e.short ?? e.title}</span>
+              <Mins m={e.minutes} />
               <Tick on={!!progress.done[e.path]} />
             </NavLink>
           </li>

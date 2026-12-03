@@ -62,6 +62,7 @@ export function Home() {
                     {done && <span className="mc-done">✓ done</span>}
                   </span>
                   <strong>{e.title}</strong>
+                  {e.minutes != null && <span className="mc-min">≈ {e.minutes} min</span>}
                   {e.chips?.[0] && <span className="chip flynn">{e.chips[0]}</span>}
                   {e.goal && <span className="mc-goal">{e.goal}</span>}
                 </Link>

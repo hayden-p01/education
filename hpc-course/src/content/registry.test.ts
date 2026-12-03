@@ -11,6 +11,9 @@ describe('registry', () => {
     for (const e of allEntries) expect(e.path.startsWith(AREAS[e.group].base + '/'), e.path).toBe(true)
   })
 
+  it('gives every page a reading time computed from its source (limits are checked in scripts/readingTime.test.ts)', () => {
+    for (const e of allEntries) expect(e.minutes, e.path).toBeGreaterThan(0)
+  })
   it('keeps heading ids unique within a page', () => {
     for (const e of allEntries) {
       const ids = e.headings.map((h) => h.id)

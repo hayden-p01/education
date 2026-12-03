@@ -53,7 +53,9 @@ describe('glossary', () => {
 
 describe('filled advanced lessons', () => {
   const filled = allEntries.filter((e) => e.track === 'advanced' && e.status !== 'outline')
-  const pageFile = (num: string) => Object.keys(sources).find((f) => f.includes(`/advanced/pages/A${num.slice(0, 2)}${num.slice(2).toLowerCase()}`))
+  // 10A -> A10aDiffusion..., a part 02A.1 -> A02a_1Fourier...
+  const pageFile = (num: string) =>
+    Object.keys(sources).find((f) => new RegExp(`/advanced/pages/A${num.slice(0, 2)}${num.slice(2).toLowerCase().replace('.', '_')}[A-Z0-9]`).test(f))
   it('counts filled lessons', () => expect(filled.length).toBeGreaterThanOrEqual(0))
   for (const e of filled) {
     const file = pageFile(e.number ?? '')
@@ -78,14 +80,17 @@ describe('filled advanced lessons', () => {
  * the practical takeaway list it here instead of adding an "In practice" note.
  */
 const TAKEAWAY_SECTIONS: Record<string, string> = {
-  '/course/04-learning-to-see': 'choosing-and-adapting-a-backbone',
-  '/course/08-depth-and-3d': 'choosing-a-3d-method',
+  '/course/04-2-transformers-and-pretraining': 'choosing-and-adapting-a-backbone',
+  '/course/08-2-neural-3d': 'choosing-a-3d-method',
 }
 describe('core pages and case-study chapters', () => {
   const prefix: Record<string, string> = { course: 'M', shelf: 'S', fall: 'F', food: 'D' }
   const core = allEntries.filter((e) => e.track !== 'advanced')
   const fileOf = (group: string, num: string) =>
-    Object.keys(sources).find((f) => new RegExp(`/(part\\d|${group})/pages/${prefix[group]}${num}[A-Z]`).test(f))
+    Object.keys(sources).find((f) => new RegExp(`/(part\\d|${group})/pages/${prefix[group]}${num.replace('.', '_')}[A-Z0-9]`).test(f))
+  const countIn = (src: string, tag: string) => src.match(new RegExp(`<${tag}\\b`, 'g'))?.length ?? 0
+  /** All core parts of the module a page belongs to: 02.1 and 02.2 for 02.1, just itself for 09. */
+  const moduleParts = (e: (typeof core)[number]) => core.filter((x) => x.group === 'course' && x.number?.split('.')[0] === e.number?.split('.')[0])
   for (const e of core) {
     const isModule = e.group === 'course'
     it(`${e.path} has the lesson elements`, () => {
@@ -93,6 +98,8 @@ describe('core pages and case-study chapters', () => {
       const src = file ? sources[file] : ''
       expect(src, 'page source').not.toBe('')
       const count = (tag: string) => src.match(new RegExp(`<${tag}\\b`, 'g'))?.length ?? 0
+      const parts = isModule ? moduleParts(e) : [e]
+      const partSources = parts.map((p) => sources[fileOf(p.group, p.number ?? '') ?? ''] ?? '')
       expect(count('Refresher'), 'one Refresher').toBe(1)
       expect(src.indexOf('<Refresher'), 'Refresher before the first H3').toBeLessThan(src.indexOf('<H3'))
       expect(count('GoesWrong'), 'one to three How this goes wrong boxes').toBeGreaterThanOrEqual(1)
@@ -100,8 +107,12 @@ describe('core pages and case-study chapters', () => {
       expect(count('FurtherReading'), 'one FurtherReading').toBe(1)
       expect(count('ReadingPaper'), 'at most one Reading the paper').toBeLessThanOrEqual(1)
       if (isModule && e.number !== '00') {
-        expect(count('ReadingPaper'), 'Reading the paper').toBe(1)
-        expect(count('InTheWild'), 'In the wild').toBeGreaterThanOrEqual(1)
+        // A module split into parts (02.1, 02.2) keeps its paper and its In the wild in the part they belong to:
+        // at least one of each across the parts, never duplicated. An unsplit module has its own.
+        const total = (tag: string) => partSources.reduce((n, s) => n + countIn(s, tag), 0)
+        if (parts.length === 1) expect(count('ReadingPaper'), 'Reading the paper').toBe(1)
+        else expect(total('ReadingPaper'), 'Reading the paper across the parts').toBeGreaterThanOrEqual(1)
+        expect(total('InTheWild'), 'In the wild').toBeGreaterThanOrEqual(1)
       }
       const takeaway =
         /<Note\b[^>]*label="In practice/.test(src) ||

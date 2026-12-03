@@ -4,12 +4,13 @@ import { entries as flash } from './flash'
 import { entries as matmul } from './matmul'
 import { entries as mindset } from './mindset'
 import { GROUP_ORDER } from './areas'
+import { readingMinutes } from './readingTime'
 import type { Group, RouteEntry } from './types'
 
 /** Every route, in global reading order: course 00-09, then mindset, matmul, flash. */
-export const allEntries: RouteEntry[] = [...courseA, ...courseB, ...mindset, ...matmul, ...flash].sort(
-  (a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order,
-)
+export const allEntries: RouteEntry[] = [...courseA, ...courseB, ...mindset, ...matmul, ...flash]
+  .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order)
+  .map((e) => ({ ...e, minutes: readingMinutes(e.path) }))
 
 export const entriesByGroup = (g: Group): RouteEntry[] => allEntries.filter((e) => e.group === g)
 

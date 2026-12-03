@@ -61,7 +61,7 @@ export default function M10GenerativeWorldModels() {
     <div className="m10">
       <Refresher>
         <p>
-          The denoiser is a network whose tokens work as in <Link to="/course/04-learning-to-see#vision-transformers">vision transformers</Link>, and text conditioning uses the kind of text encoder introduced with <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP</Link>, both in module 04. The data-engine section assumes you have trained a detector, as in <Link to="/course/05-detection-counting#the-detection-problem">module 05</Link>.
+          The denoiser is a network whose tokens work as in <Link to="/course/04-2-transformers-and-pretraining#vision-transformers">vision transformers</Link>, and text conditioning uses the kind of text encoder introduced with <Link to="/course/04-2-transformers-and-pretraining#clip-and-image-text-embeddings">CLIP</Link>, both in lesson 04.2. The data-engine section assumes you have trained a detector, as in <Link to="/course/05-1-how-detectors-work#the-detection-problem">lesson 05.1</Link>.
         </p>
       </Refresher>
       <H3>Diffusion in one picture</H3>
@@ -283,7 +283,7 @@ print(f"trained in {time.time() - t0:.1f}s")
         Sampling integrates the ODE from <M>{String.raw`\tau=1`}</M> (noise) down to <M>{String.raw`\tau=0`}</M> (data). With an Euler solver and <M>N</M> steps, each step is <M>{String.raw`\mathbf{x}\leftarrow\mathbf{x}-\Delta\tau\,\mathbf{v}_\theta`}</M> with <M>{String.raw`\Delta\tau=1/N`}</M>. If the learned flow were perfectly straight, a single step would land on the data. In practice paths bend because many data points could pair with one noise sample, so you still use tens of steps, but often fewer than a diffusion model of similar quality. Conventions differ between papers (which end is <M>\tau=0</M>, the sign of the velocity), so always check which direction a codebase integrates.
       </p>
       <p>
-        The second change is the backbone. A <Term id="diffusion-transformer">diffusion transformer</Term> (DiT) drops the U-Net and processes the latent as a sequence of patch tokens, exactly like a ViT. With a 64 x 64 latent and 2 x 2 patches you get 32 x 32 = 1,024 tokens, each carrying the timestep and the conditioning through modulation or extra tokens. Transformers scale predictably with parameters and data, and they reuse everything you know from <Link to="/course/04-learning-to-see">module 04</Link>: patch embedding, attention cost that grows with the square of the token count, and kernels tuned for matrix multiplies.
+        The second change is the backbone. A <Term id="diffusion-transformer">diffusion transformer</Term> (DiT) drops the U-Net and processes the latent as a sequence of patch tokens, exactly like a ViT. With a 64 x 64 latent and 2 x 2 patches you get 32 x 32 = 1,024 tokens, each carrying the timestep and the conditioning through modulation or extra tokens. Transformers scale predictably with parameters and data, and they reuse everything you know from <Link to="/course/04-2-transformers-and-pretraining#vision-transformers">lesson 04.2</Link>: patch embedding, attention cost that grows with the square of the token count, and kernels tuned for matrix multiplies.
       </p>
       <p>
         Stable Diffusion 3 and FLUX.1 are recent image generators built from these pieces (a latent space, a transformer denoiser trained with a rectified-flow objective, text encoders for conditioning). For a vision engineer the takeaway is practical: the same token machinery and the same hardware tradeoffs apply. The snippet shows how you would call them with the diffusers library.
@@ -427,14 +427,14 @@ print("mean shift at w=5:", (eps_hat - eps_u).mean().item())
         </ul>
       </Note>
 
-      <GoDeeper to="/course/10e-embodied-vision#video-generation-as-policy">The advanced page shows how a video generator can act as a policy by predicting the frames that lead to a goal.</GoDeeper>
+      <GoDeeper to="/course/10e-2-generative-policies#video-generation-as-policy">The advanced page shows how a video generator can act as a policy by predicting the frames that lead to a goal.</GoDeeper>
 
       <H3>Open problems</H3>
       <ul>
         <li><b>Physical consistency.</b> Objects should keep their identity, shape and position when they leave the frame and return. Long rollouts still drift.</li>
         <li><b>Action control.</b> Does the model respond correctly to what an agent does, and does it respond for the right causal reason?</li>
         <li><b>Measurement.</b> We need metrics that test physics and controllability, not looks. Without them progress claims are hard to compare.</li>
-        <li><b>Cost and provenance.</b> Compute and data cost remain large. Detecting and labeling generated media is an open engineering problem. Using generative priors inside perception tasks, such as depth or 3D from a video model, is an active direction (see <Link to="/course/08-depth-and-3d">module 08</Link>).</li>
+        <li><b>Cost and provenance.</b> Compute and data cost remain large. Detecting and labeling generated media is an open engineering problem. Using generative priors inside perception tasks, such as depth or 3D from a video model, is an active direction (see lessons <Link to="/course/08-1-depth-and-point-clouds">08.1</Link> and <Link to="/course/08-2-neural-3d">08.2</Link>).</li>
       </ul>
 
       <Note kind="key" label="In practice">

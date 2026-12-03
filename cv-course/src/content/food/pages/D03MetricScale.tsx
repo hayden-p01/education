@@ -25,12 +25,12 @@ export default function D03MetricScale() {
     <div className="food">
       <Refresher>
         <p>
-          This chapter needs the intrinsics <Link to="/course/01-image-formation#intrinsics-k">K</Link> and <Link to="/course/01-image-formation#back-projection-from-pixel-to-ray">back-projection</Link> of module 01, the <Link to="/course/02-classical-vision#homography">homography</Link> and <Link to="/course/02-classical-vision#ransac">RANSAC</Link> of module 02, and <Link to="/course/08-depth-and-3d#making-depth-metric">metric depth</Link> from module 08. From chapter 01, remember that <Link to="/deep/food/01-problem-and-error-budget#where-the-error-comes-from">scale enters volume cubed</Link>.
+          This chapter needs the intrinsics <Link to="/course/01-1-the-camera-model#intrinsics-k">K</Link> and <Link to="/course/01-2-calibration-and-back-projection#back-projection-from-pixel-to-ray">back-projection</Link> of lessons 01.1 and 01.2, the <Link to="/course/02-2-features-and-homography#homography">homography</Link> and <Link to="/course/02-2-features-and-homography#ransac">RANSAC</Link> of lesson 02.2, and <Link to="/course/08-1-depth-and-point-clouds#making-depth-metric">metric depth</Link> from lesson 08.1. From chapter 01, remember that <Link to="/deep/food/01-problem-and-error-budget#where-the-error-comes-from">scale enters volume cubed</Link>.
         </p>
       </Refresher>
       <H3>Why one photo has no scale</H3>
       <p>
-        A small plate near the camera and a plate twice as large twice as far away give the same image. This is the <Term id="scale-ambiguity">scale ambiguity</Term>. The projection <M>{String.raw`\mathbf{x} \simeq K\,[R \mid \mathbf{t}]\,\mathbf{X}`}</M> divides by depth, so multiplying the whole scene by any factor leaves every pixel unchanged (<Link to="/course/01-image-formation">module 01</Link>).
+        A small plate near the camera and a plate twice as large twice as far away give the same image. This is the <Term id="scale-ambiguity">scale ambiguity</Term>. The projection <M>{String.raw`\mathbf{x} \simeq K\,[R \mid \mathbf{t}]\,\mathbf{X}`}</M> divides by depth, so multiplying the whole scene by any factor leaves every pixel unchanged (<Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link>).
       </p>
       <Fig caption={<><strong>The scale ambiguity.</strong> Both plates fill the same image segment. A photo alone cannot tell a 26 cm plate at 0.4 m from a 52 cm plate at 0.8 m, and their volumes differ by 8 times.</>}>
         <SameImageFigure />
@@ -97,7 +97,7 @@ print(f"wrong fx -> length {fx / wrong - 1:+.1%}, volume {(fx / wrong) ** 3 - 1:
         An object of known size in the scene gives scale without any depth model: a credit card, a coin, a printed marker, a standard plate, even a thumb (poorly). A bank card is a good choice because everyone has one and its size is standardized: ISO/IEC 7810 ID-1, 85.60 x 53.98 mm. A printed ArUco marker is better because it is detected reliably and gives subpixel corners, and it gives pose as well.
       </p>
       <p>
-        Do not use a single "pixels per millimeter" number across the image. A plane seen at an angle has a different scale at every pixel. Use the <Term id="homography">homography</Term> of the reference plane (<Link to="/course/02-classical-vision">module 02</Link>): map the four detected corners to the metric rectangle, then measure anything on that plane in millimeters. The script draws a card in perspective, finds its corners with <code>findContours</code> and <code>approxPolyDP</code>, and prints the scale.
+        Do not use a single "pixels per millimeter" number across the image. A plane seen at an angle has a different scale at every pixel. Use the <Term id="homography">homography</Term> of the reference plane (<Link to="/course/02-2-features-and-homography#homography">lesson 02.2</Link>): map the four detected corners to the metric rectangle, then measure anything on that plane in millimeters. The script draws a card in perspective, finds its corners with <code>findContours</code> and <code>approxPolyDP</code>, and prints the scale.
       </p>
       <Code lang="python" file="card_scale.py">{String.raw`
 import cv2
@@ -238,7 +238,7 @@ print(f"1 px corner error -> scale error rms {rms:.3%}, volume error about {3 * 
 
       <H3>Metric depth models</H3>
       <p>
-        A monocular <Term id="metric-depth">metric depth</Term> network predicts depth in real units from one image (<Link to="/course/08-depth-and-3d">module 08</Link>). Examples are Depth Pro, UniDepth, Metric3D v2, the metric variants of Depth Anything V2 and Depth Anything 3. They remove the need for a <Term id="reference-object">reference object</Term> but inherit a bias from their training cameras and scenes, and they read close-range food on a table, an unusual regime for many of them, with errors that you must measure rather than assume.
+        A monocular <Term id="metric-depth">metric depth</Term> network predicts depth in real units from one image (<Link to="/course/08-1-depth-and-point-clouds#making-depth-metric">lesson 08.1</Link>). Examples are Depth Pro, UniDepth, Metric3D v2, the metric variants of Depth Anything V2 and Depth Anything 3. They remove the need for a <Term id="reference-object">reference object</Term> but inherit a bias from their training cameras and scenes, and they read close-range food on a table, an unusual regime for many of them, with errors that you must measure rather than assume.
       </p>
       <p>
         A relative model (depth up to an unknown affine map) plus an anchor is a robust alternative. Fit <M>{String.raw`1/Z = a\,d + b`}</M> from the model output <M>d</M> to a handful of pixels with known metric depth, such as reference corners, sensor samples or table-plane points. The least-squares fit is in disparity space because that is where relative models are closest to linear.
@@ -328,7 +328,7 @@ print("median depth", float(np.median(depth)), "(check the model card for units,
 
       <H3>The table plane</H3>
       <p>
-        A flat table is a free scale source. Every table pixel lies on one plane, so a plane fit gives you tilt and the camera height <M>{String.raw`c`}</M> (in <M>{String.raw`\mathbf{n}^\top\mathbf{X} + c = 0`}</M> with the camera at the origin, <M>c</M> is the camera's distance to the table). If you know the camera height (a phone stand at 400 mm), a relative model fitted to a plane at height 0.52 in its own units has scale <M>{String.raw`400/0.52 = 770`}</M> mm per unit. Fit the plane with RANSAC on back-projected depth points (<Link to="/course/02-classical-vision">module 02</Link>), or with a homography if the table carries markers, and use it as an anchor for the depth model.
+        A flat table is a free scale source. Every table pixel lies on one plane, so a plane fit gives you tilt and the camera height <M>{String.raw`c`}</M> (in <M>{String.raw`\mathbf{n}^\top\mathbf{X} + c = 0`}</M> with the camera at the origin, <M>c</M> is the camera's distance to the table). If you know the camera height (a phone stand at 400 mm), a relative model fitted to a plane at height 0.52 in its own units has scale <M>{String.raw`400/0.52 = 770`}</M> mm per unit. Fit the plane with RANSAC on back-projected depth points (<Link to="/course/02-2-features-and-homography#ransac">lesson 02.2</Link>), or with a homography if the table carries markers, and use it as an anchor for the depth model.
       </p>
       <p>
         Failure cases: tablecloth wrinkles that make the table not planar, plates on a stand, a tilted capture where the table fills only a strip of the image, and food or hands in the fit region. The RANSAC plane fit and the height map are in <Link to="/deep/food/04-volume">chapter 04</Link>.

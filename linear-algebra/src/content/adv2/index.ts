@@ -19,7 +19,6 @@ export const entries: RouteEntry[] = [
     part: 4,
     prereqs: ['/course/02t-arrays-and-tensors', '/course/15a-matrix-gradients'],
     related: ['/course/16a-curvature-and-newton'],
-    minutes: 25,
     cv: [],
     headings: heads(
       'Flattening a matrix: vec',
@@ -43,8 +42,7 @@ export const entries: RouteEntry[] = [
     part: 4,
     prereqs: ['/course/08-orthogonal-matrices', '/course/16b-gauss-newton-and-lm'],
     related: ['/course/10b-eigenvalues-in-action', '/deep/camera-matrix'],
-    minutes: 30,
-    cv: ['/course/03-multi-view-geometry', '/course/07b-tracking-and-3d-from-motion', '/course/10e-embodied-vision'],
+    cv: ['/course/03-1-two-view-geometry', '/course/07b-tracking-and-3d-from-motion'],
     headings: heads(
       'Why you cannot add rotations',
       'The matrix exponential',
@@ -67,8 +65,7 @@ export const entries: RouteEntry[] = [
     part: 4,
     prereqs: ['/course/16b-gauss-newton-and-lm'],
     related: ['/course/17-numerics', '/deep/camera-matrix', '/advanced/lie-groups'],
-    minutes: 25,
-    cv: ['/course/03-multi-view-geometry', '/course/07b-tracking-and-3d-from-motion'],
+    cv: ['/course/03-2-stereo-sfm-and-slam', '/course/07b-tracking-and-3d-from-motion'],
     headings: heads(
       'Sparsity is structure',
       'Storing and multiplying sparse matrices',
@@ -91,7 +88,6 @@ export const entries: RouteEntry[] = [
     part: 4,
     prereqs: ['/course/11-symmetric-matrices', '/course/17-numerics'],
     related: ['/course/10b-eigenvalues-in-action', '/course/16a-curvature-and-newton', '/advanced/sparse-and-schur'],
-    minutes: 30,
     cv: [],
     headings: heads(
       'When you can only multiply',

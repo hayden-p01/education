@@ -7,7 +7,7 @@ export default function F01ProblemAndMetrics() {
     <div className="fall">
       <Refresher>
         <p>
-          This chapter uses the <Link to="/course/00-the-map#the-task-ladder">task ladder</Link> of module 00 to place fall detection as event detection, the precision and recall of <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link> (here moved from boxes to events), and the pinhole projection of <Link to="/course/01-image-formation#intrinsics-k">module 01</Link> for camera placement. It is the first chapter of the fall case study, so nothing earlier in the study is needed.
+          This chapter uses the <Link to="/course/00-the-map#the-task-ladder">task ladder</Link> of module 00 to place fall detection as event detection, the precision and recall of <Link to="/course/05-2-measuring-and-counting#measuring-detectors-precision-recall-map">lesson 05.2</Link> (here moved from boxes to events), and the pinhole projection of <Link to="/course/01-1-the-camera-model#intrinsics-k">lesson 01.1</Link> for camera placement. It is the first chapter of the fall case study, so nothing earlier in the study is needed.
         </p>
       </Refresher>
       <p>
@@ -259,7 +259,7 @@ print("days of zero-alarm footage to claim < 1/week:", int(np.ceil(3 / (1 / 7)))
 
       <H3>Camera placement</H3>
       <p>
-        Placement is a perception decision. A model cannot recover keypoints that are not in the image. A corner mount at 2.2 to 2.6 m, pitched down by about 20 to 35 degrees, covers most of a room and keeps the full body visible from several metres. A low mount near furniture height is cheap to install but loses the legs behind chairs and the lying person behind the sofa. Use the projection from <Link to="/course/01-image-formation">module 01</Link> to turn this into numbers.
+        Placement is a perception decision. A model cannot recover keypoints that are not in the image. A corner mount at 2.2 to 2.6 m, pitched down by about 20 to 35 degrees, covers most of a room and keeps the full body visible from several metres. A low mount near furniture height is cheap to install but loses the legs behind chairs and the lying person behind the sofa. Use the projection from <Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link> to turn this into numbers.
       </p>
       <p>
         Suppose a 1920 px wide sensor with a 90 degree horizontal field of view. Then <M>{String.raw`f_x = W / (2\tan(\text{FOV}/2)) = 960`}</M> px. A 1.7 m person at distance <M>Z</M> appears <M>{String.raw`960 \times 1.7 / Z`}</M> px tall: 408 px at 4 m, 326 px at 5 m and 204 px at 8 m. If the pose model's keypoint error is about 3 px regardless of distance, the relative error is 0.7% of body height at 4 m and 1.5% at 8 m. Because a fall detector differentiates the hip height, that doubled jitter leads straight to false velocity. Set a minimum pixel height for a standing person (for example 150 px) and compute the maximum distance, here <M>{String.raw`960 \times 1.7 / 150 \approx 10.9`}</M> m, then plan one camera per area that fits inside it.

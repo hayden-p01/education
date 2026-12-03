@@ -8,12 +8,12 @@ export default function S02DenseDetection() {
     <div className="shelf">
       <Refresher>
         <p>
-          You need the detector family and the stride and feature-map picture from <Link to="/course/05-detection-counting#from-two-stage-to-one-stage">module 05</Link>, greedy NMS and IoU from <Link to="/course/05-detection-counting#non-maximum-suppression">non-maximum suppression</Link>, the small-object advice in <Link to="/course/05-detection-counting#small-and-dense-objects">small and dense objects</Link>, and the density-map idea from <Link to="/course/05-detection-counting#counting-detect-and-count-versus-density-maps">counting</Link>. The count target and the held-out stores come from <Link to="/deep/shelf/01-problem-and-data#datasets-and-data-volume">chapter 01</Link>.
+          You need the detector family and the stride and feature-map picture from <Link to="/course/05-1-how-detectors-work#from-two-stage-to-one-stage">lesson 05.1</Link>, greedy NMS and IoU from <Link to="/course/05-1-how-detectors-work#non-maximum-suppression">non-maximum suppression</Link>, the small-object advice in <Link to="/course/05-2-measuring-and-counting#small-and-dense-objects">small and dense objects</Link>, and the density-map idea from <Link to="/course/05-2-measuring-and-counting#counting-detect-and-count-versus-density-maps">counting</Link>. The count target and the held-out stores come from <Link to="/deep/shelf/01-problem-and-data#datasets-and-data-volume">chapter 01</Link>.
         </p>
       </Refresher>
       <H3>Why shelves are hard for detectors</H3>
       <p>
-        A shelf photo can hold 100 to 300 facings, touching each other, most of them nearly identical. Detectors in <Link to="/course/05-detection-counting">module 05</Link> were designed and benchmarked on scenes with a handful of large, separated objects. Three of their defaults work against you here.
+        A shelf photo can hold 100 to 300 facings, touching each other, most of them nearly identical. Detectors in <Link to="/course/05-1-how-detectors-work">lesson 05.1</Link> were designed and benchmarked on scenes with a handful of large, separated objects. Three of their defaults work against you here.
       </p>
       <p>
         <strong>Scale.</strong> Take the running example of this chapter: a 2 m bay photographed at 4032 x 3024 px, so a facing 70 to 105 mm wide is 140 to 210 px wide. A detector run at 640 px input sees the photo shrunk by 640 / 4032 = 0.159, and the narrowest facing becomes 22 px wide. A detector with a stride-8 feature map has about 2.8 cells across that facing. It has barely any signal about the pack front, and two touching facings share cells. Cut the photo into 1280 px tiles and shrink each to 640, and the same facing is 55 px; the next section shows how.
@@ -171,7 +171,7 @@ print(len(boxes), "facings")
 
       <H3>Crowded-scene NMS</H3>
       <p>
-        Greedy NMS (<Link to="/course/05-detection-counting">module 05</Link>) keeps the highest-scoring box and deletes every other box whose IoU with it exceeds <M>\tau</M>. On a shelf, legitimate neighbours overlap: shelf-edge shadows, a price-tag lip, or boxes that include a neighbour's edge can give IoU 0.3 to 0.5 between two real facings. Set <M>\tau</M> too low and NMS deletes the second facing. Set it too high and true duplicates (the same facing scored twice, from two tiles or two anchors) survive. This trade-off is the main failure of shelf counting, and it is a count error, not a ranking error.
+        Greedy NMS (<Link to="/course/05-1-how-detectors-work#non-maximum-suppression">lesson 05.1</Link>) keeps the highest-scoring box and deletes every other box whose IoU with it exceeds <M>\tau</M>. On a shelf, legitimate neighbours overlap: shelf-edge shadows, a price-tag lip, or boxes that include a neighbour's edge can give IoU 0.3 to 0.5 between two real facings. Set <M>\tau</M> too low and NMS deletes the second facing. Set it too high and true duplicates (the same facing scored twice, from two tiles or two anchors) survive. This trade-off is the main failure of shelf counting, and it is a count error, not a ranking error.
       </p>
       <p>
         The script builds ten real facings whose boxes overlap by 60 px (IoU 0.43) plus five true duplicates shifted by 3 px (IoU 0.89), and runs several remedies.

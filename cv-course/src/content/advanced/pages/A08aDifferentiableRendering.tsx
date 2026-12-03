@@ -11,7 +11,7 @@ export default function A08aDifferentiableRendering() {
     <div className="a08a">
       <Refresher>
         <p>
-          From <Link to="/course/08-depth-and-3d#neural-radiance-fields">module 08</Link> you need the NeRF sum <M>{String.raw`\sum_i T_i \alpha_i \mathbf c_i`}</M> along a ray and the idea that a 3D Gaussian scene is rendered by projecting and blending (<Link to="/course/08-depth-and-3d#3d-gaussian-splatting">3D Gaussian Splatting</Link>). From <Link to="/course/03-multi-view-geometry#structure-from-motion">module 03</Link>, you need camera poses <M>{String.raw`X_c = R X_w + \mathbf t`}</M> and what structure from motion produces. This page asks where those formulas come from and why gradient descent can train them.
+          From <Link to="/course/08-2-neural-3d#neural-radiance-fields">lesson 08.2</Link> you need the NeRF sum <M>{String.raw`\sum_i T_i \alpha_i \mathbf c_i`}</M> along a ray and the idea that a 3D Gaussian scene is rendered by projecting and blending (<Link to="/course/08-2-neural-3d#3d-gaussian-splatting">3D Gaussian Splatting</Link>). From <Link to="/course/03-2-stereo-sfm-and-slam#structure-from-motion">lesson 03.2</Link>, you need camera poses <M>{String.raw`X_c = R X_w + \mathbf t`}</M> and what structure from motion produces. This page asks where those formulas come from and why gradient descent can train them.
         </p>
       </Refresher>
       <p>
@@ -276,13 +276,13 @@ for k in (10, 14, 17, 20):
       <GoesWrong
         title="A splat of the plate in the wrong units"
         symptom={<>The rendered plate looks right, but the volume you integrate from the reconstruction is off by a large factor that differs from capture to capture.</>}
-        cause={<>Structure from motion fixes the scene only up to a global scale. A NeRF or a splat inherits whatever units SfM chose. A scale error <M>e</M> becomes a volume error of about <M>3e</M>: 5% in length is about 16% in volume, as in <Link to="/course/08-depth-and-3d#making-depth-metric">module 08</Link>.</>}
+        cause={<>Structure from motion fixes the scene only up to a global scale. A NeRF or a splat inherits whatever units SfM chose. A scale error <M>e</M> becomes a volume error of about <M>3e</M>: 5% in length is about 16% in volume, as in <Link to="/course/08-1-depth-and-point-clouds#making-depth-metric">lesson 08.1</Link>.</>}
         fix={<>Put a reference of known size in the capture (a credit card is 85.6 mm wide), or use poses from the phone's own tracking, and rescale before measuring anything. See <Link to="/deep/food/03-metric-scale">food chapter 03</Link>.</>}
       />
 
       <H3>Learned structure from motion: scene coordinate regression</H3>
       <p>
-        Everything above assumed known camera poses, and they come from structure from motion: match features, verify, triangulate, adjust (<Link to="/course/03-multi-view-geometry#structure-from-motion">module 03</Link>). <Term id="scene-coordinate-regression"><b>Scene coordinate regression</b></Term> replaces the matching with learning. A network takes an image patch around pixel <M>{String.raw`\mathbf u`}</M> and predicts the 3D position <M>{String.raw`\mathbf Y`}</M> of that scene point in a fixed scene frame. The map of the scene is the network's weights. No database of images or descriptors is stored.
+        Everything above assumed known camera poses, and they come from structure from motion: match features, verify, triangulate, adjust (<Link to="/course/03-2-stereo-sfm-and-slam#structure-from-motion">lesson 03.2</Link>). <Term id="scene-coordinate-regression"><b>Scene coordinate regression</b></Term> replaces the matching with learning. A network takes an image patch around pixel <M>{String.raw`\mathbf u`}</M> and predicts the 3D position <M>{String.raw`\mathbf Y`}</M> of that scene point in a fixed scene frame. The map of the scene is the network's weights. No database of images or descriptors is stored.
       </p>
       <Fig caption={<><strong>Scene coordinate regression.</strong> The network is trained per scene. At test time every pixel gives a 2D to 3D pair, and many pairs fix the camera pose.</>}>
         <ScrFig />
@@ -309,7 +309,7 @@ for k in (10, 14, 17, 20):
         </tbody>
       </Table>
       <p>
-        Scene coordinate regression gives you a compact map and no matching database, at the price of per-scene training. Feed-forward models (<Link to="/course/08-depth-and-3d#feed-forward-3d-dust3r-mast3r-and-vggt">module 08</Link>, and <Link to="/course/10d-3d-from-generative-priors">10D</Link>) skip training and cope with few views, and may be less accurate.
+        Scene coordinate regression gives you a compact map and no matching database, at the price of per-scene training. Feed-forward models (<Link to="/course/08-2-neural-3d#feed-forward-3d-dust3r-mast3r-and-vggt">lesson 08.2</Link>, and <Link to="/course/10d-3d-from-generative-priors">10D</Link>) skip training and cope with few views, and may be less accurate.
       </p>
 
       <H3>In practice: choosing a scene representation</H3>

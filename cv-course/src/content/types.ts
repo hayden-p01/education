@@ -20,6 +20,7 @@ export type RouteEntry = {
   related?: string[] // optional, helpful context, shown as "Related (optional)" (never required; earlier pages only)
   background?: LaRef[] // advanced pages: lessons of the sibling Linear Algebra course worth knowing (optional reading)
   status?: 'outline' // set while the page is an outline (the advanced track); unset once written
+  minutes?: number // estimated reading time, computed at build time from the page source (see scripts/readingTime.ts); never written by hand
   headings: Heading[] // h3s: search + mini TOC
   Component: LazyExoticComponent<ComponentType>
 }

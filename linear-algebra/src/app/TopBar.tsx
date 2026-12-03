@@ -67,7 +67,7 @@ export function TopBar({ theme, onToggleTheme, onToggleSidebar, sidebarOpen, onS
         <ProgressRing done={done} total={total} label={`${done} of ${total} pages done`} />
         <span className="ring-txt">{done}/{total}</span>
       </Link>
-      <button type="button" className="icon-btn" onClick={onToggleTheme} aria-label={theme === 'dark' ? 'Switch to Daylight theme' : 'Switch to Neon theme'} title={theme === 'dark' ? 'Daylight theme' : 'Neon theme'}>
+      <button type="button" className="icon-btn" onClick={onToggleTheme} aria-label={theme === 'light' ? 'Switch to Neon theme' : 'Switch to Daylight theme'} title={theme === 'light' ? 'Neon theme' : 'Daylight theme'}>
         {theme === 'dark' ? (
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
             <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" strokeWidth="1.6" />

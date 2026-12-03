@@ -11,8 +11,8 @@ export default function A04bRepresentationLearning() {
     <div className="a04b">
       <Refresher>
         <p>
-          From <Link to="/course/04-learning-to-see#self-supervised-pretraining">module 04</Link> you know that a backbone turns an image into an embedding, and that MAE and DINO train one without labels. CLIP's{' '}
-          <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">contrastive loss</Link> is the same family of ideas. This lesson asks why those objectives work, and how each one avoids learning nothing.
+          From <Link to="/course/04-2-transformers-and-pretraining#self-supervised-pretraining">lesson 04.2</Link> you know that a backbone turns an image into an embedding, and that MAE and DINO train one without labels. CLIP's{' '}
+          <Link to="/course/04-2-transformers-and-pretraining#clip-and-image-text-embeddings">contrastive loss</Link> is the same family of ideas. This lesson asks why those objectives work, and how each one avoids learning nothing.
         </p>
       </Refresher>
       <p>

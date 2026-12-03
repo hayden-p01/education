@@ -11,7 +11,7 @@ export default function F04FalseAlarms() {
     <div className="fall">
       <Refresher>
         <p>
-          This chapter turns the scores of <Link to="/deep/fall/03-temporal-classifier#windows-strides-and-latency">chapter 03</Link> into alerts, using the false-alarm budget set in <Link to="/deep/fall/01-problem-and-metrics#the-cost-of-an-error">chapter 01</Link> and the thresholds and precision-recall curves of <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link>.
+          This chapter turns the scores of <Link to="/deep/fall/03-temporal-classifier#windows-strides-and-latency">chapter 03</Link> into alerts, using the false-alarm budget set in <Link to="/deep/fall/01-problem-and-metrics#the-cost-of-an-error">chapter 01</Link> and the thresholds and precision-recall curves of <Link to="/course/05-2-measuring-and-counting#measuring-detectors-precision-recall-map">lesson 05.2</Link>.
         </p>
       </Refresher>
       <p>
@@ -20,7 +20,7 @@ export default function F04FalseAlarms() {
 
       <H3>The operating point</H3>
       <p>
-        Every threshold gives a pair: event-level sensitivity and false alarms per camera-day. Sweep the threshold and plot the pairs to get the tradeoff curve. A detection error tradeoff (DET) curve plots the miss rate against the false-alarm rate, usually with a logarithmic false-alarm axis, because the interesting range spans a factor of 100. A <Term id="precision-recall">precision-recall</Term> curve is the alternative (see thresholds and precision/recall in <Link to="/course/05-detection-counting">module 05</Link>), but precision depends on the base rate of falls, so for planning the false-alarm rate per day is the better x-axis.
+        Every threshold gives a pair: event-level sensitivity and false alarms per camera-day. Sweep the threshold and plot the pairs to get the tradeoff curve. A detection error tradeoff (DET) curve plots the miss rate against the false-alarm rate, usually with a logarithmic false-alarm axis, because the interesting range spans a factor of 100. A <Term id="precision-recall">precision-recall</Term> curve is the alternative (see thresholds and precision/recall in <Link to="/course/05-2-measuring-and-counting#measuring-detectors-precision-recall-map">lesson 05.2</Link>), but precision depends on the base rate of falls, so for planning the false-alarm rate per day is the better x-axis.
       </p>
       <p>
         Choose the point from the cost target set in <Link to="/deep/fall/01-problem-and-metrics">chapter 01</Link>: <em>the highest sensitivity at or under the false-alarm ceiling</em>. Suppose the ceiling is 1 false alarm per camera-day. In the simulated week below (14 falls and 420 non-fall episodes) the best threshold under the ceiling catches 13 of 14 falls, a sensitivity of 0.93. The 95% Wilson interval for 13 of 14 is 0.69 to 0.99. The point estimate looks like a solid result, but the lower end says you may be missing one fall in three.

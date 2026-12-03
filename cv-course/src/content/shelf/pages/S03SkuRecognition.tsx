@@ -8,12 +8,12 @@ export default function S03SkuRecognition() {
     <div className="shelf">
       <Refresher>
         <p>
-          You need backbones and embeddings from <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP and image-text embeddings</Link> and <Link to="/course/04-learning-to-see#self-supervised-pretraining">self-supervised pretraining</Link>, open-vocabulary detection from <Link to="/course/05-detection-counting#open-vocabulary-detection">module 05</Link>, the VLM trade-offs in <Link to="/course/09-vision-language-models#zero-shot-few-shot-or-fine-tune">module 09</Link>, generative data from <Link to="/course/10-generative-world-models#generative-models-as-data-engines">module 10</Link>, and the facing crops that <Link to="/deep/shelf/02-dense-detection">chapter 02</Link> produces.
+          You need backbones and embeddings from <Link to="/course/04-2-transformers-and-pretraining#clip-and-image-text-embeddings">CLIP and image-text embeddings</Link> and <Link to="/course/04-2-transformers-and-pretraining#self-supervised-pretraining">self-supervised pretraining</Link>, open-vocabulary detection from <Link to="/course/05-2-measuring-and-counting#open-vocabulary-detection">lesson 05.2</Link>, the VLM trade-offs in <Link to="/course/09-vision-language-models#zero-shot-few-shot-or-fine-tune">module 09</Link>, generative data from <Link to="/course/10-generative-world-models#generative-models-as-data-engines">module 10</Link>, and the facing crops that <Link to="/deep/shelf/02-dense-detection">chapter 02</Link> produces.
         </p>
       </Refresher>
       <H3>Closed-set classification and its limits</H3>
       <p>
-        The first idea is a classifier: crop each detected facing, run a backbone from <Link to="/course/04-learning-to-see">module 04</Link> (a ConvNeXt or a ViT), and put a linear head with one output per SKU on top. With a fixed catalog and enough crops per SKU (tens to hundreds), this is simple, fast and accurate, and it is the right answer when the catalog is a few dozen items that never change.
+        The first idea is a classifier: crop each detected facing, run a backbone from <Link to="/course/04-2-transformers-and-pretraining#choosing-and-adapting-a-backbone">lesson 04.2</Link> (a ConvNeXt or a ViT), and put a linear head with one output per SKU on top. With a fixed catalog and enough crops per SKU (tens to hundreds), this is simple, fast and accurate, and it is the right answer when the catalog is a few dozen items that never change.
       </p>
       <p>Three things break it in a real store.</p>
       <ul>
@@ -169,7 +169,7 @@ def embed(crops: list[Image.Image]) -> np.ndarray:
 
       <H3>Open-vocabulary detectors and VLMs as recognizers</H3>
       <p>
-        Open-vocabulary detectors (Grounding DINO, OWLv2, YOLO-World, YOLOE) take a text prompt or an image exemplar and return boxes for it. See <Link to="/course/05-detection-counting">module 05</Link> for how they work and <Link to="/course/09-vision-language-models">module 09</Link> for the language-vision alignment underneath. On a shelf they earn their place in two situations: <strong><Term id="cold-start">cold start</Term></strong>, when there is no labeled data yet and you want box proposals for "a bottle" or "a bag of chips" to pre-label a first set; and <strong>category-level labels</strong>, such as "beverage" versus "snack", where text prompts are enough. They are not a replacement for the gallery: a text prompt "cola classic 330 ml can" is a weak description of one specific package among fifty similar ones.
+        Open-vocabulary detectors (Grounding DINO, OWLv2, YOLO-World, YOLOE) take a text prompt or an image exemplar and return boxes for it. See <Link to="/course/05-2-measuring-and-counting#open-vocabulary-detection">lesson 05.2</Link> for how they work and <Link to="/course/09-vision-language-models">module 09</Link> for the language-vision alignment underneath. On a shelf they earn their place in two situations: <strong><Term id="cold-start">cold start</Term></strong>, when there is no labeled data yet and you want box proposals for "a bottle" or "a bag of chips" to pre-label a first set; and <strong>category-level labels</strong>, such as "beverage" versus "snack", where text prompts are enough. They are not a replacement for the gallery: a text prompt "cola classic 330 ml can" is a weak description of one specific package among fifty similar ones.
       </p>
       <Code lang="python" file="open_vocab.py">{String.raw`
 # needs: pip install transformers torch pillow  (downloads google/owlv2-base-patch16-ensemble on first run)

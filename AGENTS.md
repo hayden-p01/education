@@ -32,6 +32,7 @@ This file is for AI agents (Claude Code, Codex, Cursor and others) that create o
 ## How a lesson works
 
 - **One sitting.** A lesson takes about 20 to 30 minutes, reading plus widgets. If a page grows past that, split it into smaller lessons (for example 12A and 12B) rather than packing it in.
+- **Reading time, one rule for every course.** Each course's `scripts/readingTime.ts` estimates minutes at build time from the page source: prose words (code blocks excluded) at 200 words a minute, plus 2.5 minutes per interactive widget and 1 minute per code block. Pages show "≈ N min", and a test fails any lesson over 35 minutes.
 - **Question first, picture second, formula last.** Open with the question the lesson answers. Build the intuition with a figure or an interactive widget. Bring in the formula only once the reader could almost predict it.
 - **One or two derivations per lesson,** the ones that make the idea click. State everything else as a result plus its intuition ("the result is X; it means Y").
 - **Check numerically, not by proof.** A short runnable snippet (NumPy, PyTorch, OpenCV, or C++ for the HPC course) that confirms the intuition beats a proof.
@@ -78,7 +79,7 @@ Each course keeps these in `docs/`:
 ## Look and feel
 
 - Vite + React + TypeScript (strict) + React Router. Copy the shell from the newest course; don't start from scratch.
-- "Neon silicon" theme: dark by default, with a "Daylight" toggle. All colors come from tokens. Body text has a contrast ratio of at least 7:1 and muted text at least 4.5:1.
+- "Daylight" light theme by default, with a "Neon silicon" dark toggle (a saved choice wins; courses ignore `prefers-color-scheme`, `home` follows it). All colors come from tokens. Body text has a contrast ratio of at least 7:1 and muted text at least 4.5:1.
 - KaTeX for math, highlight.js for code, fonts self-hosted. No external requests at runtime.
 - Every course has: a sidebar outline, ⌘K search, progress with "Mark as done", "continue where you left off", a mini table of contents, and deep links to every heading.
 - Animations go through the shared `useAnimation` contract: autoplay only while on screen, never under `prefers-reduced-motion`, pause off screen, and clean up on unmount.
@@ -100,5 +101,6 @@ Each course keeps these in `docs/`:
   - `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass.
   - A headless check (`"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new` against `npx vite preview`): both themes, 1400px and 400px, zero console errors, no overflow, and widgets respond.
   - Never use the user's real browser for checks.
+- **Branches.** Each course has its own branch, named after its folder (`hpc-course`, `cv-course`, `linear-algebra`). Work on the course's branch, and merge into `main` only when the user says to publish. Plans and parked decisions live in `plans/`.
 - **Commits.** Never commit or push without the user's approval. `main` deploys straight to the live site.
 - **Don't re-run generator scripts** from a previous phase over pages that have since been hand-fixed. Once pages exist, they and `OUTLINE.md` are the source of truth.

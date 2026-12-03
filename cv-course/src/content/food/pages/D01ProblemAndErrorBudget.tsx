@@ -45,7 +45,7 @@ export default function D01ProblemAndErrorBudget() {
     <div className="food">
       <Refresher>
         <p>
-          This chapter leans on the camera model of <Link to="/course/01-image-formation#the-pinhole-model">module 01</Link>: a pixel covers <M>{String.raw`Z/f_x`}</M> millimeters at depth <M>Z</M>, where <M>{String.raw`f_x`}</M> is the focal length in pixels from <Link to="/course/01-image-formation#intrinsics-k">the intrinsics K</Link>. It also uses the map of <Link to="/course/00-the-map#how-the-case-studies-use-the-map">module 00</Link> that places food portions next to the other case studies.
+          This chapter leans on the camera model of <Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link>: a pixel covers <M>{String.raw`Z/f_x`}</M> millimeters at depth <M>Z</M>, where <M>{String.raw`f_x`}</M> is the focal length in pixels from <Link to="/course/01-1-the-camera-model#intrinsics-k">the intrinsics K</Link>. It also uses the map of <Link to="/course/00-the-map#how-the-case-studies-use-the-map">module 00</Link> that places food portions next to the other case studies.
         </p>
       </Refresher>
       <H3>From photo to grams</H3>
@@ -56,10 +56,10 @@ export default function D01ProblemAndErrorBudget() {
         <PipelineFigure />
       </Fig>
       <p>
-        Two steps are learned and carry model risk: segmentation and naming (<Link to="/course/06-segmentation">module 06</Link>, <Link to="/course/09-vision-language-models">module 09</Link>) and, if you use one, a metric depth network (<Link to="/course/08-depth-and-3d">module 08</Link>). Two are plain geometry that you can unit test: fitting the plane and summing height times footprint. The remaining two are tables. That split matters for debugging. A geometry step has a formula for its error, a learned step needs a validation set.
+        Two steps are learned and carry model risk: segmentation and naming (lessons <Link to="/course/06-1-segmentation-models">06.1</Link> and <Link to="/course/06-2-segment-anything">06.2</Link>, <Link to="/course/09-vision-language-models">module 09</Link>) and, if you use one, a metric depth network (<Link to="/course/08-1-depth-and-point-clouds#making-depth-metric">lesson 08.1</Link>). Two are plain geometry that you can unit test: fitting the plane and summing height times footprint. The remaining two are tables. That split matters for debugging. A geometry step has a formula for its error, a learned step needs a validation set.
       </p>
       <p>
-        A phone photo is the right input because everyone owns one and takes it at the table. It is also a hard one: a single viewpoint, no scale, and the underside of the food is invisible. The camera model of <Link to="/course/01-image-formation">module 01</Link> sets what you can recover. A 4032 px wide photo from a lens with a 26 mm equivalent focal length (a 36 mm wide frame) has <M>{String.raw`f_x \approx 4032 \cdot 26 / 36 \approx 2912`}</M> px. At 0.40 m from the plate, one pixel covers <M>{String.raw`Z / f_x = 400 / 2912 \approx 0.14`}</M> mm. A 25 cm plate spans about 1800 px, so resolution is not your problem. Scale is.
+        A phone photo is the right input because everyone owns one and takes it at the table. It is also a hard one: a single viewpoint, no scale, and the underside of the food is invisible. The camera model of <Link to="/course/01-1-the-camera-model#intrinsics-k">lesson 01.1</Link> sets what you can recover. A 4032 px wide photo from a lens with a 26 mm equivalent focal length (a 36 mm wide frame) has <M>{String.raw`f_x \approx 4032 \cdot 26 / 36 \approx 2912`}</M> px. At 0.40 m from the plate, one pixel covers <M>{String.raw`Z / f_x = 400 / 2912 \approx 0.14`}</M> mm. A 25 cm plate spans about 1800 px, so resolution is not your problem. Scale is.
       </p>
 
       <H3>Where the error comes from</H3>

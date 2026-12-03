@@ -1,19 +1,29 @@
 // Routes of the sibling course Pixels to Worlds (cv-course), for the "Used in the CV course" box.
-// Labels follow that course's numbering. Keep in sync with cv-course/docs/OUTLINE.md.
+// Labels follow that course's numbering (modules 01 to 08 are split into parts such as 02.1 and 02.2).
+// cvCourse.test.ts checks this list against the cv-course route tables whenever that folder is present.
 export const CV_COURSE: Record<string, string> = {
   "/course/00-the-map": "00 The map",
-  "/course/01-image-formation": "01 Image formation",
-  "/course/02-classical-vision": "02 Classical vision",
-  "/course/03-multi-view-geometry": "03 Multi-view geometry",
-  "/course/04-learning-to-see": "04 Learning to see",
-  "/course/05-detection-counting": "05 Detection and counting",
-  "/course/06-segmentation": "06 Segmentation",
-  "/course/07-video-motion-pose": "07 Video, motion and pose",
-  "/course/08-depth-and-3d": "08 Depth and 3D",
+  "/course/01-1-the-camera-model": "01.1 The camera model",
+  "/course/01-2-calibration-and-back-projection": "01.2 Calibration, color and back-projection",
+  "/course/02-1-filters-and-edges": "02.1 Filters and edges",
+  "/course/02-2-features-and-homography": "02.2 Features, homography and RANSAC",
+  "/course/03-1-two-view-geometry": "03.1 Two-view geometry",
+  "/course/03-2-stereo-sfm-and-slam": "03.2 Stereo, SfM and SLAM",
+  "/course/04-1-convolutional-networks": "04.1 Convolutional networks",
+  "/course/04-2-transformers-and-pretraining": "04.2 Transformers and pretraining",
+  "/course/05-1-how-detectors-work": "05.1 How detectors work",
+  "/course/05-2-measuring-and-counting": "05.2 Measuring and counting",
+  "/course/06-1-segmentation-models": "06.1 Segmentation models",
+  "/course/06-2-segment-anything": "06.2 Segment Anything and measurement",
+  "/course/07-1-motion-and-tracking": "07.1 Motion and tracking",
+  "/course/07-2-pose-and-action": "07.2 Pose and action",
+  "/course/08-1-depth-and-point-clouds": "08.1 Depth and point clouds",
+  "/course/08-2-neural-3d": "08.2 NeRF, splatting and feed-forward 3D",
   "/course/09-vision-language-models": "09 Vision-language models",
   "/course/10-generative-world-models": "10 Generative vision and world models",
   "/course/11-shipping-vision": "11 Shipping vision",
-  "/course/02a-signals-and-frequency": "02A Signals and frequency (advanced)",
+  "/course/02a-1-fourier-and-aliasing": "02A.1 Fourier and aliasing (advanced)",
+  "/course/02a-2-pyramids-and-resizing": "02A.2 Pyramids and resizing (advanced)",
   "/course/04a-symmetry-and-equivariance": "04A Symmetry and equivariance (advanced)",
   "/course/04b-representation-learning": "04B Representation learning (advanced)",
   "/course/07a-optical-flow": "07A Optical flow (advanced)",
@@ -23,7 +33,8 @@ export const CV_COURSE: Record<string, string> = {
   "/course/10b-diffusion-at-scale": "10B Diffusion at scale (advanced)",
   "/course/10c-sequence-generation": "10C Sequence generation (advanced)",
   "/course/10d-3d-from-generative-priors": "10D 3D from generative priors (advanced)",
-  "/course/10e-embodied-vision": "10E Vision for embodied agents (advanced)",
+  "/course/10e-1-closed-loop-and-behavior-cloning": "10E.1 Closed loop and behavior cloning (advanced)",
+  "/course/10e-2-generative-policies": "10E.2 Diffusion, VLA and video policies (advanced)",
   "/deep/shelf/01-problem-and-data": "Shelf 01 The problem and the data",
   "/deep/shelf/02-dense-detection": "Shelf 02 Detecting dense, small products",
   "/deep/shelf/03-sku-recognition": "Shelf 03 Recognizing the SKU",
@@ -44,7 +55,8 @@ export const CV_COURSE: Record<string, string> = {
 
 /** Advanced-track routes of the CV course, shown only when advanced mode is on here. Keep in sync with cv-course/src/content/advanced/index.ts. */
 export const CV_ADVANCED: ReadonlySet<string> = new Set([
-  '/course/02a-signals-and-frequency',
+  '/course/02a-1-fourier-and-aliasing',
+  '/course/02a-2-pyramids-and-resizing',
   '/course/04a-symmetry-and-equivariance',
   '/course/04b-representation-learning',
   '/course/07a-optical-flow',
@@ -54,7 +66,8 @@ export const CV_ADVANCED: ReadonlySet<string> = new Set([
   '/course/10b-diffusion-at-scale',
   '/course/10c-sequence-generation',
   '/course/10d-3d-from-generative-priors',
-  '/course/10e-embodied-vision',
+  '/course/10e-1-closed-loop-and-behavior-cloning',
+  '/course/10e-2-generative-policies',
 ])
 
 /** Link to a cv-course route from this app (both courses deploy side by side under one base). */

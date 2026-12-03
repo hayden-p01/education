@@ -5,6 +5,7 @@ import { buildsOnEntries, neighbours, relatedEntries } from '../content/registry
 import type { RouteEntry } from '../content/types'
 import { MiniToc } from './MiniToc'
 import { progressStore, useProgress } from './progress'
+import { READING_RULE } from '../content/readingTime'
 import { useEffect } from 'react'
 
 function Crumbs({ entry }: { entry: RouteEntry }) {
@@ -75,7 +76,10 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
       <article className="page-main">
         <Crumbs entry={entry} />
         <header className="title-block">
-          <p className="eyebrow">{eyebrow(entry)}</p>
+          <div className="eyebrow-row">
+            <p className="eyebrow">{eyebrow(entry)}</p>
+            {entry.minutes != null && <span className="minutes" title={READING_RULE}>≈ {entry.minutes} min</span>}
+          </div>
           <h1>{entry.title}</h1>
           {entry.chips && entry.chips.length > 0 && (
             <div className="chips">

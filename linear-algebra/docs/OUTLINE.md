@@ -63,7 +63,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Time:** about 20 minutes
 **Builds on:** none
 **Refresher:** (1) Arrays: a vector as a 1D NumPy array, a matrix as a 2D array, and `A @ x` (links to 02T shapes). (2) The plane: a point as a pair of coordinates, and the grid of horizontal and vertical lines.
-**Used in the CV course:** 00 The map (the matrices behind the pipeline), 01 Image formation (K and [R|t] as the first matrices of the pipeline), 04 Learning to see (layers, patches and attention as matrix products)
+**Used in the CV course:** 00 The map (the matrices behind the pipeline), 01.1 The camera model (K and [R|t] as the first matrices of the pipeline), 04.1 Convolutional networks (layers as matrix products), 04.2 Transformers and pretraining (patches and attention as matrix products)
 **Opening question:** A 224×224 photo goes into your network and a label comes out. What, geometrically, happened to the photo on the way, and which of the objects you meet in a paper (matrices, subspaces, Jacobians) are doing it?
 
 #### Why linear algebra keeps showing up
@@ -131,7 +131,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** none
 **Related:** 00 The map
 **Refresher:** (1) Arrays: an array is a list of numbers with a shape, and an image has shape (height, width, channels); links to lesson 00 "Three pictures". (2) The plane: points as coordinate pairs, and adding two arrows by walking one after the other.
-**Used in the CV course:** 01 Image formation (3D points and pixel coordinates as vectors, the columns of K), 04 Learning to see (patch tokens and features as vectors), 09 Vision-language models (image and text embeddings in one space), Shelf 03 Recognizing the SKU (product embeddings as points)
+**Used in the CV course:** 01.1 The camera model (3D points and pixel coordinates as vectors, the columns of K), 04.2 Transformers and pretraining (patch tokens and features as vectors), 09 Vision-language models (image and text embeddings in one space), Shelf 03 Recognizing the SKU (product embeddings as points)
 **Opening question:** A fall detector gets 17 keypoints and a shelf counter gets a 224×224 color image: both are long lists of numbers. Can you add or average two of them meaningfully, what does it mean for two to be near each other, and what would it take to say where one of them is?
 
 #### What a vector is
@@ -244,7 +244,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Time:** about 30 minutes
 **Builds on:** 02 A matrix is a function
 **Related:** 01 Vectors and spaces, 15A Matrix gradients, D3 Neural networks
-**Used in the CV course:** 01 Image formation, 04 Learning to see, 11 Shipping vision
+**Used in the CV course:** 01.2 Calibration, color and back-projection, 04.1 Convolutional networks, 11 Shipping vision
 **Refresher:** (1) From 02: an m×n matrix maps ℝⁿ to ℝᵐ, so (m, n) times (n,) gives (m,). (2) From 02: AB applies B first and then A, so the inner sizes must match and the result is (m, p).
 **Opening question:** Your loss runs, the shapes look plausible, and the model still trains badly. How do you read a tensor shape well enough to know what every operation did to it, and to catch the bug where nothing crashes?
 
@@ -316,7 +316,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Time:** about 20 minutes
 **Builds on:** 02 A matrix is a function
 **Refresher:** (1) columns are where the basis arrows land, so the unit square lands on the parallelogram they span. (2) AB applies B first, a reflection flips the picture.
-**Used in the CV course:** 01 Image formation (det R = +1 separates rotations from reflections), 02 Classical vision (the local area change of a homography or affine warp)
+**Used in the CV course:** 01.1 The camera model (det R = +1 separates rotations from reflections), 02.2 Features, homography and RANSAC (the local area change of a homography or affine warp)
 **Opening question:** Is there one number for how much area a map gains or loses, and what happens to it when the map flips the page?
 
 #### How much does a map scale area?
@@ -362,7 +362,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 02 A matrix is a function
 **Related:** 03 The determinant
 **Refresher:** columns combine to b; product applies right factor first, shear; det 0 squashes.
-**Used in the CV course:** 01 Image formation (calibration as solving for K), 02 Classical vision (a homography from point pairs), 03 Multi-view geometry (linear estimation of F and triangulation)
+**Used in the CV course:** 01.2 Calibration, color and back-projection (calibration as solving for K), 02.2 Features, homography and RANSAC (a homography from point pairs), 03.1 Two-view geometry (linear estimation of F and triangulation)
 **Opening question:** I know what a map did to a point; which input produced it, how many, and how does a computer find it?
 
 #### Which input lands on b?
@@ -406,7 +406,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 04 Solving Ax = b
 **Related:** 01 Vectors and spaces, 02 A matrix is a function, 03 The determinant, 05B The four fundamental subspaces
 **Refresher:** (1) From lesson 04: elimination exposes pivot columns and free columns, and the rank counts the pivots. (2) From lesson 04: a solvable system has one particular solution plus any multiple of a null vector per free column. (3) From lessons 01 and 02: `Ax` is a combination of the columns of `A`, and the set of all combinations is their span.
-**Used in the CV course:** 01 Image formation (the camera center as the null space of P), 03 Multi-view geometry (null vectors of rank-deficient matrices such as F)
+**Used in the CV course:** 01.1 The camera model (the camera center as the null space of P), 03.1 Two-view geometry (null vectors of rank-deficient matrices such as F)
 **Opening question:** A 3×4 matrix turns 4 numbers into 3 numbers. Which triples can it ever produce, and which different inputs produce exactly the same output?
 
 #### Column space: every output you can reach
@@ -460,7 +460,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 05A Column space and null space
 **Related:** 06 Dot products and projection
 **Refresher:** (1) From lesson 05A: the column space is every output `Ax` can reach, and `Ax = b` is solvable exactly when `b` is in it. (2) From lesson 05A and rank-nullity: the null space is every input sent to zero, and `r + (n - r) = n`. (3) From lesson 02: row `i` of `Ax` is one sum of products.
-**Used in the CV course:** 02 Classical vision (DLT solves A h = 0 for a null vector), 03 Multi-view geometry (the epipole as a null vector, F of rank 2); advanced track, listed only when advanced mode is on: 10D 3D from generative priors
+**Used in the CV course:** 02.2 Features, homography and RANSAC (DLT solves A h = 0 for a null vector), 03.1 Two-view geometry (the epipole as a null vector, F of rank 2); advanced track, listed only when advanced mode is on: 10D 3D from generative priors
 **Opening question:** A matrix squashes some inputs to zero and cannot reach some outputs. Is there one picture that shows what is lost, what is kept and how the two relate?
 
 #### Row space and left null space
@@ -520,7 +520,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 05A Column space and null space
 **Related:** 05B The four fundamental subspaces, 14 The derivative is a linear map
 **Refresher:** (1) From 05A: C(A) is every combination of the columns, and Ax = b is solvable exactly when b lies in it. (2) From 02: a matrix times a vector is a set of row-by-vector sums of products, which this lesson names the dot product.
-**Used in the CV course:** 02 Classical vision (template matching and gradient filters as dot products), 04 Learning to see (attention scores, CLIP-style similarity), 09 Vision-language models (image-text similarity), Shelf 03 Recognizing the SKU (cosine match against a product gallery); advanced track, listed only when advanced mode is on: 04B Representation learning, 10D 3D from generative priors, 10E Vision for embodied agents
+**Used in the CV course:** 02.1 Filters and edges (template matching and gradient filters as dot products), 04.2 Transformers and pretraining (attention scores, CLIP-style similarity), 09 Vision-language models (image-text similarity), Shelf 03 Recognizing the SKU (cosine match against a product gallery); advanced track, listed only when advanced mode is on: 04B Representation learning, 10D 3D from generative priors, 10E.2 Diffusion, VLA and video policies
 **Opening question:** A crop's embedding scores 0.8 against a gallery vector. Is that a match, and what is a row of weights doing to its input?
 
 #### What the dot product measures
@@ -573,7 +573,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 06 Dot products and projection
 **Related:** 04 Solving Ax = b, 17 Numerics
 **Refresher:** (1) From 06: the projection p of b onto the column space has an error e = b − p that is perpendicular to every column, so Aᵀe = 0; a dot product of zero means perpendicular. (2) From 05A: Ax = b is solvable exactly when b is in the column space C(A).
-**Used in the CV course:** 01 Image formation (calibration refines K by least squares), 02 Classical vision (homography from more than four matches), 03 Multi-view geometry (linear triangulation and pose estimation), 07 Video, motion and pose (Lucas-Kanade flow), 08 Depth and 3D (fitting scale and shift to relative depth), Food 03 Metric scale (aligning a relative depth map to anchors), Food 04 From depth to volume (plane fit); advanced track, listed only when advanced mode is on: 07A Optical flow, 07B Tracking and 3D from motion
+**Used in the CV course:** 01.2 Calibration, color and back-projection (calibration refines K by least squares), 02.2 Features, homography and RANSAC (homography from more than four matches), 03.1 Two-view geometry (linear triangulation and pose estimation), 07.1 Motion and tracking (Lucas-Kanade flow), 08.1 Depth and point clouds (fitting scale and shift to relative depth), Food 03 Metric scale (aligning a relative depth map to anchors), Food 04 From depth to volume (plane fit); advanced track, listed only when advanced mode is on: 07A Optical flow, 07B Tracking and 3D from motion
 **Opening question:** You have 200 noisy measurements and 3 unknowns. No exact solution exists, so which answer do you pick, and why does picking the one with the smallest sum of squared errors turn out to be a right-angle problem?
 
 #### When there is no exact answer
@@ -599,7 +599,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 #### Fitting curves, and living with outliers
 - Picture: same machinery, different columns; "linear" means linear in the coefficients. The fitted curve is the projection of the data onto the span of the columns. Degree m − 1 hits every point and wiggles, so judge by held-out data.
 - Predict first: a measurement with ten times less noise counts a hundred times more, weight 1/σ². Worked: readings 10 (σ = 1) and 12 (σ = 0.1) give (10 + 1200)/101 = 11.98. Weighted LS equals ordinary LS after scaling row i by √wᵢ.
-- Huber loss (squared up to δ, linear beyond) by iteratively reweighted least squares with wᵢ = min(1, δ/|rᵢ|); RANSAC with the arithmetic (30 points, 3 outliers: pair is clean with probability 0.81, 20 trials all fail with probability about 4e-15), used for homographies in 02 Classical vision.
+- Huber loss (squared up to δ, linear beyond) by iteratively reweighted least squares with wᵢ = min(1, δ/|rᵢ|); RANSAC with the arithmetic (30 points, 3 outliers: pair is clean with probability 0.81, 20 trials all fail with probability about 4e-15), used for homographies in 02.2 Features, homography and RANSAC.
 - Do not delete outliers by eye. Look at the residuals, ask what produced the bad points, choose a loss that matches the noise.
 - Central equation: `min Σ wᵢ (bᵢ − aᵢᵀx)²; AᵀW A x̂ = AᵀW b`
 > Table: **Design-matrix columns.** Line (1, t), parabola (1, t, t²), plane (1, x, y), periodic signal (1, cos ωt, sin ωt).
@@ -635,7 +635,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 06 Dot products and projection
 **Related:** 07 Least squares
 **Refresher:** (1) From 06: shadow length, projection onto a unit vector. (2) From 02: columns are where the basis vectors land.
-**Used in the CV course:** 01 Image formation (R in [R | t] is orthogonal, and C = −Rᵀt uses its inverse), 03 Multi-view geometry (rotation recovered from the SVD of E, checks that R is a valid rotation), 08 Depth and 3D (rigid alignment of point clouds); advanced track, listed only when advanced mode is on: 04A Symmetry and equivariance, 07B Tracking and 3D from motion, 10E Vision for embodied agents
+**Used in the CV course:** 01.1 The camera model (R in [R | t] is orthogonal, and C = −Rᵀt uses its inverse), 03.1 Two-view geometry (rotation recovered from the SVD of E, checks that R is a valid rotation), 08.1 Depth and point clouds (rigid alignment of point clouds with ICP); advanced track, listed only when advanced mode is on: 04A Symmetry and equivariance, 07B Tracking and 3D from motion, 10E.2 Diffusion, VLA and video policies
 **Opening question:** A rotation matrix undoes itself with a transpose. What property of its columns makes inverting free, and how do you build such columns from vectors not at right angles? Running example: a handheld camera panning along a shelf, R per frame.
 
 #### Maps that keep lengths and angles
@@ -679,7 +679,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 04 Solving Ax = b
 **Related:** 08 Orthogonal matrices
 **Refresher:** (1) From 04: if B is square and invertible, Bc = x has exactly one solution c = B⁻¹x. (2) From 02: Bc is the combination of the columns of B weighted by the entries of c. (3) From 01: a basis is a set of independent vectors that span the space, so every vector has one set of coordinates.
-**Used in the CV course:** 01 Image formation (world, camera and image frames, [R | t]), 03 Multi-view geometry (relative pose between two camera frames), 08 Depth and 3D (camera to world point clouds, frame conventions), Shelf 04 Shelf geometry (image plane to shelf-plane coordinates); advanced track, listed only when advanced mode is on: 02A Signals and frequency, 04A Symmetry and equivariance
+**Used in the CV course:** 01.1 The camera model (world, camera and image frames, [R | t]), 03.1 Two-view geometry (relative pose between two camera frames), 08.1 Depth and point clouds (camera to world point clouds, frame conventions), Shelf 04 Shelf geometry (image plane to shelf-plane coordinates); advanced track, listed only when advanced mode is on: 02A.1 Fourier and aliasing, 04A Symmetry and equivariance
 **Opening question:** A robot arm reports a point as (0.2, 0.0, 0.5) and a camera reports the same point as (−0.1, 0.3, 1.4). Both are right. What is the matrix that connects the two numbers, and how do you decide which way it goes?
 
 #### Same vector, different coordinates
@@ -737,7 +737,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Time:** about 25 minutes
 **Builds on:** 03 The determinant, 09 Change of basis
 **Refresher:** (1) From 03: the determinant is the area scale, and it is zero exactly when a matrix squashes something flat. (2) From 05A: the null space is every input a matrix sends to zero, and a nonzero null vector exists only when the matrix is singular. (3) From 09: the same map has a different matrix in each basis, and the matrix in basis `P` is `P⁻¹AP`.
-**Used in the CV course:** 02 Classical vision (the Harris corner score reads the eigenvalues of a 2×2 matrix built from image gradients); advanced track, listed only when advanced mode is on: 02A Signals and frequency, 04A Symmetry and equivariance
+**Used in the CV course:** 02.2 Features, homography and RANSAC (the Harris corner score reads the eigenvalues of a 2×2 matrix built from image gradients); advanced track, listed only when advanced mode is on: 02A.1 Fourier and aliasing, 04A Symmetry and equivariance
 **Opening question:** Push every vector through the same matrix and almost all of them swing to a new direction. A few do not turn at all. Which ones, and why would you want to find them?
 
 #### Directions that do not turn
@@ -792,7 +792,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 10A Eigenvectors
 **Related:** D2 Fourier as a change of basis
 **Refresher:** (1) From 10A: an eigenvector is only scaled by its eigenvalue, so applying the matrix to it is a single multiplication. (2) From 10A: diagonalization writes A = PDP⁻¹, with the eigenvectors as the columns of P and the eigenvalues on the diagonal of D.
-**Used in the CV course:** 07 Video, motion and pose (a constant-velocity Kalman filter applies the same transition matrix every frame, so its eigenvalues decide whether predictions stay bounded). Earlier manifest entries 06 and 07 for this page were dropped in the first pass; 07 returns only for this reason; advanced track, listed only when advanced mode is on: 10C Sequence generation, 10E Vision for embodied agents
+**Used in the CV course:** 07.1 Motion and tracking (a constant-velocity Kalman filter applies the same transition matrix every frame, so its eigenvalues decide whether predictions stay bounded). Earlier manifest entries 06 and 07 for this page were dropped in the first pass; 07 returns only for this reason; advanced track, listed only when advanced mode is on: 10C Sequence generation, 10E.2 Diffusion, VLA and video policies
 **Opening question:** Apply the same matrix a hundred times. Does the point blow up, die out, settle down or spin, and can you tell which just by looking at the eigenvalues?
 
 #### Powers and dynamics
@@ -840,7 +840,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 08 Orthogonal matrices, 10A Eigenvectors
 **Related:** 06 Dot products and projection
 **Refresher:** (1) From 08: an orthogonal matrix Q has QᵀQ = I, so it rotates or reflects and keeps lengths and angles. (2) From 10A: eigenpairs, and A = PDP⁻¹ when there are n independent eigenvectors. (3) From 06: the dot product measures alignment, and perpendicular vectors have dot product zero.
-**Used in the CV course:** 02 Classical vision (the Harris structure tensor is symmetric, its two eigenvalues score corners), 07 Video, motion and pose (Lucas-Kanade solves a 2×2 AᵀA system; Kalman filters carry covariance matrices), 08 Depth and 3D (each Gaussian in 3D Gaussian splatting is a covariance matrix R S Sᵀ Rᵀ); advanced track, listed only when advanced mode is on: 07A Optical flow, 08A Differentiable rendering, 10A Diffusion and flow matching
+**Used in the CV course:** 02.2 Features, homography and RANSAC (the Harris structure tensor is symmetric, its two eigenvalues score corners), 07.1 Motion and tracking (Lucas-Kanade solves a 2×2 AᵀA system; Kalman filters carry covariance matrices), 08.2 NeRF, splatting and feed-forward 3D (each Gaussian in 3D Gaussian splatting is a covariance matrix R S Sᵀ Rᵀ); advanced track, listed only when advanced mode is on: 07A Optical flow, 08A Differentiable rendering, 10A Diffusion and flow matching
 **Opening question:** Covariance matrices, Hessians, AᵀA and graph Laplacians all show up constantly, and their eigenvectors are always perpendicular and their eigenvalues always real. What do they share that makes them so well behaved?
 
 #### Why symmetric matrices are special
@@ -885,7 +885,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Time:** about 25 minutes
 **Builds on:** 05B The four fundamental subspaces, 11 Symmetric matrices
 **Refresher:** (1) From 02: a matrix is a function that turns the unit circle into an ellipse, and a product of matrices acts right to left. (2) From 05B: the four subspaces, and that rank is the dimension of the column space and of the row space. (3) From 11: AᵀA is symmetric with eigenvalues at least zero, so the spectral theorem gives it perpendicular eigenvectors.
-**Used in the CV course:** 03 Multi-view geometry (SVD of the essential matrix gives R and t; rank-2 enforcement of F; triangulation), 08 Depth and 3D (Kabsch and ICP alignment, plane fitting). The DLT uses of the SVD moved to lesson 12B; advanced track, listed only when advanced mode is on: 04B Representation learning
+**Used in the CV course:** 03.1 Two-view geometry (SVD of the essential matrix gives R and t; rank-2 enforcement of F; triangulation), 08.1 Depth and point clouds (Kabsch and ICP alignment, plane fitting). The DLT uses of the SVD moved to lesson 12B; advanced track, listed only when advanced mode is on: 04B Representation learning
 **Opening question:** Eigenvectors need a square matrix and can fail to exist, yet a 1000×3 data matrix clearly has structure. Is there one factorization that works for every matrix and shows what it really does?
 
 #### Every matrix is rotate, stretch, rotate
@@ -924,7 +924,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 07 Least squares, 12A The SVD
 **Related:** 17 Numerics
 **Refresher:** (1) From 07: least squares finds the x that minimizes the length of Ax − b, and the normal equations AᵀAx = Aᵀb solve it when AᵀA is invertible. (2) From 12A: A = UΣVᵀ is a sum of rank-1 pieces σᵢuᵢvᵢᵀ sorted by size, and NumPy returns Vᵀ, not V.
-**Used in the CV course:** 02 Classical vision (the DLT homography is the last right singular vector), 03 Multi-view geometry (fundamental matrix and triangulation by DLT), Shelf 04 Shelf geometry with a homography (DLT with SVD).
+**Used in the CV course:** 02.2 Features, homography and RANSAC (the DLT homography is the last right singular vector), 03.1 Two-view geometry (fundamental matrix and triangulation by DLT), Shelf 04 Shelf geometry with a homography (DLT with SVD).
 **Opening question:** If a matrix is a sum of rank-1 pieces ranked by importance, how many pieces do you really need, and what does the SVD give you for solving systems that have no exact answer?
 
 #### Low rank: the Eckart-Young theorem
@@ -1034,7 +1034,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 02 A matrix is a function, 03 The determinant
 **Related:** 06 Dot products and projection
 **Refresher:** (1) From lesson 02: columns are where basis vectors land, AB applies B first, R³→R² is 2×3. (2) From lesson 03: the determinant is the signed area factor. (3) Calculus you know: gradients point uphill, the chain rule multiplies slopes; this lesson makes both exact with matrices.
-**Used in the CV course:** 03 Multi-view geometry (the Jacobian of projection feeds bundle adjustment), 04 Learning to see (backprop is the chain rule of Jacobians); advanced track, listed only when advanced mode is on: 07A Optical flow, 08A Differentiable rendering, 10A Diffusion and flow matching
+**Used in the CV course:** 03.2 Stereo, SfM and SLAM (the Jacobian of projection feeds bundle adjustment), 04.1 Convolutional networks (backprop is the chain rule of Jacobians); advanced track, listed only when advanced mode is on: 07A Optical flow, 08A Differentiable rendering, 10A Diffusion and flow matching
 **Opening question:** Your network is wildly nonlinear, yet backprop and Newton's method treat it as a single matrix at every step. Which matrix is it, and why is that allowed?
 
 #### Zoom in until it looks linear
@@ -1079,7 +1079,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Time:** about 20 minutes
 **Builds on:** 14 The derivative is a linear map
 **Refresher:** (1) From lesson 14: for a map from Rⁿ to Rᵐ the Jacobian is m×n, the gradient of a scalar is a column of length n, and the chain rule multiplies Jacobians. (2) From lesson 02: a matrix product needs matching inner sizes, (a×b)(b×c) gives a×c. That check is the main tool of this lesson.
-**Used in the CV course:** 04 Learning to see (every weight gradient in the course has these shapes); advanced track, listed only when advanced mode is on: 10A Diffusion and flow matching
+**Used in the CV course:** 04.1 Convolutional networks (every weight gradient in the course has these shapes); advanced track, listed only when advanced mode is on: 10A Diffusion and flow matching
 **Opening question:** Your loss is one number and your layer has a million weights. What does the derivative of a number with respect to a whole matrix look like, and how do you know you got its shape and transposes right?
 
 #### Derivatives with respect to a matrix
@@ -1135,7 +1135,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 15A Gradients with respect to matrices
 **Related:** D3 A neural network as linear maps
 **Refresher:** (1) From lesson 15A: the gradient has the shape of the thing it differentiates, and a linear layer sends the gradient back through the transpose of W. (2) From lesson 14: the chain rule is a product of Jacobians, and its shapes tell you which product makes sense.
-**Used in the CV course:** 04 Learning to see (training every network in the course), 10 Generative vision and world models (training diffusion models and fine-tuning with LoRA); advanced track, listed only when advanced mode is on: 10A Diffusion and flow matching
+**Used in the CV course:** 04.1 Convolutional networks (training every network in the course), 10 Generative vision and world models (training diffusion models and fine-tuning with LoRA); advanced track, listed only when advanced mode is on: 10A Diffusion and flow matching
 **Opening question:** How does PyTorch get a million partial derivatives for about the price of one extra forward pass, and what does it pay in exchange?
 
 #### JVPs and VJPs
@@ -1239,7 +1239,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 07 Least squares, 16A Curvature and Newton's method
 **Related:** D1 The camera matrix
 **Refresher:** (1) From lesson 07: least squares minimizes the sum of squared residuals, and its answer solves the normal equations AᵀA x = Aᵀb. (2) From lesson 14: near a point a function is its value plus the Jacobian times the step, and an m×n Jacobian maps n parameter changes to m output changes. (3) From lesson 16A: Newton solves H δ = -∇f, and a tiny or negative Hessian eigenvalue makes that step unsafe.
-**Used in the CV course:** 01 Image formation (refining K and distortion by nonlinear least squares in calibration), 03 Multi-view geometry (bundle adjustment with Levenberg-Marquardt)
+**Used in the CV course:** 01.2 Calibration, color and back-projection (refining K and distortion by nonlinear least squares in calibration), 03.2 Stereo, SfM and SLAM (bundle adjustment with Levenberg-Marquardt)
 **Opening question:** Fitting a curve or a camera pose is a least-squares problem, but the model is not linear in its parameters. Can you still use lesson 07's machinery, and what keeps it from blowing up?
 
 #### Nonlinear least squares
@@ -1297,7 +1297,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Builds on:** 04 Solving Ax = b, 12A The SVD
 **Related:** 12B Using the SVD, 16B Gauss-Newton and Levenberg-Marquardt
 **Refresher:** (1) From lesson 04: solving Ax = b by elimination is an LU factorization plus two triangular solves, and a nearly singular A is the hard case. (2) From lesson 12A: A sends the unit circle to an ellipse whose axis lengths are the singular values. (3) From lesson 12B: the homography DLT stacks equations and takes the smallest singular vector of the stacked matrix; lesson 07 already showed that the normal equations square the condition number.
-**Used in the CV course:** 02 Classical vision (normalizing coordinates before the DLT homography), 03 Multi-view geometry (Hartley normalization before the eight-point algorithm), 11 Shipping vision (FP16 and BF16 deployment); advanced track, listed only when advanced mode is on: 10C Sequence generation
+**Used in the CV course:** 02.2 Features, homography and RANSAC (normalizing coordinates before the DLT homography), 03.1 Two-view geometry (Hartley normalization before the eight-point algorithm), 11 Shipping vision (FP16 and BF16 deployment); advanced track, listed only when advanced mode is on: 10C Sequence generation
 **Opening question:** A correct algorithm solves a 3×3 system and returns an answer wrong in the fourth digit. Is it the algorithm's fault, the data's, or the problem's?
 
 #### Condition number: how much errors grow
@@ -1660,7 +1660,7 @@ Why this lesson:
 **Time:** about 30 minutes
 **Builds on:** 08 Orthogonal matrices, 16B Gauss-Newton and Levenberg-Marquardt
 **Related:** 10B Eigenvalues in action, D1 The camera matrix
-**Used in the CV course:** 03 Multi-view geometry; advanced track: 07B Tracking and 3D from motion, 10E Vision for embodied agents
+**Used in the CV course:** 03.1 Two-view geometry; advanced track: 07B Tracking and 3D from motion, 10E.2 Diffusion, VLA and video policies
 **Refresher:** (1) From 08 (Rotations in 3D): RᵀR = I, det +1, the set SO(3). (2) From 16B (Gauss-Newton): linearize, solve, add the step; adding is what this lesson replaces.
 **Opening question:** A phone moves while you track a person for fall detection and its orientation is a 3×3 rotation matrix. What does adding a Gauss-Newton step do to it, and how do you update it with a plain three-number step?
 
@@ -1711,7 +1711,7 @@ Why this lesson:
 **Time:** about 25 minutes
 **Builds on:** 16B Gauss-Newton and Levenberg-Marquardt
 **Related:** 17 Numerics, D1 The camera matrix, A6 Lie groups
-**Used in the CV course:** 03 Multi-view geometry; advanced track: 07B Tracking and 3D from motion
+**Used in the CV course:** 03.2 Stereo, SfM and SLAM; advanced track: 07B Tracking and 3D from motion
 **Refresher:** (1) From 16B: each step solves (JᵀJ + λI)δ = −Jᵀr. (2) From 04: elimination subtracts row multiples; dense solves cost n³. (3) From A6: a camera rotation is updated by R ← R Exp(δ), a 3-number step.
 **Opening question:** A bundle adjustment with 200 cameras and 100,000 points has 301,200 unknowns and a normal matrix of about 9×10¹⁰ entries, yet solvers finish in seconds. Which entries are zero, and how do you shrink the system to just the cameras?
 
@@ -1824,7 +1824,7 @@ Why this lesson:
 **Time:** about 30 minutes
 **Builds on:** 05A Column space and null space, 08 Orthogonal matrices, 09 Change of basis, 12B Using the SVD
 **Related:** 14 The derivative is a linear map, 16B Gauss-Newton and Levenberg-Marquardt
-**Used in the CV course:** 01 Image formation (P = K [R | t] and the camera center), 03 Multi-view geometry (estimating and decomposing P, bundle adjustment), Food 03 Metric scale (intrinsics K from a phone); advanced track, listed only when advanced mode is on: 07B Tracking and 3D from motion, 08A Differentiable rendering, 10D 3D from generative priors
+**Used in the CV course:** 01.1 The camera model (P = K [R | t] and the camera center), 03.1 Two-view geometry (estimating and decomposing P), 03.2 Stereo, SfM and SLAM (bundle adjustment), Food 03 Metric scale (intrinsics K from a phone); advanced track, listed only when advanced mode is on: 07B Tracking and 3D from motion, 08A Differentiable rendering, 10D 3D from generative priors
 **Refresher:** (1) From 05A: the null space is the set of inputs a matrix sends to zero, and rank-nullity ties its size to the rank. (2) From 08: QR splits a matrix into orthogonal times triangular, and rotations are orthogonal with determinant +1. (3) From 09: a change of basis rewrites the same point in new axes. (4) From 12B: the right singular vector for the smallest singular value is the best unit-length solution of A h = 0.
 **Opening question:** A camera is twelve numbers in a 3×4 matrix. Can you read off where the camera stands, where it looks and its focal length from those twelve numbers alone?
 
@@ -1893,7 +1893,7 @@ Why this lesson:
 **Time:** about 30 minutes
 **Builds on:** 08 Orthogonal matrices, 09 Change of basis, 10B Eigenvalues in action
 **Related:** 06 Dot products and projection
-**Used in the CV course:** 02 Classical vision (convolution, FFT-based filtering for large kernels); advanced track, listed only when advanced mode is on: 02A Signals and frequency, 10B Diffusion at scale
+**Used in the CV course:** 02.1 Filters and edges (convolution, FFT-based filtering for large kernels); advanced track, listed only when advanced mode is on: 02A.1 Fourier and aliasing, 10B Diffusion at scale
 **Refresher:** (1) From 06 and 08: the dot product measures how much two arrows agree; orthonormal columns make coordinates plain dot products and the inverse is the transpose. (2) From 09: the same vector has different coordinates in different bases, and a map is simplest in the right one. (3) From 10B: a diagonalizable matrix acts as independent scalings along its eigenvectors, and powers become powers of eigenvalues.
 **Opening question:** Convolving a signal with a long filter takes a million multiplications, but in the frequency domain it takes one per frequency. What changed, and what does it have to do with eigenvectors?
 
@@ -1960,7 +1960,7 @@ Why this lesson:
 **Time:** about 30 minutes
 **Builds on:** 02 A matrix is a function, 13 PCA and low rank, 15B Backprop
 **Related:** 06 Dot products and projection, 17 Numerics
-**Used in the CV course:** 04 Learning to see (layers, probing and fine-tuning), 09 Vision-language models (attention and LoRA), 10 Generative vision and world models (attention in diffusion and LoRA personalization); advanced track, listed only when advanced mode is on: 10B Diffusion at scale
+**Used in the CV course:** 04.1 Convolutional networks (layers, probing and fine-tuning), 09 Vision-language models (attention and LoRA), 10 Generative vision and world models (attention in diffusion and LoRA personalization); advanced track, listed only when advanced mode is on: 10B Diffusion at scale
 **Refresher:** (1) From 00 and 02: a layer is a matrix, and its columns are where the basis vectors land. (2) From 12B and 13: the best rank-r approximation keeps the top r singular directions, and the error is the dropped values. (3) From 15B: backprop multiplies the layers' Jacobians from the output backwards.
 **Opening question:** Strip the names off a transformer and what is left? The fall detector's 64-feature to 2-logit head is a matrix; which other parts are matrices, which are not, and why can fine-tuning work with a tiny low-rank slice of them?
 

@@ -8,16 +8,16 @@ export default function S04ShelfGeometry() {
     <div className="shelf">
       <Refresher>
         <p>
-          You need the planar-pose projection from <Link to="/course/01-image-formation#intrinsics-k">intrinsics K</Link> and <Link to="/course/01-image-formation#lens-distortion">lens distortion</Link>, and from <Link to="/course/02-classical-vision#gradients-and-edges">gradients and edges</Link>, <Link to="/course/02-classical-vision#homography">homography</Link>, <Link to="/course/02-classical-vision#ransac">RANSAC</Link> and <Link to="/course/02-classical-vision#descriptors-sift-and-orb">descriptors</Link>. The boxes to place on the plane come from <Link to="/deep/shelf/02-dense-detection">chapter 02</Link>.
+          You need the planar-pose projection from <Link to="/course/01-1-the-camera-model#intrinsics-k">intrinsics K</Link> and <Link to="/course/01-1-the-camera-model#lens-distortion">lens distortion</Link>, and from <Link to="/course/02-1-filters-and-edges#gradients-and-edges">gradients and edges</Link>, <Link to="/course/02-2-features-and-homography#homography">homography</Link>, <Link to="/course/02-2-features-and-homography#ransac">RANSAC</Link> and <Link to="/course/02-2-features-and-homography#descriptors-sift-and-orb">descriptors</Link>. The boxes to place on the plane come from <Link to="/deep/shelf/02-dense-detection">chapter 02</Link>.
         </p>
       </Refresher>
       <H3>The shelf is a plane</H3>
       <p>
-        Detection gives boxes in pixels. The business needs positions on the shelf: which <Term id="row-and-slot">row</Term>, which slot, how many millimetres from the bay edge. The bridge is geometry. The front of a shelf is close to a plane, and a photo of a plane is related to the plane itself by a 3x3 matrix, a <Term id="homography">homography</Term>. From <Link to="/course/01-image-formation">module 01</Link>, a world point <M>{String.raw`\mathbf{X}_w`}</M> projects as <M>{String.raw`\mathbf{x} \simeq K [R \mid \mathbf{t}] \mathbf{X}_w`}</M>. For points on the shelf plane <M>Z_w = 0</M> the third column of <M>R</M> drops out:
+        Detection gives boxes in pixels. The business needs positions on the shelf: which <Term id="row-and-slot">row</Term>, which slot, how many millimetres from the bay edge. The bridge is geometry. The front of a shelf is close to a plane, and a photo of a plane is related to the plane itself by a 3x3 matrix, a <Term id="homography">homography</Term>. From <Link to="/course/01-1-the-camera-model#extrinsics-r-t">lesson 01.1</Link>, a world point <M>{String.raw`\mathbf{X}_w`}</M> projects as <M>{String.raw`\mathbf{x} \simeq K [R \mid \mathbf{t}] \mathbf{X}_w`}</M>. For points on the shelf plane <M>Z_w = 0</M> the third column of <M>R</M> drops out:
       </p>
       <Math label="(1)">{String.raw`\mathbf{x} \simeq K \begin{bmatrix} \mathbf{r}_1 & \mathbf{r}_2 & \mathbf{t} \end{bmatrix} \begin{bmatrix} X_w \\ Y_w \\ 1 \end{bmatrix} = H_{\text{plane}\to\text{img}} \begin{bmatrix} X_w \\ Y_w \\ 1 \end{bmatrix}`}</Math>
       <p>
-        This is the planar-pose homography <M>{String.raw`H = K [\mathbf{r}_1\ \mathbf{r}_2\ \mathbf{t}]`}</M> used in calibration (<Link to="/course/02-classical-vision">module 02</Link>). It has 8 degrees of freedom: 9 entries up to scale. Shelf rectification goes the other way. We want to map image pixels to shelf coordinates, so we use the inverse, with the usual <M>{String.raw`\mathbf{x}' \simeq H \mathbf{x}`}</M> convention where <M>{String.raw`\mathbf{x}`}</M> is an image pixel and <M>{String.raw`\mathbf{x}'`}</M> is a point on the shelf plane in millimetres:
+        This is the planar-pose homography <M>{String.raw`H = K [\mathbf{r}_1\ \mathbf{r}_2\ \mathbf{t}]`}</M> used in calibration (<Link to="/course/02-2-features-and-homography#homography">lesson 02.2</Link>). It has 8 degrees of freedom: 9 entries up to scale. Shelf rectification goes the other way. We want to map image pixels to shelf coordinates, so we use the inverse, with the usual <M>{String.raw`\mathbf{x}' \simeq H \mathbf{x}`}</M> convention where <M>{String.raw`\mathbf{x}`}</M> is an image pixel and <M>{String.raw`\mathbf{x}'`}</M> is a point on the shelf plane in millimetres:
       </p>
       <Math label="(2)">{String.raw`\mathbf{x}' \simeq H \mathbf{x}, \qquad H = S \, \bigl( K [\mathbf{r}_1\ \mathbf{r}_2\ \mathbf{t}] \bigr)^{-1}, \qquad S = \operatorname{diag}(1000, 1000, 1)`}</Math>
       <p>
@@ -41,7 +41,7 @@ export default function S04ShelfGeometry() {
 
       <H3>Finding shelf edges</H3>
       <p>
-        To estimate <M>H</M> you need the four bay corners, and they come from the shelf edges: the long horizontal planks, and the vertical bay dividers. The classical route is edges, then lines, as in <Link to="/course/02-classical-vision">module 02</Link>. Run Canny to get edge pixels, run a Hough transform to get lines as <M>(\rho, \theta)</M>, keep those whose normal is within 10 degrees of vertical (near-horizontal lines) as shelf edges and near-vertical lines as dividers, then cluster by position. Intersect the extreme horizontal edges with the extreme dividers to get corners.
+        To estimate <M>H</M> you need the four bay corners, and they come from the shelf edges: the long horizontal planks, and the vertical bay dividers. The classical route is edges, then lines, as in <Link to="/course/02-1-filters-and-edges#gradients-and-edges">lesson 02.1</Link>. Run Canny to get edge pixels, run a Hough transform to get lines as <M>(\rho, \theta)</M>, keep those whose normal is within 10 degrees of vertical (near-horizontal lines) as shelf edges and near-vertical lines as dividers, then cluster by position. Intersect the extreme horizontal edges with the extreme dividers to get corners.
       </p>
       <Code lang="python" file="hough_edges.py">{String.raw`
 import cv2
@@ -212,7 +212,7 @@ print("boxes whose slot changes with a 40 mm shift:", int((shifted != slot).sum(
 
       <H3>Multiple photos of one bay</H3>
       <p>
-        A 4 m bay does not fit in one photo, so the rep takes several with about 30 percent overlap. To combine them, match local features between consecutive photos (SIFT, ORB, or learned matchers such as LightGlue; see <Link to="/course/02-classical-vision">module 02</Link>), estimate the homography between photos with <Term id="ransac">RANSAC</Term>, and map every detection into one frame, either the first photo's pixel frame or the shelf millimetre frame of the rectified bay.
+        A 4 m bay does not fit in one photo, so the rep takes several with about 30 percent overlap. To combine them, match local features between consecutive photos (SIFT, ORB, or learned matchers such as LightGlue; see <Link to="/course/02-2-features-and-homography#descriptors-sift-and-orb">lesson 02.2</Link>), estimate the homography between photos with <Term id="ransac">RANSAC</Term>, and map every detection into one frame, either the first photo's pixel frame or the shelf millimetre frame of the rectified bay.
       </p>
       <Code lang="python" file="stitch.py">{String.raw`
 import cv2

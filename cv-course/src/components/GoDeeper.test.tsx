@@ -5,7 +5,7 @@ import { advancedModeStore } from '../app/advancedMode'
 import { findEntry } from '../content/registry'
 import { GoDeeper } from './GoDeeper'
 
-const TO = '/course/02a-signals-and-frequency#the-convolution-theorem'
+const TO = '/course/02a-1-fourier-and-aliasing#the-convolution-theorem'
 const ui = (
   <MemoryRouter>
     <GoDeeper to={TO}>It adds the proof.</GoDeeper>
@@ -27,9 +27,9 @@ describe('GoDeeper', () => {
     render(ui)
     const a = screen.getByRole('link')
     expect(a.getAttribute('href')).toBe(TO)
-    expect(a.textContent).toContain('Signals and frequency')
+    expect(a.textContent).toContain('Fourier and aliasing')
     expect(a.textContent).toContain('The convolution theorem')
-    expect(screen.getByText(/Go deeper · Advanced 02A/)).toBeTruthy()
+    expect(screen.getByText(/Go deeper · Advanced 02A\.1/)).toBeTruthy()
     expect(screen.getByText('It adds the proof.')).toBeTruthy()
   })
 })

@@ -19,7 +19,6 @@ export const entries: RouteEntry[] = [
     part: 2,
     prereqs: ['/course/06-dot-products-and-projection'],
     related: ['/course/13-pca-and-low-rank'],
-    minutes: 25,
     cv: [],
     headings: heads(
       'Why a random matrix keeps distances',
@@ -43,7 +42,6 @@ export const entries: RouteEntry[] = [
     part: 3,
     prereqs: ['/course/11-symmetric-matrices', '/course/12a-svd'],
     related: ['/course/12b-using-the-svd'],
-    minutes: 30,
     cv: [],
     headings: heads(
       'Reading a proof as an engineer',
@@ -67,7 +65,6 @@ export const entries: RouteEntry[] = [
     part: 3,
     prereqs: ['/course/12b-using-the-svd'],
     related: ['/course/10b-eigenvalues-in-action', '/course/17-numerics'],
-    minutes: 25,
     cv: [],
     headings: heads(
       'Measuring a matrix',
@@ -91,7 +88,6 @@ export const entries: RouteEntry[] = [
     part: 3,
     prereqs: ['/course/13-pca-and-low-rank', '/advanced/random-projections'],
     related: ['/advanced/matrix-norms'],
-    minutes: 25,
     cv: [],
     headings: heads(
       'Find the range, then factor',

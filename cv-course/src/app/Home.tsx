@@ -26,7 +26,7 @@ export function Home() {
           {AREAS.course.blurb}
         </p>
         <div className="hero-cta">
-          <Link to={target.path} className="cta">{last ? 'Continue reading' : 'Start with module 00'}</Link>
+          <Link to={target.path} className="cta">{last ? 'Continue reading' : 'Start with lesson 00'}</Link>
           <span className="hero-stat">
             <ProgressRing done={total.done} total={total.total} size={34} />
             <span>{total.done} of {total.total} pages done</span>
@@ -53,7 +53,7 @@ export function Home() {
       <section aria-labelledby="map-h">
         <div className="sec-head">
           <h2 id="map-h">Course map</h2>
-          <p>Twelve modules in three parts: foundations, learned perception, and the frontier.{advancedMode ? ' Advanced lessons sit after the module they build on.' : ''}</p>
+          <p>Twelve modules in twenty lessons of one sitting each, in three parts: foundations, learned perception, and the frontier. Modules 01 to 08 come in two parts, such as 02.1 and 02.2.{advancedMode ? ' Advanced lessons sit after the lesson they build on.' : ''}</p>
         </div>
         {PARTS.map(({ part, label }) => (
           <div key={part}>
@@ -74,6 +74,7 @@ export function Home() {
                         {done ? <span className="mc-done">✓ done</span> : e.status === 'outline' && <span className="mc-outline">Outline</span>}
                       </span>
                       <strong>{e.title}</strong>
+                      {e.minutes != null && <span className="mc-min">≈ {e.minutes} min</span>}
                       {e.chips?.[0] && <span className="chip">{e.chips[0]}</span>}
                       {e.goal && <span className="mc-goal">{e.goal}</span>}
                     </Link>
@@ -89,7 +90,7 @@ export function Home() {
         <div className="sec-head">
           <h2 id="adv-h">Advanced track</h2>
           <p>
-            An optional track of eleven lessons that go one level deeper, modeled on MIT 6.8300 Advances in Computer Vision. Each lesson covers the main intuitions and only the math an engineer needs, and ends with what it changes in practice, with a guide to reading one key paper. The track is off by default, and the core course works the same without it.
+            An optional track of thirteen lessons that go one level deeper, modeled on MIT 6.8300 Advances in Computer Vision. Each lesson covers the main intuitions and only the math an engineer needs, and ends with what it changes in practice, with a guide to reading one key paper. The track is off by default, and the core course works the same without it.
           </p>
         </div>
         <button type="button" className={advancedMode ? 'btn adv-toggle is-on' : 'btn adv-toggle'} aria-pressed={advancedMode} onClick={() => setAdvancedMode(!advancedMode)}>

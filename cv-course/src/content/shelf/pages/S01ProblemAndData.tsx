@@ -52,7 +52,7 @@ export default function S01ProblemAndData() {
     <div className="shelf">
       <Refresher>
         <p>
-          This chapter uses the task ladder from <Link to="/course/00-the-map#the-task-ladder">module 00</Link> to turn a business ask into a task, the lens and pinhole picture from <Link to="/course/01-image-formation#the-pinhole-model">module 01</Link> to reason about pixels per product, and the labeling and held-out evaluation habits from <Link to="/course/11-shipping-vision#data-first-collection-and-labeling">module 11</Link>.
+          This chapter uses the task ladder from <Link to="/course/00-the-map#the-task-ladder">module 00</Link> to turn a business ask into a task, the lens and pinhole picture from <Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link> to reason about pixels per product, and the labeling and held-out evaluation habits from <Link to="/course/11-shipping-vision#data-first-collection-and-labeling">module 11</Link>.
         </p>
       </Refresher>
       <H3>What the retailer wants to know</H3>
@@ -97,10 +97,10 @@ export default function S01ProblemAndData() {
         </tbody>
       </Table>
       <p>
-        The number that decides whether detection works is <strong>pixels per product</strong>. Suppose a 2 m wide bay is photographed edge to edge at 4032 px wide. That is 2.0 px per millimetre on the shelf front. A 70 mm wide facing is then 140 px wide, plenty. But the detector will not see 4032 px. If you resize the photo to a 640 px model input, the scale is 640 / 4032 = 0.159 and the facing shrinks to 22 px. Chapter 02 shows why that is too small and how tiling fixes it. The sampling and pinhole story behind this is in <Link to="/course/01-image-formation">module 01</Link>: a pixel on the sensor covers more shelf the farther you stand, so ask the rep to stand close enough that the pack fronts are at least 100 px wide in the original photo.
+        The number that decides whether detection works is <strong>pixels per product</strong>. Suppose a 2 m wide bay is photographed edge to edge at 4032 px wide. That is 2.0 px per millimetre on the shelf front. A 70 mm wide facing is then 140 px wide, plenty. But the detector will not see 4032 px. If you resize the photo to a 640 px model input, the scale is 640 / 4032 = 0.159 and the facing shrinks to 22 px. Chapter 02 shows why that is too small and how tiling fixes it. The sampling and pinhole story behind this is in <Link to="/course/01-1-the-camera-model#the-pinhole-model">lesson 01.1</Link>: a pixel on the sensor covers more shelf the farther you stand, so ask the rep to stand close enough that the pack fronts are at least 100 px wide in the original photo.
       </p>
       <p>
-        Plan for the failure modes now, because each costs a label rule or an app feature later. Specular glare on shrink wrap hides the pack art. Shoppers walk through the frame. A wide-angle lens bends the shelf edges (barrel distortion from <Link to="/course/01-image-formation">module 01</Link>). Fluorescent flicker bands the image. Price-tag strips run along the shelf edge and cover the bottom of the packs. For phone capture, put guidance in the app: a framing overlay, a blur check (variance of the Laplacian below a threshold means "retake"), and a coverage check that the whole bay is in view.
+        Plan for the failure modes now, because each costs a label rule or an app feature later. Specular glare on shrink wrap hides the pack art. Shoppers walk through the frame. A wide-angle lens bends the shelf edges (barrel distortion from <Link to="/course/01-1-the-camera-model#lens-distortion">lesson 01.1</Link>). Fluorescent flicker bands the image. Price-tag strips run along the shelf edge and cover the bottom of the packs. For phone capture, put guidance in the app: a framing overlay, a blur check (variance of the Laplacian below a threshold means "retake"), and a coverage check that the whole bay is in view.
       </p>
 
       <H3>The label spec</H3>

@@ -4,6 +4,7 @@ Gold-standard examples: `src/content/course-a/pages/Module00.tsx` (static figure
 
 ## Anatomy of a page
 - Each route has a page file under `src/content/<area>/pages/` with a **default export** component, and an entry in `src/content/<area>/index.ts` (path, number, title, chips, goal, `headings`, lazy `Component`). The shell renders breadcrumb, title block (number, title, chips, goal), "Mark as done" and prev/next. **Do not repeat those in the page.** The page body starts at the first `<H3>`.
+- **Reading time.** The shell shows "≈ N min" on every page, computed at build time by `scripts/readingTime.ts` from the page source (prose at 200 words a minute, 2.5 minutes per interactive widget, 1 minute per code block). Never write it by hand. `scripts/readingTime.test.ts` fails any page over 35 minutes; aim for 20 to 30.
 - Import shared pieces from `'../../../components'`: `Code, Note, Walk, Fig, Checks, Check, TryIt, Widget, Controls, Readout, Table, Chip, H3, RawSvg, ComingSoon, useAnimation, useUid, svg`.
 - Wrap the page in `<div className="mNN">` (any unique class). Area CSS goes in `src/content/<area>/<area>.css`, imported by your pages, with every rule scoped under that class. Use only token variables (`var(--accent)`, `--heat`, `--ok`, `--surface`, `--sunk`, `--line`, `--muted`...), never literal colors.
 - Colour words in captions: `--accent` is cyan (compute/instructions), `--heat` is magenta (memory/data), `--ok` is lime. The source said "blue" and "amber"; write "cyan" and "magenta".

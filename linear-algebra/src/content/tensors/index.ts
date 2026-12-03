@@ -16,8 +16,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: ['/course/02-matrix-as-function'],
     related: ['/course/01-vectors-and-spaces', '/course/15a-matrix-gradients', '/deep/neural-networks'],
-    minutes: 30,
-    cv: ['/course/01-image-formation', '/course/04-learning-to-see', '/course/11-shipping-vision'],
+    cv: ['/course/01-2-calibration-and-back-projection', '/course/04-1-convolutional-networks', '/course/11-shipping-vision'],
     headings: heads(
       'Shapes, axes and memory',
       'Broadcasting and the silent bug',

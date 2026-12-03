@@ -73,7 +73,7 @@ export default function A10aDiffusionAndFlowMatching() {
 
       <MeanVsSamples />
       <p>
-        Slide the separation up: the regressor line stays between the modes, so its distance to the nearest real value grows, while the irreducible error <M>{String.raw`\text{sep}^2p(1-p)`}</M> grows with it. The sampler never has this problem, because it returns one real future per draw. Making that possible for images is what the rest of the lesson is about. Later lessons return to the point for <Link to="/course/10d-3d-from-generative-priors">few-view 3D</Link> and <Link to="/course/10e-embodied-vision">robot actions</Link>.
+        Slide the separation up: the regressor line stays between the modes, so its distance to the nearest real value grows, while the irreducible error <M>{String.raw`\text{sep}^2p(1-p)`}</M> grows with it. The sampler never has this problem, because it returns one real future per draw. Making that possible for images is what the rest of the lesson is about. Later lessons return to the point for <Link to="/course/10d-3d-from-generative-priors">few-view 3D</Link> and <Link to="/course/10e-2-generative-policies">robot actions</Link>.
       </p>
       <Code lang="python" file="mean_vs_samples.py">{String.raw`
 import torch, torch.nn as nn
@@ -398,7 +398,7 @@ for k in (1, 2, 4, 20):
       </p>
       <InTheWild title="Flow matching outside images: pi-zero">
         <p>
-          The robot model pi-zero (Physical Intelligence, Black et al., 2024; RSS 2025) attaches an action expert trained with flow matching to a vision-language model, so the same velocity regression generates continuous robot actions. <Link to="/course/10e-embodied-vision">Lesson 10E</Link> returns to it.
+          The robot model pi-zero (Physical Intelligence, Black et al., 2024; RSS 2025) attaches an action expert trained with flow matching to a vision-language model, so the same velocity regression generates continuous robot actions. <Link to="/course/10e-2-generative-policies#vision-language-action-models">Lesson 10E.2</Link> returns to it.
         </p>
       </InTheWild>
       <GoesWrong

@@ -7,7 +7,7 @@ export default function D05GramsAndEvaluation() {
     <div className="food">
       <Refresher>
         <p>
-          The mass <M>{String.raw`m = \rho V`}</M> uses the volume of <Link to="/deep/food/04-volume#integrating-volume">chapter 04</Link> and the <Link to="/deep/food/01-problem-and-error-budget#an-error-budget">error budget</Link> of chapter 01. The shipping section builds on <Link to="/course/11-shipping-vision#export-and-runtimes">export and runtimes</Link>, <Link to="/course/11-shipping-vision#quantization-and-speed">quantization</Link> and <Link to="/course/11-shipping-vision#monitoring-and-drift">monitoring</Link> from module 11, and the last section maps the chapters back to <Link to="/course/01-image-formation#intrinsics-k">module 01</Link>.
+          The mass <M>{String.raw`m = \rho V`}</M> uses the volume of <Link to="/deep/food/04-volume#integrating-volume">chapter 04</Link> and the <Link to="/deep/food/01-problem-and-error-budget#an-error-budget">error budget</Link> of chapter 01. The shipping section builds on <Link to="/course/11-shipping-vision#export-and-runtimes">export and runtimes</Link>, <Link to="/course/11-shipping-vision#quantization-and-speed">quantization</Link> and <Link to="/course/11-shipping-vision#monitoring-and-drift">monitoring</Link> from module 11, and the last section maps the chapters back to <Link to="/course/01-1-the-camera-model#intrinsics-k">lesson 01.1</Link>.
         </p>
       </Refresher>
       <H3>Density and its spread</H3>
@@ -221,18 +221,18 @@ for k in e:
 
       <H3>Where module 01 shows up</H3>
       <p>
-        <Link to="/course/01-image-formation">Module 01</Link> sets the camera model: intrinsics and the pinhole give pixel footprints, back-projection <M>{String.raw`X = Z\,K^{-1}(u,v,1)^\top`}</M> gives 3D points, the plane fit gives the height, and a scale error enters volume cubed. Every geometric failure in this case study is a wrong entry in <M>K</M>, a wrong depth, or a wrong plane. The table maps each step to the course.
+        <Link to="/course/01-1-the-camera-model#intrinsics-k">Lesson 01.1</Link> sets the camera model: intrinsics and the pinhole give pixel footprints, back-projection <M>{String.raw`X = Z\,K^{-1}(u,v,1)^\top`}</M> gives 3D points, the plane fit gives the height, and a scale error enters volume cubed. Every geometric failure in this case study is a wrong entry in <M>K</M>, a wrong depth, or a wrong plane. The table maps each step to the course.
       </p>
       <Table label="Case study to course map">
         <thead>
           <tr><th>Step</th><th>Course concept</th><th>Module</th><th>The failure it explains</th></tr>
         </thead>
         <tbody>
-          <tr><td>Intrinsics, scale</td><td>Pinhole model, K, field of view</td><td><Link to="/course/01-image-formation">01</Link></td><td>Wrong f from EXIF, zoom, crop: lengths and cubed volume</td></tr>
-          <tr><td>Reference card or marker</td><td>Homography, RANSAC</td><td><Link to="/course/02-classical-vision">02</Link></td><td>Tilted or small reference, corner noise</td></tr>
-          <tr><td>Multi-view capture</td><td>Epipolar geometry, SfM</td><td><Link to="/course/03-multi-view-geometry">03</Link></td><td>Scale ambiguity, occluded sides</td></tr>
-          <tr><td>Masks</td><td>Promptable and instance segmentation</td><td><Link to="/course/06-segmentation">06</Link></td><td>Rim pixels, plate leaks, merged items</td></tr>
-          <tr><td>Metric depth, plane</td><td>Depth, back-projection, plane fit</td><td><Link to="/course/08-depth-and-3d">08</Link></td><td>Tilt, depth bias, holes on dark food</td></tr>
+          <tr><td>Intrinsics, scale</td><td>Pinhole model, K, field of view</td><td><Link to="/course/01-1-the-camera-model#intrinsics-k">01.1</Link></td><td>Wrong f from EXIF, zoom, crop: lengths and cubed volume</td></tr>
+          <tr><td>Reference card or marker</td><td>Homography, RANSAC</td><td><Link to="/course/02-2-features-and-homography#homography">02.2</Link></td><td>Tilted or small reference, corner noise</td></tr>
+          <tr><td>Multi-view capture</td><td>Epipolar geometry, SfM</td><td><Link to="/course/03-1-two-view-geometry">03.1</Link>, <Link to="/course/03-2-stereo-sfm-and-slam">03.2</Link></td><td>Scale ambiguity, occluded sides</td></tr>
+          <tr><td>Masks</td><td>Promptable and instance segmentation</td><td><Link to="/course/06-1-segmentation-models">06.1</Link>, <Link to="/course/06-2-segment-anything">06.2</Link></td><td>Rim pixels, plate leaks, merged items</td></tr>
+          <tr><td>Metric depth, plane</td><td>Depth, back-projection, plane fit</td><td><Link to="/course/08-1-depth-and-point-clouds">08.1</Link></td><td>Tilt, depth bias, holes on dark food</td></tr>
           <tr><td>Naming</td><td>Vision-language models</td><td><Link to="/course/09-vision-language-models">09</Link></td><td>Wrong label, wrong density</td></tr>
           <tr><td>Shipping</td><td>Deployment, monitoring</td><td><Link to="/course/11-shipping-vision">11</Link></td><td>Latency, drift, privacy</td></tr>
         </tbody>

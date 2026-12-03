@@ -8,12 +8,12 @@ export default function M09VisionLanguageModels() {
     <div className="m09">
       <Refresher>
         <p>
-          A VLM starts from a contrastively trained image encoder: <Link to="/course/04-learning-to-see#clip-and-image-text-embeddings">CLIP and image-text embeddings</Link> in module 04, on top of the <Link to="/course/04-learning-to-see#vision-transformers">patch tokens of a vision transformer</Link>. The grounding section reuses boxes and IoU from <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link>, and the last section compares a VLM with the detectors from <Link to="/course/05-detection-counting#open-vocabulary-detection">open-vocabulary detection</Link>.
+          A VLM starts from a contrastively trained image encoder: <Link to="/course/04-2-transformers-and-pretraining#clip-and-image-text-embeddings">CLIP and image-text embeddings</Link> in lesson 04.2, on top of the <Link to="/course/04-2-transformers-and-pretraining#vision-transformers">patch tokens of a vision transformer</Link>. The grounding section reuses boxes and IoU from <Link to="/course/05-1-how-detectors-work#the-detection-problem">lesson 05.1</Link>, and the last section compares a VLM with the detectors from <Link to="/course/05-2-measuring-and-counting#open-vocabulary-detection">open-vocabulary detection</Link>.
         </p>
       </Refresher>
       <H3>Wiring an encoder to an LLM</H3>
       <p>
-        A <Term id="vision-language-model">vision-language model</Term> (VLM) is a language model that can read images. The standard recipe has three parts. A vision transformer pretrained with a contrastive objective (CLIP, SigLIP or SigLIP 2, see <Link to="/course/04-learning-to-see">module 04</Link>) turns an image into a grid of patch embeddings. A <em><Term id="projector">projector</Term></em> maps those embeddings into the LLM's embedding space. The LLM then reads them as ordinary tokens (<Term id="visual-token">visual tokens</Term>) next to the text prompt and writes the answer.
+        A <Term id="vision-language-model">vision-language model</Term> (VLM) is a language model that can read images. The standard recipe has three parts. A vision transformer pretrained with a contrastive objective (CLIP, SigLIP or SigLIP 2, see <Link to="/course/04-2-transformers-and-pretraining#clip-and-image-text-embeddings">lesson 04.2</Link>) turns an image into a grid of patch embeddings. A <em><Term id="projector">projector</Term></em> maps those embeddings into the LLM's embedding space. The LLM then reads them as ordinary tokens (<Term id="visual-token">visual tokens</Term>) next to the text prompt and writes the answer.
       </p>
       <WiringFig />
       <p>The projector is where designs differ:</p>
@@ -233,7 +233,7 @@ except ValueError as e:
 `}</Code>
       <Walk>
         <Walk.Step><code>parse_boxes</code> pulls the JSON array out of the reply, converts relative coordinates to pixels with the <em>original</em> image size and raises on any box that is empty or outside the image.</Walk.Step>
-        <Walk.Step>IoU against a ground-truth box is the same measure as in <Link to="/course/05-detection-counting">module 05</Link>. Here 0.95 means the VLM box is close.</Walk.Step>
+        <Walk.Step>IoU against a ground-truth box is the same measure as in <Link to="/course/05-1-how-detectors-work#the-detection-problem">lesson 05.1</Link>. Here 0.95 means the VLM box is close.</Walk.Step>
         <Walk.Step>The point test uses a mask per object. Four points hit two objects: one is a duplicate on the second can and one lands on nothing. A count from <code>len(points)</code> would say 4. Counting objects hit (and deduplicating) says 2.</Walk.Step>
         <Walk.Step>The last lines feed the same reply in the wrong convention, and the range check catches it.</Walk.Step>
       </Walk>
@@ -261,7 +261,7 @@ parsed = processor.post_process_generation(text, task="<CAPTION_TO_PHRASE_GROUND
 print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2], ...], 'labels': [...]}}
 `}</Code>
 
-      <GoDeeper to="/course/10e-embodied-vision#vision-language-action-models">The advanced page shows how grounding and pointing extend to vision-language-action models that output robot actions.</GoDeeper>
+      <GoDeeper to="/course/10e-2-generative-policies#vision-language-action-models">The advanced page shows how grounding and pointing extend to vision-language-action models that output robot actions.</GoDeeper>
 
       <H3>OCR-free reading</H3>
       <p>
@@ -287,7 +287,7 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
 
       <H3>Zero-shot, few-shot or fine-tune</H3>
       <p>
-        You have a ladder of options, and you should start on the lowest rung that works. Prompt zero-shot first. If answers are inconsistent, add a few labeled examples to the prompt (<Term id="in-context-learning">few-shot</Term>). If you still miss the bar and have labeled data, fine-tune with LoRA. If you need speed, cost or on-device deployment, distill: use the VLM to label a large unlabeled set, review a sample by hand, and train a YOLO-family or RT-DETR model on those labels, as in <Link to="/course/05-detection-counting">module 05</Link>. This connects to model-assisted labeling in <Link to="/course/11-shipping-vision">module 11</Link>.
+        You have a ladder of options, and you should start on the lowest rung that works. Prompt zero-shot first. If answers are inconsistent, add a few labeled examples to the prompt (<Term id="in-context-learning">few-shot</Term>). If you still miss the bar and have labeled data, fine-tune with LoRA. If you need speed, cost or on-device deployment, distill: use the VLM to label a large unlabeled set, review a sample by hand, and train a YOLO-family or RT-DETR model on those labels, as in <Link to="/course/05-1-how-detectors-work#from-two-stage-to-one-stage">lesson 05.1</Link>. This connects to model-assisted labeling in <Link to="/course/11-shipping-vision">module 11</Link>.
       </p>
       <Table>
         <thead><tr><th>Option</th><th>Labeled data needed</th><th>Latency</th><th>Cost per image</th><th>Runs on device</th><th>Main risk</th></tr></thead>
@@ -317,7 +317,7 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
         <thead><tr><th>Failure</th><th>Mitigation</th></tr></thead>
         <tbody>
           <tr><td>Hallucinated objects</td><td>neutral prompts, ask to "list what you see" before yes/no, verify with a detector</td></tr>
-          <tr><td>Wrong counts</td><td>ask for one point or box per instance, count, then cross-check with a detector (<Link to="/course/05-detection-counting">module 05</Link>)</td></tr>
+          <tr><td>Wrong counts</td><td>ask for one point or box per instance, count, then cross-check with a detector (<Link to="/course/05-2-measuring-and-counting#counting-detect-and-count-versus-density-maps">lesson 05.2</Link>)</td></tr>
           <tr><td>Small text lost</td><td>higher max pixels, tiling, or crop and re-ask</td></tr>
           <tr><td>Format drift</td><td>constrained decoding or a schema in the prompt, plus validation and one retry</td></tr>
           <tr><td>Prompt sensitivity</td><td>ask the same question in 2 or 3 phrasings, flag disagreement for review</td></tr>
@@ -327,7 +327,7 @@ print(parsed)    # {'<CAPTION_TO_PHRASE_GROUNDING>': {'bboxes': [[x1, y1, x2, y2
         title="A hallucinated object counted as a detection"
         symptom={<>A shelf audit lists a product that is not on the shelf, or reports 14 cans where a person counts 11. The extra items read as plausible, repeat across images of the same store, and carry no score you could threshold.</>}
         cause={<>A VLM writes the most likely continuation of the prompt, and "list the products" or "where is the fork?" presupposes that they exist. A box or a count in the reply is text, not a measurement, and the model has no per-item confidence.</>}
-        fix={<>Treat every item as a claim to verify. Crop each claimed item and ask a neutral yes/no question, or confirm it with a detector from <Link to="/course/05-detection-counting">module 05</Link>, and count only what survives. Build a POPE-style probe set from your own images (objects you know are absent) and track the yes-rate on it next to accuracy.</>}
+        fix={<>Treat every item as a claim to verify. Crop each claimed item and ask a neutral yes/no question, or confirm it with a detector from <Link to="/course/05-1-how-detectors-work">lesson 05.1</Link>, and count only what survives. Build a POPE-style probe set from your own images (objects you know are absent) and track the yes-rate on it next to accuracy.</>}
       />
 
       <H3>Evaluating a VLM on your task</H3>

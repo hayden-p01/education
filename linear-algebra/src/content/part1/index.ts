@@ -15,8 +15,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: [],
     related: [],
-    minutes: 20,
-    cv: ['/course/00-the-map', '/course/01-image-formation', '/course/04-learning-to-see'],
+    cv: ['/course/00-the-map', '/course/01-1-the-camera-model', '/course/04-1-convolutional-networks', '/course/04-2-transformers-and-pretraining'],
     headings: heads(
       'Why linear algebra keeps showing up',
       'Three pictures: arrows, grids and data',
@@ -38,8 +37,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: [],
     related: ['/course/00-the-map'],
-    minutes: 25,
-    cv: ['/course/01-image-formation', '/course/04-learning-to-see', '/course/09-vision-language-models', '/deep/shelf/03-sku-recognition'],
+    cv: ['/course/01-1-the-camera-model', '/course/04-2-transformers-and-pretraining', '/course/09-vision-language-models', '/deep/shelf/03-sku-recognition'],
     headings: heads(
       'What a vector is',
       'Linear combinations and span',
@@ -61,8 +59,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: ['/course/01-vectors-and-spaces'],
     related: [],
-    minutes: 30,
-    cv: ['/course/01-image-formation', '/course/02-classical-vision', '/course/04-learning-to-see', '/course/11-shipping-vision'],
+    cv: ['/course/01-1-the-camera-model', '/course/02-2-features-and-homography', '/course/04-1-convolutional-networks', '/course/11-shipping-vision'],
     headings: heads(
       'Linear means straight grid lines',
       'Columns are where the basis vectors land',
@@ -84,8 +81,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: ['/course/02-matrix-as-function'],
     related: [],
-    minutes: 20,
-    cv: ['/course/01-image-formation', '/course/02-classical-vision'],
+    cv: ['/course/01-1-the-camera-model', '/course/02-2-features-and-homography'],
     headings: heads(
       'How much does a map scale area?',
       'The sign: orientation and flips',
@@ -107,8 +103,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: ['/course/02-matrix-as-function'],
     related: ['/course/03-determinant'],
-    minutes: 30,
-    cv: ['/course/01-image-formation', '/course/02-classical-vision', '/course/03-multi-view-geometry'],
+    cv: ['/course/01-2-calibration-and-back-projection', '/course/02-2-features-and-homography', '/course/03-1-two-view-geometry'],
     headings: heads(
       'Which input lands on b?',
       'The inverse undoes the map',
@@ -130,8 +125,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: ['/course/04-solving-ax-b'],
     related: [],
-    minutes: 25,
-    cv: ['/course/01-image-formation', '/course/03-multi-view-geometry'],
+    cv: ['/course/01-1-the-camera-model', '/course/03-1-two-view-geometry'],
     headings: heads(
       'Column space: every output you can reach',
       'Null space: every input that vanishes',
@@ -151,8 +145,7 @@ export const entries: RouteEntry[] = [
     part: 1,
     prereqs: ['/course/05a-column-and-null-space'],
     related: ['/course/06-dot-products-and-projection'],
-    minutes: 25,
-    cv: ['/course/02-classical-vision', '/course/03-multi-view-geometry', '/course/10d-3d-from-generative-priors'],
+    cv: ['/course/02-2-features-and-homography', '/course/03-1-two-view-geometry', '/course/10d-3d-from-generative-priors'],
     headings: heads(
       'Row space and left null space',
       'Orthogonal pairs',

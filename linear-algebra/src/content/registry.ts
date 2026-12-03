@@ -7,12 +7,13 @@ import { entries as part3 } from './part3'
 import { entries as part4 } from './part4'
 import { entries as tensors } from './tensors'
 import { GROUP_ORDER } from './areas'
+import { readingMinutes } from './readingTime'
 import type { Group, RouteEntry } from './types'
 
 /** Every route, in global reading order: course lessons (advanced lessons interleaved by fractional order), then deep dives. */
-export const allEntries: RouteEntry[] = [...part1, ...tensors, ...part2, ...part3, ...part4, ...adv1, ...adv2, ...deep].sort(
-  (a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order,
-)
+export const allEntries: RouteEntry[] = [...part1, ...tensors, ...part2, ...part3, ...part4, ...adv1, ...adv2, ...deep]
+  .sort((a, b) => GROUP_ORDER.indexOf(a.group) - GROUP_ORDER.indexOf(b.group) || a.order - b.order)
+  .map((e) => ({ ...e, minutes: readingMinutes(e.path) }))
 
 export const isAdvanced = (e: RouteEntry): boolean => e.track === 'advanced'
 

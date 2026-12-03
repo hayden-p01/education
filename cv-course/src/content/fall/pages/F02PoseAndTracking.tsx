@@ -24,7 +24,7 @@ export default function F02PoseAndTracking() {
     <div className="fall">
       <Refresher>
         <p>
-          This chapter builds on the detectors and non-maximum suppression of <Link to="/course/05-detection-counting#non-maximum-suppression">module 05</Link>, the tracking-by-detection loop and ByteTrack of <Link to="/course/07-video-motion-pose#sort-deepsort-and-bytetrack">module 07</Link>, and top-down pose estimation from <Link to="/course/07-video-motion-pose#human-pose-estimation">the same module</Link>. From the fall study, it uses the event definition and metrics of <Link to="/deep/fall/01-problem-and-metrics#event-level-versus-frame-level-metrics">chapter 01</Link>.
+          This chapter builds on the detectors and non-maximum suppression of <Link to="/course/05-1-how-detectors-work#non-maximum-suppression">lesson 05.1</Link>, the tracking-by-detection loop and ByteTrack of <Link to="/course/07-1-motion-and-tracking#sort-deepsort-and-bytetrack">lesson 07.1</Link>, and top-down pose estimation from <Link to="/course/07-2-pose-and-action#human-pose-estimation">lesson 07.2</Link>. From the fall study, it uses the event definition and metrics of <Link to="/deep/fall/01-problem-and-metrics#event-level-versus-frame-level-metrics">chapter 01</Link>.
         </p>
       </Refresher>
       <p>
@@ -33,7 +33,7 @@ export default function F02PoseAndTracking() {
 
       <H3>Person detection in homes</H3>
       <p>
-        Use a small detector from the YOLO family (see <Link to="/course/05-detection-counting">module 05</Link>) as the first stage, fine-tuned on indoor scenes. A detector in a home faces conditions that general datasets under-represent:
+        Use a small detector from the YOLO family (see <Link to="/course/05-1-how-detectors-work#from-two-stage-to-one-stage">lesson 05.1</Link>) as the first stage, fine-tuned on indoor scenes. A detector in a home faces conditions that general datasets under-represent:
       </p>
       <Table label="Hard cases for indoor person detection">
         <thead>
@@ -41,7 +41,7 @@ export default function F02PoseAndTracking() {
         </thead>
         <tbody>
           <tr><td>Night and infrared images</td><td>Grayscale, flat contrast, no color cues</td><td>Include IR frames in training and validation. Augment RGB frames to grayscale.</td></tr>
-          <tr><td>Fisheye or wide lenses</td><td>Bent bodies, people small at the edge</td><td>Calibrate and undistort, or train on distorted images (<Link to="/course/01-image-formation">module 01</Link>).</td></tr>
+          <tr><td>Fisheye or wide lenses</td><td>Bent bodies, people small at the edge</td><td>Calibrate and undistort, or train on distorted images (<Link to="/course/01-1-the-camera-model#lens-distortion">lesson 01.1</Link>).</td></tr>
           <tr><td>Lying or curled on a sofa or the floor</td><td>Rare in detection data, so confidence is low exactly during and after a fall</td><td>Add lying poses to training. Evaluate recall on lying people separately.</td></tr>
           <tr><td>Partial bodies at frame edges, behind furniture</td><td>Boxes cut off or merged with the furniture</td><td>Allow truncated boxes in labels. Keep the tracker alive through gaps.</td></tr>
           <tr><td>Pets, coat racks, mannequins, TV screens</td><td>False person detections that create phantom tracks</td><td>Label them as hard negatives. A phantom that is still on the floor looks like a fall.</td></tr>
@@ -81,7 +81,7 @@ print({tid: len(seq) for tid, seq in tracks.items()})
 
       <H3>Tracking through occlusion</H3>
       <p>
-        Detection gives boxes per frame. A fall classifier needs a pose <em>sequence</em> per person, which requires associating boxes across frames. The standard <Term id="tracking-by-detection">tracking-by-detection</Term> recipe (<Link to="/course/07-video-motion-pose">module 07</Link>) predicts each track's box with a motion model, matches predictions to new boxes by IoU with the Hungarian algorithm and updates. <Term id="bytetrack">ByteTrack</Term> adds one idea that suits this problem: after matching high-score boxes, it matches the leftover tracks to <em>low-score</em> boxes. A person half hidden behind a sofa produces a weak detection, and the second pass uses it to keep the identity instead of dropping the track.
+        Detection gives boxes per frame. A fall classifier needs a pose <em>sequence</em> per person, which requires associating boxes across frames. The standard <Term id="tracking-by-detection">tracking-by-detection</Term> recipe (<Link to="/course/07-1-motion-and-tracking#sort-deepsort-and-bytetrack">lesson 07.1</Link>) predicts each track's box with a motion model, matches predictions to new boxes by IoU with the Hungarian algorithm and updates. <Term id="bytetrack">ByteTrack</Term> adds one idea that suits this problem: after matching high-score boxes, it matches the leftover tracks to <em>low-score</em> boxes. A person half hidden behind a sofa produces a weak detection, and the second pass uses it to keep the identity instead of dropping the track.
       </p>
       <Fig
         wide

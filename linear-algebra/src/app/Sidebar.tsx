@@ -5,6 +5,11 @@ import { entriesByGroup } from '../content/registry'
 import { useAdvancedMode } from './advancedMode'
 import { countDone, useProgress } from './progress'
 
+/** Estimated minutes, shown muted at the right of a sidebar item. */
+function Mins({ m }: { m?: number }) {
+  return m == null ? <span /> : <span className="mins" aria-label={`about ${m} minutes`}>≈{m} min</span>
+}
+
 function Tick({ on }: { on: boolean }) {
   return (
     <span className={on ? 'tick on' : 'tick'} aria-hidden={!on} title={on ? 'Done' : undefined}>
@@ -54,6 +59,7 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
                 {e.short ?? e.title}
                 {e.track === 'advanced' && <span className="adv-badge" title="Advanced track">Adv</span>}
               </span>
+              <Mins m={e.minutes} />
               <Tick on={!!progress.done[e.path]} />
             </NavLink>
           </li>
@@ -70,6 +76,7 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
             <NavLink to={e.path} className="nav-item" onClick={onNavigate}>
               <span className="n">{e.number}</span>
               <span className="t">{e.short ?? e.title}</span>
+              <Mins m={e.minutes} />
               <Tick on={!!progress.done[e.path]} />
             </NavLink>
           </li>

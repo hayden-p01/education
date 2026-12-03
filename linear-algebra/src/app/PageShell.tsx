@@ -7,6 +7,7 @@ import type { RouteEntry } from '../content/types'
 import { useAdvancedMode } from './advancedMode'
 import { MiniToc } from './MiniToc'
 import { progressStore, useProgress } from './progress'
+import { READING_RULE } from '../content/readingTime'
 import { useEffect } from 'react'
 
 function Crumbs({ entry }: { entry: RouteEntry }) {
@@ -164,7 +165,7 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
           <div className="eyebrow-row">
             <p className="eyebrow">{eyebrow(entry)}</p>
             {adv && <span className="adv-badge is-lg" title="Advanced track">Advanced</span>}
-            {entry.minutes != null && <span className="minutes" title="Estimated time for one sitting, widgets included">about {entry.minutes} min</span>}
+            {entry.minutes != null && <span className="minutes" title={READING_RULE}>≈ {entry.minutes} min</span>}
             {entry.status === 'outline' && (
               <span className="badge-outline" title="Content pending: this page is an outline">Outline</span>
             )}

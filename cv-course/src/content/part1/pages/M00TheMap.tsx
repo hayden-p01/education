@@ -153,13 +153,13 @@ export default function M00TheMap() {
           <tr><th>Task</th><th>Output</th><th>Typical metric</th><th>Typical model family</th><th>Module</th></tr>
         </thead>
         <tbody>
-          <tr><td>Classification</td><td>class vector <M>{String.raw`C`}</M></td><td>top-1 accuracy</td><td>ResNet, ConvNeXt, ViT</td><td><Link to="/course/04-learning-to-see">04</Link></td></tr>
-          <tr><td>Detection</td><td><M>{String.raw`N \times 6`}</M> boxes</td><td>mAP over IoU thresholds</td><td>YOLO family, RT-DETR, RF-DETR</td><td><Link to="/course/05-detection-counting">05</Link></td></tr>
-          <tr><td>Segmentation</td><td><M>{String.raw`H \times W`}</M> or <M>{String.raw`N \times H \times W`}</M></td><td>mIoU, mask AP</td><td>Mask R-CNN, Mask2Former, SAM</td><td><Link to="/course/06-segmentation">06</Link></td></tr>
-          <tr><td>Keypoints and pose</td><td><M>{String.raw`N \times K \times 3`}</M></td><td>OKS-based AP</td><td>ViTPose, RTMPose</td><td><Link to="/course/07-video-motion-pose">07</Link></td></tr>
-          <tr><td>Depth</td><td><M>{String.raw`H \times W`}</M> float</td><td>AbsRel, RMSE</td><td>Depth Anything V2, Depth Pro</td><td><Link to="/course/08-depth-and-3d">08</Link></td></tr>
-          <tr><td>Tracking</td><td>boxes plus track ID</td><td>MOTA, IDF1, HOTA</td><td>ByteTrack, SAM 2</td><td><Link to="/course/07-video-motion-pose">07</Link></td></tr>
-          <tr><td>Retrieval and matching</td><td>embedding vector, ranked list</td><td>recall@K</td><td>DINOv2, CLIP, SigLIP</td><td><Link to="/course/04-learning-to-see">04</Link></td></tr>
+          <tr><td>Classification</td><td>class vector <M>{String.raw`C`}</M></td><td>top-1 accuracy</td><td>ResNet, ConvNeXt, ViT</td><td><Link to="/course/04-1-convolutional-networks">04.1</Link>, <Link to="/course/04-2-transformers-and-pretraining">04.2</Link></td></tr>
+          <tr><td>Detection</td><td><M>{String.raw`N \times 6`}</M> boxes</td><td>mAP over IoU thresholds</td><td>YOLO family, RT-DETR, RF-DETR</td><td><Link to="/course/05-1-how-detectors-work">05.1</Link>, <Link to="/course/05-2-measuring-and-counting">05.2</Link></td></tr>
+          <tr><td>Segmentation</td><td><M>{String.raw`H \times W`}</M> or <M>{String.raw`N \times H \times W`}</M></td><td>mIoU, mask AP</td><td>Mask R-CNN, Mask2Former, SAM</td><td><Link to="/course/06-1-segmentation-models">06.1</Link>, <Link to="/course/06-2-segment-anything">06.2</Link></td></tr>
+          <tr><td>Keypoints and pose</td><td><M>{String.raw`N \times K \times 3`}</M></td><td>OKS-based AP</td><td>ViTPose, RTMPose</td><td><Link to="/course/07-2-pose-and-action">07.2</Link></td></tr>
+          <tr><td>Depth</td><td><M>{String.raw`H \times W`}</M> float</td><td>AbsRel, RMSE</td><td>Depth Anything V2, Depth Pro</td><td><Link to="/course/08-1-depth-and-point-clouds">08.1</Link></td></tr>
+          <tr><td>Tracking</td><td>boxes plus track ID</td><td>MOTA, IDF1, HOTA</td><td>ByteTrack, SAM 2</td><td><Link to="/course/07-1-motion-and-tracking">07.1</Link></td></tr>
+          <tr><td>Retrieval and matching</td><td>embedding vector, ranked list</td><td>recall@K</td><td>DINOv2, CLIP, SigLIP</td><td><Link to="/course/04-2-transformers-and-pretraining">04.2</Link></td></tr>
           <tr><td>Captioning and VQA</td><td>text</td><td>task accuracy, human rating</td><td>vision-language models</td><td><Link to="/course/09-vision-language-models">09</Link></td></tr>
           <tr><td>Generation</td><td>pixels or video</td><td>human preference, FID</td><td>latent diffusion, DiT, flow matching</td><td><Link to="/course/10-generative-world-models">10</Link></td></tr>
         </tbody>
@@ -168,7 +168,7 @@ export default function M00TheMap() {
         The practical rule is to pick the <strong>lowest rung that answers the business question</strong>, because every rung up multiplies cost. Counting facings on a shelf needs boxes: you count objects, not their exact outlines, and boxes are 4 clicks to label while a polygon mask takes 20 to 40. Estimating a portion needs masks <em>and</em> depth: the mask says which pixels are food, and depth turns pixels into centimeters. A fall alarm needs tracks and keypoints, because a fall is a statement about one person over time. Going down a rung is often the smartest optimization you have.
       </p>
       <p>
-        Forward links: <Link to="/course/05-detection-counting">module 05</Link> for boxes, <Link to="/course/06-segmentation">module 06</Link> for masks, <Link to="/course/07-video-motion-pose">module 07</Link> for tracks and pose, and <Link to="/course/08-depth-and-3d">module 08</Link> for depth.
+        Forward links: lessons <Link to="/course/05-1-how-detectors-work">05.1</Link> and <Link to="/course/05-2-measuring-and-counting">05.2</Link> for boxes, lessons <Link to="/course/06-1-segmentation-models">06.1</Link> and <Link to="/course/06-2-segment-anything">06.2</Link> for masks, <Link to="/course/07-1-motion-and-tracking">lesson 07.1</Link> for tracks, <Link to="/course/07-2-pose-and-action">lesson 07.2</Link> for pose, and lessons <Link to="/course/08-1-depth-and-point-clouds">08.1</Link> and <Link to="/course/08-2-neural-3d">08.2</Link> for depth and 3D.
       </p>
 
       <H3>How the case studies use the map</H3>
@@ -186,7 +186,7 @@ export default function M00TheMap() {
       </Fig>
       <ul>
         <li>
-          <strong>Shelf counting</strong> (<Link to="/deep/shelf">overview</Link>): dense detection from module 05 and embeddings from 04 for product recognition, open vocabulary from 09 for new products, then homography (02, 01) to rectify the shelf, and 11 to ship it. Dominant error: recall of the detector on tightly packed items, then perspective.
+          <strong>Shelf counting</strong> (<Link to="/deep/shelf">overview</Link>): dense detection from lessons 05.1 and 05.2 and embeddings from 04.2 for product recognition, open vocabulary from 09 for new products, then homography (02.2, 01.1) to rectify the shelf, and 11 to ship it. Dominant error: recall of the detector on tightly packed items, then perspective.
         </li>
         <li>
           <strong>Fall detection</strong> (<Link to="/deep/fall">overview</Link>): people from 05, tracking, pose and temporal models from 07, edge deployment from 11, and the optics of 01 for privacy-relevant choices such as resolution and field of view. Dominant error: false alarms, not misses.
@@ -196,12 +196,12 @@ export default function M00TheMap() {
         </li>
       </ul>
       <p>
-        Notice that 01 appears in all three lanes. The pinhole model is the shared contract between a pixel and the world, so module 01 is the one to read slowly.
+        Notice that 01 appears in all three lanes. The pinhole model is the shared contract between a pixel and the world, so lesson 01.1 is the one to read slowly.
       </p>
 
       <H3>Conventions: coordinates, tensors and units</H3>
       <p>
-        Most real bugs in vision code are convention bugs, not math bugs: a transposed index, swapped channels, an <M>{String.raw`R`}</M> that goes the wrong way. The course fixes one set of conventions and uses it on every page, widget and code block. Here is the short version. Module 01 gives the full camera conventions, and every page that needs a different one says so and shows the conversion.
+        Most real bugs in vision code are convention bugs, not math bugs: a transposed index, swapped channels, an <M>{String.raw`R`}</M> that goes the wrong way. The course fixes one set of conventions and uses it on every page, widget and code block. Here is the short version. Lesson 01.1 gives the full camera conventions, and every page that needs a different one says so and shows the conversion.
       </p>
       <Table label="Course conventions">
         <thead>
@@ -219,7 +219,7 @@ export default function M00TheMap() {
         </tbody>
       </Table>
       <p>
-        The last warning is about units. A focal length in pixels and a focal length in millimeters are different numbers for the same lens, and mixing them is the classic way to get a 10× wrong size. Module 01 converts between them with a worked example.
+        The last warning is about units. A focal length in pixels and a focal length in millimeters are different numbers for the same lens, and mixing them is the classic way to get a 10× wrong size. Lesson 01.1 converts between them with a worked example.
       </p>
       <Code lang="python" file="conventions_cheatsheet.py">{String.raw`
 import cv2

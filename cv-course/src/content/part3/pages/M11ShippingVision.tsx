@@ -37,7 +37,7 @@ export default function M11ShippingVision() {
     <div className="m11">
       <Refresher>
         <p>
-          Evaluation here reuses the metrics of <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link> (mAP, precision and recall), and model-assisted labeling uses the masks of <Link to="/course/06-segmentation#segment-anything-sam-sam-2-sam-3">Segment Anything</Link> in module 06. Export is where the OpenCV conventions of <Link to="/course/00-the-map#conventions-coordinates-tensors-and-units">module 00</Link> bite: BGR order, <code>(N, C, H, W)</code> tensors and <code>uint8</code> frames.
+          Evaluation here reuses the metrics of <Link to="/course/05-2-measuring-and-counting#measuring-detectors-precision-recall-map">lesson 05.2</Link> (mAP, precision and recall), and model-assisted labeling uses the masks of <Link to="/course/06-2-segment-anything#segment-anything-sam-sam-2-sam-3">Segment Anything</Link> in lesson 06.2. Export is where the OpenCV conventions of <Link to="/course/00-the-map#conventions-coordinates-tensors-and-units">module 00</Link> bite: BGR order, <code>(N, C, H, W)</code> tensors and <code>uint8</code> frames.
         </p>
       </Refresher>
       <H3>Data first: collection and labeling</H3>

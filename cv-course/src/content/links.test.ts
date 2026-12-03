@@ -13,7 +13,9 @@ const overviews = new Set(Object.values(AREAS).map((a) => a.base))
 
 describe('internal links', () => {
   for (const e of allEntries.filter((x) => !x.track)) {
-    const file = Object.keys(sources).find((f) => f.includes(`/pages/${PREFIX[e.group]}${e.number}`) && !f.includes('/advanced/'))
+    // page files are named by number, with "_" for the dot of a part: 02.1 -> M02_1FiltersAndEdges.tsx
+    const stem = `/pages/${PREFIX[e.group]}${(e.number ?? '').replace('.', '_')}`
+    const file = Object.keys(sources).find((f) => new RegExp(`${stem}[A-Z]`).test(f) && !f.includes('/advanced/'))
     it(`${e.path} links resolve, and its Refresher points back`, () => {
       const src = file ? sources[file] : ''
       expect(src, 'page source').not.toBe('')
@@ -28,6 +30,12 @@ describe('internal links', () => {
       for (const m of r?.[1].matchAll(/to="(\/[^"#]*)/g) ?? []) {
         const t = findEntry(m[1])
         if (t && (t.track || rank(t) >= rank(e))) bad.push(`Refresher links forward or to an advanced page: ${m[1]}`)
+      }
+      // part 2 of a split lesson recalls part 1 (02.2 -> 02.1)
+      const m = /^(\d\d)\.(\d)$/.exec(e.number ?? '')
+      if (m && m[2] !== '1') {
+        const before = allEntries.find((x) => !x.track && x.number === `${m[1]}.${Number(m[2]) - 1}`)
+        if (!r?.[1].includes(`to="${before?.path}`)) bad.push(`Refresher does not recall ${before?.path}`)
       }
       expect(bad).toEqual([])
     })

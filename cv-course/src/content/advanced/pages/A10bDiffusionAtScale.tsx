@@ -45,7 +45,7 @@ export default function A10bDiffusionAtScale() {
     <div className="a10b">
       <Refresher>
         <p>
-          From <Link to="/course/10a-diffusion-and-flow-matching">10A</Link> you have the objects: a noised sample <M>{String.raw`x_t=\alpha_tx_0+\sigma_t\epsilon`}</M> with SNR <M>{String.raw`\alpha_t^2/\sigma_t^2`}</M>, the denoiser <M>{String.raw`\mathbb E[x_0\mid x_t]`}</M> (<Link to="/course/10a-diffusion-and-flow-matching#score-matching-and-denoising">Tweedie</Link>), and flow-matching samplers. From <Link to="/course/10-generative-world-models#flow-matching-and-diffusion-transformers">module 10</Link> you know latent diffusion and the transformer denoiser. For the spectral half, <Link to="/course/02a-signals-and-frequency#the-fourier-basis">02A</Link> explains frequencies and spectra from scratch; a short recap sits at the start of that section.
+          From <Link to="/course/10a-diffusion-and-flow-matching">10A</Link> you have the objects: a noised sample <M>{String.raw`x_t=\alpha_tx_0+\sigma_t\epsilon`}</M> with SNR <M>{String.raw`\alpha_t^2/\sigma_t^2`}</M>, the denoiser <M>{String.raw`\mathbb E[x_0\mid x_t]`}</M> (<Link to="/course/10a-diffusion-and-flow-matching#score-matching-and-denoising">Tweedie</Link>), and flow-matching samplers. From <Link to="/course/10-generative-world-models#flow-matching-and-diffusion-transformers">module 10</Link> you know latent diffusion and the transformer denoiser. For the spectral half, <Link to="/course/02a-1-fourier-and-aliasing#the-fourier-basis">02A</Link> explains frequencies and spectra from scratch; a short recap sits at the start of that section.
         </p>
       </Refresher>
 
@@ -126,7 +126,7 @@ print("tiny attention scores shape:", tuple(scores.shape), " softmax rows sum to
       </p>
       <Note kind="key" label="Quick refresher: what a spectrum is (from 02A)">
         <p>
-          Any image is a sum of waves: slow ones (low frequency) describe the broad layout, fast ones (high frequency) describe edges and texture, and the <b>power spectrum</b> says how much energy sits at each frequency (details in <Link to="/course/02a-signals-and-frequency#the-fourier-basis">The Fourier basis</Link>). Frequency <M>k</M> here counts cycles across the image. Tiny example: a flat gray image has all its energy at <M>k=0</M>; a checkerboard has it at the highest frequency. White Gaussian noise is the opposite of both: its power is the same <M>\sigma^2</M> at every frequency.
+          Any image is a sum of waves: slow ones (low frequency) describe the broad layout, fast ones (high frequency) describe edges and texture, and the <b>power spectrum</b> says how much energy sits at each frequency (details in <Link to="/course/02a-1-fourier-and-aliasing#the-fourier-basis">The Fourier basis</Link>). Frequency <M>k</M> here counts cycles across the image. Tiny example: a flat gray image has all its energy at <M>k=0</M>; a checkerboard has it at the highest frequency. White Gaussian noise is the opposite of both: its power is the same <M>\sigma^2</M> at every frequency.
         </p>
       </Note>
       <p>

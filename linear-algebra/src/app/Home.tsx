@@ -75,6 +75,7 @@ export function Home() {
                         {done ? <span className="mc-done">✓ done</span> : e.status === 'outline' && <span className="mc-outline">Outline</span>}
                       </span>
                       <strong>{e.title}</strong>
+                      {e.minutes != null && <span className="mc-min">≈ {e.minutes} min</span>}
                       {e.chips?.[0] && <span className="chip">{e.chips[0]}</span>}
                       {e.goal && <span className="mc-goal">{e.goal}</span>}
                     </Link>
@@ -110,6 +111,7 @@ export function Home() {
               <Link key={e.path} to={e.path} className="deep-card">
                 <span className="k">Deep dive {e.number}{done ? ' · ✓ done' : ''}</span>
                 <strong>{e.title}</strong>
+                {e.minutes != null && <span className="mc-min">≈ {e.minutes} min</span>}
                 {e.goal && <span className="d">{e.goal}</span>}
                 {e.chips && (
                   <span className="deep-chips">

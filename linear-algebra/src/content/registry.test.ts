@@ -44,11 +44,8 @@ describe('registry', () => {
       expect(course.some((c) => c.order > parent!.order && c.order < e.order), e.path).toBe(false)
     }
   })
-  it('sizes every page for one sitting (20 to 30 minutes)', () => {
-    for (const e of allEntries) {
-      expect(e.minutes, e.path).toBeGreaterThanOrEqual(20)
-      expect(e.minutes, e.path).toBeLessThanOrEqual(30)
-    }
+  it('gives every page a reading time computed from its source (limits are checked in scripts/readingTime.test.ts)', () => {
+    for (const e of allEntries) expect(e.minutes, e.path).toBeGreaterThan(0)
   })
   it('resolves every Related link, never to itself or to a Builds on page', () => {
     for (const e of allEntries)

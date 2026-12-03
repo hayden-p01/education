@@ -35,6 +35,7 @@ export function DeepOverview({ group }: { group: Group }) {
                 <span className="n">{e.number}</span>
                 <span className="ct">
                   <strong>{e.title}</strong>
+                  {e.minutes != null && <span className="mc-min">≈ {e.minutes} min</span>}
                   {e.goal && <span>{e.goal}</span>}
                 </span>
                 <span className="tick" aria-hidden="true">{progress.done[e.path] ? '✓' : '→'}</span>

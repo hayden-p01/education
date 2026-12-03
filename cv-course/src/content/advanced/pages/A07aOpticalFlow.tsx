@@ -12,7 +12,7 @@ export default function A07aOpticalFlow() {
     <div className="a07a">
       <Refresher>
         <p>
-          Module 07 introduced <Link to="/course/07-video-motion-pose#optical-flow">optical flow</Link> as a motion vector per pixel and named Lucas-Kanade, Farneback and RAFT. This lesson builds them from the ground up. It uses the gradients and the structure tensor of <Link to="/course/02-classical-vision#corners-and-keypoints">module 02</Link>, the image pyramid of <Link to="/course/02a-signals-and-frequency#gaussian-and-laplacian-pyramids">lesson 02A</Link>, and the pure-rotation homography of <Link to="/course/03-multi-view-geometry#two-views-of-one-point">module 03</Link>.
+          Module 07 introduced <Link to="/course/07-1-motion-and-tracking#optical-flow">optical flow</Link> as a motion vector per pixel and named Lucas-Kanade, Farneback and RAFT. This lesson builds them from the ground up. It uses the gradients and the structure tensor of <Link to="/course/02-2-features-and-homography#corners-and-keypoints">lesson 02.2</Link>, the image pyramid of <Link to="/course/02a-2-pyramids-and-resizing#gaussian-and-laplacian-pyramids">lesson 02A</Link>, and the pure-rotation homography of <Link to="/course/03-1-two-view-geometry#two-views-of-one-point">lesson 03.1</Link>.
         </p>
       </Refresher>
       <p>
@@ -127,7 +127,7 @@ print("cv2 LK at the corner:", np.round(p1[0, 0] - p0[0, 0], 2), "found:", bool(
         The first-order expansion has a limit. Taylor expansion treats the image as a straight line between the two positions, and a real image is only straight over about one blur width. At the corner in the widget, a 7 by 7 window with a true motion of (1, 0.6) gives an error of 0.11 px; at triple the speed the error is nine times larger. For a person falling at 12 pixels per frame it fails outright.
       </p>
       <p>
-        The classical remedy is to work <Term id="flow-coarse-to-fine">coarse to fine</Term> on the image pyramid from <Link to="/course/02a-signals-and-frequency#gaussian-and-laplacian-pyramids">lesson 02A</Link>. Shrink both frames by half repeatedly; the motion shrinks with them.
+        The classical remedy is to work <Term id="flow-coarse-to-fine">coarse to fine</Term> on the image pyramid from <Link to="/course/02a-2-pyramids-and-resizing#gaussian-and-laplacian-pyramids">lesson 02A</Link>. Shrink both frames by half repeatedly; the motion shrinks with them.
       </p>
       <PyramidFig />
       <p>
@@ -135,7 +135,7 @@ print("cv2 LK at the corner:", np.round(p1[0, 0] - p0[0, 0], 2), "found:", bool(
       </p>
       <Note kind="key" label="Why the pyramid must blur first">
         <p>
-          Subsampling without a low-pass filter aliases: fine texture folds into false coarse texture, and the coarse matches are wrong from the start (<Link to="/course/02a-signals-and-frequency#sampling-and-aliasing">lesson 02A</Link>). The pyramid functions blur before they drop pixels, for example <code>cv2.pyrDown</code>, which applies a 5-by-5 Gaussian first. Strided slicing, <code>img[::2, ::2]</code>, does not.
+          Subsampling without a low-pass filter aliases: fine texture folds into false coarse texture, and the coarse matches are wrong from the start (<Link to="/course/02a-1-fourier-and-aliasing#sampling-and-aliasing">lesson 02A</Link>). The pyramid functions blur before they drop pixels, for example <code>cv2.pyrDown</code>, which applies a 5-by-5 Gaussian first. Strided slicing, <code>img[::2, ::2]</code>, does not.
         </p>
       </Note>
       <p>
@@ -156,7 +156,7 @@ print("cv2 LK at the corner:", np.round(p1[0, 0] - p0[0, 0], 2), "found:", bool(
         title="Shrinking frames by striding before flow"
         symptom="Flow on a downscaled stream is noisy, and large motions that the full-resolution run found are wrong. Textured surfaces such as brick or fabric show random flow."
         cause={<>The frames were reduced by taking every second pixel, which aliases fine texture into false coarse texture. The coarse levels, which decide the large motion, then match the wrong thing.</>}
-        fix={<>Low-pass first: use <code>cv2.resize(..., interpolation=cv2.INTER_AREA)</code> or <code>cv2.pyrDown</code>, then run the flow. See <Link to="/course/02a-signals-and-frequency#sampling-and-aliasing">02A</Link>.</>}
+        fix={<>Low-pass first: use <code>cv2.resize(..., interpolation=cv2.INTER_AREA)</code> or <code>cv2.pyrDown</code>, then run the flow. See <Link to="/course/02a-1-fourier-and-aliasing#sampling-and-aliasing">02A</Link>.</>}
       />
       <GoesWrong
         title="Warping with the flow in the wrong direction"

@@ -1,6 +1,6 @@
 # Pixels to Worlds
 
-A web course on computer vision for AI engineers: from the camera matrix to world models. Twelve modules in three parts (foundations, learned perception, frontier) plus three case studies (shelf product counting, fall detection, food portion estimation). Examples are Python first (PyTorch, OpenCV, NumPy). Vite + React + TypeScript, React Router, plain CSS tokens ("Neon" dark theme and a "Daylight" light theme).
+A web course on computer vision for AI engineers: from the camera matrix to world models. Twelve modules in three parts (foundations, learned perception, frontier) plus three case studies (shelf product counting, fall detection, food portion estimation). Examples are Python first (PyTorch, OpenCV, NumPy). Vite + React + TypeScript, React Router, plain CSS tokens ("Daylight" light theme by default and a "Neon" dark theme).
 
 Status: the core course is complete (draft until the user publishes it): 28 pages with KaTeX math, runnable Python examples, 23 interactive widgets and check-yourself answers. An optional advanced track of 11 lessons, modeled on MIT 6.8300 Advances in Computer Vision, is written in full: 11 lessons with 33 interactive widgets, runnable Python and a guided reading of one key paper each. It is hidden unless advanced mode is on. A glossary at `/glossary` (searchable with Cmd+K) defines core and advanced terms; advanced terms appear only in advanced mode. `docs/OUTLINE.md` is the spec and `docs/CONVENTIONS.md` fixes the geometry conventions.
 

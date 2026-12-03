@@ -7,7 +7,7 @@ export default function F03TemporalClassifier() {
     <div className="fall">
       <Refresher>
         <p>
-          This chapter reads the pose sequence built in <Link to="/deep/fall/02-pose-and-tracking#smoothing-and-missing-keypoints">chapter 02</Link> (smoothed, masked and normalized) and scores it with the event metrics of <Link to="/deep/fall/01-problem-and-metrics#event-level-versus-frame-level-metrics">chapter 01</Link>. The model side uses <Link to="/course/07-video-motion-pose#temporal-action-recognition">temporal action recognition</Link> and the pose layout of <Link to="/course/07-video-motion-pose#human-pose-estimation">module 07</Link>.
+          This chapter reads the pose sequence built in <Link to="/deep/fall/02-pose-and-tracking#smoothing-and-missing-keypoints">chapter 02</Link> (smoothed, masked and normalized) and scores it with the event metrics of <Link to="/deep/fall/01-problem-and-metrics#event-level-versus-frame-level-metrics">chapter 01</Link>. The model side uses <Link to="/course/07-2-pose-and-action#temporal-action-recognition">temporal action recognition</Link> and the pose layout of <Link to="/course/07-2-pose-and-action#human-pose-estimation">lesson 07.2</Link>.
         </p>
       </Refresher>
       <p>
@@ -35,7 +35,7 @@ export default function F03TemporalClassifier() {
         </tbody>
       </Table>
       <p>
-        Add context features: the distance to the floor plane or the zone type under the hip, the time since the track appeared (a new track at a low pose is usually a detection start, not a fall) and the mean keypoint confidence. When pose is unreliable, for example in strong infrared noise, motion features from optical flow (<Link to="/course/07-video-motion-pose">module 07</Link>) inside the person box can replace velocity. The rest of the chapter assumes pose.
+        Add context features: the distance to the floor plane or the zone type under the hip, the time since the track appeared (a new track at a low pose is usually a detection start, not a fall) and the mean keypoint confidence. When pose is unreliable, for example in strong infrared noise, motion features from optical flow (<Link to="/course/07-1-motion-and-tracking#optical-flow">lesson 07.1</Link>) inside the person box can replace velocity. The rest of the chapter assumes pose.
       </p>
 
       <H3>A rule-based baseline</H3>

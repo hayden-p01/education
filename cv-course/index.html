@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="Pixels to Worlds: computer vision for AI engineers, from the camera matrix to world models." />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Pixels to Worlds</title>
     <script>
-      // Apply the stored theme before first paint (default: dark).
+      // Apply the stored theme before first paint (default: light).
       try {
         var t = localStorage.getItem('cv-course-theme');
-        document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
       } catch (e) {}
     </script>
   </head>

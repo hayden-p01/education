@@ -1,6 +1,6 @@
 # From SISD to Silicon
 
-A web course on high-performance computing for AI engineers: one scalar core up to GPU clusters, Triton kernels and inference chips. Vite + React + TypeScript, React Router, plain CSS tokens ("Neon silicon" dark theme and a "Daylight" light theme).
+A web course on high-performance computing for AI engineers: one scalar core up to GPU clusters, Triton kernels and inference chips. Vite + React + TypeScript, React Router, plain CSS tokens ("Daylight" light theme by default and a "Neon silicon" dark theme).
 
 ## Run
 ```bash

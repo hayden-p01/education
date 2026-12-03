@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { splitParts } from '../content/redirects'
 
 export type ProgressState = {
   /** route paths marked done */
@@ -33,11 +34,33 @@ function parse(raw: string | null): ProgressState {
   }
 }
 
+/**
+ * Carry progress saved under a route that was later split into parts (see content/redirects.ts): an old route
+ * marked done marks every part done, and "continue where you left off" on an old route resumes at part 1.
+ * Returns the same object when nothing changed.
+ */
+export function migrateProgress(state: ProgressState): ProgressState {
+  let changed = false
+  const done: Record<string, true> = {}
+  for (const path of Object.keys(state.done)) {
+    const parts = splitParts(path)
+    if (parts) {
+      changed = true
+      for (const p of parts) done[p] = true
+    } else done[path] = true
+  }
+  const lastParts = state.last ? splitParts(state.last) : undefined
+  if (lastParts) changed = true
+  return changed ? { done, last: lastParts ? lastParts[0] : state.last } : state
+}
+
 /** A tiny observable store. Works (in memory) when localStorage is missing or throws. */
 export function createProgressStore(storage: StorageLike | null = safeStorage()) {
   let state: ProgressState = EMPTY
   try {
-    state = parse(storage?.getItem(STORAGE_KEY) ?? null)
+    const saved = parse(storage?.getItem(STORAGE_KEY) ?? null)
+    state = migrateProgress(saved)
+    if (state !== saved) storage?.setItem(STORAGE_KEY, JSON.stringify(state))
   } catch {
     state = EMPTY
   }
@@ -71,7 +94,7 @@ export function createProgressStore(storage: StorageLike | null = safeStorage())
       this.setDone(path, !state.done[path])
     },
     setLast(path: string) {
-      if (state.last === path) return
+      if (state.last === path || splitParts(path)) return
       commit({ ...state, last: path })
     },
     reset() {

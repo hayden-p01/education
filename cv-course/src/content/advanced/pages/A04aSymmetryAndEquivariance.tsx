@@ -11,7 +11,7 @@ export default function A04aSymmetryAndEquivariance() {
     <div className="a04a">
       <Refresher>
         <p>
-          Module 04 showed that a convolutional layer slides one learned kernel over every position (<Link to="/course/04-learning-to-see#from-hand-made-filters-to-learned-ones">from hand-made filters to learned ones</Link>), and module 02 separated correlation from convolution (<Link to="/course/02-classical-vision#correlation-versus-convolution">correlation versus convolution</Link>). Lesson <Link to="/course/02a-signals-and-frequency#sampling-and-aliasing">02A</Link> explained why strided layers sample without a low-pass, which matters in the first section here. Optional, not required.
+          Module 04 showed that a convolutional layer slides one learned kernel over every position (<Link to="/course/04-1-convolutional-networks#from-hand-made-filters-to-learned-ones">from hand-made filters to learned ones</Link>), and module 02 separated correlation from convolution (<Link to="/course/02-1-filters-and-edges#correlation-versus-convolution">correlation versus convolution</Link>). Lesson <Link to="/course/02a-1-fourier-and-aliasing#sampling-and-aliasing">02A</Link> explained why strided layers sample without a low-pass, which matters in the first section here. Optional, not required.
         </p>
       </Refresher>
       <p>
@@ -55,11 +55,11 @@ export default function A04aSymmetryAndEquivariance() {
         </Walk.Step>
       </Walk>
       <p>
-        This is the same fact that appeared in <Link to="/course/02a-signals-and-frequency#the-convolution-theorem">02A</Link> in disguise: Fourier modes are the eigenvectors of every shift-invariant operator. Here we phrase it for any transformation, so that we can ask the same question about rotations.
+        This is the same fact that appeared in <Link to="/course/02a-1-fourier-and-aliasing#the-convolution-theorem">02A</Link> in disguise: Fourier modes are the eigenvectors of every shift-invariant operator. Here we phrase it for any transformation, so that we can ask the same question about rotations.
       </p>
       <h4>What breaks it in practice</h4>
       <p>
-        The proof assumed an infinite signal and a stride of one. Real layers break both. Padding adds a border that does not move with the content, so equivariance holds away from the edges. Stride is worse. A stride-2 layer only computes outputs at every second position, so shifting the input by 1 pixel gives an output that no shift of the original output can match. A shift by 2 pixels is fine. This is the sampling problem of <Link to="/course/02a-signals-and-frequency#sampling-and-aliasing">02A</Link>: a strided layer is a sampler with no prior low-pass.
+        The proof assumed an infinite signal and a stride of one. Real layers break both. Padding adds a border that does not move with the content, so equivariance holds away from the edges. Stride is worse. A stride-2 layer only computes outputs at every second position, so shifting the input by 1 pixel gives an output that no shift of the original output can match. A shift by 2 pixels is fine. This is the sampling problem of <Link to="/course/02a-1-fourier-and-aliasing#sampling-and-aliasing">02A</Link>: a strided layer is a sampler with no prior low-pass.
       </p>
       <Code lang="python" file="a04a_shift_equivariance.py">{String.raw`
 import torch
@@ -314,7 +314,7 @@ for deg in (0, 30, 60, 90):
         <li>Switch to order 2: the test image becomes a line and the curve repeats twice per turn, because a line looks the same turned by 180 degrees. Order 3 repeats three times.</li>
       </TryIt>
       <p>
-        <b>Result.</b> A steerable CNN builds each filter from harmonic basis filters with learned coefficients, so that turning the input by any angle corresponds to a known mixing of the output channels (Cohen and Welling, 2017; Weiler and Cesa, 2019, NeurIPS). <b>Intuition.</b> A group convolution with C4 stores four turned copies of a filter. A steerable CNN stores the coefficients of a few harmonics, and the filter at every angle follows, so the group can be all rotations or all rotations with mirrors, not only 90 degree turns. There is a catch from <Link to="/course/02a-signals-and-frequency#sampling-and-aliasing">02A</Link>: on a pixel grid, a high-order harmonic is a fast-changing angular pattern, and a small filter cannot hold it without aliasing. Practical libraries therefore limit the harmonic order to what the filter size can carry, and turning by angles that are not multiples of 90 degrees is only approximately equivariant after sampling.
+        <b>Result.</b> A steerable CNN builds each filter from harmonic basis filters with learned coefficients, so that turning the input by any angle corresponds to a known mixing of the output channels (Cohen and Welling, 2017; Weiler and Cesa, 2019, NeurIPS). <b>Intuition.</b> A group convolution with C4 stores four turned copies of a filter. A steerable CNN stores the coefficients of a few harmonics, and the filter at every angle follows, so the group can be all rotations or all rotations with mirrors, not only 90 degree turns. There is a catch from <Link to="/course/02a-1-fourier-and-aliasing#sampling-and-aliasing">02A</Link>: on a pixel grid, a high-order harmonic is a fast-changing angular pattern, and a small filter cannot hold it without aliasing. Practical libraries therefore limit the harmonic order to what the filter size can carry, and turning by angles that are not multiples of 90 degrees is only approximately equivariant after sampling.
       </p>
       <InTheWild title="Rotation-equivariant CNNs in digital pathology">
         <p>

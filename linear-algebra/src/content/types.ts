@@ -18,7 +18,7 @@ export type RouteEntry = {
   parent?: string // advanced lessons: path of the core lesson this one follows
   prereqs?: string[] // "Builds on": route paths a lesson truly needs, read first
   related?: string[] // "Related": optional helpful pages, earlier or later
-  minutes?: number // estimated reading time including widgets, one sitting (20-30)
+  minutes?: number // estimated reading time, computed at build time from the page source (see scripts/readingTime.ts); never written by hand
   /** Pixels to Worlds (cv-course) routes that rely on this page, e.g. "/course/01-image-formation". See cvCourse.ts. */
   cv?: string[]
   status?: 'outline' // set while the page is an outline stub

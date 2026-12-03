@@ -8,7 +8,7 @@ export default function S05PlanogramCompliance() {
     <div className="shelf">
       <Refresher>
         <p>
-          This chapter combines the three before it: facings from <Link to="/deep/shelf/02-dense-detection#evaluating-counts">chapter 02</Link> (and its count MAE), SKU calls with a margin from <Link to="/deep/shelf/03-sku-recognition#embedding-retrieval-against-a-product-gallery">chapter 03</Link>, and boxes in shelf millimetres from <Link to="/deep/shelf/04-shelf-geometry#from-boxes-to-rows-and-slots">chapter 04</Link>. Precision and recall for the gap rule come from <Link to="/course/05-detection-counting#measuring-detectors-precision-recall-map">module 05</Link>.
+          This chapter combines the three before it: facings from <Link to="/deep/shelf/02-dense-detection#evaluating-counts">chapter 02</Link> (and its count MAE), SKU calls with a margin from <Link to="/deep/shelf/03-sku-recognition#embedding-retrieval-against-a-product-gallery">chapter 03</Link>, and boxes in shelf millimetres from <Link to="/deep/shelf/04-shelf-geometry#from-boxes-to-rows-and-slots">chapter 04</Link>. Precision and recall for the gap rule come from <Link to="/course/05-2-measuring-and-counting#measuring-detectors-precision-recall-map">lesson 05.2</Link>.
         </p>
       </Refresher>
       <H3>What a planogram encodes</H3>

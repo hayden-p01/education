@@ -8,8 +8,9 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Code: Python (PyTorch, OpenCV, NumPy). C++ only for deployment notes.
 - Status: fill phase complete for the core course and the case studies. Every core page is written in full, and every "Planned" item below is built (widgets as working interactives, figures, tables and code that runs). The "Planned ..." lines now record what each page contains. Geometry and notation follow `docs/CONVENTIONS.md`, which overrides any formula here.
 - Links: pages show "Builds on" (the entry's `prereqs`, what the page truly needs) and an optional "Related (optional)" list (`related`, helpful context). "Used in" is derived from "Builds on" only: the deep-dive chapters whose prereqs include the page, plus advanced pages when advanced mode is on (an advanced page always lists its advanced dependants).
-- Lesson elements (core and case studies): every page opens with a Refresher (what it assumes from earlier modules, with links) and, as the entries below record, carries "How this goes wrong" boxes (symptom, cause, fix), "In the wild" callouts and a "Reading the paper" guide where a key paper fits, a closing `Note` labeled "In practice" with the takeaways (modules 04 and 08 use their existing last sections, "Choosing and adapting a backbone" and "Choosing a 3D method", instead), a short "Further reading" list, and new `<Term>` glossary links. The "Refresher:" line under each Goal summarizes the Refresher. Lines starting `> How this goes wrong:`, `> In the wild:`, `> Reading the paper:` and `> In practice:` sit under the section where the page places them. Module 02 also gains two figures, `FrequencyFig` and `StructureTensorFig`.
-- Advanced track: eleven optional lessons modeled on MIT 6.8300 Advances in Computer Vision (Spring 2025 and Spring 2026). They are written in full and specified in the "Advanced track" section at the end of this file, which also describes advanced mode and the glossary.
+- Lesson elements (core and case studies): every page opens with a Refresher (what it assumes from earlier lessons, with links) and, as the entries below record, carries "How this goes wrong" boxes (symptom, cause, fix), "In the wild" callouts and a "Reading the paper" guide where a key paper fits, a closing `Note` labeled "In practice" with the takeaways (lessons 04.2 and 08.2 use their existing last sections, "Choosing and adapting a backbone" and "Choosing a 3D method", instead), a short "Further reading" list, and new `<Term>` glossary links. The "Refresher:" line under each Goal summarizes the Refresher. Lines starting `> How this goes wrong:`, `> In the wild:`, `> Reading the paper:` and `> In practice:` sit under the section where the page places them. Lessons 02.1 and 02.2 gain one figure each, `FrequencyFig` and `StructureTensorFig`.
+- Advanced track: thirteen optional lessons modeled on MIT 6.8300 Advances in Computer Vision (Spring 2025 and Spring 2026). They are written in full and specified in the "Advanced track" section at the end of this file, which also describes advanced mode and the glossary.
+- Parts and reading time: modules 01 to 08 are split into two lessons ("parts") numbered NN.1 and NN.2, and advanced 02A and 10E are split likewise (02A.1, 02A.2, 10E.1, 10E.2). The course has 20 core lessons (00, 01.1 to 08.2, 09, 10, 11) and 13 advanced lessons. Each part has its own entry below, with the sections, figures, widgets, code, tables, callouts and check-yourself questions of its page; the pages and the route tables in `src/content/*/index.ts` are the source of truth. Old URLs (for example `/course/02-classical-vision`) redirect to part 1, or to the part that holds a linked heading (`src/content/redirects.ts`). Every lesson shows an estimated reading time computed at build time by `scripts/readingTime.ts` (prose at 200 words a minute, 2.5 minutes per interactive widget, 1 minute per code block).
 - Go deeper: a `> Go deeper (advanced mode)` line under a core H3 records a callout at the end of that section, pointing to one H3 of an advanced page. It renders only in advanced mode.
 - Style: plain, active voice, no em-dash asides, no filler.
 
@@ -19,19 +20,28 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 | --- | --- | --- |
 | `/` | | Home |
 | `/course/00-the-map` | Module 00 | The map |
-| `/course/01-image-formation` | Module 01 | Image formation |
-| `/course/02-classical-vision` | Module 02 | Classical vision |
-| `/course/02a-signals-and-frequency` | Advanced 02A | Signals and frequency |
-| `/course/03-multi-view-geometry` | Module 03 | Multi-view geometry |
-| `/course/04-learning-to-see` | Module 04 | Learning to see |
+| `/course/01-1-the-camera-model` | Module 01.1 | The camera model |
+| `/course/01-2-calibration-and-back-projection` | Module 01.2 | Calibration, color and back-projection |
+| `/course/02-1-filters-and-edges` | Module 02.1 | Filters and edges |
+| `/course/02a-1-fourier-and-aliasing` | Advanced 02A.1 | Fourier and aliasing |
+| `/course/02a-2-pyramids-and-resizing` | Advanced 02A.2 | Pyramids and resizing |
+| `/course/02-2-features-and-homography` | Module 02.2 | Features, homography and RANSAC |
+| `/course/03-1-two-view-geometry` | Module 03.1 | Two-view geometry |
+| `/course/03-2-stereo-sfm-and-slam` | Module 03.2 | Stereo, SfM and SLAM |
+| `/course/04-1-convolutional-networks` | Module 04.1 | Convolutional networks |
 | `/course/04a-symmetry-and-equivariance` | Advanced 04A | Symmetry and equivariance |
+| `/course/04-2-transformers-and-pretraining` | Module 04.2 | Transformers and pretraining |
 | `/course/04b-representation-learning` | Advanced 04B | Representation learning |
-| `/course/05-detection-counting` | Module 05 | Detection and counting |
-| `/course/06-segmentation` | Module 06 | Segmentation |
-| `/course/07-video-motion-pose` | Module 07 | Video, motion and pose |
+| `/course/05-1-how-detectors-work` | Module 05.1 | How detectors work |
+| `/course/05-2-measuring-and-counting` | Module 05.2 | Measuring and counting |
+| `/course/06-1-segmentation-models` | Module 06.1 | Segmentation models |
+| `/course/06-2-segment-anything` | Module 06.2 | Segment Anything and measurement |
+| `/course/07-1-motion-and-tracking` | Module 07.1 | Motion and tracking |
 | `/course/07a-optical-flow` | Advanced 07A | Optical flow |
 | `/course/07b-tracking-and-3d-from-motion` | Advanced 07B | Tracking and 3D from motion |
-| `/course/08-depth-and-3d` | Module 08 | Depth and 3D |
+| `/course/07-2-pose-and-action` | Module 07.2 | Pose and action |
+| `/course/08-1-depth-and-point-clouds` | Module 08.1 | Depth and point clouds |
+| `/course/08-2-neural-3d` | Module 08.2 | NeRF, splatting and feed-forward 3D |
 | `/course/08a-differentiable-rendering` | Advanced 08A | Differentiable rendering |
 | `/course/09-vision-language-models` | Module 09 | Vision-language models |
 | `/course/10-generative-world-models` | Module 10 | Generative vision and world models |
@@ -39,7 +49,8 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 | `/course/10b-diffusion-at-scale` | Advanced 10B | Diffusion at scale |
 | `/course/10c-sequence-generation` | Advanced 10C | Sequence generation |
 | `/course/10d-3d-from-generative-priors` | Advanced 10D | 3D from generative priors |
-| `/course/10e-embodied-vision` | Advanced 10E | Vision for embodied agents |
+| `/course/10e-1-closed-loop-and-behavior-cloning` | Advanced 10E.1 | Closed loop and behavior cloning |
+| `/course/10e-2-generative-policies` | Advanced 10E.2 | Diffusion, VLA and video policies |
 | `/course/11-shipping-vision` | Module 11 | Shipping vision |
 | `/deep/shelf/01-problem-and-data` | Shelf 01 | The problem and the data |
 | `/deep/shelf/02-dense-detection` | Shelf 02 | Detecting dense, small products |
@@ -87,7 +98,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Rung by rung: image label, boxes with scores, instance and semantic masks, keypoints, dense depth, tracks across frames. Each rung adds output size and labeling cost.
 - What each rung returns as tensors: a class vector, an `N × 6` box list, an `H × W` label map, `K × 3` keypoints, an `H × W` depth map, a track ID per detection.
 - How to pick the lowest rung that answers the business question. Counting facings needs boxes, not masks. Portion size needs masks plus depth.
-- Links forward: module 05 for boxes, module 06 for masks, module 07 for tracks and pose, module 08 for depth.
+- Links forward: lesson 05.1 for boxes, lesson 06.1 for masks, lessons 07.1 and 07.2 for tracks and pose, lesson 08.1 for depth.
 > Planned table: **Task ladder table.** Rows are tasks, columns are output shape, typical metric, typical model family and the module that covers it.
 
 #### How the case studies use the map
@@ -95,7 +106,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Fall detection: overview. Route 05 (people), 07 (tracking, pose, temporal models), then 11 for edge deployment and 01 for privacy-relevant optics.
 - Food portion estimation: overview. Route 01 (camera model), 06 (masks), 08 (metric depth), 03 (volume geometry), then 11.
 - Each case study is a chain of modules, and the page names which link in the chain dominates the error.
-> Planned figure: **Three routes through the course.** A subway-style diagram with modules 00 to 11 as stations and three colored lines, one per case study, so the reader can pick a route.
+> Planned figure: **Three routes through the course.** A subway-style diagram with the 20 core lessons (00, 01.1 to 08.2, 09 to 11) as stations and three colored lines, one per case study, so the reader can pick a route.
 
 #### Conventions: coordinates, tensors and units
 - Pixel coordinates: origin at the top-left, x to the right, y down. NumPy and OpenCV index differently: `img[row, col]` is `img[y, x]`, while OpenCV points are `(x, y)`.
@@ -109,7 +120,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 > How this goes wrong: **reshape where you needed permute.** The shape is (3, H, W) but each channel plane holds interleaved pieces and outputs are garbage; use permute to reorder axes and compare one pixel before and after.
 
 #### How to read this course
-- The three parts: foundations (00 to 03), learned perception (04 to 07), frontier (08 to 11). Prerequisites are shown on every page.
+- The three parts: foundations (00 to 03), learned perception (04 to 07), frontier (08 to 11). Modules 01 to 08 are split into two lessons each, numbered NN.1 and NN.2. Prerequisites are shown on every page.
 - Case-study deep dives apply the modules; read them after the listed prerequisites. A page with a widget expects you to touch it.
 - Setup: Python 3 with PyTorch, OpenCV and NumPy in a virtual environment. Versions are not pinned here; code is written to be version-tolerant.
 - Code is Python. C++ appears only in a deployment note. Math is written in plain Unicode.
@@ -122,10 +133,10 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 2. Name one problem in your own work where geometry alone fails and one where learning alone fails. What would you combine?
 3. A colleague indexes an image as `img[x, y]` and gets a transposed result. Which convention mix-up is this, and how would you catch it?
 
-### 01 Image formation
-`/course/01-image-formation` · Part 1 · chips: pinhole, homogeneous coordinates, intrinsics K, extrinsics [R|t], distortion, color
+### 01.1 The camera model
+`/course/01-1-the-camera-model` · Part 1 · chips: pinhole, homogeneous coordinates, intrinsics K, extrinsics [R|t], distortion
 **Goal:** Follow one 3D point all the way to a pixel, and know every matrix and nonlinearity on the way.
-**Refresher:** Module 00 conventions (pixels (u, v), img[v, u], camera frame x right, y down, z forward) and a matrix read as a function (linear algebra course).
+**Refresher:** Lesson 00 fixed the conventions used here: pixels are (u, v) with u to the right and v down, images are indexed img[v, u], and the camera frame has x right, y down and z forward (see Conventions). This lesson also reads a matrix as a function that turns one vector into another. If that feels shaky, the linear algebra course has a matrix is a function.
 **Builds on:** 00 The map
 **Used in:** Shelf 04 Shelf geometry with a homography; Food 01 The problem and the error budget; Food 03 Metric scale: depth and reference objects
 
@@ -135,7 +146,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Perspective consequences: far objects shrink, parallel lines meet at vanishing points, and depth Z is lost in the division.
 - Thin-lens reality: focus, aperture and depth of field, and why the pinhole model holds for a focused camera.
 - Central equation: `X_world → [R | t] → (Xc, Yc, Zc) → (Xc/Zc, Yc/Zc) → distortion → K → (u, v)`
-> Go deeper (advanced mode): **02A Signals and frequency**, "Images as signals and as light-field samples". The advanced page recasts the image as a sampled slice of the light field, which explains what the pinhole model throws away.
+> Go deeper (advanced mode): **02A.1 Fourier and aliasing**, "Images as signals and as light-field samples". The advanced page recasts the image as a sampled slice of the light field, which explains what the pinhole model throws away.
 
 #### Homogeneous coordinates
 - Append a 1: `(u, v) → (u, v, 1)`, and treat `(u, v, 1)` and `(w u, w v, w)` as the same point. Projective equality is written `≃`.
@@ -166,6 +177,22 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Where distortion sits in the chain: after dividing by Z, before applying K. Undistorting is a numeric inverse, done with `cv2.undistort` or a precomputed map from `cv2.initUndistortRectifyMap`.
 - Why geometry code (homographies, triangulation, volume) wants undistorted pixels.
 > Planned figure: **Distortion grid.** A grid warped by k1 and k2 sliders to show barrel and pincushion, with the undistorted grid overlaid.
+> In practice: store K and the distortion coefficients with the image size and camera mode they were calibrated at, and rescale K whenever a pipeline resizes or crops; undistort before any geometry (homographies, triangulation, plane intersection). The coefficients live in normalized units and survive a resize, K does not; treat EXIF focal lengths and phone-supplied intrinsics as a first guess, and check the image size they refer to. Check pose files for direction (world-to-camera or camera-to-world) and for axis convention (OpenCV or OpenGL) before using them.
+
+**Further reading:** Android Camera2: LENS_INTRINSIC_CALIBRATION (a clear official statement of the full projection chain, K, pose and distortion, including pixel-center conventions)
+
+**Check yourself**
+1. Your phone photo is cropped to the center half and resized to the original width. How do fx, fy, cx and cy change?
+2. Why does the pipeline apply distortion before K and not after? What breaks if you undistort with the wrong order?
+3. A phone reports a 26 mm-equivalent focal length and saves 4000 × 3000 photos. What is fx, and how far off is the quick 36 mm estimate?
+
+### 01.2 Calibration, color and back-projection
+`/course/01-2-calibration-and-back-projection` · Part 1 · chips: calibration, reprojection error, sensors and color, back-projection
+**Goal:** Estimate a camera's K and distortion, know what the sensor does to light before you see a pixel, and turn a pixel plus a depth back into a 3D point.
+**Refresher:** Lesson 01.1 built the chain from world point to pixel: homogeneous coordinates, the matrix K in Intrinsics K (and how a resize or crop changes it), the rigid transform in Extrinsics, and the distortion model of Lens distortion. Calibration estimates exactly those numbers, and back-projection inverts the chain.
+**Builds on:** 01.1 The camera model
+**Related (optional):** 00 The map
+**Used in:** Food 03 Metric scale: depth and reference objects
 
 #### Calibration in practice
 - Zhang's method: several views of a planar pattern give one homography each, and the constraints on K are solved in closed form, then refined by nonlinear least squares.
@@ -185,26 +212,26 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 
 #### Back-projection: from pixel to ray
 - Invert the chain: `d = K⁻¹ (u, v, 1)ᵀ` is the ray direction in camera coordinates (after undistorting). All points `λ d` for `λ > 0` project to the same pixel.
-- A pixel plus a metric depth Z gives a 3D point: `X = Z · K⁻¹ (u, v, 1)ᵀ`, i.e. `X = (u − cx) Z / fx, Y = (v − cy) Z / fy, Z`. This is the step behind food portion estimation, see the food case study and module 08.
+- A pixel plus a metric depth Z gives a 3D point: `X = Z · K⁻¹ (u, v, 1)ᵀ`, i.e. `X = (u − cx) Z / fx, Y = (v − cy) Z / fy, Z`. This is the step behind food portion estimation, see the food case study and lesson 08.1.
 - A pixel plus a known plane gives a 3D point by ray-plane intersection. This is the step behind shelf rectification and table-plane volume.
 - Scale ambiguity from one image: size and distance trade off, so metric answers need a depth map, a reference object or a plane at known distance. Error propagation: `ΔX / X ≈ ΔZ / Z + Δf / f`.
-- Moving a point between frames: back-project, apply `[R | t]`, project again. This reappears in module 03.
+- Moving a point between frames: back-project, apply `[R | t]`, project again. This reappears in lesson 03.1.
 > Planned code: **Depth map to point cloud with NumPy.** Build a pixel grid, apply the back-projection formula with K to a metric depth map in a vectorized way, and print the resulting 3D bounding box of a masked region.
-> In practice: store K and distortion coefficients with the image size and camera mode; rescale K on every resize or crop; undistort before any geometry; budget depth and focal error (cubed for volumes); calibrate with tilted boards at the shipping focus; measure light in linear light or raw.
+> In practice: for metric answers from one image, budget the error: relative depth error plus relative focal error, and a cube of it for volumes; calibrate with tilted boards at the shipping focus and zoom, check the per-view error, and compare f_x from two disjoint halves of your views before trusting the result; measure light only in linear light or raw. For training, any consistent pipeline works, as long as train and test do the same thing; when a pixel must become a 3D point, decide where the missing scale comes from first: a depth map, a known plane or a reference object.
 
-**Further reading:** Zhang, A Flexible New Technique for Camera Calibration (the method behind cv2.calibrateCamera); OpenCV Camera Calibration tutorial (checkerboard workflow and reprojection error); Android Camera2 LENS_INTRINSIC_CALIBRATION (the full projection chain and pixel-center conventions)
+**Further reading:** Zhang, A Flexible New Technique for Camera Calibration (MSR-TR-98-71) (the method behind cv2.calibrateCamera, with the degenerate cases and real-data tables); OpenCV tutorial: Camera Calibration (the standard checkerboard workflow with undistortion and the reprojection error check, in short code)
 
 **Check yourself**
-1. Your phone photo is cropped to the center half and resized to the original width. How do fx, fy, cx and cy change?
-2. Why does the pipeline apply distortion before K and not after? What breaks if you undistort with the wrong order?
-3. A pixel has depth 0.50 m and an uncertainty of 2 cm. How does that propagate to its X coordinate, and what extra error does a 1 percent focal length error add?
+1. A pixel has depth 0.50 m and an uncertainty of 2 cm. How does that propagate to its X coordinate, and what extra error does a 1 percent focal length error add?
+2. A calibration reports 0.30 px RMS, but fx is 880 from the first 7 views and 940 from the last 7. What does that tell you, and what do you change?
+3. A pipeline downsizes a photo by averaging 2 × 2 blocks of stored sRGB values, then reads a surface's brightness from the result. Where is the error, and how do you fix it?
 
-### 02 Classical vision
-`/course/02-classical-vision` · Part 1 · chips: convolution, edges, SIFT / ORB, homography, RANSAC
-**Goal:** Learn the pre-deep-learning toolbox that still runs inside production pipelines: filters, features and robust geometric fitting.
-**Refresher:** Module 00 pixel and array conventions, module 01 homogeneous coordinates and K, and the SVD from the linear algebra course for the DLT step.
-**Builds on:** 01 Image formation
-**Used in:** Shelf 04 Shelf geometry with a homography; Food 03 Metric scale: depth and reference objects
+### 02.1 Filters and edges
+`/course/02-1-filters-and-edges` · Part 1 · chips: convolution, filters, gradients, Canny, morphology
+**Goal:** Learn the neighborhood operations that still run inside production pipelines: filtering, edge detection and cleaning up masks.
+**Refresher:** Pixels are (u, v) and arrays are indexed img[v, u], as set in module 00. The FFT remark in the separable-kernels section needs only the idea of frequency, which is explained from scratch in the blur section.
+**Builds on:** 00 The map
+**Related (optional):** 01.1 The camera model
 
 #### Images as arrays and convolution
 - An image as a `H × W × C` array, sampling and quantization, and neighborhoods. Linear filtering as a sliding weighted sum.
@@ -217,7 +244,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 #### Separable kernels, borders and the FFT
 - Separable kernels: a 2D kernel that is an outer product of two 1D kernels costs `2k` instead of `k²` per pixel.
 - Borders (zero, reflect, replicate), output size, and the FFT view for large kernels.
-> Go deeper (advanced mode): **02A Signals and frequency**, "The convolution theorem". The advanced page proves why convolution becomes multiplication in the Fourier domain and what that implies for filter design.
+> Go deeper (advanced mode): **02A.1 Fourier and aliasing**, "The convolution theorem". The advanced page proves why convolution becomes multiplication in the Fourier domain and what that implies for filter design.
 
 #### Filters: blur, sharpen, denoise
 - Box and Gaussian blur: the Gaussian is separable, and its sigma sets the scale. `cv2.GaussianBlur`.
@@ -233,7 +260,28 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - What edges are still used for: document and shelf-edge lines, Hough lines, preprocessing for contour finding.
 > Planned figure: **Canny in five panels.** The same image after smoothing, gradient magnitude, non-maximum suppression, double threshold and hysteresis, side by side.
 > How this goes wrong: **Sobel on a uint8 image loses every edge that goes from bright to dark.** The right edge of a bright square reads 0 and half the edge pixels vanish; request cv2.CV_32F (or CV_16S) output and convert back only for display.
-> Go deeper (advanced mode): **02A Signals and frequency**, "Gaussian and Laplacian pyramids". The advanced page builds Gaussian and Laplacian pyramids and shows how they split an image into frequency bands.
+> Go deeper (advanced mode): **02A.2 Pyramids and resizing**, "Gaussian and Laplacian pyramids". The advanced page builds Gaussian and Laplacian pyramids and shows how they split an image into frequency bands.
+
+#### Morphology and connected components
+- Erosion, dilation, opening, closing, gradient and top-hat on binary masks. Structuring elements. `cv2.morphologyEx`.
+- Thresholding first: global, Otsu, adaptive. Cleaning noisy masks from a network or background subtractor.
+- Connected components with stats (`cv2.connectedComponentsWithStats`): label, area, bounding box, centroid. 4 versus 8 connectivity. Contours and `cv2.findContours`.
+- Typical use: counting blobs, filtering small regions, turning a segmentation mask into instances and measurements (lesson 06.2).
+> In practice: take gradients in CV_32F, and smooth first. A uint8 output silently drops half the edges, and noise grows in every derivative; pick the filter by the noise: Gaussian for Gaussian noise, median for salt-and-pepper, bilateral when edges must survive. Use sepFilter2D or GaussianBlur for big kernels, and set the border mode on purpose; clean masks with opening and closing and count components with an area filter before you trust a blob count.
+
+**Further reading:** Canny, A Computational Approach to Edge Detection (IEEE TPAMI 8(6), 1986) (the original edge detector; the first sections explain why smoothing, thinning and two thresholds are the right design)
+
+**Check yourself**
+1. Why is a 3×3 Gaussian applied as two 1D passes cheaper, and for which kernels does the trick fail?
+2. Why does cv2.filter2D with a Sobel x kernel give the opposite sign to a textbook convolution?
+3. A thresholded mask of 5 bright disks gives 14 connected components. You apply opening, then closing, and get 5. Why does opening remove the extra 9, and what would closing alone have done?
+
+### 02.2 Features, homography and RANSAC
+`/course/02-2-features-and-homography` · Part 1 · chips: corners, SIFT / ORB, homography, RANSAC
+**Goal:** Find and match keypoints between images, and fit a homography that survives wrong matches.
+**Refresher:** Image gradients and Sobel responses from gradients and edges feed the corner detector, and Gaussian blur from filters builds scale space. The homography section uses homogeneous coordinates (a pixel as (u, v, 1), equal up to scale) from lesson 01.1 and the matrix K from intrinsics. The DLT step needs the SVD, refreshed in the linear algebra course.
+**Builds on:** 01.1 The camera model, 02.1 Filters and edges
+**Used in:** Shelf 04 Shelf geometry with a homography; Food 03 Metric scale: depth and reference objects
 
 #### Corners and keypoints
 - The aperture problem: edges are ambiguous along their direction, corners are not. A good keypoint changes in every direction.
@@ -248,7 +296,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - SIFT: orientation from a gradient histogram, then a 4×4 grid of 8-bin histograms gives a 128-d float vector. Compared with L2 distance.
 - ORB: oriented FAST keypoints plus rotated BRIEF, a 256-bit binary string compared with Hamming distance (XOR and popcount). Much faster, a little less robust.
 - Matching: brute-force or FLANN, and Lowe's ratio test (best distance below about 0.75 times second best) plus cross-check. `cv2.SIFT_create`, `cv2.ORB_create`, `cv2.BFMatcher`.
-- Where learned features (SuperPoint, LightGlue) improve on this, pointing to module 03.
+- Where learned features (SuperPoint, LightGlue) improve on this, pointing to lesson 03.2.
 > Reading the paper: **Distinctive Image Features from Scale-Invariant Keypoints (Lowe, IJCV 60(2), 2004).** Read Section 3 (Figures 1 and 2), Sections 5 and 6.1 (Figure 7) and Section 7.1, and study Figure 11, where the distance ratio separates correct from wrong matches below about 0.8.
 > Go deeper (advanced mode): **07B Tracking and 3D from motion**, "Sparse correspondence and invariant descriptors". The advanced page explains what makes a descriptor invariant and connects sparse matching to dense motion estimation.
 
@@ -268,27 +316,20 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Variants and practice: adaptive N, MSAC and MAGSAC scoring, PROSAC for sorted matches, `cv2.RANSAC` and `cv2.USAC_MAGSAC` flags, and threshold choice.
 - Failure modes: degenerate samples (collinear points), wrong threshold, many inliers on the wrong plane.
 > Planned code: **Match, estimate H, warp.** Detect ORB features in two images of the same shelf, match with ratio test, cv2.findHomography with RANSAC, report the inlier ratio and warp one image onto the other.
+> In practice: choose the descriptor with its distance: SIFT with L2, ORB with Hamming. Apply the ratio test (0.7 to 0.8) before anything else, and expect some wrong matches to survive it; never fit a homography to raw matches. Use RANSAC with a pixel threshold of 1 to 3 px at your image size, then refit on the inliers, and check where the inliers lie in the image; normalize coordinates in any DLT you write yourself, and prefer cv2.findHomography when you can; plan for the failure case: when a view change is large or the texture is repetitive, matches and inlier ratios collapse, and learned matchers are the next step.
 
-#### Morphology and connected components
-- Erosion, dilation, opening, closing, gradient and top-hat on binary masks. Structuring elements. `cv2.morphologyEx`.
-- Thresholding first: global, Otsu, adaptive. Cleaning noisy masks from a network or background subtractor.
-- Connected components with stats (`cv2.connectedComponentsWithStats`): label, area, bounding box, centroid. 4 versus 8 connectivity. Contours and `cv2.findContours`.
-- Typical use: counting blobs, filtering small regions, turning a segmentation mask into instances and measurements (module 06).
-> In practice: take gradients in CV_32F and smooth first; pair SIFT with L2 and ORB with Hamming and apply the ratio test (0.7 to 0.8); never fit a homography to raw matches, use RANSAC with a 1 to 3 px threshold and refit on inliers; clean masks with opening and closing and filter by area before trusting a blob count.
-
-**Further reading:** Fischler and Bolles, Random Sample Consensus (the original RANSAC paper); OpenCV tutorial on feature matching and homography (this page's pipeline in about thirty lines)
+**Further reading:** Fischler and Bolles, Random Sample Consensus (Communications of the ACM, 1981) (the original RANSAC paper; short, and the first pages already contain the whole idea); OpenCV tutorial: Feature Matching + Homography to find Objects (this page's pipeline in about thirty lines on real photos, with the inlier mask drawn)
 
 **Check yourself**
-1. Why is a 3×3 Gaussian applied as two 1D passes cheaper, and for which kernels does the trick fail?
-2. You match ORB features across two shelf photos and 40 percent of matches are wrong. How many RANSAC iterations does a 99 percent confidence need for a homography, and what changes if you drop to an affine-only model (3 point pairs)?
-3. A Harris response is large along an edge but not at a corner on your image. What is the likely cause in the structure tensor, and which parameter would you check?
+1. You match ORB features across two shelf photos and 40 percent of matches are wrong. How many RANSAC iterations does a 99 percent confidence need for a homography, and what changes if you drop to an affine-only model?
+2. A Harris response is large along an edge but not at a corner on your image. What is the likely cause in the structure tensor, and which parameter would you check?
+3. With the ratio test at 0.75, 97 percent of your ORB matches are correct. Why do you still run RANSAC before trusting a homography, and what does the ratio test do that a plain distance threshold does not?
 
-### 03 Multi-view geometry
-`/course/03-multi-view-geometry` · Part 1 · chips: epipolar geometry, essential / fundamental, triangulation, stereo, SfM / SLAM
-**Goal:** See how two or more views pin down 3D structure, and learn the constraints that classical and learned reconstruction both rest on.
-**Refresher:** Module 01 projection x ≃ K[R | t]X, camera center and back-projected rays, and module 02 homography, DLT, RANSAC and coordinate normalization.
-**Builds on:** 01 Image formation, 02 Classical vision
-**Used in:** Food 04 From depth to volume
+### 03.1 Two-view geometry
+`/course/03-1-two-view-geometry` · Part 1 · chips: epipolar geometry, essential / fundamental, pose recovery, triangulation
+**Goal:** See how two views of the same points pin down camera motion and 3D structure, and learn the constraint that classical and learned reconstruction both rest on.
+**Refresher:** From lesson 01.1: a 3D point lands on the pixel x ≃ K[R | t]X and the camera center is C = -Rᵀ t. From lesson 01.2: a pixel back-projects to a ray, not a point. From lesson 02.2: a homography relates two views of a plane, the DLT recipe fits it, RANSAC survives wrong matches, and coordinates are normalized before any DLT. This lesson reuses all of it for two views of a general scene.
+**Builds on:** 01.1 The camera model, 01.2 Calibration, color and back-projection, 02.2 Features, homography and RANSAC
 
 #### Two views of one point
 - A point seen in two images lies on a line in the other view. Baseline, epipoles and the epipolar plane through both camera centers and the point.
@@ -313,6 +354,22 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 > Planned code: **Two-view pose and sparse cloud.** Match SIFT features in two images, estimate E with RANSAC, recoverPose, triangulate inliers and print the reprojection error and the number of points with positive depth.
 > How this goes wrong: **cv2.triangulatePoints with N by 2 points, or without the division.** No error, but the output has the wrong shape or tiny homogeneous values; pass 2 by N float arrays and divide by the fourth row.
 > Go deeper (advanced mode): **07B Tracking and 3D from motion**, "Infinitesimal versus finite triangulation". The advanced page compares triangulation from small motions with the finite two-view case used here.
+> In practice: pick the model from the scene and the motion. A general 3D scene with a moving camera needs E or F. A flat shelf front, or a camera that only rotates, needs a homography, and F from those matches is arbitrary; normalize coordinates before any DLT you write yourself, and always check an estimated F in pixels on matches you did not fit (epipolar distance or Sampson error). Library functions normalize for you; state where the scale comes from before you report meters: a calibrated baseline, a known object, a depth sensor. Two views alone give none; check the OpenCV shapes: triangulatePoints wants 2 by N and returns 4 by N homogeneous, and recoverPose returns a unit-length t.
+
+**Further reading:** OpenCV tutorial: Epipolar Geometry (a short script that estimates F with findFundamentalMat and draws epipolar lines on real photos)
+
+**Check yourself**
+1. Given E, why are there four candidate poses and how does the cheirality test pick one? What remains unknown about t?
+2. Why does the 8-point algorithm fail for a purely planar scene, and what would you estimate instead?
+3. You move camera 2 forward along its optical axis (tx = 0, tz < 0, no rotation). Where are the epipoles, and what do the epipolar lines look like?
+
+### 03.2 Stereo, SfM and SLAM
+`/course/03-2-stereo-sfm-and-slam` · Part 1 · chips: stereo, disparity, structure from motion, bundle adjustment, SLAM
+**Goal:** Scale two views up to rectified stereo, whole photo collections and live camera tracking, and see where learned methods take over.
+**Refresher:** From lesson 03.1: two views constrain a match to an epipolar line, E gives the relative pose up to scale, and triangulation and PnP turn matches and poses into 3D points and new camera poses. From lesson 02.2: RANSAC removes wrong matches. This lesson puts those pieces into a stereo rig, a many-image pipeline and a moving camera.
+**Builds on:** 02.2 Features, homography and RANSAC, 03.1 Two-view geometry
+**Related (optional):** 01.1 The camera model
+**Used in:** Food 04 From depth to volume
 
 #### Stereo and disparity
 - Rectification warps both images so epipolar lines are horizontal scanlines. `cv2.stereoRectify`.
@@ -325,7 +382,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 #### Structure from motion
 - Pipeline: features, matching, geometric verification, initial pair, incremental registration with PnP, triangulation, repeat.
 - Bundle adjustment: minimize `Σ ‖x_ij − π(K_i, R_i, t_i, X_j)‖²` over all cameras and points with a robust loss, using sparse Levenberg-Marquardt. Gauge freedom and fixed scale.
-- Tools: COLMAP (incremental SfM) and GLOMAP (global SfM). What the output is (poses, sparse cloud) and what comes next (dense stereo, NeRF and Gaussian splats, module 08).
+- Tools: COLMAP (incremental SfM) and GLOMAP (global SfM). What the output is (poses, sparse cloud) and what comes next (dense stereo, NeRF and Gaussian splats, lesson 08.2).
 - Drift, loop closure at the SfM level, and failure on textureless or repetitive scenes.
 > In the wild: **The camera poses behind NeRF and Gaussian-splat datasets.** The reference Gaussian splatting code expects COLMAP output (cameras, images and sparse points) and ships a convert.py that runs COLMAP on raw photos.
 
@@ -338,30 +395,30 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 #### Where learning takes over
 - Learned local features and matchers: SuperPoint with SuperGlue or LightGlue, and dense matching with LoFTR. They survive viewpoint and illumination changes where SIFT fails.
 - Geometry stays as the verifier: RANSAC on learned matches, bundle adjustment on learned tracks.
-- Feed-forward 3D: DUSt3R, MASt3R and VGGT regress pointmaps, poses and depth in one pass. What they replace and what they still need, in module 08.
+- Feed-forward 3D: DUSt3R, MASt3R and VGGT regress pointmaps, poses and depth in one pass. What they replace and what they still need, in lesson 08.2.
 - Practical rule: use learned matches plus classical geometry for accuracy you can audit, and feed-forward models for speed and robustness.
 > Planned figure: **Classical versus learned reconstruction.** Two stacked pipelines: features, matching, RANSAC, BA on top; a feed-forward network on the bottom; shared outputs (poses, depth, points) marked.
-> In practice: pick E or F for a general 3D scene and a homography for a plane or a rotating camera; normalize coordinates in any DLT you write and check F in pixels on held-out matches; state where scale comes from before reporting meters; size the stereo baseline for the farthest object (error grows as Z^2/(f_x B)) and convert and rectify SGBM output.
 > Go deeper (advanced mode): **08A Differentiable rendering**, "Learned structure from motion: scene coordinate regression". The advanced page shows how scene coordinate regression replaces matching with a network that predicts 3D points directly.
+> In practice: for stereo, size the baseline for the farthest object you care about: depth error grows as Z^2/(f_x B). Convert SGBM output (divide by 16) and rectify first; after SfM, read the number of registered images and the mean reprojection error before you trust the cloud. A poor registration poisons every NeRF or splat trained on those poses; for repetitive or textureless scenes, expect confident wrong matches. Keep geometric verification on, and consider learned matchers; A moving monocular camera gives a map in arbitrary units that can drift. Add a stereo pair, depth or an IMU when you need meters, and do not use SLAM when a fixed camera needs only one calibration.
 
-**Further reading:** OpenCV Epipolar Geometry tutorial (estimate F and draw epipolar lines on real photos); Schonberger and Frahm, Structure-from-Motion Revisited (the paper behind COLMAP)
+**Further reading:** Structure-from-Motion Revisited (Schonberger and Frahm, CVPR 2016) (the paper behind COLMAP: the incremental pipeline of this page, with the engineering that makes it robust)
 
 **Check yourself**
-1. Given E, why are there four candidate poses and how does the cheirality test pick one? What remains unknown about t?
-2. A stereo rig has f = 800 px and B = 0.12 m. What depth error follows from a 0.5 px disparity error at Z = 2 m and at Z = 6 m?
-3. Why does the 8-point algorithm fail for a purely planar scene, and what would you estimate instead?
+1. A stereo rig has f = 800 px and B = 0.12 m. What depth error follows from a 0.5 px disparity error at Z = 2 m and at Z = 6 m?
+2. Bundle adjustment: if you scale every 3D point and every camera translation by 10 and leave the rotations alone, what happens to the reprojection error, and what do you do about it?
+3. COLMAP registers 40 of 120 photos of a supermarket aisle, and a splat trained on the poses looks like soup. What do you check first, and why?
 
 ## Part 2: Learned perception
 
-### 04 Learning to see
-`/course/04-learning-to-see` · Part 2 · chips: CNNs, receptive fields, ResNet, ViT, DINOv2 / v3, CLIP
-**Goal:** Understand how learned visual representations work and how to pick and adapt a backbone, from convolutions to self-supervised vision transformers.
-**Refresher:** Module 02 kernels and edge filters that a first CNN layer learns to imitate, and module 00 tensor layout and preprocessing.
-**Builds on:** 02 Classical vision
-**Used in:** Shelf 03 Recognizing the SKU
+### 04.1 Convolutional networks
+`/course/04-1-convolutional-networks` · Part 2 · chips: CNNs, receptive fields, feature pyramids, ResNet
+**Goal:** Understand how learned convolutional features work and why residual CNNs became the default backbone.
+**Refresher:** This lesson builds on the hand-made filters of lesson 02.1 (a kernel slid over an image) and on the edge filters that a first CNN layer learns to imitate. It also uses the tensor layout (N, C, H, W) and the RGB, 0 to 1, mean and std preprocessing from module 00.
+**Builds on:** 02.1 Filters and edges
+**Related (optional):** 00 The map
 
 #### From hand-made filters to learned ones
-- A conv layer is the filter bank of module 02 with learned weights: `y = W ∗ x + b` per channel, then a nonlinearity. Weight sharing gives translation equivariance with few parameters.
+- A conv layer is the filter bank of lesson 02.1 with learned weights: `y = W ∗ x + b` per channel, then a nonlinearity. Weight sharing gives translation equivariance with few parameters.
 - Layers compose from edges and textures to parts and objects. Pooling and strided convs give approximate invariance.
 - Training in one page: cross-entropy loss, SGD or AdamW, data augmentation, batch norm, weight decay, schedule. `nn.Conv2d` and its shapes in NCHW.
 - Why convnets beat hand-built features: features and classifier are optimized together on the task.
@@ -371,7 +428,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Receptive field recursion: `r_out = r_in + (k − 1) · j_in` and `j_out = j_in · s`, with kernel `k`, stride `s` and cumulative jump `j`. Dilation multiplies `k − 1`. Effective receptive field is smaller and Gaussian-shaped.
 - Stride and downsampling trade resolution for context and compute. Small objects need high-resolution features.
 - Feature pyramids: a bottom-up backbone gives stages at strides 4, 8, 16, 32; FPN adds a top-down path with lateral connections so every scale has strong semantics.
-- Why this matters downstream: detection heads attach to pyramid levels (module 05), segmentation decoders reuse them (module 06).
+- Why this matters downstream: detection heads attach to pyramid levels (lesson 05.1), segmentation decoders reuse them (lesson 06.1).
 - Central equation: `r_out = r_in + (k − 1) · j_in,     j_out = j_in · s`
 > Planned widget: **Receptive field visualizer.** Stack conv layers (kernel, stride, dilation) and watch one output unit's receptive field grow on the input grid, with the recursion values per layer.
 
@@ -382,6 +439,23 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Pretrained weights and why every project starts from them: `torchvision` and `timm` model zoos.
 > Planned figure: **Residual block.** A plain block and a residual block side by side, with the gradient path through the shortcut highlighted.
 > Reading the paper: **Deep Residual Learning for Image Recognition (He, Zhang, Ren and Sun, CVPR 2016).** Read Sections 3.1 and 3.2, Section 4.1 and Figure 3 with Table 1, and study Figure 4, where plain nets get worse with depth in training error and ResNets do not.
+> How this goes wrong: **Feature-pyramid shapes break on odd input sizes.** A 200 by 200 crop crashes at the top-down merge (13 versus 14) or silently misaligns lateral and upsampled maps; pad or resize the input to a multiple of the largest stride (32) and upsample to the lateral map's size instead of a fixed factor of 2.
+> In practice: reach for a pretrained ResNet or ConvNeXt first. It is the baseline every other choice must beat, and it exports cleanly to ONNX, TensorRT and Core ML; compute the receptive field and stride of the feature map you attach a head to, and compare them with the smallest and largest object you must find. The theoretical field is an upper bound; the effective one is smaller; for dense tasks, use an FPN or another pyramid so that every stride has strong semantics, and keep the input side a multiple of the largest stride; on edge hardware, count latency on the device, not FLOPs. Depthwise separable layers cut multiply-adds by about 8x but can be memory-bound; with small batches, check what BatchNorm is doing before you blame the architecture (the next lesson shows the failure).
+
+**Further reading:** Computing Receptive Fields of Convolutional Neural Networks (Araujo, Norris and Sim, Distill 2019) (The recursion used above, with interactive diagrams and the effect of padding)
+
+**Check yourself**
+1. Three 3×3 convs with stride 1, 2, 1 in sequence: what is the receptive field of an output unit on the input? How does adding dilation 2 to the last change it?
+2. Why does a residual block help very deep networks train, in terms of the gradient?
+3. A stage maps 64 channels to 128 with a dense 3×3 conv. A colleague proposes a depthwise separable replacement to save compute on a phone. How many weights does each use, and why might the phone still not get 8x faster?
+
+### 04.2 Transformers and pretraining
+`/course/04-2-transformers-and-pretraining` · Part 2 · chips: ViT, self-supervised, DINOv2 / v3, CLIP, choosing a backbone
+**Goal:** See how vision transformers and self-supervised or image-text pretraining produce general features, and how to pick and adapt a backbone.
+**Refresher:** Lesson 04.1 showed how a convolution learns its kernels and shares them across positions. You will reuse its receptive fields and feature pyramids (here a transformer sees the whole image from layer one) and its ResNet and ConvNeXt baselines, which the backbone chooser below compares against the newer models.
+**Builds on:** 04.1 Convolutional networks
+**Related (optional):** 02.1 Filters and edges
+**Used in:** Shelf 03 Recognizing the SKU
 
 #### Vision transformers
 - Patchify: cut the image into `P × P` patches, flatten and linearly project to tokens, add position embeddings and a class token. A 224 px image with 16 px patches is 196 tokens.
@@ -416,20 +490,20 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 > How this goes wrong: **Inference preprocessing differs from training.** No error but accuracy falls below validation (BGR read as RGB or a missing divide by 255); take the transform from the weights and keep one golden image with a stored output.
 > How this goes wrong: **Fine-tuning with BatchNorm in train mode on tiny batches.** Loss is noisy and eval is worse than training promised; use batches of tens per device, or keep BatchNorm in eval() or frozen.
 
-**Further reading:** Araujo, Norris and Sim, Computing Receptive Fields of Convolutional Neural Networks (the recursion with interactive diagrams); torchvision models and pre-trained weights (exact preprocessing per weights entry); CS231n transfer learning (when to freeze and fine-tune)
+**Further reading:** torchvision: models and pre-trained weights (Each weights entry lists the exact preprocessing it was trained with, and how to get it); CS231n: transfer learning (Short rules of thumb for when to freeze, fine-tune and set learning rates)
 
 **Check yourself**
-1. Three 3×3 convs with stride 1, 2, 1 in sequence: what is the receptive field of an output unit on the input? How does adding dilation 2 to the last change it?
-2. A ViT with 16 px patches runs on 224 px input. You move to 448 px. How many tokens and how much attention cost do you get, and what are two ways to keep it affordable?
-3. You have 500 labeled images of retail products. Compare frozen DINOv2 features plus a linear head against fine-tuning a ResNet, and say which you try first and why.
+1. A ViT with 16 px patches runs on 224 px input. You move to 448 px. How many tokens and how much attention cost do you get, and what are two ways to keep it affordable?
+2. You have 500 labeled images of retail products. Compare frozen DINOv2 features plus a linear head against fine-tuning a ResNet, and say which you try first and why.
+3. You zero-shot classify shelf crops with CLIP using the prompts 'a photo of a cereal box' and 'a photo of a bottle', then softmax over the two scores. An empty-shelf crop still gets 0.93 for 'cereal box'. Why, and what would you change?
 
-### 05 Detection and counting
-`/course/05-detection-counting` · Part 2 · chips: YOLO, DETR / RT-DETR, NMS, mAP, density maps, open vocabulary
-**Goal:** Turn an image into boxes with classes and scores, measure the result honestly, and count objects that are small and packed.
-**Refresher:** Module 04 backbone and feature pyramid (stride, receptive field), module 01 pixel coordinates, and why module 04 classification metrics do not carry over to set outputs.
-**Builds on:** 04 Learning to see
-**Related (optional):** 01 Image formation
-**Used in:** Shelf 02 Detecting dense, small products; Shelf 03 Recognizing the SKU; Fall 01 The problem, the metrics and the costs; Fall 02 People, poses and tracks; Fall 04 False alarms versus missed falls
+### 05.1 How detectors work
+`/course/05-1-how-detectors-work` · Part 2 · chips: YOLO, anchors, NMS, DETR / RT-DETR
+**Goal:** Turn an image into boxes with classes and scores, and see how two-stage, one-stage and set-prediction detectors get there.
+**Refresher:** Detection sits on the backbone and feature pyramid of lesson 04.1: every box comes from a feature map whose cells have a stride and a receptive field. Pixel coordinates follow lesson 01.1: (u, v) with the origin at the top-left. Classification metrics from lesson 04.1 (accuracy, top-k) do not carry over, because a detector's output is a set, so this lesson builds its own.
+**Builds on:** 04.1 Convolutional networks
+**Related (optional):** 01.1 The camera model
+**Used in:** Shelf 02 Detecting dense, small products; Fall 02 People, poses and tracks
 
 #### The detection problem
 - Output is a variable-size set of `(x1, y1, x2, y2, class, score)`. Box formats (xyxy, xywh, normalized) and the conversions that cause bugs.
@@ -460,6 +534,22 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Slow convergence and small-object weakness of the original, fixed by Deformable DETR (sparse multi-scale attention) and denoising training.
 - Real-time variants: RT-DETR, D-FINE and RF-DETR, and when they compete with YOLO on speed and accuracy.
 > Planned figure: **Set prediction with Hungarian matching.** A bipartite graph between 6 queries and 3 ground-truth boxes with the optimal assignment highlighted and unmatched queries sent to "no object".
+> In practice: convert to xyxy pixels at the boundary, and test the letterbox round trip on one image with a known box before trusting any exported model; for crowded scenes, tune the NMS threshold on packed images, not on mAP. If neighbors keep being deleted, change the suppression method (Soft-NMS, WBF, an NMS-free head) rather than the model; pick the detector family from the deployment runtime: YOLO is the safe export, and NMS-free heads remove a latency-sensitive op.
+
+**Further reading:** You Only Look Once: Unified, Real-Time Object Detection (a short paper that states detection as one regression from image to boxes, and a good first paper to read); End-to-End Object Detection with Transformers (DETR) (the set-prediction and Hungarian matching idea from this lesson, in its original form)
+
+**Check yourself**
+1. Two boxes of the same product overlap with IoU 0.6 in a crowded shelf photo. What does greedy NMS at 0.5 do, and what are two ways to avoid losing the real second box?
+2. A DETR-style model with 100 queries runs on an image with 7 products. What do the other 93 queries output, and why can the model skip NMS?
+3. You export a YOLO model and, on a 1920 x 1080 frame at imgsz 640, every box is about 420 px too low. Before touching the model, what do you check, and why is the error constant rather than proportional to box size?
+
+### 05.2 Measuring and counting
+`/course/05-2-measuring-and-counting` · Part 2 · chips: precision / recall, mAP, small objects, density maps, open vocabulary
+**Goal:** Measure a detector honestly, count objects that are small and packed, and detect classes you never trained on.
+**Refresher:** Lesson 05.1 built the pipeline: boxes and IoU, one-stage and query-based heads, and non-maximum suppression to remove duplicates. This lesson asks how to tell whether such a detector is good, and how to get a trustworthy count out of it.
+**Builds on:** 05.1 How detectors work
+**Related (optional):** 04.1 Convolutional networks; 04.2 Transformers and pretraining
+**Used in:** Shelf 02 Detecting dense, small products; Shelf 03 Recognizing the SKU; Fall 01 The problem, the metrics and the costs; Fall 04 False alarms versus missed falls
 
 #### Measuring detectors: precision, recall, mAP
 - A prediction is TP if its class matches and IoU with an unmatched ground-truth box passes a threshold. Precision `TP / (TP + FP)` and recall `TP / (TP + FN)`.
@@ -489,22 +579,21 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Strengths: no labeling for a first pass, new products or hazards on demand. Weaknesses: attribute and fine-grained names, counting, threshold tuning, speed. Use as auto-labelers to bootstrap a closed-set model.
 - Where it leads: module 09 for VLMs and SKU recognition.
 > Planned table: **Detector families compared.** Rows are Faster R-CNN, YOLO, DETR variants and open-vocabulary models; columns are NMS need, speed class, small-object handling, label cost and typical use.
-> In practice: convert to xyxy pixels at the boundary and test the letterbox round trip; tune the NMS and score thresholds on packed images with true counts, not on mAP; quote every metric with its protocol; choose the operating point on deployment data; use tiling with an overlap-aware merge for small objects, a density map as a cross-check, and open-vocabulary models to bootstrap labels, not to ship.
+> In practice: for counting, tune the score threshold on packed images with true counts, not on mAP. Choose the operating point from the PR curve or the count-versus-threshold curve on deployment data; quote every metric with its protocol (IoU thresholds, detection cap); use tiling plus an overlap-aware merge for small objects, a density map as a cross-check, and an open-vocabulary model to bootstrap labels, not to ship.
 
-**Further reading:** You Only Look Once (detection as one regression from image to boxes); End-to-End Object Detection with Transformers, DETR (set prediction and Hungarian matching); COCO detection evaluation metrics (the twelve numbers behind mAP and the detection cap)
+**Further reading:** COCO detection evaluation metrics (the exact definition of the twelve numbers behind mAP@[.5:.95], including the detection cap)
 
 **Check yourself**
-1. Two boxes of the same product overlap with IoU 0.6 in a crowded shelf photo. What does greedy NMS at 0.5 do, and what are two ways to avoid losing the real second box?
-2. A detector has mAP@[.5:.95] of 0.40 but your application counts objects at a fixed score threshold. Why can the count still be wrong, and what do you plot to choose the threshold?
-3. For counting 200 tiny packed items per image, when would you prefer a density map over detect-and-count, and what do you lose?
+1. A detector has mAP@[.5:.95] of 0.40 but your application counts objects at a fixed score threshold. Why can the count still be wrong, and what do you plot to choose the threshold?
+2. For counting 200 tiny packed items per image, when would you prefer a density map over detect-and-count, and what do you lose?
+3. A model scores 0.8 AP50 but 0.35 AP75. What does that tell you, and what would you change?
 
-### 06 Segmentation
-`/course/06-segmentation` · Part 2 · chips: semantic / instance / panoptic, Mask R-CNN, SAM 2 / SAM 3
-**Goal:** Label every pixel, separate instances, and use promptable foundation models to get masks with little or no training.
-**Refresher:** Module 04 backbone and feature pyramid, module 05 IoU (now over pixels), average precision and Hungarian matching, and module 02 morphology and connected components.
-**Builds on:** 04 Learning to see, 05 Detection and counting
-**Related (optional):** 02 Classical vision
-**Used in:** Food 02 Finding and naming the food
+### 06.1 Segmentation models
+`/course/06-1-segmentation-models` · Part 2 · chips: semantic / instance / panoptic, U-Net, Mask R-CNN, Dice and IoU
+**Goal:** Label every pixel, separate instances, and measure masks with the right losses and metrics.
+**Refresher:** Segmentation reuses the backbone and feature pyramid of lesson 04.1 and the detection ideas of lessons 05.1 and 05.2: IoU (now over pixels instead of boxes), average precision and Hungarian matching. Mask cleanup uses morphology and connected components from lesson 02.1.
+**Builds on:** 04.1 Convolutional networks, 05.1 How detectors work
+**Related (optional):** 02.1 Filters and edges; 04.2 Transformers and pretraining; 05.2 Measuring and counting
 
 #### Three kinds of segmentation
 - Semantic: one class per pixel, no instances. Instance: one mask per object, "things" only. Panoptic: both, with every pixel assigned a class and an instance ID, "stuff" and "things".
@@ -516,7 +605,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - FCN: replace the classifier with convs and upsample. Skip connections recover spatial detail.
 - U-Net: symmetric encoder-decoder with concatenated skips. The workhorse for medical and small-data tasks.
 - DeepLabv3+: atrous (dilated) convs, atrous spatial pyramid pooling for multi-scale context, and a light decoder.
-- Practical choices: output stride, upsampling (bilinear versus transposed conv), backbone from module 04, class imbalance.
+- Practical choices: output stride, upsampling (bilinear versus transposed conv), backbone from lesson 04.2, class imbalance.
 > Planned figure: **U-Net skeleton.** Encoder stages down, decoder stages up, with skip connections drawn and feature map sizes labeled.
 > How this goes wrong: **Resizing a label mask like a photo.** Ghost classes appear along boundaries between two others and boundary loss spikes; resize label maps with nearest-neighbor, and assert np.unique(mask) stays within valid class IDs.
 
@@ -527,7 +616,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Postprocess: paste masks into the image, threshold, remove small components.
 
 #### Query-based segmentation
-- Mask2Former: object queries decode into mask embeddings, dot products with per-pixel embeddings give masks, and Hungarian matching trains them (as in DETR, module 05). One architecture for semantic, instance and panoptic.
+- Mask2Former: object queries decode into mask embeddings, dot products with per-pixel embeddings give masks, and Hungarian matching trains them (as in DETR, lesson 05.1). One architecture for semantic, instance and panoptic.
 - Masked attention restricts each query to its current mask region, which speeds convergence.
 - When to use: panoptic or mixed tasks and when you want a single model across label types.
 - Cost: heavier than YOLO-style heads. Distillation or promptable models cover many edge cases.
@@ -539,6 +628,22 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Confusion between "evaluate the mask" and "evaluate the measurement derived from it".
 - Central equation: `Dice = 2 |A ∩ B| / (|A| + |B|),     IoU = |A ∩ B| / |A ∪ B|`
 > How this goes wrong: **Two IoU numbers for one model.** Your validation IoU is 0.55 and a colleague's script reports 0.89 on the same predictions; fix the protocol (per-image or accumulated, per-class mean, empty classes, ignore label) and state it with the number.
+> In practice: pick the label type from the question: regions without a count need semantic, anything you count or measure needs instances; treat label maps as categories: nearest-neighbor resizing, fixed class IDs, and a stated ignore value. Check np.unique after every transform; write the metric protocol next to the number (per-image or dataset, per-class, empty classes), and for measurements report the error of the final number, not only IoU; start from a pretrained backbone and a simple decoder; reach for Mask2Former only when you need panoptic output or one model for several label types.
+
+**Further reading:** Mask R-CNN (detect first, segment second, and the RoIAlign argument you computed above); U-Net: Convolutional Networks for Biomedical Image Segmentation (the skip-connection design behind the figure, written for small datasets); Masked-attention Mask Transformer for Universal Image Segmentation (the Mask2Former paper: one query-based model for semantic, instance and panoptic output)
+
+**Check yourself**
+1. A model labels all shelf pixels as "product" with 90 percent mIoU. Why can that still be useless for counting, and which segmentation type do you need?
+2. Dice and IoU are monotonically related. Why do people still choose Dice as a loss, and which would you report?
+3. A box edge sits at x = 13.7 on a stride-16 feature map. How far does RoIPool's rounding shift it in the image, and what does RoIAlign do instead?
+
+### 06.2 Segment Anything and measurement
+`/course/06-2-segment-anything` · Part 2 · chips: SAM 2 / SAM 3, prompts, masks to measurements
+**Goal:** Use promptable foundation models to get masks with little or no training, and turn masks into areas, counts and sizes.
+**Refresher:** This lesson uses the three label types and the metrics from lesson 06.1 (instance masks, IoU and the measurement-error warning), and the stand-in sandbox there for how positive and negative points steer a mask. Detector boxes come from lesson 05.1, and mask cleanup builds on morphology and connected components.
+**Builds on:** 06.1 Segmentation models
+**Related (optional):** 01.1 The camera model; 02.1 Filters and edges; 05.1 How detectors work
+**Used in:** Food 02 Finding and naming the food
 
 #### Segment Anything: SAM, SAM 2, SAM 3
 - SAM: heavy ViT image encoder run once, light prompt encoder (points, boxes, masks) and a fast mask decoder that returns several candidate masks with scores. Trained on a very large mask dataset made with a data engine.
@@ -552,26 +657,26 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 > Reading the paper: **Segment Anything (Kirillov et al., ICCV 2023).** Read Section 3, skim Sections 4 and 5, read Section 7.1 with Figure 9, and study Figure 4, where the encoder runs once and the light prompt encoder and decoder run per click.
 
 #### From masks to measurements
-- Per-mask stats: area (`cv2.contourArea` or pixel sum), centroid, orientation, convex hull, bounding box. Cleaning with the morphology tools of module 02.
-- Pixels to metric: with a known scale or a depth map and K (module 01), pixel area becomes physical area, and mask plus depth becomes volume. This is the core of food segmentation.
+- Per-mask stats: area (`cv2.contourArea` or pixel sum), centroid, orientation, convex hull, bounding box. Cleaning with the morphology tools of lesson 02.1.
+- Pixels to metric: with a known scale or a depth map and K (lesson 01.2), pixel area becomes physical area, and mask plus depth becomes volume. This is the core of food segmentation.
 - Mask quality targets for each downstream use: counting tolerates sloppy boundaries, volume does not.
 - Tracking masks over time with SAM 2 and associating them with detections.
-> In practice: pick the label type from the question (semantic for regions, instances for anything counted or measured); resize labels with nearest-neighbor, fix class IDs and an ignore value, and check np.unique after every transform; state the metric protocol and report the error of the final measurement; chain a detector for named boxes with a promptable mask model, keeping prompts and image in one frame.
+> In practice: for little labeled data, chain a detector for named boxes with a promptable mask model, and keep prompts and image in one coordinate frame; prefer a box prompt over a single point; add negative points only to cut away a neighbor that leaked in; always clean masks (close, open, drop small components) and reject low-solidity ones before measuring; pick the mask quality by the use: counting tolerates sloppy edges, area and volume do not. Convert pixels to metric only with a known scale or depth, and validate the final number against a measured truth.
 
-**Further reading:** Segment Anything (the promptable task, three-part model and data engine); SAM 2 (streaming memory that carries a mask through a clip); Mask R-CNN (detect first, segment second, and the RoIAlign argument)
+**Further reading:** Segment Anything (the promptable task, the three-part model and the data engine, in one readable paper); SAM 2: Segment Anything in Images and Videos (the streaming memory that carries a mask through a clip)
 
 **Check yourself**
-1. A model labels all shelf pixels as "product" with 90 percent mIoU. Why can that still be useless for counting, and which segmentation type do you need?
-2. Dice and IoU are monotonically related. Why do people still choose Dice as a loss, and which would you report?
-3. You need food masks from a phone photo with no training data. Sketch a pipeline using SAM or SAM 3, and name where it will still fail.
+1. You need food masks from a phone photo with no training data. Sketch a pipeline using SAM or SAM 3, and name where it will still fail.
+2. You prompt SAM with a single point on a person's shirt and get a mask of only the shirt. What do you change to get the whole person, and why does that work?
+3. A mask of a round plate has a pixel radius of 150 px and a 2 px boundary error. About how much does the area change, and what do you check before converting it to cm^2?
 
-### 07 Video, motion and pose
-`/course/07-video-motion-pose` · Part 2 · chips: optical flow, ByteTrack, pose, action recognition
-**Goal:** Add time: estimate motion, keep identities across frames, find body keypoints, and classify actions from sequences.
-**Refresher:** Module 02 image gradients and the structure tensor for flow, module 05 boxes, scores, NMS and IoU for tracking, and module 01 pixel coordinates with v growing down.
-**Builds on:** 02 Classical vision, 05 Detection and counting
-**Related (optional):** 01 Image formation; 04 Learning to see
-**Used in:** Fall 02 People, poses and tracks; Fall 03 From pose sequences to a fall decision
+### 07.1 Motion and tracking
+`/course/07-1-motion-and-tracking` · Part 2 · chips: optical flow, SORT / ByteTrack, MOTA and IDF1
+**Goal:** Estimate motion between frames and keep object identities across a video.
+**Refresher:** Optical flow reuses the image gradients and the structure tensor of gradients and edges and corners and keypoints. Tracking starts from what a detector gives you after non-maximum suppression: boxes, scores and IoU between boxes. Pixel coordinates are (u, v), with v growing down.
+**Builds on:** 02.2 Features, homography and RANSAC, 05.1 How detectors work
+**Related (optional):** 01.1 The camera model; 03.1 Two-view geometry
+**Used in:** Fall 02 People, poses and tracks
 
 #### Optical flow
 - Flow is the per-pixel 2D motion between frames. Brightness constancy `I(x + u, y + v, t + 1) = I(x, y, t)` linearizes to `Ix u + Iy v + It = 0`: one equation, two unknowns (the aperture problem again).
@@ -603,6 +708,23 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - HOTA balances detection and association accuracy at multiple thresholds and is the current standard on many benchmarks.
 - Which to report: IDF1 or HOTA when identity matters, as for fall events on one person. Always report with fixed detections to compare trackers fairly.
 - Failure analysis: fragmentation, ID switches, and the time-to-reacquire after occlusion.
+> How this goes wrong: **The detector's confidence cut-off hides the low-score boxes.** You switch to ByteTrack for its occlusion handling, yet IDs still break every time someone walks behind a shelf, exactly as with SORT; the detector's default confidence cut-off (often 0.25) removed the low-score boxes before the second pass. Run the detector at about 0.1 and let the tracker's high and low thresholds filter.
+> In practice: track corner-like points with Lucas-Kanade and use dense flow for a motion cue, and expect both to fail on occlusion, lighting change and blur; start with ByteTrack on a detector run at a low confidence threshold, and add appearance matching only if you see look-alikes swap IDs after crossings; judge a tracker by IDF1 or HOTA on fixed detections, and look at ID switches per minute; MOTA alone hides identity breaks.
+
+**Further reading:** ByteTrack: Multi-Object Tracking by Associating Every Detection Box (a short, readable tracking paper whose Algorithm 1 is the whole method); Ultralytics tracking mode (the arguments and tracker config files you will tune when you run ByteTrack or BoT-SORT on a detector); Auto-Directed Video Stabilization with Robust L1 Optimal Camera Paths (optical flow and feature tracks used for something that shipped)
+
+**Check yourself**
+1. Why does the brightness-constancy equation give one equation for two unknowns, and what does Lucas-Kanade assume to solve it? Where does that assumption break on a plain white wall?
+2. In ByteTrack, what happens to a person whose detection score drops to 0.3 for three frames because of partial occlusion? Compare with SORT.
+3. Tracker A scores MOTA 0.90 and IDF1 0.55 on a store-entrance clip. Tracker B scores MOTA 0.85 and IDF1 0.80 on the same detections. Which one do you pick to count unique shoppers, and why can A look better on MOTA?
+
+### 07.2 Pose and action
+`/course/07-2-pose-and-action` · Part 2 · chips: pose, keypoints, action recognition, real-time pipelines
+**Goal:** Find body keypoints, classify actions from sequences, and fit the whole video pipeline into a frame budget.
+**Refresher:** This lesson uses the per-frame boxes and track IDs from multi-object tracking, the Kalman coasting between detections from the same section, and the idea of a metric that thresholds a similarity, as tracking metrics do with IoU.
+**Builds on:** 07.1 Motion and tracking
+**Related (optional):** 04.1 Convolutional networks; 05.1 How detectors work
+**Used in:** Fall 02 People, poses and tracks; Fall 03 From pose sequences to a fall decision
 
 #### Human pose estimation
 - Top-down: detect people, then estimate keypoints per crop. Bottom-up: detect all keypoints and group them (OpenPose). One-stage models such as YOLO pose predict boxes and keypoints together.
@@ -627,23 +749,23 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 > Planned figure: **Pipeline budget.** A horizontal pipeline of stages with per-stage milliseconds and a bar showing the total against a 30 FPS frame budget.
 > How this goes wrong: **Dropped frames read as faster motion.** After a stall a steady 5 px per frame becomes 15 and the Kalman prediction breaks the IoU gate; stamp frames at capture, use the real time step and cut windows by time.
 > How this goes wrong: **Frame rate too low for the IoU gate.** IDs break on fast movers whatever the tracker; lower the detection rate and keep the tracking rate, and keep displacement per frame under about half a box width.
-> In practice: start with ByteTrack on a low-threshold detector and add appearance matching only if look-alikes swap IDs; judge trackers by IDF1 or HOTA and ID switches per minute, not MOTA alone; turn keypoints into one documented feature and test it per camera; budget for the worst frame, carry capture timestamps and lower the detection rate before the tracking rate.
+> In practice: turn keypoints into one documented feature (units, order, confidence cut-off) and test it per camera before training a classifier on it; budget for the worst frame, carry capture timestamps, and lower the detection rate before the tracking rate.
 
-**Further reading:** ByteTrack (Algorithm 1 is the whole method); Ultralytics tracking mode (arguments and tracker configs for ByteTrack and BoT-SORT); Auto-Directed Video Stabilization with Robust L1 Optimal Camera Paths (flow and tracks in a shipped product)
+**Further reading:** Ultralytics pose estimation (the output format of YOLO pose models (pixel and normalized keypoints, per-keypoint confidence) that the feature functions in this lesson rely on)
 
 **Check yourself**
-1. Why does the brightness-constancy equation give one equation for two unknowns, and what does Lucas-Kanade assume to solve it? Where does that assumption break on a plain white wall?
-2. In ByteTrack, what happens to a person whose detection score drops to 0.3 for three frames because of partial occlusion? Compare with SORT.
-3. You track a person lying on the floor and the pose model returns low-confidence keypoints. List two signals you would still use for fall detection, and say what they depend on.
+1. You track a person lying on the floor and the pose model returns low-confidence keypoints. List two signals you would still use for fall detection, and say what they depend on.
+2. A pipeline takes 26 ms per frame at 30 FPS, of which the 9 ms detector runs every second frame. What are the average and worst-case frame times, and what does the worst case mean for the queue?
+3. A fall classifier takes a window of 30 frames, trained on 30 FPS video, with a stride of 15. The camera is replaced by one running at 15 FPS and the same code is used. What changes in context length and decision rate, and what could go wrong with accuracy?
 
 ## Part 3: Frontier
 
-### 08 Depth and 3D
-`/course/08-depth-and-3d` · Part 3 · chips: monocular depth, metric depth, point clouds, NeRF, Gaussian splatting, feed-forward 3D
-**Goal:** Recover 3D from images, from one view with a network to many views with neural scene representations, and know which outputs are metric.
-**Refresher:** Module 01 intrinsics K and the back-projected ray, and module 03 stereo disparity and SfM camera poses; depth here is always Z along the optical axis.
-**Builds on:** 01 Image formation, 03 Multi-view geometry
-**Related (optional):** 04 Learning to see
+### 08.1 Depth and point clouds
+`/course/08-1-depth-and-point-clouds` · Part 3 · chips: monocular depth, metric depth, point clouds, meshes
+**Goal:** Recover depth from one image, make it metric, and turn it into point clouds and meshes.
+**Refresher:** Depth becomes 3D through the intrinsics K and the back-projected ray of lessons 01.1 and 01.2. The disparity of a stereo pair and the camera poses from structure from motion come from lesson 03.2. Depth here is always Z along the optical axis.
+**Builds on:** 01.1 The camera model, 01.2 Calibration, color and back-projection
+**Related (optional):** 03.2 Stereo, SfM and SLAM; 04.2 Transformers and pretraining
 **Used in:** Food 03 Metric scale: depth and reference objects; Food 04 From depth to volume
 
 #### Depth from one image
@@ -658,19 +780,34 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 
 #### Making depth metric
 - Metric models: ZoeDepth, Metric3D v2, UniDepth, Depth Pro, and the metric variants of Depth Anything 3. Some condition on or predict the camera intrinsics, because depth scale and focal length are entangled.
-- Anchoring a relative map instead: a reference object of known size, sparse LiDAR or time-of-flight samples, a known table plane, or sparse SfM points. Fit (s, t) with RANSAC to resist bad anchors (see module 02).
+- Anchoring a relative map instead: a reference object of known size, sparse LiDAR or time-of-flight samples, a known table plane, or sparse SfM points. Fit (s, t) with RANSAC to resist bad anchors (see lesson 02.2).
 - Why metric depth can still be wrong: training range, indoor versus outdoor bias, unusual lenses and crops.
 - Error propagation: a 5% scale error becomes about 15% in volume. The food case study leans on this in food chapter 03.
 > How this goes wrong: **Glass, mirrors and shiny plates give holes or wrong depth.** Volume of a glass or steel item comes out near zero or wildly off; count valid depth pixels inside each mask and flag items below about 90 percent, then fill from a trusted plane or reduce glare.
 
 #### Point clouds and meshes
-- Back-projection with the intrinsics from module 01: X = Z · K⁻¹ [u, v, 1]ᵀ, so X = (u − cx) Z / fx and Y = (v − cy) Z / fy.
+- Back-projection with the intrinsics from lesson 01.2: X = Z · K⁻¹ [u, v, 1]ᵀ, so X = (u − cx) Z / fx and Y = (v − cy) Z / fy.
 - Organized versus unorganized clouds, color attachment, voxel downsampling, normal estimation, statistical outlier removal in Open3D.
 - Flying pixels at depth edges and how to mask them. Plane fitting with RANSAC, ICP for aligning clouds.
 - Surfaces from points: Poisson reconstruction and TSDF fusion of many depth maps. Where meshes are worth it and where a height map is enough.
 > Planned widget: **Depth-to-point-cloud viewer.** Adjust depth scale, shift and focal length; watch a depth map back-project into a rotatable point cloud and see wrong scale bend the geometry.
 > Planned code: **Back-project a depth map in NumPy.** Build the pixel grid, apply the intrinsics inverse to get an N by 3 array, filter invalid pixels, and view it in Open3D. Then check the result against a known box size.
 > How this goes wrong: **A K that does not match the image the model saw.** The cloud has the right shape but the wrong size or skew and changes with input resolution; after a resize use f' = s f and c' = s (c + 0.5) - 0.5, and after a crop subtract the origin.
+> In practice: ask what a depth model outputs before you measure with it: relative, affine-invariant or metric, and depth or disparity. The checkpoint's card decides; anchor every image with its own (s, t) fit from spread-out known depths, and use RANSAC so one bad anchor does not poison it; keep K matched to the pixel grid of the depth map: update it on every resize or crop; mask flying pixels and invalid depth before back-projecting, and validate the cloud against a known length or a flat wall; budget scale error: volume errors are about three times the scale error.
+
+**Further reading:** Depth Anything V2 (a current monocular depth paper; read how it is trained and what its output means before you measure with it)
+
+**Check yourself**
+1. A relative depth model gives disparity values on a plate scene. You know the table plane is flat and a card of known size lies on it. How would you recover metric depth, and which values would you fit?
+2. Your back-projected point cloud looks correct but too narrow. Which intrinsic is probably wrong, and how does that differ from a wrong depth scale?
+3. A 12 megapixel phone depth estimate has a 4% scale error. By how much is a portion volume off, and what does a 4% error in fx do instead?
+
+### 08.2 NeRF, splatting and feed-forward 3D
+`/course/08-2-neural-3d` · Part 3 · chips: NeRF, Gaussian splatting, DUSt3R / VGGT, choosing a method
+**Goal:** Reconstruct a scene from many views with neural representations, and know when a feed-forward model is enough and which outputs are metric.
+**Refresher:** Lesson 08.1 gave you metric depth and back-projected clouds, and showed why scale needs an anchor. Here the camera poses come from structure from motion, built on the intrinsics K.
+**Builds on:** 03.2 Stereo, SfM and SLAM, 08.1 Depth and point clouds
+**Related (optional):** 01.1 The camera model
 
 #### Neural radiance fields
 - A coordinate MLP maps a 3D point and view direction to density and color, with positional encoding so it can fit fine detail. Rays are r(t) = o + t·d.
@@ -696,6 +833,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - VGGT predicts camera parameters, depth, pointmaps and tracks for many views in one forward pass. Depth Anything 3 targets any-view depth and pose, with metric variants.
 - Compared with COLMAP: no iterative bundle adjustment, tolerant of few views and low texture, but memory grows with view count and scale is often not metric. Output as initialization for splatting.
 > Go deeper (advanced mode): **10D 3D from generative priors**, "Global inference: feed-forward reconstruction". The advanced page explains how a single forward pass infers a whole scene and where learned priors fill the gaps.
+> How this goes wrong: **Blurry, ghosted splat from inconsistent poses.** A splat or NeRF of a table scene looks sharp from some viewpoints and shows doubled edges and floaters from others, because a few frames got wrong SfM poses or something moved; check registration count and reprojection error, drop blurry frames, undistort, lock exposure, mask moving objects and test on held-out views.
 
 #### Choosing a 3D method
 - Decide by input (one image, a few images, a video, a sensor), required output (depth, cloud, mesh, novel views) and whether you need real units.
@@ -703,18 +841,18 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Cost to run: latency, memory, training time. Cost to trust: what check you can run on the scale.
 > Planned table: **Choosing a 3D method.** Rows: monocular relative depth, monocular metric depth, RGB-D, COLMAP plus NeRF, COLMAP plus 3D Gaussian Splatting, DUSt3R and MASt3R, VGGT. Columns: input, output, metric or not, speed.
 
-**Further reading:** NeRF project page (supplementary videos show what the PSNR numbers look like); Depth Anything V2 (how a current monocular depth model is trained and what its output means); Reconstructing indoor spaces with NeRF (a shipped pipeline and its capture rules)
+**Further reading:** NeRF project page (Mildenhall et al.) (the supplementary videos show what the PSNR numbers look like, which the paper itself asks you to watch); Reconstructing indoor spaces with NeRF (a shipped NeRF pipeline, with the capture rules that make it work)
 
 **Check yourself**
-1. A relative depth model gives disparity values on a plate scene. You know the table plane is flat and a card of known size lies on it. How would you recover metric depth, and which values would you fit?
-2. Your back-projected point cloud looks correct but too narrow. Which intrinsic is probably wrong, and how does that differ from a wrong depth scale?
-3. When would you choose Gaussian splatting over a feed-forward model like VGGT, and when the reverse?
+1. A ray crosses a slab of density 8 and thickness 0.4 m, then a second slab of density 20. How much of the second slab's color can reach the pixel, and why can a thin slab disappear with few samples?
+2. When would you choose Gaussian splatting over a feed-forward model like VGGT, and when the reverse?
+3. You train a splat from a phone video of a table. It looks sharp from some angles and ghosted from others. What do you check first, and why can training not fix it?
 
 ### 09 Vision-language models
 `/course/09-vision-language-models` · Part 3 · chips: encoder to LLM, grounding, OCR-free, zero-shot vs fine-tune
 **Goal:** See how a vision encoder is wired into an LLM, what VLMs do well and badly, and when to prompt, fine-tune or train a classic model instead.
-**Refresher:** Module 04 CLIP image-text embeddings and ViT patch tokens, and module 05 boxes, IoU and open-vocabulary detection.
-**Builds on:** 04 Learning to see, 05 Detection and counting
+**Refresher:** Lesson 04.2 CLIP image-text embeddings and ViT patch tokens, and lessons 05.1 and 05.2 boxes, IoU and open-vocabulary detection.
+**Builds on:** 04.2 Transformers and pretraining, 05.1 How detectors work
 **Used in:** Shelf 03 Recognizing the SKU; Food 02 Finding and naming the food
 
 #### Wiring an encoder to an LLM
@@ -736,9 +874,9 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Grounding as text: the model emits a box as numbers or special location tokens, or a point (Molmo). Parsing and coordinate conventions (normalized versus absolute pixels) are common bug sources.
 - Referring expressions and phrase grounding: from a phrase to boxes. Contrast with detectors like Grounding DINO that have a dedicated box head.
 - Pointing as a counting aid: ask for one point per instance and count the points. Where this beats asking for a number, and where it still misses.
-- Scoring grounding with IoU and point-in-mask tests, see module 05.
+- Scoring grounding with IoU and point-in-mask tests, see lesson 05.1.
 > How this goes wrong: **A box in the model's coordinate frame, read as pixels.** Boxes are small squares near the top-left or shifted and too small; read the model card for the frame (for example 0 to 1000), convert with the original width and height and assert 0 <= x1 < x2 <= W.
-> Go deeper (advanced mode): **10E Vision for embodied agents**, "Vision-language-action models". The advanced page shows how grounding and pointing extend to vision-language-action models that output robot actions.
+> Go deeper (advanced mode): **10E.2 Diffusion, VLA and video policies**, "Vision-language-action models". The advanced page shows how grounding and pointing extend to vision-language-action models that output robot actions.
 
 #### OCR-free reading
 - Donut and its successors read documents straight from pixels, with no separate OCR engine. Modern VLMs inherit the skill from OCR-heavy instruction data.
@@ -779,9 +917,9 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 10 Generative vision and world models
 `/course/10-generative-world-models` · Part 3 · chips: diffusion, flow matching, video generation, world models
 **Goal:** A research-flavored tour of how image and video generators work, and what a world model is when a model predicts how a scene evolves.
-**Refresher:** Module 04 vision transformer tokens and CLIP-style text conditioning for the denoiser, and module 05 detector training for the data-engine section.
-**Builds on:** 04 Learning to see
-**Related (optional):** 05 Detection and counting
+**Refresher:** Lesson 04.2 vision transformer tokens and CLIP-style text conditioning for the denoiser, and lesson 05.1 detector training for the data-engine section.
+**Builds on:** 04.2 Transformers and pretraining
+**Related (optional):** 05.1 How detectors work
 **Used in:** Shelf 03 Recognizing the SKU
 
 #### Diffusion in one picture
@@ -832,7 +970,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 - Pixel prediction versus latent prediction: fidelity and cost against what the model is forced to represent.
 - Questions to ask of any claim: is it action-conditioned, how long is the rollout, is it tested against held-out physics or just judged by eye.
 > Planned figure: **Pixel versus latent prediction.** Two diagrams of the same video context: one decodes future frames, one predicts the next latent state. Callouts mark what each forces the model to represent and what each costs.
-> Go deeper (advanced mode): **10E Vision for embodied agents**, "Video generation as policy". The advanced page shows how a video generator can act as a policy by predicting the frames that lead to a goal.
+> Go deeper (advanced mode): **10E.2 Diffusion, VLA and video policies**, "Video generation as policy". The advanced page shows how a video generator can act as a policy by predicting the frames that lead to a goal.
 
 #### Open problems
 - Physical consistency and object permanence over long horizons.
@@ -851,9 +989,9 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 11 Shipping vision
 `/course/11-shipping-vision` · Part 3 · chips: data, labeling, evaluation, edge, quantization, TensorRT
 **Goal:** Get a model from notebook to device and keep it working: data, labels, evaluation, deployment and monitoring.
-**Refresher:** Module 05 detection metrics (mAP, precision and recall), module 06 SAM masks for model-assisted labeling, and module 00 OpenCV conventions (BGR, NCHW, uint8).
-**Builds on:** 05 Detection and counting, 06 Segmentation
-**Related (optional):** 04 Learning to see; 09 Vision-language models; 10 Generative vision and world models
+**Refresher:** Lesson 05.2 detection metrics (mAP, precision and recall), lesson 06.2 SAM masks for model-assisted labeling, and module 00 OpenCV conventions (BGR, NCHW, uint8).
+**Builds on:** 05.2 Measuring and counting, 06.1 Segmentation models
+**Related (optional):** 04.2 Transformers and pretraining; 09 Vision-language models; 10 Generative vision and world models
 **Used in:** Shelf 01 The problem and the data; Shelf 06 Shipping the shelf counter; Fall 05 Privacy and edge deployment; Food 05 From volume to grams, and evaluation
 
 #### Data first: collection and labeling
@@ -923,9 +1061,9 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 ### 01 The problem and the data
 `/deep/shelf/01-problem-and-data` · chips: facings, SKUs, capture, label spec, SKU-110K
 **Goal:** Define exactly what gets counted, how images are captured, and what a good label looks like.
-**Refresher:** Module 00 task ladder (turning an ask into a task), module 01 pinhole picture (pixels per product) and module 11 labeling and held-out evaluation.
+**Refresher:** Module 00 task ladder (turning an ask into a task), lesson 01.1 pinhole picture (pixels per product) and module 11 labeling and held-out evaluation.
 **Builds on:** 00 The map, 11 Shipping vision
-**Related (optional):** 01 Image formation
+**Related (optional):** 01.1 The camera model
 
 #### What the retailer wants to know
 - Three different counts: facings (visible fronts of a product), SKUs (distinct products) and gaps (empty shelf space). A request for "how many products" must be pinned to one of them.
@@ -937,7 +1075,7 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 #### Capture: phone photos versus fixed cameras
 - Phone photos by a field rep: cheap, flexible, high resolution, but variable angle, glare, motion blur and partial bays. Needs capture guidance in the app (framing overlay, blur check, retake prompt).
 - Fixed shelf cameras: consistent viewpoint, so a calibrated homography and a per-bay model work, but cost, installation and low coverage per camera limit it.
-- Pixels per product is the key quantity: a facing should be at least tens of pixels wide after any resize. Relate to the pinhole and sampling story in module 01.
+- Pixels per product is the key quantity: a facing should be at least tens of pixels wide after any resize. Relate to the pinhole and sampling story in lesson 01.1.
 - Failure modes to plan for: specular glare on shrink wrap, shoppers in frame, lens distortion at wide angles, lighting flicker, price-tag strips that block the product edge.
 
 #### The label spec
@@ -971,13 +1109,13 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 ### 02 Detecting dense, small products
 `/deep/shelf/02-dense-detection` · chips: tiling, NMS, SKU-110K, density maps, MAE
 **Goal:** Find every product facing in a high-resolution shelf photo where objects are small, packed and similar.
-**Refresher:** Module 05 detector family, stride and feature maps, greedy NMS and IoU, small and dense objects and density maps, plus the count target and held-out stores from Shelf 01.
-**Builds on:** 05 Detection and counting
+**Refresher:** Lessons 05.1 and 05.2 detector family, stride and feature maps, greedy NMS and IoU, small and dense objects and density maps, plus the count target and held-out stores from Shelf 01.
+**Builds on:** 05.1 How detectors work, 05.2 Measuring and counting
 **Related (optional):** Shelf 01 The problem and the data
 **Used in:** Shelf 05 Planogram compliance
 
 #### Why shelves are hard for detectors
-- Hundreds of near-identical, touching boxes per image, many only a few percent of the image width. Standard anchors, strides and training sizes assume fewer, larger objects. See the detection pipeline in module 05.
+- Hundreds of near-identical, touching boxes per image, many only a few percent of the image width. Standard anchors, strides and training sizes assume fewer, larger objects. See the detection pipeline in lesson 05.1.
 - Small objects lose detail at the stride of the coarsest feature level; a 640 px resize can shrink a facing to a handful of pixels.
 - Repeated structure confuses localization: a box that straddles two neighbours scores well. Boxes also differ little between classes, so class-agnostic localization is the real task.
 
@@ -1025,13 +1163,13 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 ### 03 Recognizing the SKU
 `/deep/shelf/03-sku-recognition` · chips: embeddings, retrieval, open vocabulary, VLMs, fine-grained
 **Goal:** Name the SKU for each detected facing, including products the model has never been trained on.
-**Refresher:** Module 04 backbones and embeddings (CLIP, self-supervised pretraining), module 05 open-vocabulary detection, module 09 VLM trade-offs, module 10 generative data, and the facing crops from Shelf 02.
-**Builds on:** 04 Learning to see, 05 Detection and counting, 09 Vision-language models, 10 Generative vision and world models
+**Refresher:** Lesson 04.2 backbones and embeddings (CLIP, self-supervised pretraining), lesson 05.2 open-vocabulary detection, module 09 VLM trade-offs, module 10 generative data, and the facing crops from Shelf 02.
+**Builds on:** 04.2 Transformers and pretraining, 05.2 Measuring and counting, 09 Vision-language models, 10 Generative vision and world models
 **Related (optional):** Shelf 02 Detecting dense, small products
 **Used in:** Shelf 05 Planogram compliance
 
 #### Closed-set classification and its limits
-- A classifier head over N SKUs is simple and accurate when the catalog is fixed, using a backbone from module 04.
+- A classifier head over N SKUs is simple and accurate when the catalog is fixed, using a backbone from lesson 04.2.
 - Limits: every new product needs data and retraining, unknown items get forced into a known class, and thousands of long-tail classes have few examples each.
 - Softmax confidence is a weak unknown detector; mention calibration and why a threshold on it is brittle.
 > How this goes wrong: **A closed-set classifier forced to name a product it has never seen.** A new flavour launches and the old flavour's facings rise with a confident 54 percent; add an explicit unknown outcome with a similarity floor and margin and send unknown crops to the catalog team.
@@ -1046,7 +1184,7 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 > How this goes wrong: **A gallery of studio pack shots, queried with in-store crops.** Retrieval is perfect on catalog images and worse on real crops; add a few real in-store crops per SKU (3 recovers to 1.00 in the snippet), cut gallery crops like the detector does and test on held-out stores.
 
 #### Open-vocabulary detectors and VLMs as recognizers
-- Open-vocabulary detectors (Grounding DINO, OWLv2, YOLO-World, YOLOE) take text or image prompts, useful for cold-start catalogs and for category-level labels. See module 05 and module 09.
+- Open-vocabulary detectors (Grounding DINO, OWLv2, YOLO-World, YOLOE) take text or image prompts, useful for cold-start catalogs and for category-level labels. See lesson 05.2 and module 09.
 - VLMs (Qwen3-VL, InternVL, frontier proprietary VLMs) as a verifier for low-margin cases: ask which of the top-k candidates matches. Costly and slow, so route only ambiguous crops.
 - Weaknesses: small text, size variants, hallucinated brand names. Treat VLM output as one vote, and log disagreements with retrieval.
 
@@ -1078,13 +1216,13 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 ### 04 Shelf geometry with a homography
 `/deep/shelf/04-shelf-geometry` · chips: homography, DLT, RANSAC, rectification, stitching
 **Goal:** Map detections onto the shelf plane so positions become shelf rows and slots.
-**Refresher:** Module 01 planar pose projection and lens distortion, module 02 gradients and edges, homography, RANSAC and descriptors, and the boxes from Shelf 02.
-**Builds on:** 01 Image formation, 02 Classical vision
-**Related (optional):** Shelf 02 Detecting dense, small products
+**Refresher:** Lesson 01.1 planar pose projection and lens distortion, lessons 02.1 and 02.2 gradients and edges, homography, RANSAC and descriptors, and the boxes from Shelf 02.
+**Builds on:** 01.1 The camera model, 02.2 Features, homography and RANSAC
+**Related (optional):** 02.1 Filters and edges; Shelf 02 Detecting dense, small products
 **Used in:** Shelf 05 Planogram compliance
 
 #### The shelf is a plane
-- The shelf front is close to planar, so image points relate to plane points by a 3x3 homography x′ ≃ H x in homogeneous coordinates. Background from module 01.
+- The shelf front is close to planar, so image points relate to plane points by a 3x3 homography x′ ≃ H x in homogeneous coordinates. Background from lesson 01.1.
 - What breaks the assumption: bulging products, depth between rows, and strong lens distortion. Undistort first when the lens is wide.
 - What the plane buys: positions in shelf units (centimetres or normalized bay coordinates), comparable across photos and cameras.
 > Equation: `x′ ≃ H x,   H = 3×3, 8 degrees of freedom`
@@ -1092,12 +1230,12 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 > How this goes wrong: **Fitting H on raw pixels from a wide-angle phone lens.** Corners reproject perfectly yet middle points are off by 15 to 26 mm and shelf edges look bowed; undistort the points or image before estimating H (the error drops to 0.0 mm in the test).
 
 #### Finding shelf edges
-- Classical route: Canny edges, Hough lines or LSD line segments, then cluster into near-horizontal shelf edges and near-vertical bay dividers (module 02).
+- Classical route: Canny edges, Hough lines or LSD line segments, then cluster into near-horizontal shelf edges and near-vertical bay dividers (lesson 02.1).
 - Learned route: detect shelf-edge and bay-corner keypoints or segment the shelf strip; combine with box rows as a cue.
 - Failure modes: price-tag strips producing double lines, product edges, reflections, and bays cropped by the photo.
 
 #### Rectifying with a homography
-- Four bay corners, or the intersections of fitted edge lines, give the correspondence set. Estimate H by DLT, using cv2.findHomography, with RANSAC when the points are noisy. See module 02.
+- Four bay corners, or the intersections of fitted edge lines, give the correspondence set. Estimate H by DLT, using cv2.findHomography, with RANSAC when the points are noisy. See lesson 02.2.
 - Choose the target rectangle from the planogram bay size so the rectified aspect ratio is physical. Warp the image with cv2.warpPerspective and map box centres with cv2.perspectiveTransform.
 - Check quality: reprojection error on the corners, and a sanity check that rectified shelf edges are horizontal.
 > Planned widget: **Shelf rectifier.** Drag the four bay corners on a skewed shelf photo. Detections snap into rectified rows in a second panel, with the reprojection residual shown.
@@ -1109,7 +1247,7 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 - Failure modes: boxes straddling two rows, partial rows at the top of the photo, and uneven spacing from gaps.
 
 #### Multiple photos of one bay
-- Long bays need several photos. Match features (SIFT, ORB, or learned matchers such as LightGlue) between overlapping views, estimate H, and stitch in rectified coordinates. See module 02.
+- Long bays need several photos. Match features (SIFT, ORB, or learned matchers such as LightGlue) between overlapping views, estimate H, and stitch in rectified coordinates. See lesson 02.2.
 - Count de-duplication across photos: merge boxes whose rectified positions and SKUs agree, so overlap regions are not counted twice.
 - Repetitive shelf texture produces wrong matches; rely on RANSAC and on shelf edges as constraints.
 > In practice: undistort first, then estimate H, then map only points that sit on the shelf plane; take the target rectangle from the planogram bay size so units are millimetres; check every H against horizontal shelf edges and the slot grid and route failures to review; flag boxes within a few millimetres of a slot border as low confidence.
@@ -1124,9 +1262,9 @@ Overview route `/deep/shelf`. Count every facing on a shelf photo, name each SKU
 ### 05 Planogram compliance
 `/deep/shelf/05-planogram-compliance` · chips: planogram, alignment, out-of-stock, share of shelf, confidence
 **Goal:** Compare the observed shelf with the planogram and report gaps, misplacements and share of shelf.
-**Refresher:** Facings from Shelf 02 and its count MAE, SKU calls with a margin from Shelf 03, boxes in shelf millimetres from Shelf 04, and module 05 precision and recall for the gap rule.
+**Refresher:** Facings from Shelf 02 and its count MAE, SKU calls with a margin from Shelf 03, boxes in shelf millimetres from Shelf 04, and lesson 05.2 precision and recall for the gap rule.
 **Builds on:** Shelf 02 Detecting dense, small products, Shelf 03 Recognizing the SKU, Shelf 04 Shelf geometry with a homography
-**Related (optional):** 05 Detection and counting
+**Related (optional):** 05.2 Measuring and counting
 
 #### What a planogram encodes
 - A per-bay layout: rows, ordered slots, SKU per slot, facing count per SKU, and often shelf height and product dimensions. Source formats vary, so plan an import step.
@@ -1216,9 +1354,9 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 ### 01 The problem, the metrics and the costs
 `/deep/fall/01-problem-and-metrics` · chips: fall definition, event metrics, false alarms/day, staged falls, camera placement
 **Goal:** Define a fall precisely, choose event-level metrics, and put a cost on false alarms and missed falls.
-**Refresher:** Module 00 task ladder (placing fall detection as event detection), module 05 precision and recall (moved from boxes to events) and module 01 pinhole projection for camera placement.
-**Builds on:** 00 The map, 05 Detection and counting
-**Related (optional):** 01 Image formation
+**Refresher:** Module 00 task ladder (placing fall detection as event detection), lesson 05.2 precision and recall (moved from boxes to events) and lesson 01.1 pinhole projection for camera placement.
+**Builds on:** 00 The map, 05.2 Measuring and counting
+**Related (optional):** 01.1 The camera model
 
 #### What counts as a fall
 - Write an operational definition: an unintended transition to the floor or a low surface, with an annotated start, impact and end time. Decide whether sitting down hard, slipping to the knees and bed falls count.
@@ -1246,7 +1384,7 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 > How this goes wrong: **Trained on staged falls onto mats, failing on real slow falls.** Sensitivity looks near perfect on the public split and is far lower in a home, where slow slides and sinking onto a chair go unnoticed; add slow falls, furniture and older actors, split by subject and room, and report staged and real results separately.
 
 #### Camera placement
-- Height and angle: a high corner view covers the room and keeps the whole body visible; a low view is occluded by furniture. Field of view versus distortion for wide and fisheye lenses (module 01).
+- Height and angle: a high corner view covers the room and keeps the whole body visible; a low view is occluded by furniture. Field of view versus distortion for wide and fisheye lenses (lesson 01.1).
 - Coverage plan per room: blind spots, bathrooms and bedrooms (privacy, see fall chapter 05), doors and stairs.
 - Lighting: night operation needs infrared or a sensor that does not depend on visible light; plan for it from the start.
 - Installation checklist and a per-room acceptance test.
@@ -1262,18 +1400,18 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 ### 02 People, poses and tracks
 `/deep/fall/02-pose-and-tracking` · chips: person detection, ByteTrack, top-down pose, One Euro filter, lying down
 **Goal:** Build the perception front end: detect people, track them, and estimate a stable pose per track.
-**Refresher:** Module 05 detectors and NMS, module 07 tracking-by-detection, ByteTrack and top-down pose estimation, and the event definition and metrics from Fall 01.
-**Builds on:** 05 Detection and counting, 07 Video, motion and pose
-**Related (optional):** 01 Image formation; Fall 01 The problem, the metrics and the costs
+**Refresher:** Lesson 05.1 detectors and NMS, lessons 07.1 and 07.2 tracking-by-detection, ByteTrack and top-down pose estimation, and the event definition and metrics from Fall 01.
+**Builds on:** 05.1 How detectors work, 07.1 Motion and tracking, 07.2 Pose and action
+**Related (optional):** 01.1 The camera model; Fall 01 The problem, the metrics and the costs
 **Used in:** Fall 03 From pose sequences to a fall decision
 
 #### Person detection in homes
-- Use a small detector from the YOLO family (see module 05) fine-tuned for indoor scenes. Hard cases: low light, infrared images, fisheye distortion, clutter, people lying on a sofa or the floor, partial bodies at frame edges.
+- Use a small detector from the YOLO family (see lesson 05.1) fine-tuned for indoor scenes. Hard cases: low light, infrared images, fisheye distortion, clutter, people lying on a sofa or the floor, partial bodies at frame edges.
 - Class confusion: pets, coat racks, mannequins and TV screens. Include them as hard negatives.
 - Detector recall matters most here: a missed detection is a missed fall. Choose a lower threshold and let tracking filter noise.
 
 #### Tracking through occlusion
-- Tracking by detection with ByteTrack-style association: match high-score boxes by IoU and a Kalman motion model, then use low-score boxes to rescue occluded tracks. See module 07.
+- Tracking by detection with ByteTrack-style association: match high-score boxes by IoU and a Kalman motion model, then use low-score boxes to rescue occluded tracks. See lesson 07.1.
 - Occlusion by furniture is the main failure: keep a track alive for a time budget, mark it as occluded and re-associate by position and appearance.
 - ID switches between two people corrupt the pose sequence; consider appearance features (BoT-SORT) in multi-person homes.
 - Track state machine: tentative, confirmed, lost, removed.
@@ -1307,16 +1445,16 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 ### 03 From pose sequences to a fall decision
 `/deep/fall/03-temporal-classifier` · chips: pose features, rule baseline, temporal conv / GRU, ST-GCN, windows
 **Goal:** Turn a window of poses into a fall score, starting from rules and moving to learned temporal models.
-**Refresher:** The smoothed, masked and normalized pose sequence from Fall 02, the event metrics from Fall 01, and module 07 temporal action recognition and the pose layout.
-**Builds on:** 07 Video, motion and pose, Fall 02 People, poses and tracks
-**Related (optional):** 05 Detection and counting
+**Refresher:** The smoothed, masked and normalized pose sequence from Fall 02, the event metrics from Fall 01, and lesson 07.2 temporal action recognition and the pose layout.
+**Builds on:** 07.2 Pose and action, Fall 02 People, poses and tracks
+**Related (optional):** 05.2 Measuring and counting
 **Used in:** Fall 04 False alarms versus missed falls
 
 #### Features that signal a fall
 - Hip height and its velocity v = d(hip_y)/dt, normalized by body length; a fall shows a rapid drop.
 - Torso angle from vertical, bounding-box aspect ratio change, and head velocity. Compute from the smoothed poses of fall chapter 02.
 - Add context features: distance to the floor plane or zone type, time since the track appeared, and keypoint confidence.
-- Motion features can also come from optical flow (module 07) when pose is unreliable.
+- Motion features can also come from optical flow (lesson 07.1) when pose is unreliable.
 
 #### A rule-based baseline
 - Rule: a fast hip drop, then torso near horizontal, then low motion for a period. Tune thresholds on a development set.
@@ -1328,7 +1466,7 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 #### Learned temporal models
 - Models over pose windows: 1D temporal convolutions, a GRU, ST-GCN over the skeleton graph, or a small transformer. Input is a window of normalized keypoints with confidences.
 - Training data: staged falls plus a large pool of normal activity as negatives; mine hard negatives such as sitting, bending and lying. Augment with mirroring, noise and keypoint dropout.
-- Loss and imbalance: falls are rare, so weight the loss or sample, and calibrate the score so thresholds mean something. Sequence models from module 07.
+- Loss and imbalance: falls are rare, so weight the loss or sample, and calibrate the score so thresholds mean something. Sequence models from lesson 07.2.
 - Compare with the baseline at the same false-alarm budget, not at a default 0.5 threshold.
 
 #### Windows, strides and latency
@@ -1352,12 +1490,12 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 ### 04 False alarms versus missed falls
 `/deep/fall/04-false-alarms` · chips: operating point, PR / DET curve, confirmation, escalation, false alarms/day
 **Goal:** Pick an operating point and alert logic that a care team can live with.
-**Refresher:** Scores from Fall 03 turned into alerts, the false-alarm budget from Fall 01, and module 05 thresholds and precision-recall curves.
-**Builds on:** 05 Detection and counting, Fall 03 From pose sequences to a fall decision
+**Refresher:** Scores from Fall 03 turned into alerts, the false-alarm budget from Fall 01, and lesson 05.2 thresholds and precision-recall curves.
+**Builds on:** 05.2 Measuring and counting, Fall 03 From pose sequences to a fall decision
 **Related (optional):** Fall 01 The problem, the metrics and the costs
 
 #### The operating point
-- Sweep the score threshold and plot event-level sensitivity against false alarms per day. A PR curve or a DET curve shows the tradeoff; see thresholds and precision/recall in module 05.
+- Sweep the score threshold and plot event-level sensitivity against false alarms per day. A PR curve or a DET curve shows the tradeoff; see thresholds and precision/recall in lesson 05.2.
 - Choose the point from the cost target set in fall chapter 01: highest sensitivity at or under the false-alarm ceiling.
 - Uncertainty: with few falls the curve is noisy, so report intervals and prefer a conservative choice.
 > How this goes wrong: **Thresholds tuned on a balanced test set.** The model looks excellent offline (96.5 percent on a 50/50 set) and the first home produces dozens of alerts a day; choose the threshold from a hard-negative stream and an alarms-per-camera-day budget, and confirm in shadow mode.
@@ -1394,9 +1532,9 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 ### 05 Privacy and edge deployment
 `/deep/fall/05-privacy-and-edge` · chips: privacy by design, on-device, Jetson, INT8, C++
 **Goal:** Keep video private and run the whole pipeline on a small device in the room.
-**Refresher:** The pipeline from Fall 02 and the alert logic from Fall 04, module 01 sensors and infrared imaging, and module 11 export, quantization and edge hardware.
+**Refresher:** The pipeline from Fall 02 and the alert logic from Fall 04, lesson 01.2 sensors and infrared imaging, and module 11 export, quantization and edge hardware.
 **Builds on:** 11 Shipping vision
-**Related (optional):** 01 Image formation; Fall 02 People, poses and tracks; Fall 04 False alarms versus missed falls
+**Related (optional):** 01.2 Calibration, color and back-projection; Fall 02 People, poses and tracks; Fall 04 False alarms versus missed falls
 
 #### Privacy by design
 - Process on the device. Only pose-derived events and a minimal alert leave the room; no raw video is stored or sent.
@@ -1404,7 +1542,7 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 - Consent, access control and an audit log; privacy review for bathrooms and bedrooms; what the user sees about the camera status.
 
 #### Alternative sensors
-- Depth, thermal and radar sensors avoid recognizable images and work in the dark, but each has its own cost, range and clutter issues. See depth and image formation in module 01.
+- Depth, thermal and radar sensors avoid recognizable images and work in the dark, but each has its own cost, range and clutter issues. See depth and image formation in lesson 01.1.
 - Compare on privacy, night operation, through-furniture coverage, cost and available models and data.
 - Fusion: a privacy-friendly sensor for the sensitive rooms, camera pose for the common ones.
 > Planned table: **Sensor comparison.** A table comparing RGB, infrared RGB, depth, thermal and radar on privacy, night use, occlusion, cost and data availability.
@@ -1437,19 +1575,19 @@ Overview route `/deep/fall`. Turn a camera feed into a reliable fall alarm: find
 
 ## Case study 3: Food portion estimation
 
-Overview route `/deep/food`. Go from one phone photo to grams per food item: segment and name each item, recover metric scale from depth and a reference object, integrate a height map into volume, and convert volume to mass. Every step leans on the camera model from module 01.
+Overview route `/deep/food`. Go from one phone photo to grams per food item: segment and name each item, recover metric scale from depth and a reference object, integrate a height map into volume, and convert volume to mass. Every step leans on the camera model from lesson 01.1.
 
 ### 01 The problem and the error budget
 `/deep/food/01-problem-and-error-budget`
 **Goal:** Break 'photo to grams' into steps and see how each step's error compounds.
-**Refresher:** Module 01 camera model (a pixel covers Z/f_x millimeters at depth Z) and module 00 map placing food portions among the case studies.
-**Builds on:** 00 The map, 01 Image formation
+**Refresher:** Lesson 01.1 camera model (a pixel covers Z/f_x millimeters at depth Z) and module 00 map placing food portions among the case studies.
+**Builds on:** 00 The map, 01.1 The camera model
 
 #### From photo to grams
 - The pipeline in six steps: find and name each item, recover metric scale, build a height map above the plate, integrate volume, apply density, sum to grams and nutrients.
 - The core relation is m = ρ · V per item, then nutrients as m × nutrient per gram.
 - Which steps are learned (segmentation, naming, depth) and which are geometry (plane fit, integration). Each chapter of this case study maps to one or two steps.
-- Why a phone photo is both the right input (everyone has one) and a hard one (no scale, one viewpoint). Camera model recap from module 01.
+- Why a phone photo is both the right input (everyone has one) and a hard one (no scale, one viewpoint). Camera model recap from lesson 01.1.
 > Planned figure: **Photo-to-grams pipeline.** Left-to-right diagram of the six steps with the artifact each one passes on (mask, scale, height map, volume, density, grams) and the chapter that covers it.
 
 #### Where the error comes from
@@ -1489,9 +1627,9 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 ### 02 Finding and naming the food
 `/deep/food/02-finding-the-food`
 **Goal:** Segment every item on the plate and attach a food label to each mask.
-**Refresher:** Module 06 promptable masks and masks to measurements, module 02 morphology and connected components, and module 04 CLIP embeddings with module 09 VLMs for naming.
-**Builds on:** 06 Segmentation, 09 Vision-language models
-**Related (optional):** 02 Classical vision; 04 Learning to see; Food 01 The problem and the error budget
+**Refresher:** Lesson 06.2 promptable masks and masks to measurements, lesson 02.1 morphology and connected components, and lesson 04.2 CLIP embeddings with module 09 VLMs for naming.
+**Builds on:** 06.2 Segment Anything and measurement, 09 Vision-language models
+**Related (optional):** 02.1 Filters and edges; 04.2 Transformers and pretraining; Food 01 The problem and the error budget
 
 #### Plates, bowls and mixed dishes
 - What counts as an item: separate foods on a plate, versus a stew or salad where ingredients mix. Volume per ingredient is often impossible, so define the unit you estimate.
@@ -1499,7 +1637,7 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 - Hard cases: sauces, pools of liquid, garnish, overlapping items, items under other items, dark plates.
 
 #### Promptable masks for food
-- SAM and SAM 2 with point or box prompts, automatic mask generation, and SAM 3 with noun-phrase prompts such as 'rice' (see module 06).
+- SAM and SAM 2 with point or box prompts, automatic mask generation, and SAM 3 with noun-phrase prompts such as 'rice' (see lesson 06.2).
 - Detector then mask: Grounding DINO or YOLO boxes feed SAM. Fine-tuned instance segmenters (Mask R-CNN, Mask2Former) on food data.
 - Fixes: merging over-split masks, removing the plate, resolving overlaps, mask smoothing near the rim.
 > Planned code: **Promptable masks to labeled items.** Run a promptable segmenter on a plate photo, drop masks that match the plate, resolve overlaps, and return one mask per item ready for the label step.
@@ -1532,13 +1670,13 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 ### 03 Metric scale: depth and reference objects
 `/deep/food/03-metric-scale`
 **Goal:** Recover metric scale for the scene from the camera, a reference object or a metric depth model.
-**Refresher:** Module 01 intrinsics K and back-projection, module 02 homography and RANSAC, module 08 metric depth, and the cubed role of scale from Food 01.
-**Builds on:** 01 Image formation, 02 Classical vision, 08 Depth and 3D
+**Refresher:** Lessons 01.1 and 01.2 intrinsics K and back-projection, lesson 02.2 homography and RANSAC, lesson 08.1 metric depth, and the cubed role of scale from Food 01.
+**Builds on:** 01.1 The camera model, 01.2 Calibration, color and back-projection, 02.2 Features, homography and RANSAC, 08.1 Depth and point clouds
 **Related (optional):** Food 01 The problem and the error budget
 **Used in:** Food 04 From depth to volume
 
 #### Why one photo has no scale
-- A small plate near the camera and a large plate far away give the same image: the projection x ≃ K [R | t] X divides depth out, see module 01.
+- A small plate near the camera and a large plate far away give the same image: the projection x ≃ K [R | t] X divides depth out, see lesson 01.1.
 - Scale needs one extra source: known camera height, a known object, a metric depth network, or a depth sensor.
 - The size of a pixel on a plane at depth Z is Z / f meters. Everything in this chapter is a way to get Z or the equivalent.
 > Key equation: `meters per pixel ≈ Z / f  ;  with a reference of true size L and pixel length ℓ:  s = L / ℓ`
@@ -1552,14 +1690,14 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 
 #### Reference objects
 - Objects of known size: a credit card, a coin, a printed marker, a standard plate, the user's thumb.
-- Detect and measure with ArUco markers or card corners, then use a homography of the table plane to measure lengths in meters, see module 02.
+- Detect and measure with ArUco markers or card corners, then use a homography of the table plane to measure lengths in meters, see lesson 02.2.
 - Error propagation: a pixel error on a short reference edge gives a relative scale error, which is tripled in volume. Longer references and subpixel corners help.
 > Planned widget: **Scale from a reference.** Move a card of known size in the scene; see the recovered scale and how its pixel size error propagates.
 > Planned code: **Scale from an ArUco marker.** Detect marker corners with cv2.aruco, estimate pixels per millimeter, and convert a mask area to square centimeters. Print the sensitivity to a one-pixel corner error.
 > How this goes wrong: **A reference card that is tilted or lifted.** A card resting on a plate rim 15 mm above the table makes lengths 3.75% short and volume about 10.8% low; put the card flat on the table, detect it on the fitted plane and reject a card whose normal differs from the table's.
 
 #### Metric depth models
-- Monocular metric depth: Depth Pro, UniDepth, Metric3D v2, Depth Anything 3 metric variants, see module 08.
+- Monocular metric depth: Depth Pro, UniDepth, Metric3D v2, Depth Anything 3 metric variants, see lesson 08.1.
 - Relative model plus anchor: align with a reference or table-plane points by least squares.
 - Checks: compare depth on known flat regions, run on a few plates with a measured camera height, and watch for bias at close range and on dark or shiny food.
 
@@ -1584,13 +1722,13 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 ### 04 From depth to volume
 `/deep/food/04-volume`
 **Goal:** Integrate a metric height map over each mask to get volume, and handle what the camera cannot see.
-**Refresher:** Metric depth from Food 03, the back-projection X = Z K^-1 (u, v, 1)^T from module 01, RANSAC plane fitting, module 08 point clouds, and structure-from-motion views for the last section.
-**Builds on:** 03 Multi-view geometry, 08 Depth and 3D, Food 03 Metric scale: depth and reference objects
-**Related (optional):** 01 Image formation; 02 Classical vision
+**Refresher:** Metric depth from Food 03, the back-projection X = Z K^-1 (u, v, 1)^T from lesson 01.2, RANSAC plane fitting, lesson 08.1 point clouds, and structure-from-motion views for the last section.
+**Builds on:** 03.2 Stereo, SfM and SLAM, 08.1 Depth and point clouds, Food 03 Metric scale: depth and reference objects
+**Related (optional):** 01.2 Calibration, color and back-projection; 02.2 Features, homography and RANSAC
 **Used in:** Food 05 From volume to grams, and evaluation
 
 #### Fitting the plate or table plane
-- Back-project metric depth to 3D points with X = Z · K⁻¹ [u, v, 1]ᵀ, see module 08.
+- Back-project metric depth to 3D points with X = Z · K⁻¹ [u, v, 1]ᵀ, see lesson 08.1.
 - RANSAC plane fit on points around the food (table or plate rim), normal and offset, with a robust threshold. Which plane: table or plate bottom.
 - Tilt matters: a one-degree error over a 25 cm plate adds millimeters of fake height everywhere. Re-fit per photo.
 > How this goes wrong: **The table plane fitted with the food in it.** Table pixels read negative height and volume is 23.6% low with no visible tilt; fit only outside a dilated mask, refit on inliers and check that the table ring has median height near zero.
@@ -1616,7 +1754,7 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 - Items that hide others, and foods with air (salad, bread) where visible volume is not the mass story.
 
 #### Multi-view and video capture
-- Two or more views from a short phone sweep: SfM or a feed-forward model (VGGT, DUSt3R, see module 03) gives scale-consistent geometry up to scale.
+- Two or more views from a short phone sweep: SfM or a feed-forward model (VGGT, DUSt3R, see lesson 03.2) gives scale-consistent geometry up to scale.
 - Fuse depth from several frames to reduce noise and fill occlusions. Scale from a reference or a tracked phone pose.
 - Tradeoffs: user effort, capture guidance, and motion blur.
 > In practice: fit the plane away from the food, refit it for every photo and print the median height of the table ring as a health check; validate integration on a known shape before any real plate; report a Monte Carlo interval over depth noise and plane fit and widen it on shiny or dark regions; pair single-photo volume with a per-class correction from weighed meals and ask for a short sweep when the underside is hidden.
@@ -1631,9 +1769,9 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 ### 05 From volume to grams, and evaluation
 `/deep/food/05-grams-and-evaluation`
 **Goal:** Convert volume to mass with density, compare with direct regression, and evaluate end to end.
-**Refresher:** Volume from Food 04 and the error budget from Food 01 for m = rho V, module 11 export, quantization and monitoring for shipping, and module 01 for the last section.
+**Refresher:** Volume from Food 04 and the error budget from Food 01 for m = rho V, module 11 export, quantization and monitoring for shipping, and lesson 01.1 for the last section.
 **Builds on:** 11 Shipping vision, Food 04 From depth to volume
-**Related (optional):** 01 Image formation; Food 01 The problem and the error budget
+**Related (optional):** 01.1 The camera model; Food 01 The problem and the error budget
 
 #### Density and its spread
 - m = ρ V with density per food from a lookup table. Spread inside a class: packing, air, moisture, preparation.
@@ -1662,7 +1800,7 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 - Monitoring: log capture quality, confidence and user corrections; use corrections as labels. Privacy of meal photos.
 
 #### Where module 01 shows up
-- Intrinsics and the pinhole model give pixel footprints (module 01).
+- Intrinsics and the pinhole model give pixel footprints (lesson 01.1).
 - Back-projection gives the 3D points, the plane fit gives the height, scale error enters cubed.
 - A short table linking each step in this case study to the concept it uses from the course.
 > Planned table: **Case study to course map.** Rows: each step of the pipeline. Columns: course concept, module, the failure it explains.
@@ -1677,7 +1815,7 @@ Overview route `/deep/food`. Go from one phone photo to grams per food item: seg
 
 ## Advanced track
 
-An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer Vision (Spring 2025 and Spring 2026, scenerepresentations.org). Each lesson sits right after the core module it builds on and goes one level deeper, for an engineer rather than a researcher: the main intuitions first, the math only where it carries the insight, and a closing "In practice" section on what the idea changes about how you build or choose systems.
+An optional track of thirteen lessons, modeled on MIT 6.8300 Advances in Computer Vision (Spring 2025 and Spring 2026, scenerepresentations.org). Each lesson sits right after the core lesson (module part) it builds on and goes one level deeper, for an engineer rather than a researcher: the main intuitions first, the math only where it carries the insight, and a closing "In practice" section on what the idea changes about how you build or choose systems.
 
 - Status: fill phase complete. Every advanced lesson is written in full, with its widgets built as working interactives, its figures and tables, and Python that runs (blocks that need downloaded weights are compile-checked and marked as such on the page). No entry carries `status: 'outline'` any more. The "Planned ..." lines in each entry now record what the page contains.
 - Lesson elements: every advanced lesson opens with a Refresher (what it assumes from the core course, with links), uses the shelf, fall and food case studies as running examples, and contains at least one "In the wild" callout, at least one "How this goes wrong" box (symptom, cause, fix), a "Reading the paper" guide for one key paper (what to read, what to skip, a notation map from the paper to the lesson, the one figure to study, and claims against evidence), a short "Further reading" list of one to three links, and three check-yourself questions. Brief refreshers (probability, softmax, Fourier) appear at first use.
@@ -1690,29 +1828,31 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 - Linear algebra background links lessons of the sibling Linear Algebra course (`linear-algebra`, served next to this course at `/education/linear-algebra/...` in production), using its own numbering (for example LA 05B, LA 10A, LA D1, LA A6). The links are plain cross-app `<a>` elements built from the site base, open in the same tab, and lessons that are advanced-only there carry "(LA advanced)". `src/content/laRoutes.ts` snapshots the LA routes, and `laRoutes.test.ts` checks every link against it and the snapshot against the LA route tables.
 - Lesson plan:
 
-| Lesson | After module | Builds on | Related (optional) |
+| Lesson | After lesson | Builds on | Related (optional) |
 | --- | --- | --- | --- |
-| 02A Signals and frequency | 02 | 02 | 01 |
-| 04A Symmetry and equivariance | 04 | 04 | 02A |
-| 04B Representation learning | 04 | 04 | none |
-| 07A Optical flow | 07 | 07 | 02A, 03 |
-| 07B Tracking and 3D from motion | 07 | 03, 07A | 04A |
-| 08A Differentiable rendering | 08 | 08 | 03 |
+| 02A.1 Fourier and aliasing | 02.1 | 02.1 | 01.1 |
+| 02A.2 Pyramids and resizing | 02.1 | 02A.1 | 02.1 |
+| 04A Symmetry and equivariance | 04.1 | 04.1 | 02A.1 |
+| 04B Representation learning | 04.2 | 04.2 | none |
+| 07A Optical flow | 07.1 | 07.1 | 02A.2, 03.1 |
+| 07B Tracking and 3D from motion | 07.1 | 03.1, 07A | 03.2, 04A |
+| 08A Differentiable rendering | 08.2 | 08.2 | 03.2 |
 | 10A Diffusion and flow matching | 10 | 10 | 04B |
-| 10B Diffusion at scale | 10 | 10A | 02A, 04A |
+| 10B Diffusion at scale | 10 | 10A | 02A.1, 04A |
 | 10C Sequence generation | 10 | 10A | 07A, 07B |
 | 10D 3D from generative priors | 10 | 08A, 10A | 10B |
-| 10E Vision for embodied agents | 10 | 09, 10A | 04B, 10C, 10D |
+| 10E.1 Closed loop and behavior cloning | 10 | 09, 10A | 04B, 10C |
+| 10E.2 Diffusion, VLA and video policies | 10 | 10E.1 | 10C, 10D |
 
-### 02A Signals and frequency
-`/course/02a-signals-and-frequency` · Part 1 · Advanced, follows 02 · chips: light field, Fourier transform, convolution theorem, aliasing, pyramids
-**Goal:** See an image as a sampled signal and a slice of the light field, and use the frequency view to reason about filtering, resizing and aliasing.
+### 02A.1 Fourier and aliasing
+`/course/02a-1-fourier-and-aliasing` · Part 1 · Advanced, follows 02.1 · chips: light field, Fourier transform, convolution theorem, sampling and aliasing
+**Goal:** See an image as a sampled signal and a slice of the light field, and use the frequency view to reason about filtering and aliasing.
 **Question:** When I resize, filter or subsample an image, what happens to its frequencies, and how do I avoid aliasing?
-**Refresher:** Sliding-window filtering and the FFT note from 02; pinhole and sensor from 01. No signal processing assumed.
-**Builds on:** 02 Classical vision
-**Related (optional):** 01 Image formation
+**Refresher:** You need the sliding-window picture of filtering from lesson 02.1 (a kernel, a weighted sum at every pixel), the note that big kernels switch to the FFT in separable kernels, borders and the FFT, and the sensor and pinhole picture from lesson 01.1. No signal processing is assumed: every term below gets a picture first.
+**Builds on:** 02.1 Filters and edges
+**Related (optional):** 01.1 The camera model
 **Linear algebra background (Linear Algebra course, optional):** LA 09 Change of basis (the DFT is a change of basis); LA D2 Fourier as a change of basis; LA 10A Eigenvectors (Fourier modes are the eigenvectors of every convolution)
-**Used in:** none
+**Used in:** 02A.2 Pyramids and resizing
 
 #### Images as signals and as light-field samples
 - Signal, samples, pixel as box-filtered sample; plenoptic function; two-plane light field L(u, v, s, t); one image is a 2D slice; parallax and refocusing as resampling.
@@ -1734,12 +1874,33 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 > Planned figure: **Spectral replicas.** Three rows: copies fit, overlap, low-pass first (built).
 > Widget (built in the skeleton phase, kept): **Aliasing explorer.**
 > Planned how this goes wrong: **Shrinking without a blur, so price tags shimmer.**
+> Planned in the wild: **Camera makers blur the image on purpose, in glass, before the sensor.** Most digital cameras put an optical low-pass filter, also called an anti-aliasing or blur filter, directly in front of the sensor.
+> Planned reading the paper: **BlurPool (Zhang, ICML 2019).**
+
+**Further reading:** Sander Dieleman, "Diffusion is spectral autoregression" (2024)
+**Glossary:** light field, sinusoid, spatial frequency, phase, DFT, spectrum, low-pass, high-pass, frequency response, convolution theorem, Nyquist frequency, aliasing, moire.
+
+**Check yourself**
+1. Show that a complex exponential is an eigenvector of any circular convolution and name the eigenvalue.
+2. A sensor row has 200 pixels. What is the highest horizontal frequency it can record, in cycles per frame width, and what do you do before halving the resolution?
+3. A camera samples one value per pixel. A fabric has stripes with a period of 1.25 pixels. What stripe period appears in the photo, and can you remove it afterwards with a blur?
+
+### 02A.2 Pyramids and resizing
+`/course/02a-2-pyramids-and-resizing` · Part 1 · Advanced, follows 02.1 · chips: Gaussian pyramid, Laplacian pyramid, resizing, anti-aliasing
+**Goal:** Build Gaussian and Laplacian pyramids, and choose resize and filter settings that do not alias in training or serving.
+**Question:** Once shrinking safely means blur then subsample, what happens if you do it again and again, and which resize call should a production pipeline actually use?
+**Refresher:** From sampling and aliasing: keeping every n-th pixel folds frequencies above the new Nyquist limit down into low ones, and the cure is a low-pass filter before sampling. From the convolution theorem: a kernel multiplies each frequency by its response, so a Gaussian cuts cleanly and a box leaks sidelobes. The blur and subsample recipe of lesson 02.1 is the building block used here.
+**Builds on:** 02A.1 Fourier and aliasing
+**Related (optional):** 02.1 Filters and edges
+**Linear algebra background (Linear Algebra course, optional):** LA D2 Fourier as a change of basis (frequency bands and power spectra)
+**Used in:** none
 
 #### Gaussian and Laplacian pyramids
 - Blur and halve; L_i = G_i - up(G_{i+1}); exact reconstruction; 4/3 storage; band figure; scale space.
 > Planned widget: **Pyramid explorer.** Select a band (L0, L1, L2, G3) and a gain; rebuilt image, its spectrum and the reconstruction error (zero at gain 1).
 > Planned code: **Pyramid.** cv2.pyrDown/pyrUp, exact reconstruction.
 > Planned in the wild: **Pyramid blending stitches mosaics without seams.** Burt and Adelson 1983; multi-band blending in panoramas.
+> Planned reading the paper: **The Laplacian Pyramid as a Compact Image Code (Burt and Adelson, IEEE Transactions on Communications, 1983).** Read: Introduction: why neighbouring pixels are redundant, and the idea of predicting each pixel from a blurred copy and storing only the error.
 
 #### In practice: resizing, aliasing and filtering
 - Shrink with INTER_AREA or anti-aliased resize; table of methods with measured residual contrast; strided layers alias (BlurPool); resolution by smallest object; food photos; masks use nearest; FFT for kernels above about 11 by 11.
@@ -1747,22 +1908,22 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 > Planned code: **Resize ablation.** Period-6 stripes shrunk 8x, six methods.
 > Planned in the wild: **Resizing alone moves a published metric.** Parmar, Zhang, Zhu.
 > Planned how this goes wrong: **Trained with one resize, served with another.**
-> Planned reading the paper: **BlurPool (Zhang, ICML 2019).**
-**Further reading:** Burt and Adelson 1983; Parmar et al. 2021; Dieleman 2024.
-**Glossary:** light field, sinusoid, spatial frequency, phase, DFT, spectrum, low-pass, high-pass, frequency response, convolution theorem, Nyquist frequency, aliasing, moire, Gaussian pyramid, Laplacian pyramid.
+
+**Further reading:** Burt and Adelson, "A Multiresolution Spline with Application to Image Mosaics" (1983); Parmar, Zhang and Zhu, "On Aliased Resizing and Surprising Subtleties in GAN Evaluation"
+**Glossary:** spectrum, low-pass, frequency response, convolution theorem, aliasing, moire, Gaussian pyramid, Laplacian pyramid.
 
 **Check yourself**
-1. Show that a complex exponential is an eigenvector of any circular convolution and name the eigenvalue.
-2. A sensor row has 200 pixels. What is the highest horizontal frequency it can record, in cycles per frame width, and what do you do before halving the resolution?
+1. A 128 by 128 image gets a four-level Laplacian pyramid plus the coarsest Gaussian level, with shapes 128, 64, 32, 16 and 8 pixels wide. How many values are stored in total, how does that compare with the image, and is anything lost?
+2. You shrink a fabric photo 12x with INTER_AREA and still see faint stripes in the output. Why does a box average leave them, and what do you change?
 3. Your detector misses 12 pixel objects after you resize 4096 pixel images to 1024. Estimate their size after resizing and give two fixes.
 
 ### 04A Symmetry and equivariance
 `/course/04a-symmetry-and-equivariance` · Part 2 · Advanced, follows 04 · chips: equivariance, invariance, group convolutions, steerable filters, augmentation
 **Goal:** Understand why convolution is translation-equivariant, how to build in other symmetries such as rotation, and when that beats data augmentation.
 **Question:** Why is a CNN translation-equivariant, and when should I build in rotation equivariance instead of augmenting?
-**Refresher:** Weight sharing and kernel sliding from 04 and 02; stride as sampling from 02A (optional).
-**Builds on:** 04 Learning to see
-**Related (optional):** 02A Signals and frequency
+**Refresher:** Weight sharing and kernel sliding from 04.1 and 02.1; stride as sampling from 02A.1 (optional).
+**Builds on:** 04.1 Convolutional networks
+**Related (optional):** 02A.1 Fourier and aliasing
 **Linear algebra background (Linear Algebra course, optional):** LA 08 Orthogonal matrices (rotations form a group); LA 09 Change of basis; LA 10A Eigenvectors (circular harmonics as eigenfunctions of rotation)
 **Used in:** none
 
@@ -1809,8 +1970,8 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 `/course/04b-representation-learning` · Part 2 · Advanced, follows 04 · chips: surrogate tasks, InfoNCE, DINO family, JEPA, probing
 **Goal:** Know what makes a representation good, how the main self-supervised objectives work, and how to measure and pick a pretrained encoder.
 **Question:** Which self-supervised objective produced my encoder, and how do I test and choose one for my task?
-**Refresher:** Module 04 (self-supervised pretraining, CLIP contrastive loss) and the shelf SKU gallery idea; this lesson explains why those objectives work and how each avoids collapse.
-**Builds on:** 04 Learning to see
+**Refresher:** Lesson 04.2 (self-supervised pretraining, CLIP contrastive loss) and the shelf SKU gallery idea; this lesson explains why those objectives work and how each avoids collapse.
+**Builds on:** 04.2 Transformers and pretraining
 **Related (optional):** none
 **Linear algebra background (Linear Algebra course, optional):** LA 06 Dot products and projection (similarity scores); LA 12A The SVD; LA 13 PCA and low rank (linear autoencoders, effective rank)
 **Used in:** none
@@ -1870,9 +2031,9 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 `/course/07a-optical-flow` · Part 2 · Advanced, follows 07 · chips: brightness constancy, motion field, cost volumes, RAFT
 **Goal:** Derive optical flow from brightness constancy and camera motion, and see how cost volumes and RAFT turn it into a robust learned estimator.
 **Question:** How does a pixel-level motion estimate follow from brightness constancy, and when can you trust it?
-**Refresher:** Module 07 optical flow, module 02 structure tensor, 02A pyramids and aliasing, module 03 pure-rotation homography. Running examples: fall detection flow spike, video stabilization.
-**Builds on:** 07 Video, motion and pose
-**Related (optional):** 02A Signals and frequency; 03 Multi-view geometry
+**Refresher:** Lesson 07.1 optical flow, lesson 02.2 structure tensor, 02A.2 pyramids and aliasing, lesson 03.1 pure-rotation homography. Running examples: fall detection flow spike, video stabilization.
+**Builds on:** 07.1 Motion and tracking
+**Related (optional):** 02A.2 Pyramids and resizing; 03.1 Two-view geometry
 **Linear algebra background (Linear Algebra course, optional):** LA 07 Least squares (Lucas-Kanade normal equations); LA 11 Symmetric matrices (structure tensor eigenvalues); LA 14 The derivative is a linear map (the brightness Jacobian)
 **Used in:** 07B Tracking and 3D from motion
 
@@ -1887,7 +2048,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 > Planned wild: **Motion vectors inside every video file.** H.264 and HEVC block motion vectors at quarter-pixel precision, FFmpeg export_mvs and codecview.
 
 #### Coarse-to-fine flow and cost volumes
-- Taylor limit, pyramid algorithm (estimate, double, warp, residual), blur before subsampling (02A).
+- Taylor limit, pyramid algorithm (estimate, double, warp, residual), blur before subsampling (02A.1).
 - Cost volume `C(x, d) = <F1(x), F2(x + d)>`, soft-argmax, memory estimate; reach R 2^(L−1); failures: small fast objects vanish, coarse errors propagate.
 > Planned figure: **Displacement per pyramid level** (built).
 > Planned widget: **Cost volume slice.** Single level radius 4 versus coarse-to-fine over three levels; sliders for true shift and query pixel; Step sweeps dx (built: CostVolumeSlice).
@@ -1919,9 +2080,9 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 `/course/07b-tracking-and-3d-from-motion` · Part 2 · Advanced, follows 07 · chips: invariant descriptors, point tracking, scene flow, FlowMap, triangulation
 **Goal:** Connect sparse matches, long-term point tracks and dense flow, and see how pixel motion turns into camera poses and depth.
 **Question:** How do sparse matches, long-term tracks and dense flow relate, and how does pixel motion turn into pose and depth?
-**Refresher:** Keypoints, SIFT, ratio test and RANSAC (core 02); two-view geometry and triangulation (core 03); optical flow (07A).
-**Builds on:** 03 Multi-view geometry; 07A Optical flow
-**Related (optional):** 04A Symmetry and equivariance
+**Refresher:** Keypoints, SIFT, ratio test and RANSAC (core 02.2); two-view geometry and triangulation (core 03.1); optical flow (07A).
+**Builds on:** 03.1 Two-view geometry; 07A Optical flow
+**Related (optional):** 03.2 Stereo, SfM and SLAM; 04A Symmetry and equivariance
 **Linear algebra background (Linear Algebra course, optional):** LA D1 The camera matrix (back-project, move, reproject); LA 07 Least squares; LA 08 Orthogonal matrices (relative rotations); LA A6 The matrix exponential and Lie groups for rotations (LA advanced) (updating rotations in pose solvers); LA A7 Sparse matrices and the Schur complement (LA advanced) (why bundle adjustment scales)
 **Used in:** none
 
@@ -1977,9 +2138,9 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 `/course/08a-differentiable-rendering` · Part 3 · Advanced, follows 08 · chips: fields and surfaces, hash grids, volume rendering, splatting, scene coordinates
 **Goal:** Build scene representations you can render and differentiate, see where the volume rendering and splatting equations come from, and see learning enter structure from motion.
 **Question:** How do you represent a scene so that a renderer can be differentiated, and what does each choice cost?
-**Refresher:** The NeRF sum and Gaussian splatting from core 08; camera poses and SfM from core 03.
-**Builds on:** 08 Depth and 3D
-**Related (optional):** 03 Multi-view geometry
+**Refresher:** The NeRF sum and Gaussian splatting from core 08.2; camera poses and SfM from core 03.2.
+**Builds on:** 08.2 NeRF, splatting and feed-forward 3D
+**Related (optional):** 03.2 Stereo, SfM and SLAM
 **Linear algebra background (Linear Algebra course, optional):** LA D1 The camera matrix (rays from pixels); LA 14 The derivative is a linear map (the projection Jacobian in splatting); LA 11 Symmetric matrices (Gaussian covariances)
 **Used in:** 10D 3D from generative priors
 
@@ -2038,7 +2199,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 **Builds on:** 10 Generative vision and world models
 **Related (optional):** 04B Representation learning
 **Linear algebra background (Linear Algebra course, optional):** LA 14 The derivative is a linear map (scores are gradients); LA 11 Symmetric matrices (Gaussian covariances); LA 15A Gradients with respect to matrices; LA 15B Backprop
-**Used in:** 10B Diffusion at scale; 10C Sequence generation; 10D 3D from generative priors; 10E Vision for embodied agents
+**Used in:** 10B Diffusion at scale; 10C Sequence generation; 10D 3D from generative priors; 10E.1 Closed loop and behavior cloning
 
 #### The generative zoo
 - Fit p_theta to p_data; refresher on conditional expectation. Result: MSE-optimal predictor is the conditional mean, with the variance plus bias decomposition and a numeric hedge example (predicting 0 costs 1, predicting +1 costs 2).
@@ -2086,11 +2247,11 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 `/course/10b-diffusion-at-scale` · Part 3 · Advanced, follows 10 · chips: DiT and MMDiT, latent video, spectral view, generalization, memorization
 **Goal:** See how image and video diffusion models are built at scale, why diffusion works coarse to fine, and why these models generalize instead of copying their data.
 **Question:** What does a diffusion network cost on video, why does it generate coarse to fine, and why does it not simply copy its training set?
-**Refresher:** 10A objects (noised sample, SNR, Tweedie denoiser, flow samplers); core 10 latent diffusion and DiT; 02A spectra (recap inside the spectral section).
+**Refresher:** 10A objects (noised sample, SNR, Tweedie denoiser, flow samplers); core 10 latent diffusion and DiT; 02A.1 spectra (recap inside the spectral section).
 **Builds on:** 10A Diffusion and flow matching
-**Related (optional):** 02A Signals and frequency; 04A Symmetry and equivariance
+**Related (optional):** 02A.1 Fourier and aliasing; 04A Symmetry and equivariance
 **Linear algebra background (Linear Algebra course, optional):** LA D2 Fourier as a change of basis (power spectra); LA D3 A neural network as linear maps (attention cost)
-**Used in:** 10D 3D from generative priors
+**Used in:** none
 
 #### Architectures for images and video
 - U-Net, DiT (adaLN-Zero), MMDiT; latent VAE; token count N = T/c_t * H/(c_s p) * W/(c_s p) = 108,000 for 5 s, 24 fps, 720p, 8x/4x/patch 2 (rechecked); N^2 attention (1.17e10 pairs, 23 GB in fp16); refresher on attention shapes and einsum.
@@ -2100,7 +2261,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 > Planned code: `video_tokens.py`.
 
 #### A spectral view of diffusion
-- Refresher on spectrum (link to 02A); 1/f^2 law; flat noise; cutoff; coarse to fine (spectral autoregression, inverse heat dissipation); resolution shift (SD3 Sec 5.3.2, Eq. 23): same scene at 4x side, t = 0.5 matches t = 0.8.
+- Refresher on spectrum (link to 02A.1); 1/f^2 law; flat noise; cutoff; coarse to fine (spectral autoregression, inverse heat dissipation); resolution shift (SD3 Sec 5.3.2, Eq. 23): same scene at 4x side, t = 0.5 matches t = 0.8.
 > Planned derivation: **Cutoff frequency per noise level.** (built) k_c = sqrt(A) alpha/sigma.
 > Planned widget: **Spectrum meets noise.** (built) noise slider, image side select, shaded recoverable band, shift readout.
 > Planned code: `spectrum_cutoff.py` (predicted 25.4 vs measured 23 at sigma 1).
@@ -2129,7 +2290,7 @@ An optional track of eleven lessons, modeled on MIT 6.8300 Advances in Computer 
 Route: /course/10c-sequence-generation. Goal: compare autoregressive and full-sequence generators, see why long rollouts drift, and how Diffusion Forcing and history guidance keep video stable.
 **Question:** how should a model produce 48 frames that agree (synthetic fall clips for a rare-event set), and how long can it run?
 **Refresher:** 10A zoo and CFG; module 10 video generation.
-Builds on: 10A. Related: 07A, 07B. Linear algebra background: LA 10B Eigenvalues in action (spectral radius and error growth); LA 17 Numerics (error accumulation). Used in: 10E (related).
+Builds on: 10A. Related: 07A, 07B. Linear algebra background: LA 10B Eigenvalues in action (spectral radius and error growth); LA 17 Numerics (error accumulation). Used in: 10E.1 and 10E.2 (related).
 **Autoregressive and full-sequence models** (chain rule, teacher forcing, exposure bias)
 > Planned figure: chain versus joint denoiser. > Planned table: three ways to generate a clip. Refresher note: chain rule.
 **Compounding errors and stability** e_T <= eps (rho^T-1)/(rho-1)
@@ -2151,8 +2312,8 @@ Check yourself: (1) error 0.02, gain 1.05, 100 steps; gain for under 0.5. (2) no
 ### 10D 3D from generative priors
 Route: /course/10d-3d-from-generative-priors. Goal: reconstruct 3D and synthesize views from few images by adding learned priors.
 **Question:** where do the hidden back side of a food portion and its grams come from?
-**Refresher:** 08A volume rendering; 10A zoo; core 08 feed-forward 3D.
-Builds on: 08A, 10A. Related: 10B. Linear algebra background: LA 05B The four fundamental subspaces (what few views leave unconstrained); LA 06 Dot products and projection (the conditional mean as a projection); LA D1 The camera matrix. Used in: 10E (related).
+**Refresher:** 08A volume rendering; 10A zoo; core 08.2 feed-forward 3D.
+Builds on: 08A, 10A. Related: 10B. Linear algebra background: LA 05B The four fundamental subspaces (what few views leave unconstrained); LA 06 Dot products and projection (the conditional mean as a projection); LA D1 The camera matrix. Used in: 10E.1 and 10E.2 (related).
 **Why few-view 3D needs priors** -log p(S|I) = sum ||I-R||^2/(2 sigma^2) - log p(S)
 > Planned derivation: photometric loss as NLL plus prior. > Planned widget: Views versus prior (sweep over number of views; length scale slider).
 **Global inference: feed-forward reconstruction**
@@ -2170,15 +2331,15 @@ Builds on: 08A, 10A. Related: 10B. Linear algebra background: LA 05B The four fu
 Check yourself: (1) two back sides, MSE-optimal prediction; (2) 3 photos, 2 percent dimension: which method; (3) effect of sigma^2.
 Cut from the old outline: Stable Virtual Camera (not verified). ReconFusion is cited as CVPR 2024 (verified). "independent sample costs about 3 dB" kept as exact 2x MSE.
 
-### 10E Vision for embodied agents
-`/course/10e-embodied-vision` · Part 3 · Advanced, follows 10 · chips: closed loop, behavior cloning, diffusion policy, VLA models, video as policy
-**Goal:** See what changes when vision drives actions, and how behavior cloning, diffusion policies, vision-language-action models and video generators turn pixels into control.
-**Question:** What changes when vision drives actions, and which policy head and training recipe should you start with?
-**Refresher:** VLM wiring (09), flow-matching path and velocity (10A), regression predicts the average (10A, The generative zoo).
+### 10E.1 Closed loop and behavior cloning
+`/course/10e-1-closed-loop-and-behavior-cloning` · Part 3 · Advanced, follows 10 · chips: closed loop, latency, behavior cloning, compounding error, DAgger
+**Goal:** See what changes when vision drives actions, and why copying a demonstrator from pixels drifts and how to correct it.
+**Question:** What changes when vision drives actions, and why does simply copying a demonstrator from pixels go wrong?
+**Refresher:** You need two things from earlier. A network trained with a squared error predicts the average of the answers it saw (10A, the generative zoo), which this lesson turns into a problem for actions. And a vision model turns an image into features, in a pretrained form you can reuse (09, wiring an encoder to an LLM). The flow-matching and VLM details wait for 10E.2.
 **Builds on:** 09 Vision-language models; 10A Diffusion and flow matching
-**Related (optional):** 04B Representation learning; 10C Sequence generation; 10D 3D from generative priors
-**Linear algebra background (Linear Algebra course, optional):** LA 10B Eigenvalues in action (stability of a delayed controller); LA 06 Dot products and projection; LA 08 Orthogonal matrices (end-effector rotations); LA A6 The matrix exponential and Lie groups for rotations (LA advanced) (rotation representations)
-**Used in:** none
+**Related (optional):** 04B Representation learning; 10C Sequence generation
+**Linear algebra background (Linear Algebra course, optional):** LA 10B Eigenvalues in action (stability of a delayed controller); LA 06 Dot products and projection
+**Used in:** 10E.2 Diffusion, VLA and video policies
 
 #### What changes when the camera acts
 - Closed loop, partial observability (frame stacks, proprioception), delayed proportional control with stability bound `\kappa < 2\sin(\pi/(2(2d+1)))`, period `4d+2` at the limit; per-second gain barely depends on frame rate.
@@ -2193,6 +2354,26 @@ Cut from the old outline: Stable Virtual Camera (not verified). ReconFusion is c
 > Planned derivation: **Why the cost grows with the square of the horizon.** Union bound, cost after first mistake, sum to `T^2 \epsilon`.
 > Planned widget: **Compounding error.** Sliders for T, error per step and DAgger rounds; exact two-state chain, both bounds.
 > Planned code: `a10e_bc.py` exact versus Monte Carlo.
+> Planned reading the paper: **A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning (Ross, Gordon and Bagnell, AISTATS 2011).** Read: Section 1 (Introduction): why predictions that feed the next input break the usual i.i.d. assumption.
+> Planned in the wild: **NVIDIA DAVE-2: steering from camera pixels, and the fix for drift.** Bojarski et al. (NVIDIA, 2016) trained a small CNN on one front camera image and the human steering angle, hit the drift problem of this lesson, and fixed it with off-center camera views and a viewpoint transform.
+
+**Further reading:** Ross, Gordon and Bagnell, A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning (arXiv 1011.0686); Bojarski et al., End to End Learning for Self-Driving Cars (arXiv 1604.07316)
+**Glossary:** closed-loop policy, proprioception, behavior cloning, DAgger, spatial softmax, diffusion policy.
+
+**Check yourself**
+1. A controller sees images 3 frames old (`d = 3`). What is the largest stable gain `κ`, and how does it change at twice the frame rate with the same delay in seconds?
+2. A BC policy has 1 percent error per step on expert states over a horizon of 100. Bound its cost with and without DAgger, and say when the bound is vacuous.
+3. A behavior-cloning policy has 2 percent error on held-out demonstration frames, yet it fails most real rollouts of 30 steps. Explain the gap, and name two ways to close it with what each one costs.
+
+### 10E.2 Diffusion, VLA and video policies
+`/course/10e-2-generative-policies` · Part 3 · Advanced, follows 10 · chips: diffusion policy, action chunking, VLA models, video as policy, evaluation
+**Goal:** Learn how diffusion policies, vision-language-action models and video generators turn pixels into control, and how to evaluate and choose one.
+**Question:** Which policy head fixes the averaging problem of a regression head, how far can pretrained vision-language and video models take you, and how do you tell whether one policy really beats another?
+**Refresher:** You need four things from earlier. A policy that acts in a closed loop faces delay and compounding error (10E.1, what changes when the camera acts), and a squared-error head predicts the average of the demonstrations (10E.1, behavior cloning from pixels). A vision-language model reads an image and text through a projector into an LLM (09, wiring an encoder to an LLM). Flow matching trains a network to predict a velocity along the path x_t = (1-t) x_0 + t ε and samples by integrating it (10A, flow matching).
+**Builds on:** 10E.1 Closed loop and behavior cloning
+**Related (optional):** 10C Sequence generation; 10D 3D from generative priors
+**Linear algebra background (Linear Algebra course, optional):** LA 08 Orthogonal matrices (end-effector rotations); LA A6 The matrix exponential and Lie groups for rotations (LA advanced) (rotation representations)
+**Used in:** none
 
 #### Multimodal actions: diffusion policy and action chunking
 - Regression averages modes (10A), flow policy samples one, one Euler step collapses to the mean; Diffusion Policy (receding horizon, DDIM 10 steps); ACT (chunks, temporal ensembling, CVAE); chunking cuts error by about `k`.
@@ -2219,10 +2400,10 @@ Cut from the old outline: Stable Virtual Camera (not verified). ReconFusion is c
 > Planned widget: **Trials versus confidence.**
 > Planned table: **Choosing a policy head.**
 
-**Further reading:** Diffusion Policy (2303.04137); ALOHA/ACT (2304.13705); π0 (2410.24164).
-**Glossary:** closed-loop policy, proprioception, behavior cloning, covariate shift in imitation, DAgger, spatial softmax, diffusion policy, action chunking, receding-horizon control, vision-language-action model, inverse dynamics model, Wilson interval.
+**Further reading:** Chi et al., Diffusion Policy (arXiv 2303.04137); Zhao et al., Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (arXiv 2304.13705); Black et al., π0: A Vision-Language-Action Flow Model for General Robot Control (arXiv 2410.24164)
+**Glossary:** proprioception, behavior cloning, diffusion policy, action chunking, receding-horizon control, vision-language-action model, inverse dynamics model, Wilson interval.
 
 **Check yourself**
-1. A controller sees images 3 frames old (`d = 3`). What is the largest stable gain, and how does it change at twice the frame rate with the same delay in seconds?
-2. A BC policy has 1 percent error per step over a horizon of 100. Bound its cost with and without DAgger, and say when the bound is vacuous.
-3. Policy A succeeds 14 of 20 trials and policy B 17 of 20. Can you claim B is better? How many trials, and what would you change in the test setup?
+1. Demonstrators walk the arm around a box on the left or on the right, half each. What does an MSE head output, and what do a flow policy with 1 and with 16 Euler steps do? Why does the step count matter?
+2. A task has 100 steps and 1 percent error per step. A policy predicts chunks of k = 10 actions and executes all of them, at 50 Hz. Use the lesson's argument to estimate the worst-case cost against one-step prediction, and say what you give up.
+3. Policy A succeeds 14 of 20 trials and policy B 17 of 20. Can you claim B is better? Estimate how many trials you would need and what you would change in the test setup.

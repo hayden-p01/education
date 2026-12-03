@@ -1,6 +1,6 @@
 // Static hosts without an SPA rewrite (GitHub Pages) need a real file for every route.
 // 1. Copy index.html to 404.html (fallback when this app is hosted at a domain root).
-// 2. Write one copy of index.html per route, as <route>.html and <route>/index.html,
+// 2. Write one copy of index.html per route (and per old, split route), as <route>.html and <route>/index.html,
 //    so deep links return 200 with or without a trailing slash. Asset URLs are absolute
 //    (they include the Vite base), so the copies work at any depth.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
@@ -25,6 +25,8 @@ for (const file of sources) {
   const text = readFileSync(file, 'utf8')
   for (const m of text.matchAll(/\bpath[:=]\s*["'](\/[^"'*]+)["']/g)) routes.add(m[1].replace(/\/$/, ''))
 }
+// Old routes that were split into parts (src/content/redirects.ts): the SPA redirects them to the right part.
+for (const m of readFileSync('src/content/redirects.ts', 'utf8').matchAll(/\bfrom:\s*["'](\/[^"']+)["']/g)) routes.add(m[1])
 routes.delete('')
 
 for (const route of routes) {

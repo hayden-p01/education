@@ -11,7 +11,7 @@ export default function A07bTrackingAnd3dFromMotion() {
     <div className="a07b">
       <Refresher>
         <p>
-          You need three things from earlier. Keypoints, SIFT descriptors, the ratio test and RANSAC from <Link to="/course/02-classical-vision#descriptors-sift-and-orb">module 02</Link>, though this page rebuilds them. Two-view geometry and triangulation from <Link to="/course/03-multi-view-geometry#recovering-pose-and-triangulating">module 03</Link>: a pixel is a ray, two rays meet at a point. And optical flow, the per-pixel motion between two frames, from <Link to="/course/07a-optical-flow#brightness-constancy-and-the-motion-field">07A</Link>.
+          You need three things from earlier. Keypoints, SIFT descriptors, the ratio test and RANSAC from <Link to="/course/02-2-features-and-homography#descriptors-sift-and-orb">lesson 02.2</Link>, though this page rebuilds them. Two-view geometry and triangulation from <Link to="/course/03-1-two-view-geometry#recovering-pose-and-triangulating">lesson 03.1</Link>: a pixel is a ray, two rays meet at a point. And optical flow, the per-pixel motion between two frames, from <Link to="/course/07a-optical-flow#brightness-constancy-and-the-motion-field">07A</Link>.
         </p>
       </Refresher>
       <p>
@@ -26,7 +26,7 @@ export default function A07bTrackingAnd3dFromMotion() {
         <PipelineFig />
       </Fig>
       <p>
-        <b>Detect.</b> A <Term id="sparse-keypoint">keypoint</Term> is a spot whose neighbourhood is distinctive: a corner, or a blob. The test is a thought experiment. Slide a small window around. On a flat wall nothing changes in any direction. On an edge nothing changes along the edge, so the position along it is ambiguous (the aperture problem from <Link to="/course/07a-optical-flow#brightness-constancy-and-the-motion-field">07A</Link>). At a corner the window changes whichever way you slide it, so the location is pinned down. Detectors such as the Harris corner measure exactly this (see <Link to="/course/02-classical-vision#corners-and-keypoints">module 02</Link>), and SIFT adds a scale: it looks for blobs in a stack of progressively blurred images, so the same spot is found whether it occupies 10 or 30 pixels.
+        <b>Detect.</b> A <Term id="sparse-keypoint">keypoint</Term> is a spot whose neighbourhood is distinctive: a corner, or a blob. The test is a thought experiment. Slide a small window around. On a flat wall nothing changes in any direction. On an edge nothing changes along the edge, so the position along it is ambiguous (the aperture problem from <Link to="/course/07a-optical-flow#brightness-constancy-and-the-motion-field">07A</Link>). At a corner the window changes whichever way you slide it, so the location is pinned down. Detectors such as the Harris corner measure exactly this (see <Link to="/course/02-2-features-and-homography#corners-and-keypoints">lesson 02.2</Link>), and SIFT adds a scale: it looks for blobs in a stack of progressively blurred images, so the same spot is found whether it occupies 10 or 30 pixels.
       </p>
       <p>
         <b>Describe.</b> A <Term id="local-descriptor">local descriptor</Term> turns the patch around a keypoint into a vector, so that the same physical point gets nearly the same vector in both photos. SIFT builds it from gradient directions: split the patch into a 4 by 4 grid, and in each cell count how much gradient points in each of 8 directions. That is <M>{String.raw`4 \times 4 \times 8 = 128`}</M> numbers. Gradients rather than raw intensities make it robust to brightness changes.
@@ -42,7 +42,7 @@ export default function A07bTrackingAnd3dFromMotion() {
       </p>
       <Math>{String.raw`N \ge \frac{\log(1-p)}{\log(1-w^s)}`}</Math>
       <p>
-        trials. With half of the matches correct, <M>s=4</M> and <M>p = 0.99</M>, that is <M>\log 0.01 / \log(1 - 0.0625) \approx 72</M> trials. With only 20% correct it is about 2900. This is why the ratio test comes first: it raises <M>w</M> and makes RANSAC cheap. See <Link to="/course/02-classical-vision#ransac">module 02</Link> for the full loop.
+        trials. With half of the matches correct, <M>s=4</M> and <M>p = 0.99</M>, that is <M>\log 0.01 / \log(1 - 0.0625) \approx 72</M> trials. With only 20% correct it is about 2900. This is why the ratio test comes first: it raises <M>w</M> and makes RANSAC cheap. See <Link to="/course/02-2-features-and-homography#ransac">lesson 02.2</Link> for the full loop.
       </p>
       <h4>Why the descriptor survives rotation</h4>
       <p>
@@ -106,7 +106,7 @@ print(f"truth: rotation {true_angle} deg, scale {true_scale}")
       </p>
       <InTheWild title="SIFT matches anchor poses in COLMAP">
         <p>
-          COLMAP, the standard open-source structure-from-motion system from <Link to="/course/03-multi-view-geometry#structure-from-motion">module 03</Link>, extracts SIFT features by default. Its matching step is followed by geometric verification: only matches that pass it, the inlier matches, are used for reconstruction. The current documentation also lists learned extractors (ALIKED and LoMa) as options. Twenty-year-old ideas, rotation-normalised gradient histograms and a geometric check, still sit under most camera pose estimates that feed NeRF and Gaussian splatting training (<Link to="/course/08a-differentiable-rendering">08A</Link>).
+          COLMAP, the standard open-source structure-from-motion system from <Link to="/course/03-2-stereo-sfm-and-slam#structure-from-motion">lesson 03.2</Link>, extracts SIFT features by default. Its matching step is followed by geometric verification: only matches that pass it, the inlier matches, are used for reconstruction. The current documentation also lists learned extractors (ALIKED and LoMa) as options. Twenty-year-old ideas, rotation-normalised gradient histograms and a geometric check, still sit under most camera pose estimates that feed NeRF and Gaussian splatting training (<Link to="/course/08a-differentiable-rendering">08A</Link>).
         </p>
       </InTheWild>
 
@@ -164,7 +164,7 @@ print(f"truth: rotation {true_angle} deg, scale {true_scale}")
       </p>
       <Math label="(1)">{String.raw`\mathbf x' = \pi\!\Big(\underbrace{K R K^{-1}\tilde{\mathbf x}}_{\text{rotation, no depth}} \;+\; \underbrace{\tfrac{1}{Z}\,K\mathbf t}_{\text{translation, scaled by } 1/Z}\Big)`}</Math>
       <p>
-        Depth appears only next to the translation. If <M>{String.raw`\mathbf t = 0`}</M> the depth is gone, and the flow is the rotation homography <M>{String.raw`H = K R K^{-1}`}</M> from <Link to="/course/03-multi-view-geometry#two-views-of-one-point">module 03</Link>. For a pure sideways move <M>{String.raw`\mathbf t = (-b, 0, 0)`}</M> the second term is <M>{String.raw`(-f b / Z, 0, 0)`}</M>, so the flow is <M>{String.raw`-fb/Z`}</M> along <M>u</M>: nearer points move more. (The minus sign says the camera moved right and the scene slid left.)
+        Depth appears only next to the translation. If <M>{String.raw`\mathbf t = 0`}</M> the depth is gone, and the flow is the rotation homography <M>{String.raw`H = K R K^{-1}`}</M> from <Link to="/course/03-1-two-view-geometry#two-views-of-one-point">lesson 03.1</Link>. For a pure sideways move <M>{String.raw`\mathbf t = (-b, 0, 0)`}</M> the second term is <M>{String.raw`(-f b / Z, 0, 0)`}</M>, so the flow is <M>{String.raw`-fb/Z`}</M> along <M>u</M>: nearer points move more. (The minus sign says the camera moved right and the scene slid left.)
       </p>
       <p>
         Two consequences. First, a pure rotation tells you nothing about depth, because every pixel moves the same way whatever its depth. Depth needs parallax, which only translation creates. Second, a wrong rotation estimate leaks into depth. Suppose the true motion is a 5 cm sideways move and your rotation estimate is off by one degree. At <M>f = 1000</M> px a one-degree error shifts every pixel by about <M>{String.raw`1000\tan 1^\circ \approx 17.5`}</M> px, and 5 cm at 3 m of depth produces <M>1000 \cdot 0.05 / 3 \approx 17</M> px of translation flow. The error is as large as the signal. The widget shows both parts and then the damage.
@@ -217,7 +217,7 @@ print(f"truth: rotation {true_angle} deg, scale {true_scale}")
 
       <H3>Infinitesimal versus finite triangulation</H3>
       <p>
-        <Term id="parallax">Parallax</Term> is the way nearer points move more than far points when the camera translates. It is the one signal that carries depth, so the question is how much of it you have and how well you can measure it. The two classic regimes are two ends of the same idea. <b>Finite triangulation</b> (<Link to="/course/03-multi-view-geometry#recovering-pose-and-triangulating">module 03</Link>) uses two distant views, intersects the two rays through the matched pixels, and reads off the point. <b>Infinitesimal triangulation</b> uses two nearly identical frames, so the second view is a small move of the first and the flow field is a measurement of parallax.
+        <Term id="parallax">Parallax</Term> is the way nearer points move more than far points when the camera translates. It is the one signal that carries depth, so the question is how much of it you have and how well you can measure it. The two classic regimes are two ends of the same idea. <b>Finite triangulation</b> (<Link to="/course/03-1-two-view-geometry#recovering-pose-and-triangulating">lesson 03.1</Link>) uses two distant views, intersects the two rays through the matched pixels, and reads off the point. <b>Infinitesimal triangulation</b> uses two nearly identical frames, so the second view is a small move of the first and the flow field is a measurement of parallax.
       </p>
       <p>
         Take the simplest rig: two cameras a distance <M>b</M> apart, called the <Term id="stereo-baseline">baseline</Term>, with parallel axes, looking at a point at depth <M>Z</M>. From equation (1) with a sideways move, the pixel shifts by <M>{String.raw`d = fb/Z`}</M> (we drop the sign and call it the disparity or flow magnitude). A camera with <M>f=1000</M> px that moves 2 cm sideways sees a point 2 m away shift by <M>1000 \cdot 0.02/2 = 10</M> px. Inverting gives depth, <M>{String.raw`Z = fb/d`}</M>.
@@ -313,7 +313,7 @@ print(f"plus bias {bias} px/frame: {np.sqrt(walks.var() + (bias * n) ** 2):.2f} 
         </tbody>
       </Table>
       <p>
-        Three rules follow. Never integrate flow over a long span yourself: use a tracker, or re-anchor to the query. Check for parallax before trusting depth from small motions, and prefer the widest baseline that your matcher still handles. And when tracks or flow do not give a stable pose, fall back to a mature pipeline. COLMAP uses sparse matches and bundle adjustment. A feed-forward model such as VGGT (<Link to="/course/08-depth-and-3d#feed-forward-3d-dust3r-mast3r-and-vggt">module 08</Link>) skips matching altogether.
+        Three rules follow. Never integrate flow over a long span yourself: use a tracker, or re-anchor to the query. Check for parallax before trusting depth from small motions, and prefer the widest baseline that your matcher still handles. And when tracks or flow do not give a stable pose, fall back to a mature pipeline. COLMAP uses sparse matches and bundle adjustment. A feed-forward model such as VGGT (<Link to="/course/08-2-neural-3d#feed-forward-3d-dust3r-mast3r-and-vggt">lesson 08.2</Link>) skips matching altogether.
       </p>
       <GoesWrong
         title="Repeated shelf packs give a confident wrong homography"

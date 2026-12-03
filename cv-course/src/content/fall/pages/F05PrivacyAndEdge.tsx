@@ -9,7 +9,7 @@ export default function F05PrivacyAndEdge() {
     <div className="fall">
       <Refresher>
         <p>
-          This chapter packages the pipeline of <Link to="/deep/fall/02-pose-and-tracking">chapter 02</Link> and the alert logic of <Link to="/deep/fall/04-false-alarms#confirmation-and-escalation">chapter 04</Link> for a small device. It relies on the sensors and infrared imaging of <Link to="/course/01-image-formation#sensors-color-and-exposure">module 01</Link>, and on the export, quantization and edge-hardware sections of <Link to="/course/11-shipping-vision#quantization-and-speed">module 11</Link>.
+          This chapter packages the pipeline of <Link to="/deep/fall/02-pose-and-tracking">chapter 02</Link> and the alert logic of <Link to="/deep/fall/04-false-alarms#confirmation-and-escalation">chapter 04</Link> for a small device. It relies on the sensors and infrared imaging of <Link to="/course/01-2-calibration-and-back-projection#sensors-color-and-exposure">lesson 01.2</Link>, and on the export, quantization and edge-hardware sections of <Link to="/course/11-shipping-vision#quantization-and-speed">module 11</Link>.
         </p>
       </Refresher>
       <p>
@@ -103,7 +103,7 @@ print("audit id:", hashlib.sha256(blob.encode()).hexdigest()[:12])
 
       <H3>Alternative sensors</H3>
       <p>
-        Depth, thermal and radar sensors avoid recognizable images and, for the latter two, work in the dark. Each has its own cost, range and clutter issues. (Depth and image formation: <Link to="/course/01-image-formation">module 01</Link>.) Compare them on what matters for this product:
+        Depth, thermal and radar sensors avoid recognizable images and, for the latter two, work in the dark. Each has its own cost, range and clutter issues. (Image formation and sensors: <Link to="/course/01-1-the-camera-model">lesson 01.1</Link> and <Link to="/course/01-2-calibration-and-back-projection#sensors-color-and-exposure">lesson 01.2</Link>.) Compare them on what matters for this product:
       </p>
       <Table label="Sensor comparison">
         <thead>
