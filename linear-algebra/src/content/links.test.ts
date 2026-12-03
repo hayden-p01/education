@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { glossaryById } from './glossary'
+import { intuitionById } from './intuitions'
 import { allEntries, findEntry } from './registry'
 import { slugify } from './slug'
 
@@ -18,8 +19,17 @@ describe('internal links', () => {
           if (hash) expect(glossaryById.has(hash), `${file}: ${m[1]}`).toBe(true)
           continue
         }
+        if (path === '/intuitions') {
+          if (hash) expect(intuitionById.has(hash), `${file}: ${m[1]}`).toBe(true)
+          continue
+        }
         const entry = findEntry(path)
         expect(entry, `${file}: ${m[1]}`).toBeDefined()
+        // #idea-<id> targets a KeyIdea box: the intuition must live on that very lesson.
+        if (hash?.startsWith('idea-')) {
+          expect(intuitionById.get(hash.slice(5))?.lesson, `${file}: ${m[1]}`).toBe(path)
+          continue
+        }
         if (hash) expect(entry!.headings.map((h) => h.id), `${file}: ${m[1]}`).toContain(hash)
       }
     })

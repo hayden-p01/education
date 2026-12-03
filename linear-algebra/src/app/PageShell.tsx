@@ -5,7 +5,10 @@ import { CV_ADVANCED, CV_COURSE, cvHref } from '../content/cvCourse'
 import { findEntry, isAdvanced, neighbours, prereqEntries, relatedEntries, usedIn } from '../content/registry'
 import type { RouteEntry } from '../content/types'
 import { useAdvancedMode } from './advancedMode'
+import { KeyIdeasFold, KeyIdeasNav } from './KeyIdeasNav'
 import { MiniToc } from './MiniToc'
+import { SkimToggle } from './SkimToggle'
+import { useSkimMode } from './skimMode'
 import { progressStore, useProgress } from './progress'
 import { READING_RULE } from '../content/readingTime'
 import { useEffect } from 'react'
@@ -137,6 +140,7 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
   const progress = useProgress()
   const done = !!progress.done[entry.path]
   const [advancedMode, setAdvancedMode] = useAdvancedMode()
+  const [skim, setSkim] = useSkimMode()
   const { prev, next } = neighbours(entry.path, advancedMode)
   const adv = isAdvanced(entry)
   const parent = entry.parent ? findEntry(entry.parent) : undefined
@@ -166,6 +170,7 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
             <p className="eyebrow">{eyebrow(entry)}</p>
             {adv && <span className="adv-badge is-lg" title="Advanced track">Advanced</span>}
             {entry.minutes != null && <span className="minutes" title={READING_RULE}>≈ {entry.minutes} min</span>}
+            <SkimToggle />
             {entry.status === 'outline' && (
               <span className="badge-outline" title="Content pending: this page is an outline">Outline</span>
             )}
@@ -188,7 +193,14 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
           <div className="title-rule" aria-hidden="true" />
         </header>
 
-        <div className="prose">
+        <KeyIdeasFold />
+        {skim && (
+          <div className="skim-notice" role="note">
+            <p>Skim mode: showing headings, key ideas, figures and checks.</p>
+            <button type="button" className="btn" onClick={() => setSkim(false)}>Show the full lesson</button>
+          </div>
+        )}
+        <div className="prose" data-skim={skim ? 'on' : undefined}>
           <Suspense fallback={<p className="loading">Loading…</p>}>
             <Page />
           </Suspense>
@@ -224,7 +236,10 @@ export function PageShell({ entry }: { entry: RouteEntry }) {
         </nav>
       </article>
       <aside className="page-toc">
-        <MiniToc headings={entry.headings} />
+        <div className="toc-stack">
+          <MiniToc headings={entry.headings} />
+          <KeyIdeasNav />
+        </div>
       </aside>
     </div>
   )

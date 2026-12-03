@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { INTUITIONS } from '../content/intuitions'
 import { visibleTerms } from '../content/glossary'
 import { visibleEntries } from '../content/registry'
 import { useAdvancedMode } from './advancedMode'
@@ -11,7 +12,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
 
 function PaletteBody({ onClose }: { onClose: () => void }) {
   const [advancedMode] = useAdvancedMode()
-  const index = useMemo(() => buildIndex(visibleEntries(advancedMode), visibleTerms(advancedMode)), [advancedMode])
+  const index = useMemo(() => buildIndex(visibleEntries(advancedMode), visibleTerms(advancedMode), INTUITIONS), [advancedMode])
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLUListElement>(null)
@@ -62,7 +63,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
               setQ(e.target.value)
               setActive(0)
             }}
-            placeholder="Search lessons, sections and terms"
+            placeholder="Search lessons, sections, terms and ideas"
             role="combobox"
             aria-expanded="true"
             aria-controls="palette-list"
@@ -84,7 +85,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
               onMouseMove={() => active !== i && setActive(i)}
               onClick={() => go(r)}
             >
-              <span className={r.kind === 'page' ? 'kind is-page' : r.kind === 'term' ? 'kind is-term' : 'kind'}>{r.kind === 'page' ? 'Page' : r.kind === 'term' ? 'Term' : '#'}</span>
+              <span className={r.kind === 'page' ? 'kind is-page' : r.kind === 'term' || r.kind === 'idea' ? 'kind is-term' : 'kind'}>{r.kind === 'page' ? 'Page' : r.kind === 'term' ? 'Term' : r.kind === 'idea' ? 'Idea' : '#'}</span>
               <span className="pl-main">
                 {r.title}
                 {r.advanced && <span className="adv-badge" title="Advanced track">Advanced</span>}

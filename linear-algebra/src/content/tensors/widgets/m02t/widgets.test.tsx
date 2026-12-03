@@ -1,7 +1,10 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it } from 'vitest'
-import { BroadcastVisualizer } from './BroadcastVisualizer'
+import { act } from 'react'
+import { updateNb } from '../../../../components/py/store'
+import { notebook } from '../../../../components/py/notebook'
+import { BroadcastVisualizer, LinkedBroadcast } from './BroadcastVisualizer'
 import { EinsumTranslator } from './EinsumTranslator'
 import { MemoryLayout } from './MemoryLayout'
 
@@ -47,5 +50,21 @@ describe('lesson 02T widgets', () => {
     const m2 = snapshot(container)
     fireEvent.change(screen.getByLabelText('Einsum string'), { target: { value: 'bhqd,bhkd->bhq' } })
     expect(snapshot(container)).not.toBe(m2)
+  })
+  it('LinkedBroadcast: follows the shapes of two notebook variables', () => {
+    const nb = notebook({ id: 'test-linked', title: 't', lesson: '/course/02t-arrays-and-tensors', steps: [{ id: 's', title: 's', code: 'x = 1' }] })
+    const { container } = wrap(<LinkedBroadcast nb={nb} a="p" b="q" />)
+    expect(container.querySelector('.readout')!.textContent).toContain('(8, 8)')
+    act(() =>
+      updateNb(nb, () => ({
+        values: {
+          p: { kind: 'ndarray', shape: [5], dtype: 'float64', data: [], dataShape: [5], size: 5 },
+          q: { kind: 'ndarray', shape: [5, 1], dtype: 'float64', data: [], dataShape: [5, 1], size: 5 },
+        },
+      })),
+    )
+    const text = container.querySelector('.readout')!.textContent!
+    expect(text).toContain('Following your cell')
+    expect(text).toContain('(5, 5)')
   })
 })

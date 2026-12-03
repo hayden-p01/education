@@ -1,11 +1,22 @@
 import katex from 'katex'
 import { useMemo, type ReactNode } from 'react'
 
+/** Colour-coded symbols: \ca{\mathbf{u}} wraps its argument in class sym-a (colour from --sym-a). a..e map to five fixed hues. */
+const MACROS = Object.fromEntries(['a', 'b', 'c', 'd', 'e'].map((k) => [`\\c${k}`, `\\htmlClass{sym-${k}}{#1}`]))
+
 type Rendered = { html: string } | { error: string }
 
 function render(tex: string, displayMode: boolean): Rendered {
   try {
-    return { html: katex.renderToString(tex, { displayMode, throwOnError: true, strict: 'warn', output: 'htmlAndMathml' }) }
+    return { html: katex.renderToString(tex, {
+        displayMode,
+        throwOnError: true,
+        // \htmlClass is trusted only for the five symbol classes; its "htmlExtension" strictness note is silenced, everything else still warns.
+        trust: (ctx) => ctx.command === '\\htmlClass' && /^sym-[a-e]$/.test(String(ctx.class)),
+        strict: (code) => (code === 'htmlExtension' ? 'ignore' : 'warn'),
+        macros: { ...MACROS },
+        output: 'htmlAndMathml',
+      }) }
   } catch (e) {
     const error = e instanceof Error ? e.message : String(e)
     if (import.meta.env.DEV) console.error(`KaTeX: ${error}`)

@@ -1,0 +1,16 @@
+import { allEntries } from '../registry'
+import type { Intuition } from './types'
+import { intuitions as m01 } from './lessons/m01'
+import { intuitions as m02 } from './lessons/m02'
+import { intuitions as m02t } from './lessons/m02t'
+
+export type { Intuition } from './types'
+
+/** Every named intuition, in lesson reading order (see `allEntries`), then in file order. */
+const lessonRank = (route: string) => allEntries.findIndex((e) => e.path === route)
+export const INTUITIONS: Intuition[] = [...m01, ...m02, ...m02t]
+  .map((x, i) => ({ x, i }))
+  .sort((a, b) => lessonRank(a.x.lesson) - lessonRank(b.x.lesson) || a.i - b.i)
+  .map((r) => r.x)
+
+export const intuitionById: ReadonlyMap<string, Intuition> = new Map(INTUITIONS.map((x) => [x.id, x]))

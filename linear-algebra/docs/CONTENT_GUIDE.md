@@ -178,3 +178,56 @@ All 35 pages are written. No entry carries `status: 'outline'`, and the registry
 - `npx vitest run src/content -t "<route prefix>"` runs only your routes' heading tests (for example `-t "/course/04"`), including the no-`.katex-error` check.
 - `npx oxlint src` for lint.
 - `npm test` for everything, then `npx vite build --outDir <scratchpad>/build-<area> --emptyOutDir`. A missing CSS import is not caught by tsc, only by the build.
+
+## Intuition marks and navigation
+The fixed vocabulary of marks for migrated (intuition-first) lessons. All come from `../../../components`.
+
+| Mark | Use |
+|---|---|
+| `<b>` bold | The key claim of a paragraph, at most one per paragraph. Reading only the bold should summarize the lesson. Plain `<b>`, nothing else to import. |
+| `<Hi>…</Hi>` | Highlighter for a rare "aha" line. Inline `<mark className="hi">`; use a few per lesson, never whole paragraphs. |
+| `<KeyIdea id="three-faces" breaks={<>…</>}>…</KeyIdea>` | A named intuition. `id` must exist in `src/content/intuitions/lessons/mNN.tsx` (kebab-case, one `<KeyIdea>` per entry, on that entry's lesson). The box title is the registry name. `breaks` is the footer "Where the picture breaks". The box gets anchor `idea-<id>`, appears in the margin mini-map and stays visible in skim mode. |
+| `<GoesWrong>` | The warning box for pitfalls. Unchanged. |
+| `<Algebra title="…" kind="derivation">…</Algebra>` | "Show the algebra" fold for a derivation or a long side note. Closed by default; opens for a URL hash inside it and when printing. With `kind="derivation"` the summary reads "Derivation: title" and counts as the lesson's derivation. |
+| `<ExplainBack prompt={<>…</>}>model answer</ExplainBack>` | A textarea ("Explain it in two sentences") and a "Show a model answer" button. Local state only. |
+| `<PaperWrites paper="…" href="…" tex={String.raw\`…\`} where="Section 3.2.1, eq. (1)">decoding</PaperWrites>` | One real line of paper notation (verify the quote), its citation, and a symbol-by-symbol decoding in the lesson's notation. One per migrated lesson. |
+| `<CanSay><li>…</li></CanSay>` | "You can now say" list, placed before `<Checks>`. One per migrated lesson. |
+| `<Sym c="a">u</Sym>` | Colour-coded plain text or code name in prose (bold-ish weight, so colour is never the only cue). |
+
+### Colour-coded symbols
+Five fixed hues, tokens `--sym-a` to `--sym-e` (a = accent teal, b = pink, c = green, d = violet, e = amber; checked at 4.5:1 or more on every surface in both themes by `scripts/tokens.test.ts`). In TeX use `\ca{…}` to `\ce{…}`, for example `\ca{\mathbf{u}} + \cb{\mathbf{v}}`. The same symbol keeps the same letter in prose (`<Sym c="a">`), equations and figures. In SVG use `.s-sym-a` (stroke), `.f-sym-a` (fill) and `.t-sym-a` (text fill). `\htmlClass` is trusted only for `sym-a` to `sym-e`.
+
+### Named intuitions registry
+Add an entry to `src/content/intuitions/lessons/m01.tsx` (or `m02.tsx`, `m02t.tsx`): `{ id, name, lesson, summary, builds?, Picture? }`. `summary` is one or two plain sentences (no TeX, no markup, no em dashes). `builds` lists earlier or same-lesson ids. `Picture` is a small SVG (viewBox about 160 by 100, `role="img"` and `aria-label`, tokens and `.sym-*` classes only, labels never clipped). The Intuitions page (`/intuitions`), ⌘K search and `intuitions.test.tsx` all read the registry; the test also checks that every entry is used by exactly one `<KeyIdea>` on its lesson page. Link to an idea with `<Link to="/intuitions#three-faces">` or to its box with `<Link to="/course/01-vectors-and-spaces#idea-three-faces">`.
+
+### Navigation (nothing to write)
+- The margin mini-map lists the page's `[data-key-idea]` boxes under "On this page" (from 1280px wide; narrower screens get a "Key ideas on this page" fold under the title block).
+- Skim mode (switch next to the reading time, `localStorage['linear-algebra-skim-mode']`) keeps only `h3`, `.keyidea`, `.fig`, `[data-widget]`, `.check` and `.cansay` among the children of the page's single wrapper `<div className="mNN">`. Keep that structure; a wrapper element that contains one of those stays visible whole.
+
+### Migrated lessons
+A page is migrated when it contains `<PyStep`. `elements.test.ts` then also requires: at least 3 `<KeyIdea>`, one with `breaks=`, exactly one `<CanSay>` before `<Checks>`, at least one `<ExplainBack>`, exactly one `<PaperWrites>`, at least one `<Hi>`, and no `<Note kind="key">` (keep `<Note label="Practical takeaway">` and `kind="question"`). Derivations may be `<h4>Derivation: …</h4>` or `<Algebra kind="derivation">`; runnable Python may be `<Code lang="python">` or `<PyStep>`.
+
+## Runnable Python: notebooks and steps
+Code that runs in the page (Pyodide with NumPy, self-hosted, loaded on the first Run). Lesson code lives in a data module, the page places steps in the prose.
+
+```ts
+// src/content/part1/notebooks/m01.ts
+import { notebook } from '../../../components/py/notebook'
+export const spanNb = notebook({
+  id: 'm01-span', title: 'Is the target in the plane?', lesson: '/course/01-vectors-and-spaces',
+  steps: [
+    { id: 'arrows', title: 'Two arrows from a shelf photo', code: String.raw`import numpy as np ...`,
+      show: ['a1', 'a2'], as: { A: 'warp' }, colors: { a1: 'a', a2: 'b' }, expect: ['coefficients [ 1.5 -0.5]'] },
+    { id: 'bug', title: 'Find the bug', code: String.raw`...`, bug: { error: 'ValueError', hint: 'Read the shapes', fix: String.raw`...` } },
+  ],
+})
+```
+```tsx
+<PyStep nb={spanNb} id="arrows"><p>Guess first: is b_out in the plane?</p></PyStep>
+```
+- Steps of one notebook share one Python namespace, may be spread through a section, and running step k first runs earlier steps that have not run. A page may use several notebooks. `PyStep` children are the "Predict first" prompt.
+- Defaults: the step draws the variables it assigned. A 1-D length 2 is an arrow in one shared plane, length 3 a 3-D sketch, longer a strip of cells; a 2-D array is a coloured grid; `uint8` `(H, W, 3)` is an image; scalars are chips. `as` hints: `arrow`, `arrow3`, `vector`, `grid`, `heatmap`, `columns` (draw the columns as arrows), `warp` (2x2: grid plus the warped unit square), `image`. `colors` takes slots `a` to `e`.
+- `expect` lists substrings of printed output that `src/content/notebooks.test.ts` requires. That test runs every notebook in Node, checks that each `bug` step raises `bug.error` and that its `fix` runs, and fails on `import torch`, `cv2`, `scipy`, `matplotlib`.
+- Only taught tools: when a lesson introduces a NumPy name (`np.linalg.solve`), add it to that lesson's list in `src/components/py/taught.ts`. A notebook may use only the baseline plus names from its own lesson and earlier ones.
+- Print shapes in code; the renderer also shows a shape badge. Reading time counts each `PyStep` as one code block and its children as prose.
+- `useNotebookValue(nb, 'A')` gives the latest JS value of a Python variable (undefined before any run), so a widget beside a cell can follow it.

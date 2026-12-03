@@ -24,4 +24,18 @@ describe('KaTeX components', () => {
     expect(el?.textContent).toBe(String.raw`\frac{1`)
     expect(el?.getAttribute('title')).toBeTruthy()
   })
+  it('renders colour-coded symbols with \\ca without errors or console warnings', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { container } = render(<M>{String.raw`\ca{\mathbf{u}} + \cb{v} = \cc{w}`}</M>)
+    expect(container.querySelector('.sym-a')).not.toBeNull()
+    expect(container.querySelector('.sym-b')).not.toBeNull()
+    expect(container.querySelector('.sym-c')).not.toBeNull()
+    expect(container.querySelector('.katex-error')).toBeNull()
+    expect(warn).not.toHaveBeenCalled()
+  })
+  it('does not trust other \\htmlClass names', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { container } = render(<M>{String.raw`\htmlClass{evil}{x}`}</M>)
+    expect(container.querySelector('.evil')).toBeNull()
+  })
 })

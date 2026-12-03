@@ -1,14 +1,19 @@
 import { useRef, useState } from 'react'
-import { Controls, Readout, Select, Slider, Widget, fmt, useSweep, useUid, type Vec2 } from '../../../../components'
+import { Controls, Readout, Select, Slider, Widget, fmt, notebook, useNotebookValue, useSweep, useUid, type Notebook, type PyValue, type Vec2 } from '../../../../components'
 import { ArrowDefs } from './svgBits'
 import { clampLabel, markerOf } from './svgHelpers'
 import { PRESETS, RANGE, VIEW, basisGrid, clampView, coordsIn, fromSvg, rebuild, scaled, snap, toSvg, type Basis } from './twoGridsMath'
 
 type HandleId = 'b1' | 'b2' | 'v'
 const f2 = (x: number) => fmt(x, 2)
+/** Stand-in notebook so the hooks always run; it never holds any values. */
+const NO_NB = notebook({ id: 'm01-two-grids-none', title: 'none', lesson: '/course/01-vectors-and-spaces', steps: [{ id: 'x', title: 'x', code: 'pass' }] })
+/** A length-2 numeric array from a notebook run, or null. */
+const pair = (v: PyValue | undefined): Vec2 | null => (v && v.kind === 'ndarray' && v.shape.length === 1 && v.shape[0] === 2 && v.data.every((x) => x !== null) ? [v.data[0] as number, v.data[1] as number] : null)
 const std = Array.from({ length: 2 * RANGE + 1 }, (_, i) => i - RANGE)
 
-export function TwoGrids() {
+/** `nb`: optional notebook; when it has run and holds length-2 arrays `b1`, `b2` and `v`, the widget follows them. */
+export function TwoGrids({ nb }: { nb?: Notebook } = {}) {
   const uid = useUid()
   const svgRef = useRef<SVGSVGElement>(null)
   const dragging = useRef<HandleId | null>(null)
@@ -17,6 +22,20 @@ export function TwoGrids() {
   const [v, setV] = useState<Vec2>([3, 2])
   const [s, setS] = useState(1)
   const anim = useSweep({ from: 0.5, to: 3, steps: 25, value: s, setValue: setS })
+
+  const nb1 = pair(useNotebookValue(nb ?? NO_NB, 'b1'))
+  const nb2 = pair(useNotebookValue(nb ?? NO_NB, 'b2'))
+  const nbv = pair(useNotebookValue(nb ?? NO_NB, 'v'))
+  const followKey = nb1 && nb2 && nbv ? [...nb1, ...nb2, ...nbv].join(',') : ''
+  const [seen, setSeen] = useState('')
+  if (followKey && nb1 && nb2 && nbv && followKey !== seen) {
+    // adjust state during render when the notebook's values change
+    setSeen(followKey)
+    setBase({ b1: clampView(nb1), b2: clampView(nb2) })
+    setV(clampView(nbv))
+    setPreset('custom')
+    setS(1)
+  }
 
   const sr = Math.max(0.3, s)
   const B = scaled(base, sr)

@@ -22,6 +22,8 @@ export function ScrollManager() {
     const go = () => {
       const el = document.getElementById(id)
       if (!el) return false
+      // A target inside a closed <details> (a "Show the algebra" fold) has no layout: open its folds first.
+      for (let d = el.closest('details'); d; d = d.parentElement?.closest('details') ?? null) d.open = true
       el.scrollIntoView({ block: 'start', behavior: samePage ? 'smooth' : 'instant' })
       return true
     }

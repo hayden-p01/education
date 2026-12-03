@@ -4,7 +4,8 @@
 // Rule (documented in the root AGENTS.md):
 //   minutes = prose words / 200 + 2.5 per interactive widget + 1 per code block, rounded to the nearest minute.
 // - Prose is every word the page shows as text: JSX text, plus string props of components (titles, captions,
-//   "why" lines). Code blocks (<Code>) are not prose; they cost a flat minute each. Inline math (<M>) counts as one
+//   "why" lines). Code blocks (<Code>) are not prose; they cost a flat minute each. A runnable step (<PyStep>, linear-algebra only)
+//   is one code block too (1 minute); its JSX children, the "predict first" prompt, are prose. Inline math (<M>) counts as one
 //   word and a display equation (<Math>) as ten. Inline SVG and the inside of widgets are not prose.
 // - An interactive widget is any lesson component that renders the shared <Widget> frame or animation <Controls>, or
 //   keeps state (useState, useSweep, useAnimation), found by following the page's imports. A static figure (a <Fig>, an inline
@@ -161,6 +162,8 @@ const countWords = (s: string): number => (s.match(/[A-Za-z0-9À-ɏ]+(?:['’.,-
 // Props that hold markup or identifiers, never prose.
 const NON_PROSE_PROPS = new Set(['className', 'id', 'to', 'href', 'src', 'lang', 'file', 'key', 'style', 'd', 'viewBox', 'points', 'transform', 'fill', 'stroke', 'mode', 'variant', 'kind', 'size', 'tone', 'width', 'height', 'role', 'aria-hidden'])
 const CODE_TAGS = new Set(['Code'])
+// A runnable step counts as one code block, but its children (the predict prompt) are prose.
+const STEP_TAGS = new Set(['PyStep'])
 const FIGURE_TAGS = new Set(['Fig'])
 const INLINE_MATH = new Set(['M'])
 const DISPLAY_MATH = new Set(['Math'])
@@ -215,6 +218,11 @@ export function estimatePage(file: string): PageEstimate {
         const tag = jsxName(n)
         if (CODE_TAGS.has(tag)) {
           codeBlocks++
+          return
+        }
+        if (STEP_TAGS.has(tag)) {
+          codeBlocks++
+          for (const c of n.children as Node[]) visit(c, true)
           return
         }
         if (INLINE_MATH.has(tag)) {

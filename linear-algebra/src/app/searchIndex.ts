@@ -1,9 +1,10 @@
 import { AREAS } from '../content/areas'
 import type { GlossaryTerm } from '../content/glossary'
+import type { Intuition } from '../content/intuitions/types'
 import type { RouteEntry } from '../content/types'
 
 export type SearchItem = {
-  kind: 'page' | 'heading' | 'term'
+  kind: 'page' | 'heading' | 'term' | 'idea'
   /** text shown as the main line */
   title: string
   /** secondary line: group and number, or the page a heading belongs to */
@@ -17,7 +18,7 @@ export type SearchItem = {
 
 const norm = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 
-export function buildIndex(entries: RouteEntry[], terms: GlossaryTerm[] = []): SearchItem[] {
+export function buildIndex(entries: RouteEntry[], terms: GlossaryTerm[] = [], ideas: Intuition[] = []): SearchItem[] {
   const items: SearchItem[] = []
   for (const e of entries) {
     const label = e.number ? `${e.number} ${e.title}` : e.title
@@ -51,6 +52,9 @@ export function buildIndex(entries: RouteEntry[], terms: GlossaryTerm[] = []): S
       haystack: norm(`${t.term} ${(t.aka ?? []).join(' ')}`),
       ...(t.advanced ? { advanced: true } : {}),
     })
+  }
+  for (const x of ideas) {
+    items.push({ kind: 'idea', title: x.name, subtitle: 'Intuition', path: '/intuitions', hash: x.id, haystack: norm(`${x.name} ${x.summary}`) })
   }
   return items
 }

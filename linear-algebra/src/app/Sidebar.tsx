@@ -90,6 +90,11 @@ export function Sidebar({ onNavigate }: { onNavigate: () => void }) {
             <span className="t">Glossary</span>
           </NavLink>
         </li>
+        <li>
+          <NavLink to="/intuitions" className="nav-item nav-ref" onClick={onNavigate}>
+            <span className="t">Intuitions</span>
+          </NavLink>
+        </li>
       </ol>
     </nav>
   )

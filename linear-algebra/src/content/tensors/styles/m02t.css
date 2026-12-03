@@ -22,3 +22,6 @@
 .m02t input[type='text'] { font-family: var(--mono, monospace); min-width: 11rem; }
 .m02t .m02t-pre { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .m02t .readout { white-space: pre-wrap; }
+.m02t .m02t-cap.t-sym-a { fill: var(--sym-a); font-weight: 600; }
+.m02t .m02t-cap.t-sym-b { fill: var(--sym-b); font-weight: 600; }
+.m02t .m02t-cap.t-sym-c { fill: var(--sym-c); font-weight: 600; }

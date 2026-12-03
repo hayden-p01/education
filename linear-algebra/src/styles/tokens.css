@@ -56,6 +56,13 @@
   --syn-num: #fbbf24;
   --syn-com: #8f8cc0;
   --syn-meta: #f43f9e;
+  /* intuition marks: highlighter and colour-coded symbols (checked in tokens.test.ts) */
+  --hi-bg: #2b2760;
+  --sym-a: #22d3ee;
+  --sym-b: #ff6bb5;
+  --sym-c: #a3e635;
+  --sym-d: #b9a5fb;
+  --sym-e: #fbbf24;
   --glow-strength: 55%;
   --grid-dot: color-mix(in oklab, var(--accent) 22%, transparent);
   --bg-wash-a: color-mix(in oklab, var(--syn-type) 20%, transparent);
@@ -87,6 +94,12 @@
   --syn-num: #a84e06;
   --syn-com: #625f8e;
   --syn-meta: #c0267a;
+  --hi-bg: #fdf0b5;
+  --sym-a: #086a85;
+  --sym-b: #c0267a;
+  --sym-c: #426b0c;
+  --sym-d: #6d3fd1;
+  --sym-e: #984106;
   --glow-strength: 28%;
   --grid-dot: color-mix(in oklab, var(--accent) 16%, transparent);
   --bg-wash-a: color-mix(in oklab, var(--syn-type) 10%, transparent);

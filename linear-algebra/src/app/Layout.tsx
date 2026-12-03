@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
+import '../styles/marks.css'
 import { ScrollManager } from './ScrollManager'
 import { SearchPalette } from './SearchPalette'
 import { Sidebar } from './Sidebar'

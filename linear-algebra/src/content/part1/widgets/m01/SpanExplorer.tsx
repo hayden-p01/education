@@ -14,7 +14,7 @@ const lattice = Array.from({ length: 7 }, (_, i) => i - 3)
 
 type Mode = '2D' | '3D'
 
-function Arrow({ uid, from, to, tone, label, dashed }: { uid: string; from: Vec2; to: Vec2; tone: 'a' | 'b' | 'r' | 'g'; label?: string; dashed?: boolean }) {
+function Arrow({ uid, from, to, tone, label, dashed }: { uid: string; from: Vec2; to: Vec2; tone: 'a' | 'b' | 'r' | 'g' | 'd'; label?: string; dashed?: boolean }) {
   const lab = clampLabel([to[0] + (to[0] >= from[0] ? 12 : -12), to[1] + (to[1] <= from[1] ? -8 : 16)], SIZE)
   return (
     <g>
@@ -103,7 +103,7 @@ export function SpanExplorer() {
         <polygon className="m01-patch" points={patch} />
         <Arrow uid={uid} from={o} to={P(B1)} tone="a" label="a1" />
         <Arrow uid={uid} from={o} to={P(B2)} tone="b" label="a2" />
-        <Arrow uid={uid} from={o} to={P(b3)} tone="r" label="a3" />
+        <Arrow uid={uid} from={o} to={P(b3)} tone="d" label="a3" />
         <line className="m01-path" x1={o[0]} y1={o[1]} x2={P(s1)[0]} y2={P(s1)[1]} />
         <line className="m01-path" x1={P(s1)[0]} y1={P(s1)[1]} x2={P(s2)[0]} y2={P(s2)[1]} />
         <line className="m01-path" x1={P(s2)[0]} y1={P(s2)[1]} x2={P(pt)[0]} y2={P(pt)[1]} />

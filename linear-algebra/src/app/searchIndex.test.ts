@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { RouteEntry } from '../content/types'
 import { allEntries, visibleEntries } from '../content/registry'
 import { buildIndex, search } from './searchIndex'
+import { INTUITIONS } from '../content/intuitions'
 import { visibleTerms, type GlossaryTerm } from '../content/glossary'
 
 const Component = (() => null) as unknown as RouteEntry['Component']
@@ -67,5 +68,11 @@ describe('search index', () => {
     const t = idx.filter((i) => i.kind === 'term')
     expect(t.length).toBe(visibleTerms(false).length)
     expect(t.some((i) => i.advanced)).toBe(false)
+  })
+  it('indexes intuitions as links into the intuitions page', () => {
+    const idx = buildIndex(entries, [], INTUITIONS)
+    const r = search(idx, 'three faces')
+    expect(r[0]).toMatchObject({ kind: 'idea', title: 'A vector has three faces', path: '/intuitions', hash: 'three-faces' })
+    expect(idx.filter((i) => i.kind === 'idea')).toHaveLength(INTUITIONS.length)
   })
 })

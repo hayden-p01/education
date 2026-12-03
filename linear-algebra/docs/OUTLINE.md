@@ -19,8 +19,8 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 | `/` | | Home | |
 | `/course/00-the-map` | Lesson 00 | The map | 20 |
 | `/course/01-vectors-and-spaces` | Lesson 01 | Vectors and spaces | 25 |
-| `/course/02-matrix-as-function` | Lesson 02 | A matrix is a function | 30 |
-| `/course/02t-arrays-and-tensors` | Lesson 02T | Arrays and tensors in code | 30 |
+| `/course/02-matrix-as-function` | Lesson 02 | A matrix is a function | 32 |
+| `/course/02t-arrays-and-tensors` | Lesson 02T | Arrays and tensors in code | 32 |
 | `/course/03-determinant` | Lesson 03 | The determinant | 20 |
 | `/course/04-solving-ax-b` | Lesson 04 | Solving Ax = b | 30 |
 | `/course/05a-column-and-null-space` | Lesson 05A | Column space and null space | 25 |
@@ -135,53 +135,38 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 **Opening question:** A fall detector gets 17 keypoints and a shelf counter gets a 224×224 color image: both are long lists of numbers. Can you add or average two of them meaningfully, what does it mean for two to be near each other, and what would it take to say where one of them is?
 
 #### What a vector is
-- Three faces of one object: an arrow (length and direction), a list of numbers (coordinates), and anything you can add and scale. Hand case `u = (2,1)`, `v = (1,2)`: `u + v = (3,3)`, `2u = (4,2)`, `-u = (-2,-1)`, `u - v = (1,-1)`.
-- Result and intuition: addition and scaling are the whole definition; every later use of "linear" depends only on them.
-- A point and an arrow from the origin are the same data. The origin is the zero vector. Length and angle are not part of the definition; they arrive with the dot product in lesson 06.
-- Quick refresher: a vector in NumPy has shape `(n,)`, no orientation; `*` is entrywise, `@` is the matrix product.
-> Widget (built): **Vector ops (modes: add, subtract, scale).** Add slides the second arrow tip to tail, with a "Walk v first" toggle showing the order does not matter. Subtract slides `u - v` back to the origin. Scale sweeps the factor from -2 to 2.
-> Running example: **Fall detection: a pose is a vector.** A pose with 17 keypoints flattens to a vector in `ℝ³⁴`, and a clip of T frames to `ℝ³⁴ᵀ`. Averaging two poses is a vector operation.
+- Key idea `three-faces` (arrow, list, add-and-scale). "What a vector could represent": RGB pixel, box `[x, y, w, h]`, keypoint, pose, image, embedding, polynomial. Hand case `u = (2,1)`, `v = (1,2)`: `u + v = (3,3)`, `2u`, `-u`, `u - v`.
+- Key idea `add-is-walking`; formula `u + v = (u1 + v1, u2 + v2)` read in words. Vector space as "anything you can add and scale"; origin is the zero vector; no ruler until lesson 06.
+> Widget: **Vector ops (add, subtract, scale).** Colours: u slot a, v slot b, result slot c.
+> Notebook `m01-walk`: step **add** (two moves of a keypoint: sum, order, scale, average).
 
 #### Linear combinations and span
-- Picture: two arrows and two sliders reach every point `c₁a₁ + c₂a₂`. Hand case `a₁ = (2,1)`, `a₂ = (1,2)` reaches `(4,5)` with `c = (1,2)`; with `a₂ = (4,2)` every combination is a multiple of `(2,1)`, only a line.
-- The span is the set of all linear combinations. It always contains the origin and is flat, so it is a subspace.
-- **Predict first:** in `ℝ³`, two non-parallel arrows reach a plane, a third inside it adds nothing, a third outside reaches all of `ℝ³`.
-- Central equation: `c₁a₁ + c₂a₂ + … + cₖaₖ`
-> Widget (built): **Span explorer (modes: 2D, 3D).** 2D: a tilt slider for `a₂` (0 is parallel to `a₁`), sliders for `c₁` and `c₂`, a lattice of integer combinations, and a target `b = (3,-1)` with the reaching coefficients in the readout. 3D: three arrows, a lift of `a₃` out of the plane of `a₁` and `a₂`, a view angle and a rank readout.
-> Code: **span_in_plane.py.** `np.linalg.lstsq` recovers coefficients (1.5, -0.5) with miss 5e-16 inside the plane, and misses by 0.816 for a target pushed out of it.
+- Key idea `span-is-reach`. Hand case `a1 = (2,1)`, `a2 = (1,2)` reaches `(4,5)`; with `a2 = (4,2)` only a line. Subspace. Formula `p = c1 a1 + c2 a2 + ...` in words. **Predict first** in R^3.
+> Widget: **Span explorer (2D, 3D).** a3 is slot d.
+> Notebook `m01-span`: step **reach** (read c1, c2 off the entries, rebuild, `np.allclose` for `b_in` and `b_out`).
 
 #### Independence, basis and dimension
-- Independent: none of the arrows is in the span of the others; the only combination equal to the zero vector has every coefficient 0. Hand tests on `(2,1),(4,2)` (dependent) and `(2,1),(1,2)` (independent).
-- A basis is an independent set that spans the space; dimension is the number of arrows in a basis, the same for every basis (used, not proved).
-- **Predict first:** a plane through the origin has dimension 2 whatever two arrows span it, a line has dimension 1 even inside `ℝ¹⁰⁰`.
-- Central equation: `v = c₁b₁ + c₂b₂ + … + cₙbₙ`
-> Derivation: **Why a basis gives unique coordinates.** Subtract two coefficient lists for the same vector to get a combination equal to zero; independence forces equal coefficients.
-> How this goes wrong: **Rank is a count decided by a tolerance.** Symptom: full rank for a feature matrix with a noisy duplicate column, and `solve` returns coefficients around 1e10. Cause: independence is exact but noise makes columns nearly dependent, and `matrix_rank` counts singular values above `S.max() * max(M, N) * eps`. Fix: inspect the singular values (lesson 12A) and choose the tolerance on purpose (`tol=1e-6` gives rank 2).
-> Code: **is_it_a_basis.py.** Rank 3 and coordinates (1.5, 0.5, 0) for a basis; rank 2 for a dependent column; a 1e-10 perturbation keeps rank 3 at the default tolerance 2e-15.
+- Key ideas `no-wasted-arrow`, `basis-is-recipe`, `dimension-counts-directions`. Hand tests on `(2,1),(4,2)` and `(2,1),(1,2)`.
+> Notebook `m01-span`: step **wasted** (a3 = average of a1, a2; nonzero recipe for zero).
+> Derivation (fold): why a basis gives unique coordinates. Explain it back: why does a basis give exactly one list of coordinates?
+> How this goes wrong: **Rank is a count decided by a tolerance** (evidence in prose, no cell: needs `matrix_rank` and SVD from later lessons).
 
 #### Coordinates are a choice
-- Picture: one arrow, two grids. Hand case `v = (3,2)` in the basis `b₁ = (1,0)`, `b₂ = (1,1)` has coordinates `(1,2)`; stretching the basis by 2 gives `(0.5,1)`.
-- **Predict first:** the first coordinate of `(3,1)` in that basis is smaller than 3.
-- Computing the new coordinates solves `Bc = v`, so `c = B⁻¹v` (inverse in lesson 04; in code use `np.linalg.solve`).
-- Why it matters later: a matrix is a map written in some basis (lesson 09), and the best basis makes it simple (lesson 10A and lesson 12A).
-- Central equation: `v = Bc ⇔ c = B⁻¹v`
-> Widget (built): **Two grids, one arrow.** Draggable tips of `b₁`, `b₂` and `v` (arrow keys too), preset bases, a stretch sweep from 0.5 to 3, both coordinate lists and the rebuilt vector; parallel arrows are reported as not a basis.
-> How this goes wrong: **Pixel coordinates in the wrong order.** Symptom: keypoints mirrored across the diagonal, or wrong only on non-square images. Cause: OpenCV uses (x, y) = (column, row) while arrays index `[row, col]`. Fix: name the order next to every variable and test with a known corner.
-> Code: **two_coordinate_lists.py.** Standard, skewed and stretched bases give (3,2), (1,2), (0.5,1) and all rebuild (3,2).
+- Key idea `coordinates-are-a-choice`. Hand case `v = (3,2)` in `b1 = (1,0)`, `b2 = (1,1)` gives `(1,2)`; stretched by 2 gives `(0.5,1)`. Formula `v = Bc <=> c = B^-1 v`.
+> Widget: **Two grids, one arrow**, follows `b1`, `b2`, `v` from notebook `m01-coords` when run.
+> Notebook `m01-coords`: steps **skew**, **stretch**, and the bug cell **pixel-order** (IndexError from `img[x, y]`).
+> Explain it back: what does it mean that coordinates are a choice?
+> How this goes wrong: **Pixel coordinates in the wrong order.**
 
 #### Images, embeddings and functions as vectors
-- An image is a vector: a 224×224×3 image is a point in `ℝ¹⁵⁰⁵²⁸`, adding two images blends them and scaling dims one. Natural images fill a thin sliver of it (PCA, lesson 13).
-- An embedding is a vector a network produces; "nearby" needs length and angle (lesson 06). Distance intuition fails in high dimension: nearest and farthest of 200 random points differ by 18.8x in 2D and 1.01x in 150,528 dimensions.
-- Functions are vectors: polynomials of degree at most 2 form a 3-dimensional space with basis `1, x, x²`, and a sampled signal is a vector of samples (deep dive D2).
-> Code: **vectors_everywhere.py.** A pose in `(34,)`, an image blend in `(150528,)`, polynomial addition and scaling checked with `np.polyval`, and the distance ratio demo.
-> In the wild (Vision): **Mixup: training on blends of images.** Zhang, Cisse, Dauphin and Lopez-Paz (ICLR 2018) train on linear combinations of two images and their labels.
-> In the wild (Search): **Embeddings: nearby means similar.** CLIP (Radford et al., 2021) places images and captions in a shared vector space; retrieval finds the closest stored vectors.
-> In the wild (Graphics): **RGB color space.** A pixel color is a 3-vector, and a cross-fade is a linear combination.
-> Figure (inside the callout): **The RGB cube.** Axes R, G, B, two colors `c₁` and `c₂`, and their midpoint on the segment between them.
+- Key idea `data-is-a-point`. Pose in R^34, image, embedding ("nearby" needs lesson 06; distance concentration stated in prose with one seeded figure), polynomials as coordinates.
+> Notebook `m01-data`: steps **pose** (flatten, midpoint pose), **image** (8x8x3 uint8 blend with lambda 0.7 and one-hot labels, as in mixup).
+> In the wild: Embeddings (CLIP), RGB colour space with the RGB cube figure.
+> How a paper writes this: mixup (Zhang, Cisse, Dauphin, Lopez-Paz, ICLR 2018, Section 2), `x~ = lambda x_i + (1 - lambda) x_j`.
 
-> Further reading: (1) *Essence of linear algebra*, 3Blue1Brown (Grant Sanderson), 2016, chapter 2 "Linear combinations, span, and basis vectors". (2) *MIT 18.06 Linear Algebra, lecture 1 "The geometry of linear equations"*, Gilbert Strang (OCW Spring 2010 listing, video recorded Fall 1999).
+> Further reading: (1) *Essence of linear algebra*, 3Blue1Brown, chapter 2. (2) *MIT 18.06 lecture 1*, Gilbert Strang.
 
-**Practical takeaway:** Before you trust a distance between embeddings or a regression on features, ask what the coordinates mean and how many independent directions they hold. Look at `np.linalg.svd(X, compute_uv=False)` rather than one `matrix_rank` number, flatten images with `reshape(-1)` in a fixed order, and write the coordinate order (x, y or row, col) beside every point variable.
+**Practical takeaway:** Before you trust a distance between embeddings or a regression on features, ask what the coordinates mean and how many independent directions they hold. Check the singular values rather than one rank number, flatten images with `reshape(-1)` in a fixed order, and write the coordinate order (x, y or row, col) beside every point variable.
 
 **Check yourself**
 1. Three arrows in `ℝ³` all lie in one plane. Can they be a basis? What is the dimension of their span, and what does that say about independence?
@@ -192,112 +177,90 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 
 ### 02 A matrix is a function
 `/course/02-matrix-as-function` · Part 1 · chips: linear maps, columns, composition
-**Goal:** Read any matrix as a map that moves the whole grid, know its columns as the images of the basis vectors, and see why AB is not BA.
-**Time:** about 30 minutes
+**Goal:** Read any matrix as a map that moves the whole grid, know its columns as the images of the basis vectors, see Ax as a mix of the columns and as row measurements, and see why AB is not BA.
+**Time:** about 32 minutes (3 widgets, 7 notebook steps)
 **Builds on:** 01 Vectors and spaces
-**Refresher:** (1) lesson 01 linear combinations and span. (2) lesson 01 a basis gives each vector one list of coordinates.
+**Refresher:** (1) lesson 01 span (a combination of arrows reaches points). (2) lesson 01 a basis gives each vector one list of coordinates.
 **Used in the CV course:** unchanged.
 **Opening question:** Given a 2x2 matrix, can you say what it does to a picture of a cat before you compute a product?
+**Colour slots:** x and its entries d (violet), column 1 a (teal), column 2 b (pink), output Ax c (green).
+**Key ideas (ids in `intuitions/lessons/m02.tsx`):** `matrix-is-a-function`, `linear-keeps-grid-straight`, `columns-are-landing-spots`, `ax-mixes-columns`, `rows-are-measurements`, `product-is-composition`, `order-matters`, `tall-lifts-wide-flattens`, each with "Where the picture breaks".
 
 #### Linear means straight grid lines
-- Four grid properties; f(c1 u + c2 v) = c1 f(u) + c2 f(v), checked by hand with A = [[2,1],[0,1]]. Predict: a shift is not linear (origin moves); affine map y = Ax + b, homogeneous coordinates.
+- Key ideas: matrix is a function; linear keeps the grid straight. f(c1 u + c2 v) = c1 f(u) + c2 f(v) read in words, hand check with A = [[2,1],[0,1]]. Shift is not linear; affine map y = Ax + b, homogeneous coordinates.
 > Figure: **Linear versus shift** (two panels).
 > How this goes wrong: **Rotating about the wrong point.**
-> Code: **linearity.py.** Linearity check to 1e-16, shift misses by 4, rotation about corner vs centre, one 3x3 matrix.
+> Notebook `frameNb` step `centre`: keypoint (420, 240) in a 640x480 frame, rotated about the corner, then about the centre, then one 3x3 homogeneous matrix.
 
 #### Columns are where the basis vectors land
-- Predict: e1 -> (1,1), e2 -> (-1,2), so (3,2) -> (1,7). A = [a1 a2], Ax = x1 a1 + x2 a2; row view; column space forward link.
-> Widget (built): **Grid transform.** Drag the basis tips or edit entries; presets, F shape, morph from identity. Two presets added (reflect and project on x-axis).
-> Derivation: **Columns are the images of the basis vectors.**
-> Code: **three_ways.py.** A @ x, column combination, row sums, matrix from landing vectors, x @ A bug.
+- Predict: e1 -> (1,1), e2 -> (-1,2), so (3,2) -> (1,7). Key idea: columns are landing spots. A = [a1 a2], Ax = x1 a1 + x2 a2 with colours. Derivation (Algebra): why the columns are enough.
+- Column picture (key idea `ax-mixes-columns`: walk x1 along a1, then x2 along a2), row picture (key idea `rows-are-measurements`, row view becomes dot products in lesson 06).
+> Widget (new): **One matrix, three views** (`MatrixViews`): entries, warped grid with draggable column tips, x sliders, column walk or row reading, live NumPy code panel; follows `A` from the notebook cell via `useNotebookValue`.
+> Notebook `columnsNb`: `landing` (column_stack, A @ x three ways), `bug` (x @ A, AssertionError against the hand point (1, 7)), `ycbcr` (JFIF matrix on an (R, G, B) pixel).
 > How this goes wrong: **x @ A instead of A @ x.**
 > In the wild (Vision): **Colour conversion is a matrix** (JFIF YCbCr).
+> Explain it back: why is a matrix completely described by its columns?
 
 #### A gallery of 2D maps
-- Scaling, shear, rotation, reflection, projection; R_theta from e1, e2 (30 degree numbers).
-> Table: **Gallery of 2D maps** with before/after mini pictures, columns, area scale, undo.
-> Code: **gallery_square.py.**
+- Scaling, shear, rotation, reflection, projection; R_theta from e1, e2. Table with before/after mini pictures and landing spots (area scale and undo moved to lessons 03 and 04 by forward links). Projection loses a direction.
 > In the wild (Vision): **Augmentation warps are affine matrices** (RandomAffine).
 
 #### Multiplication is composition, and order matters
-- SR vs RS by hand (R = rot 90, S = shear); column j of AB; shape rule; order matters; (AB)^T = B^T A^T; cost.
-> Widget (built): **Composition playground (modes: AB, BA).** Two editable matrices, animation through both stages, dotted outline of the other order, readout of products, column 1 trace, determinants.
-> Derivation: **Column j of AB.**
-> Running example: **Shelf counting, level then convert to centimetres** (non-square pixels: rotation and scaling do not commute).
+- Key ideas: product is composition (right to left; column j of AB = A applied to column j of B); order matters. Shape rule from outputs feeding inputs. (AB)^T = B^T A^T; chains collapse into one matrix.
+> Widget (built): **Composition playground (modes: AB, BA).**
+> Derivation (Algebra): **Column j of AB.**
+> Running example: **Shelf counting, level then convert to centimetres** (non-square pixels).
+> Notebook `composeNb`: `order` (S @ R vs R @ S, column j), `shelf` (200 cm vs off the line), `bug` (lift @ lift raises ValueError, fix lift @ flatten).
 > How this goes wrong: **Matrices multiplied in the wrong order.**
-> Code: **compose_cost.py.** Two steps vs product, order, shelf numbers, shape rule, timing.
 > In the wild (Graphics): **Model, view and projection.**
+> Explain it back: why does AB apply B first?
 
 #### Beyond square: maps between dimensions
-- 3x2 lifts a plane into a tilted sheet (hand: (2,4) -> (2,4,3)); 2x3 flattens and squashes (1,1,-1).
-> Widget (built): **Lift and flatten (modes: 3x2 lift, 2x3 flatten).** Editable entries, presets, view angle slider with sweep; normal vector and squashed direction.
+- Key idea: tall lifts, wide flattens. 3x2 lifts a plane into a tilted sheet (hand: (2,4) -> (2,4,3)); 2x3 flattens and squashes (1,1,-1).
+> Widget (built): **Lift and flatten (modes: 3x2 lift, 2x3 flatten).**
 > In the wild (Deep learning): **nn.Linear is a matrix.**
+> How a paper writes this: LoRA (Hu et al., arXiv 2106.09685, Section 4.1, eq. 3): h = W_0 x + B A x as a wide matrix followed by a tall one; notation clash with this lesson's A and B.
 
 > Further reading: 3Blue1Brown chapters 3 and 4; MIT 18.06 lecture 3.
-**Practical takeaway:** multiply chains once, right to left, test on e1, e2 and a hand-predicted point, rotate about the centre.
+**Practical takeaway:** multiply chains once, right to left, test on e1, e2 and a hand-predicted point.
+**You can now say:** 7 plain claims, one per key idea.
 **Check yourself:** (1) (3,-1) lands at (7,0); shift not linear. (2) S @ R @ x: R first; swapping changes the picture. (3) 2x3 can reach everything, 3x2 cannot.
 **Glossary terms:** Linear map, Affine map, Standard basis, Matrix-vector product, Shear, Reflection, Composition
 
 ### 02T Arrays and tensors in code
 `/course/02t-arrays-and-tensors` · Part 1 · chips: shapes and axes, broadcasting, strides, einsum, NCHW
 **Goal:** Read any tensor shape as a list of axes with meanings, predict what broadcasting, reshape, permute and matmul do to it, and translate between course notation and NumPy or PyTorch code.
-**Time:** about 30 minutes
+**Time:** about 32 minutes
 **Builds on:** 02 A matrix is a function
 **Related:** 01 Vectors and spaces, 15A Matrix gradients, D3 Neural networks
 **Used in the CV course:** 01.2 Calibration, color and back-projection, 04.1 Convolutional networks, 11 Shipping vision
 **Refresher:** (1) From 02: an m×n matrix maps ℝⁿ to ℝᵐ, so (m, n) times (n,) gives (m,). (2) From 02: AB applies B first and then A, so the inner sizes must match and the result is (m, p).
 **Opening question:** Your loss runs, the shapes look plausible, and the model still trains badly. How do you read a tensor shape well enough to know what every operation did to it, and to catch the bug where nothing crashes?
 
+**Named intuitions (id, name):** `shape-is-named-axes` (a shape is a list of named axes); `memory-is-one-line` (memory is one flat line, strides are jumps); `view-is-a-new-reading` (transpose, slice and broadcast do not move numbers); `broadcast-aligns-right`; `shape-is-the-evidence` (the result shape is the only evidence of a silent bug); `einsum-names-axes`; `matmul-batches-leading-axes`; `permute-not-reshape`. Colours: operand a = slot a, operand b = slot b, result = slot c; in einsum, kept letters = slot a and summed letters = slot b.
+**Notebooks** (`src/content/tensors/notebooks/m02t.ts`): `m02t-memory` (axes and strides of a batch of crops and a (2, 3, 4) array; a transpose is free, a copy is not), `m02t-broadcast` (the silent (8,) minus (8, 1) bug, the shape-assert bug cell, pairwise IoU between shelf boxes), `m02t-einsum` (five table rows against `@`, batched matmul, attention scores), `m02t-image` (an 8x8 RGB image: BGR flip, permute to CHW, the scrambled wrong reshape drawn as an image; the food-portion mask bug cell). The broadcasting visualizer follows `y_pred` and `y_true` from the `silent` step. PyTorch-only facts (element strides, `view` failing, `channels_last`, the mse_loss warning) are in prose.
+
 #### Shapes, axes and memory
-- A shape is a list of axes, and each axis has a meaning: batch, channel, row, column, feature. Reading a shape means naming every axis. (32, 3, 224, 224) is (N, C, H, W).
-- Memory is one flat buffer. Row-major (C) order walks the last axis fastest.
-- A stride is how many elements to skip in the buffer to move one step along an axis. Offset is the sum of indices times strides. NumPy counts strides in bytes, PyTorch in elements.
-- Course notation as shapes: a vector `x ∈ ℝⁿ` is (n,), a matrix `A ∈ ℝ^{m×n}` is (m, n), a batch of row vectors is (N, n).
-- Central equation: `offset(i₁,…,i_k) = Σⱼ iⱼ sⱼ, sⱼ = ∏_{l>j} d_l`
-> Derivation: **The offset formula from a nested loop.** Walking a (d₁, d₂, d₃) array in memory order gives s₃ = 1, s₂ = d₃, s₁ = d₂ d₃. Checked on (2, 3, 4): x[1, 2, 3] sits at 1·12 + 2·4 + 3·1 = 23. The insight: strides are the whole story, so transpose, slice and broadcast are different strides over the same buffer.
-> Code: **strides_and_views.py.** NumPy byte strides (96, 32, 8) against torch element strides (12, 4, 1) for arange(24) as (2, 3, 4); x.T is a non-contiguous view of the same buffer; x.T.view fails; x.T.reshape and x.T.contiguous copy; a write through a view shows in the original; NumPy `np.shares_memory`.
-> Table: **Course notation to array shapes.** Rows: vector, row vector, matrix, N vectors, B matrices, one image (HWC and CHW), a batch of images. Columns: course object, shape, meaning of each axis.
-> Widget (built): **Memory layout viewer (operations: x, reshape(4, 3), x.T, x[:, ::2], x.T.view(12), x.T.reshape(12), x.T.contiguous()).** A 3×4 tensor above its flat buffer with a stepper that links each element to the buffer cell it reads; the readout shows shape, strides, contiguous yes or no, copy yes or no and the offset sum. Also serves the next section.
+- KeyIdea `shape-is-named-axes`: read (32, 3, 224, 224) as N, C, H, W first. Table of course objects as shapes.
+- KeyIdea `memory-is-one-line`: row-major order, strides as jumps, offset = sum of indices times strides.
+> Steps: `axes` (name the axes, then find them in memory), the memory layout viewer widget, a derivation fold for the offset formula.
 
 #### Broadcasting and the silent bug
-- Rule: align shapes from the right; axes are compatible if equal or one is 1; size 1 stretches; otherwise an error. Quick refresher: (3, 4) plus (4,).
-- The silent bug: (N,) minus (N, 1) gives (N, N) and the loss still runs. `[:, None]` and `keepdims=True` make the intended shape visible.
-- On purpose: (N, 1, 4) against (1, M, 4) gives (N, M, 4), then a reduction gives an (N, M) table.
-- Central equation: `(N,) − (N,1) → (N,N)`, `(N,1,4) vs (1,M,4) → (N,M,4)`
-> Widget (built): **Broadcasting visualizer (presets: silent bug, bias, column scale, pairwise, image mean, error; or typed shapes).** Aligns two shapes from the right and marks each axis equal, stretch or error; Step resolves one axis at a time; the readout gives the result shape and value counts.
-> Derivation: **Why (N,) minus (N, 1) is (N, N).** Align from the right: (N,) becomes (1, N); each size-1 axis stretches, so entry (i, j) is a_j − b_i. The insight: the rule never asks whether you meant it, so the result shape is the only evidence.
-> Running example: **Shelf counting: pairwise IoU between detections.** (N, 4) and (M, 4) boxes become (N, 1, 4) and (1, M, 4); corners via max and min give the (N, M) IoU table with no loop.
-> Code: **broadcast_bug_and_iou.py.** y_pred (8,) minus y_true (8, 1) gives (8, 8), MSE 0.6576 against the correct 0.0125, the PyTorch warning, then the (3, 2) IoU table with every intermediate shape.
-> How this goes wrong: **A silent broadcasting bug.** Symptom: the loss runs and goes down a little but the metric is poor. Cause: (N,) minus (N, 1) averaged an (N, N) matrix. Fix: assert shapes before the loss, squeeze or unsqueeze on purpose, test on a hand-checked batch.
-> In the wild (Deep learning): **Broadcast warnings in framework loss functions.** PyTorch mse_loss warns "Using a target size ... that is different to the input size ... This will likely lead to incorrect results due to broadcasting" (wording verified by running torch 2.15).
+- KeyIdea `broadcast-aligns-right` and KeyIdea `shape-is-the-evidence`. Central equation: `(N,) − (N,1) → (N,N)`.
+> Widget: **Broadcasting visualizer**, linked to the notebook variables. Steps: `silent`, `guard` (bug cell, AssertionError), `iou` (pairwise IoU from (N, 1, 4) against (1, M, 4)). Derivation fold: why (N,) minus (N, 1) is (N, N). Explain it back: why no error. GoesWrong: a silent broadcasting bug. In the wild: framework loss warnings.
 
 #### Reshape, view, permute and contiguity
-- reshape keeps buffer order and returns a view when possible, otherwise a copy. PyTorch flatten and reshape may return a view or a new tensor; NumPy flatten always copies.
-- transpose and permute change strides, not memory, so the result is usually not contiguous. Hand example: x.T of a (2, 3) has strides (1, 3), not the row-major (2, 1).
-- `.view` on a non-contiguous tensor raises an error (merging axes needs outer stride = inner size × inner stride, here 1 against 6), `.reshape` copies, `.contiguous()` copies. NumPy: reshape, `.T`, ascontiguousarray. Views share data.
-- Central equation: `contiguous ⇔ sⱼ = ∏_{l>j} d_l for every axis j`
-> Table: **Reshape, view, flatten, transpose or permute, contiguous, ravel.** Columns: changes shape, changes buffer, fails or copies when, NumPy equivalent.
-> Go deeper (advanced): **A5 Kronecker products and vec, "Flattening a matrix: vec".** Math's vec stacks columns while NumPy flattens rows, and the advanced lesson uses this to turn matrix equations into vector ones. (Route `/advanced/kronecker-and-vec#flattening-a-matrix-vec`.)
+- KeyIdea `view-is-a-new-reading`. Contiguous exactly when the strides are the row-major strides. `view` refuses, `reshape` and `.contiguous()` copy (PyTorch facts in prose).
+> Step: `view` (transpose strides, shares_memory, ascontiguousarray, write-through). Explain it back: why x.T is free but x.T.copy() is not. Go deeper: A5 on vec.
 
 #### Matmul, batches and einsum
-- `@` follows the lesson 02 rule on the last two axes; leading axes are batch axes and broadcast: (B, m, n) @ (B, n, p) gives (B, m, p); (B, m, n) @ (n, p) applies one matrix to the batch.
-- For row batches, `Y = X Wᵀ` with X (N, n) and W (m, n) is `nn.Linear`.
-- einsum names each axis with a letter; letters missing from the output are summed. Cost is the product of all letter sizes (2·3·5 = 30 for a (2, 3) by (3, 5)).
-- Central equation: `C_ij = Σ_k A_ik B_kj ⇔ einsum('ik,kj->ij', A, B)`
-> Widget (built): **Einsum translator (presets for the table rows, or a typed string and shapes).** Letters are colored kept or summed; the readout gives the output shape, multiply-add count and the matching @ form; Step highlights one letter at a time; errors for size or operand mismatches.
-> Table: **Course notation, einsum and @.** Rows: y = Ax, AB, uᵀv, outer product, trace, XᵀX, batch of xᵀMx, X Wᵀ, attention scores. Columns: math, einsum, @ form, output shape.
-> Code: **einsum_vs_matmul.py.** All nine table rows checked against their @ forms with np.allclose and shapes printed, plus batched (B, m, n) @ (B, n, p) and one matrix for a whole batch.
-> In the wild (Deep learning): **Attention scores are one einsum.** Scores are QKᵀ per head, einsum('bhqd,bhkd->bhqk') or Q @ K.transpose(-2, -1), divided by √d_k in Vaswani et al. (2017).
+- KeyIdea `matmul-batches-leading-axes` (`Y = X Wᵀ` for nn.Linear) and KeyIdea `einsum-names-axes`. Central equation: `C_ij = Σ_k A_ik B_kj ⇔ einsum('ik,kj->ij', A, B)`.
+> Widget: **Einsum translator**. Step: `rows` (einsum against @, batched matmul, attention scores).
 
 #### Image layouts: NCHW and HWC
-- A decoded image is HWC. OpenCV loads uint8 HWC in BGR order. PyTorch models expect NCHW float32 in [0, 1].
-- The conversion is a permute, not a reshape. Hand example: (2, 2, 3) strides (6, 3, 1) become (1, 6, 3). channels_last keeps the logical NCHW shape and changes strides to (9216, 1, 192, 3) for (1, 3, 48, 64).
-- Flattening an image to a vector and back uses row-major order; the same shape and order must be used to restore it.
-- Central equation: `v = vec_row(I), I ∈ ℝ^{H×W×C} → v ∈ ℝ^{HWC}`
-> Running example: **Food portion: a depth map times a mask.** A square (64, 64) depth times a mask that arrived as (64, 64, 1) silently broadcasts to (64, 64, 64), giving a sum of 45505 instead of 709. Print shapes before summing.
-> Code: **image_layouts.py.** cv2 encode and decode of a synthetic image, BGR to RGB, permute to (3, H, W), float32, batch axis, channels_last strides, flatten and restore (and the wrong reshape), mask broadcast.
-> How this goes wrong: **The transposed or color-swapped image.** Symptom: worse results in production, blue-tinted or rotated saved crops. Cause: BGR fed to an RGB model, (W, H) reshape instead of transpose, or (x, y) used where the array wants [row, col]. Fix: write down layout, channel order and dtype at each interface; assert shapes; save and look at one preprocessed image.
-> In the wild (Deep learning): **channels_last for faster convolutions.** The PyTorch channels last tutorial reports over 22% gains in an AMP GPU test and gains on recent Intel CPUs; measure on your own hardware.
+- KeyIdea `permute-not-reshape`: HWC to CHW moves axes; a reshape scrambles the image. BGR flip as `img[..., ::-1]`.
+> Steps: `permute` (images drawn: original, BGR-flipped, scrambled), `mask` (bug cell: depth times a (64, 64, 1) mask). GoesWrong: the transposed or color-swapped image. In the wild: channels_last.
+> How a paper writes this: Vaswani et al. (2017), Section 3.2.1, eq. (1), decoded as shapes and einsum (`qd,kd->qk`, `bhqd,bhkd->bhqk`, then `bhqk,bhkd->bhqd` with V).
 
 > Further reading: (1) *Broadcasting*, NumPy user guide. The rule in its official wording with worked shapes. (2) *Tensor Views*, PyTorch documentation. Which operations return views and which may copy. (3) *Einsum is All you Need: Einstein Summation in Deep Learning*, Tim Rocktäschel, 2018. Builds einsum from small examples up to attention.
 
@@ -308,7 +271,7 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 2. A tensor has shape (2, 3) and strides (3, 1). After `.T`, what are the shape and strides, did memory move, and why does `.view(6)` fail on it?
 3. You have a (B, h, q, d) query tensor and a (B, h, k, d) key tensor. Write the einsum for the scores, say which letter is summed, and give the output shape.
 
-**Glossary terms:** Shape, Axis, Row-major order, Stride, Broadcasting, View, Contiguous tensor, Einsum, NCHW and HWC layouts
+**Glossary terms:** Shape, Axis, Row-major order, Stride, Broadcasting, View, Contiguous tensor, Einsum, NCHW and HWC layouts, Permute
 
 ### 03 The determinant
 `/course/03-determinant` · Part 1 · chips: area scaling, orientation, singular

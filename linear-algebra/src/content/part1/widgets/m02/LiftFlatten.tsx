@@ -116,7 +116,7 @@ export function LiftFlatten() {
       'A has shape (3, 2): input R^2, output R^3',
       ...rows,
       `a1 = ${v3s(a1)}, a2 = ${v3s(a2)}`,
-      `rank = ${rk}: the outputs fill ${rk === 2 ? 'a plane' : rk === 1 ? 'a line' : 'only the origin'} in R^3`,
+      `${rk} independent column${rk === 1 ? '' : 's'}: the outputs fill ${rk === 2 ? 'a plane' : rk === 1 ? 'a line' : 'only the origin'} in R^3`,
       n ? `n = a1 x a2 = ${v3s(n)}, and n . A(1, 1) = ${f2(dot3(n, apply32(L, [1, 1])))}` : 'a1 and a2 are parallel, so no normal: the sheet collapsed',
     ].join('\n')
   } else {
@@ -207,7 +207,7 @@ export function LiftFlatten() {
       'A has shape (2, 3): input R^3, output R^2',
       ...rows,
       `a1 = ${v2s(c1)}, a2 = ${v2s(c2)}, a3 = ${v2s(c3)}`,
-      `rank = ${rk}: the outputs fill ${rk === 2 ? 'the whole plane' : rk === 1 ? 'only a line' : 'only the origin'}`,
+      `${rk} independent column${rk === 1 ? '' : 's'}: the outputs fill ${rk === 2 ? 'the whole plane' : rk === 1 ? 'only a line' : 'only the origin'}`,
       nd ? `squashed direction n = rows x = ${v3s(nd)}, and A n = ${v2s(apply23(Fl, nd))}` : 'the rows are parallel, so a whole plane of inputs is squashed to zero',
     ].join('\n')
   }

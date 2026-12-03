@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Controls, Readout, Select, Toggle, Widget, apply, det, fmt, fmtMat, mul, useAnimation, useUid, type Mat2 } from '../../../../components'
+import { Controls, Readout, Select, Toggle, Widget, apply, det, fmt, fmtMat, useAnimation, useUid, type Mat2 } from '../../../../components'
 import { F_SHAPE, UNIT_SQUARE, VIEW_H, VIEW_W, gridLines, mapPoly, polyPoints, toSvg } from '../gridTransformMath'
 import { COMPOSE_PRESETS, COMPOSE_STEPS, chained, composePresetOf, stageMatrix, stageName } from './composeMath'
 import { Entry } from './Entry'
@@ -83,7 +83,6 @@ export function ComposePlayground() {
             {`${prod} = ${finalRows[0]}  ${finalRows[1]}\n`}
             {`${other} = ${altRows[0]}  ${altRows[1]}\n`}
             {`e1 -> ${n1}: (${fmt(e1f[0])}, ${fmt(e1f[1])}) -> ${n2}: (${fmt(e1s[0])}, ${fmt(e1s[1])})  = column 1 of ${prod}\n`}
-            {`det A = ${fmt(det(A))}, det B = ${fmt(det(B))}, det ${prod} = ${fmt(det(final))}, det ${other} = ${fmt(det(mul(first, second)))}\n`}
             {`same place? ${final.every((x, i) => Math.abs(x - alt[i]) < 1e-9) ? 'yes, these two commute' : 'no, order matters'}`}
           </div>
         </Readout>

@@ -34,14 +34,16 @@ describe('reading-time rule', () => {
         '      <Figure />',
         '      <Code lang="python">{SNIPPET}</Code>',
         '      <Code lang="python">{`x = 1`}</Code>',
+        `      <PyStep nb={nb} id="one"><p>${Array.from({ length: 200 }, () => 'guess').join(' ')}</p></PyStep>`,
         '    </div>',
         '  )',
         '}',
       ].join('\n'),
     )
     const e = estimatePage(join(dir, 'Page.tsx'))
-    expect(e).toMatchObject({ words: 600, widgets: 2, codeBlocks: 2, figures: 1 })
-    expect(e.minutes).toBe(10) // 600 / 200 + 2 * 2.5 + 2 * 1
+    expect(e).toMatchObject({ words: 800, widgets: 2, codeBlocks: 3, figures: 1 })
+    expect(e.words).toBe(800) // the PyStep's predict prompt is prose
+    expect(e.minutes).toBe(12) // 800 / 200 + 2 * 2.5 + 3 * 1
   })
 })
 

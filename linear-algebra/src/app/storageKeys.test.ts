@@ -4,10 +4,11 @@ import layout from './Layout.tsx?raw'
 import progress from './progress.ts?raw'
 import theme from './theme.ts?raw'
 import advanced from './advancedMode.ts?raw'
+import skim from './skimMode.ts?raw'
 
 // Repo contract (README "Prefixed storage"): every localStorage key starts with the course slug.
 const SLUG = 'linear-algebra'
-const files: Record<string, string> = { 'index.html': html, 'Layout.tsx': layout, 'progress.ts': progress, 'theme.ts': theme, 'advancedMode.ts': advanced }
+const files: Record<string, string> = { 'index.html': html, 'Layout.tsx': layout, 'progress.ts': progress, 'theme.ts': theme, 'advancedMode.ts': advanced, 'skimMode.ts': skim }
 
 describe('storage keys', () => {
   for (const [name, text] of Object.entries(files)) {

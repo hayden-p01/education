@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InTheWild, M, Math, Note, Refresher, Term } from '../../../components'
+import { Algebra, CanSay, Check, Checks, ExplainBack, FurtherReading, GoesWrong, H3, Hi, InTheWild, KeyIdea, M, Math, Note, PaperWrites, PyStep, Refresher, Term } from '../../../components'
+import { coordsNb, dataNb, spanNb, walkNb } from '../notebooks/m01'
 import { RgbCubeFig } from '../widgets/m01/figures'
 import { SpanExplorer } from '../widgets/m01/SpanExplorer'
 import { TwoGrids } from '../widgets/m01/TwoGrids'
@@ -16,43 +17,81 @@ export default function M01VectorsAndSpaces() {
       </Refresher>
 
       <p>
-        A fall detector looks at a person and gets 17 body keypoints, each an (x, y) pair. A shelf counter looks at a photo and gets a 224 by 224 grid of three color values. Both hand the model a long list of numbers. Before any model touches them, three plain questions come up. Can you add two of these lists, or average them, and get something meaningful? What does it mean for two of them to be near each other? And what would it take to say where one of them is? This lesson answers the first and the third. The second needs length and angle, which arrive in <Link to="/course/06-dot-products-and-projection">lesson 06</Link>.
+        A fall detector looks at a person and gets 17 body keypoints, each an (x, y) pair. A shelf counter looks at a photo and gets a 224 by 224 grid of three color values. Both hand the model a long list of numbers. Three questions come up. Can you add or average two of these lists and get something meaningful? What does it mean for two to be near each other? What would it take to say where one is? This lesson answers the first and the third. The second needs length and angle, which arrive in <Link to="/course/06-dot-products-and-projection">lesson 06</Link>.
       </p>
 
       <H3>What a vector is</H3>
+      <KeyIdea
+        id="three-faces"
+        breaks={
+          <>
+            Arrows stop being drawable after 3 numbers, so past that you work from the list and the add-and-scale faces alone. None of the faces says what &quot;near&quot; means: that needs a ruler, which arrives in <Link to="/course/06-dot-products-and-projection">lesson 06</Link>. And the list face hides meaning: adding two boxes <M>[x, y, w, h]</M> is legal arithmetic, but the result may not be a box you want.
+          </>
+        }
+      >
+        <p>
+          A <Term id="vector">vector</Term> has three faces, and each is the right one for some problem.
+        </p>
+        <ul>
+          <li>
+            <b>The arrow</b> has a length and a direction. It is how you picture a step, such as a wrist moving between two video frames.
+          </li>
+          <li>
+            <b>The list</b> is the <Term id="coordinates">coordinates</Term> you type into code, such as <code>(2, 1)</code> or the pixel <code>(200, 30, 30)</code>.
+          </li>
+          <li>
+            <b>The add-and-scale object</b> is anything you can add and scale. This face decides whether an average or a blend means something, and it is the one the rest of the course leans on.
+          </li>
+        </ul>
+      </KeyIdea>
+
+      <h4>What a vector could represent</h4>
+      <ul>
+        <li>An RGB pixel: 3 numbers, a point in the color cube.</li>
+        <li>A box <M>[x, y, w, h]</M> from a shelf counter: 4 numbers.</li>
+        <li>A keypoint <M>(x, y)</M>: 2 numbers. A pose is 17 of them, so 34 numbers.</li>
+        <li>An image: <M>{String.raw`224 \times 224 \times 3 = 150{,}528`}</M> numbers.</li>
+        <li>An embedding a network produces for an image or a word: often a few hundred numbers.</li>
+        <li>A polynomial <M>{String.raw`a + bx + cx^2`}</M>: its 3 coefficients.</li>
+      </ul>
       <p>
-        A <Term id="vector">vector</Term> has three faces, and each is the right one for some problem. It is an arrow with a length and a direction, which is how you picture a velocity or a step. It is a list of numbers, the <Term id="coordinates">coordinates</Term> you type into code. And it is anything you can add and scale, which is the face that matters most for the rest of the course.
+        One theory covers all of them because all can be added and scaled. Every picture here uses 2 or 3 numbers. <b>The picture is a model of what happens in any number of dimensions, so keep asking which face you are using.</b>
       </p>
+
+      <h4>Adding and scaling by hand</h4>
       <p>
-        Work one case by hand. Take <M>{String.raw`\mathbf{u} = (2, 1)`}</M>: two steps right, one step up. Take <M>{String.raw`\mathbf{v} = (1, 2)`}</M>. To add them, walk along <M>{String.raw`\mathbf{u}`}</M>, then from where you stopped walk along <M>{String.raw`\mathbf{v}`}</M>. You end at <M>{String.raw`(2+1,\, 1+2) = (3, 3)`}</M>, so the sum is added entry by entry. Walk <M>{String.raw`\mathbf{v}`}</M> first and you end at the same place. To scale, multiply every entry: <M>{String.raw`2\mathbf{u} = (4, 2)`}</M> is the same arrow twice as long, and <M>{String.raw`-\mathbf{u} = (-2, -1)`}</M> is the arrow turned around. To subtract, note that <M>{String.raw`\mathbf{u} - \mathbf{v} = (1, -1)`}</M> is the arrow that goes from the tip of <M>{String.raw`\mathbf{v}`}</M> to the tip of <M>{String.raw`\mathbf{u}`}</M>, because walking <M>{String.raw`\mathbf{v}`}</M> and then that arrow lands you on <M>{String.raw`\mathbf{u}`}</M>.
+        Take <M>{String.raw`\ca{\mathbf{u}} = (2, 1)`}</M>: two steps right, one step up. Take <M>{String.raw`\cb{\mathbf{v}} = (1, 2)`}</M>. Walk along <M>{String.raw`\ca{\mathbf{u}}`}</M>, then from where you stopped walk along <M>{String.raw`\cb{\mathbf{v}}`}</M>. You end at <M>{String.raw`(2+1,\, 1+2) = (3, 3)`}</M>. Walk <M>{String.raw`\cb{\mathbf{v}}`}</M> first and you end at the same place. To scale, multiply every entry: <M>{String.raw`2\,\ca{\mathbf{u}} = (4, 2)`}</M> is the same arrow twice as long, and <M>{String.raw`-\ca{\mathbf{u}} = (-2, -1)`}</M> is the arrow turned around.
       </p>
       <VectorOps />
-      <p>
-        Pick each operation in turn and press Step. In Add, the second arrow slides until its tail sits on the tip of the first, and the diagonal is the sum. Tick &quot;Walk v first&quot; and the two walks swap, yet the diagonal does not move. In Subtract, the arrow <M>{String.raw`\mathbf{u} - \mathbf{v}`}</M> starts at the tip of <M>{String.raw`\mathbf{v}`}</M> and slides back to the origin without changing direction or length. In Scale, the factor sweeps from -2 to 2, passing through 0, where the arrow collapses to a point, and through 1, where it is the original.
-      </p>
-      <p>
-        <b>Result.</b> A vector space is any collection of objects that you can add and scale, with the usual rules (order does not matter, scaling distributes over addition, there is a zero object). <b>Intuition.</b> Every later use of the word &quot;linear&quot; in this course needs only these two operations, nothing else. That is why one theory covers arrows, rows of numbers, images and, in the last section, functions.
-      </p>
-      <p>
-        A point and an arrow from the origin carry the same data: the arrow from the origin to <M>{String.raw`(3, 3)`}</M> and the point <M>{String.raw`(3, 3)`}</M> are interchangeable. The origin is the zero vector, <M>{String.raw`\mathbf{0} = (0, 0)`}</M>, the arrow of no steps. It will turn out to sit in everything we build below. Length and angle are not part of the definition. A vector space has no ruler yet.
-      </p>
-      <h4>Running example: a pose is a vector</h4>
-      <p>
-        A pose with 17 keypoints (the COCO layout: nose, eyes, ears, shoulders, elbows, wrists, hips, knees, ankles) is 17 pairs, so 34 numbers, one vector in <M>{String.raw`\mathbb{R}^{34}`}</M>. Averaging two poses is <M>{String.raw`\tfrac12 \mathbf{a} + \tfrac12 \mathbf{b}`}</M>, a vector operation. A clip of T frames, stacked end to end, is one vector in <M>{String.raw`\mathbb{R}^{34T}`}</M>. The pictures we draw in the plane describe all of these, just with more directions than we can draw.
-      </p>
-      <Note kind="key" label="Quick refresher: a vector in NumPy">
+      <KeyIdea
+        id="add-is-walking"
+        breaks={
+          <>
+            For a pose or an image there is no floor to walk on, only the entry-by-entry rule, and a negative scale is not &quot;turn around&quot; for a color: brightness -10 is not a thing you can see.
+          </>
+        }
+      >
         <p>
-          <code>np.array([2.0, 1.0])</code> has shape <code>(2,)</code>. A 1-D array has no orientation: it is neither a row nor a column, and this course writes <code>(n,)</code> for it. <code>u + v</code> and <code>2 * u</code> act entry by entry, which is exactly vector addition and scaling. The <code>*</code> between two arrays also acts entry by entry, so it is not a matrix product. Matrix products use <code>@</code>.
+          <Hi>Adding is walking one arrow, then the other.</Hi> You land at the sum, and the order does not matter. Scaling stretches an arrow, shrinks it, or turns it around when the factor is negative. In numbers, both are done entry by entry.
         </p>
-      </Note>
+      </KeyIdea>
+      <Math>{String.raw`\ca{\mathbf{u}} + \cb{\mathbf{v}} = \cc{(u_1 + v_1,\; u_2 + v_2)}, \qquad k\,\ca{\mathbf{u}} = (k u_1,\; k u_2)`}</Math>
+      <p>In words: the sum adds matching entries, and scaling multiplies every entry by the same number.</p>
+      <PyStep nb={walkNb} id="add">
+        <p>Guess first: if the keypoint makes move u and then move v, where does it end up? What is the point halfway between the two arrows?</p>
+      </PyStep>
+      <p>
+        <b>A vector space is any collection of objects you can add and scale, with the usual rules</b> (order does not matter, there is a zero object). Every later use of &quot;linear&quot; needs only these two operations. The origin is the zero vector, the arrow of no steps, and a point and the arrow from the origin to it carry the same data. Length and angle are not part of the definition: a vector space has no ruler yet. In NumPy a vector has shape <code>(n,)</code>, with no row or column orientation, and <code>*</code> acts entry by entry.
+      </p>
 
       <H3>Linear combinations and span</H3>
       <p>
-        Give yourself two arrows, <M>{String.raw`\mathbf{a}_1`}</M> and <M>{String.raw`\mathbf{a}_2`}</M>, and two sliders. Which points can you reach? You may stretch or flip the first arrow by any amount, do the same to the second, then walk one after the other. A sum of scaled arrows is a <Term id="linear-combination">linear combination</Term>, and the set of all of them is the <Term id="span">span</Term>.
+        Give yourself two arrows, <M>{String.raw`\ca{\mathbf{a}_1}`}</M> and <M>{String.raw`\cb{\mathbf{a}_2}`}</M>, and a slider for each. You may stretch or flip each arrow by any amount, then walk one after the other. A sum of scaled arrows is a <Term id="linear-combination">linear combination</Term>, and the set of all of them is the <Term id="span">span</Term>.
       </p>
-      <Math>{String.raw`c_1\mathbf{a}_1 + c_2\mathbf{a}_2 + \dots + c_k\mathbf{a}_k`}</Math>
+      <Math>{String.raw`\cc{\mathbf{p}} = c_1\,\ca{\mathbf{a}_1} + c_2\,\cb{\mathbf{a}_2} + \dots`}</Math>
+      <p>In words: p is where you land after c1 steps along the first arrow, c2 along the second, and so on. The numbers c1, c2 are the slider settings.</p>
       <p>
-        By hand, take <M>{String.raw`\mathbf{a}_1 = (2, 1)`}</M> and <M>{String.raw`\mathbf{a}_2 = (1, 2)`}</M>. With <M>{String.raw`c_1 = 1`}</M> and <M>{String.raw`c_2 = 2`}</M> you reach <M>{String.raw`1\cdot(2,1) + 2\cdot(1,2) = (4, 5)`}</M>. Can you reach any point, say <M>{String.raw`(4, 5)`}</M> and then <M>{String.raw`(0, 0)`}</M>? The second is easy: all coefficients zero. Now change <M>{String.raw`\mathbf{a}_2`}</M> to <M>{String.raw`(4, 2)`}</M>, which points the same way as <M>{String.raw`\mathbf{a}_1`}</M>. Every combination becomes <M>{String.raw`c_1(2,1) + c_2(4,2) = (c_1 + 2c_2)\,(2, 1)`}</M>, a multiple of one arrow. You can only slide along a single line, and <M>{String.raw`(4, 5)`}</M> is out of reach. So two arrows in the plane reach the whole plane when they point in different directions, and only a line when they do not.
+        By hand, take <M>{String.raw`\ca{\mathbf{a}_1} = (2, 1)`}</M> and <M>{String.raw`\cb{\mathbf{a}_2} = (1, 2)`}</M>. With <M>{String.raw`c_1 = 1`}</M> and <M>{String.raw`c_2 = 2`}</M> you reach <M>{String.raw`(4, 5)`}</M>. Change <M>{String.raw`\cb{\mathbf{a}_2}`}</M> to <M>{String.raw`(4, 2)`}</M>, which points the same way, and every combination becomes <M>{String.raw`(c_1 + 2c_2)\,(2, 1)`}</M>: you slide along a line, and <M>{String.raw`(4, 5)`}</M> is out of reach.
       </p>
       <Note kind="question" label="Predict first">
         <p>
@@ -61,211 +100,176 @@ export default function M01VectorsAndSpaces() {
       </Note>
       <SpanExplorer />
       <p>
-        In 2D, press Step: the tilt of <M>{String.raw`\mathbf{a}_2`}</M> sweeps from -1 to 1. Away from 0 the span is shaded over the whole plane, and the grey dots (every combination with whole coefficients from -3 to 3) form a skewed lattice. At tilt 0 the two arrows are parallel, the shading shrinks to a line and the dots pile onto it. Then drag the sliders <M>{String.raw`c_1`}</M> and <M>{String.raw`c_2`}</M> to land the black dot on the magenta target b = (3, -1). With a generic tilt you always can, and the readout gives the coefficients. At tilt 0 you can never do it, and the readout says so. In 3D, two arrows span the shaded plane. The third arrow, a3, starts inside it (lift 0) and adds nothing. Lift it and the combinations leave the plane: the span is now all of <M>{String.raw`\mathbb{R}^3`}</M>, and you can rotate the view to see the dot leave the plane.
+        In 2D, press Step to tilt <M>{String.raw`\cb{\mathbf{a}_2}`}</M> until the plane collapses to a line, and try to land the dot on the target <M>{String.raw`\cc{\mathbf{b}}`}</M> before and after. In 3D, lift a3 out of the plane.
       </p>
+      <KeyIdea
+        id="span-is-reach"
+        breaks={
+          <>
+            A point can be reachable only with huge slider settings, and a target that is almost in the span, like a noisy measurement, is simply not in it. What to do then is <Link to="/course/07-least-squares">lesson 07</Link>.
+          </>
+        }
+      >
+        <p>
+          <b>The span is every place you can reach with the sliders.</b> It always contains the origin (all sliders at 0) and it is flat: add two reachable points, or scale one, and you are still inside. A set with these properties is a <Term id="subspace">subspace</Term>. Lines and planes through the origin are subspaces.
+        </p>
+      </KeyIdea>
       <p>
-        Two facts about every span follow from the definition. It always contains the origin, because setting every coefficient to 0 gives <M>{String.raw`\mathbf{0}`}</M>. And it is flat: add two combinations or scale one and you get another combination. A set of vectors with these properties, closed under adding and scaling, is a <Term id="subspace">subspace</Term>. Lines and planes through the origin are subspaces. A line that misses the origin is not, since scaling a point on it by 0 leaves it.
+        Asking whether a target <M>{String.raw`\mathbf{b}`}</M> is in the span is asking for coefficients with <M>{String.raw`c_1\mathbf{a}_1 + c_2\mathbf{a}_2 = \mathbf{b}`}</M>, a linear system that <Link to="/course/04-solving-ax-b">lesson 04</Link> solves in general. Here we can read the coefficients straight off the entries.
       </p>
+      <PyStep nb={spanNb} id="reach">
+        <p>Guess first: both targets share x = 3 and y = -1. Which one is in the plane?</p>
+      </PyStep>
       <p>
-        Asking whether a target <M>{String.raw`\mathbf{b}`}</M> is in the span is asking for coefficients with <M>{String.raw`c_1\mathbf{a}_1 + c_2\mathbf{a}_2 = \mathbf{b}`}</M>. That is a linear system, and <Link to="/course/04-solving-ax-b">lesson 04</Link> is about solving it. For now, let NumPy do the search by least squares and report how far the best attempt misses.
-      </p>
-      <Code lang="python" file="span_in_plane.py">{String.raw`
-import numpy as np
-
-# two arrows in R^3 as the columns of A (shape (3, 2)): they span a plane through the origin
-a1 = np.array([2.0, 0.0, 1.0])
-a2 = np.array([0.0, 2.0, 1.0])
-A = np.stack([a1, a2], axis=1)
-print("A shape:", A.shape)
-
-b_in = 1.5 * a1 - 0.5 * a2          # built from the arrows, so it is in the span
-b_out = b_in + np.array([0.0, 0.0, 1.0])  # pushed 1 unit up, out of the plane
-
-for name, b in [("b_in ", b_in), ("b_out", b_out)]:
-    c, res, rank, sv = np.linalg.lstsq(A, b, rcond=None)
-    miss = np.linalg.norm(A @ c - b)  # distance from b to the closest point of the span
-    print(name, "coefficients", np.round(c, 3), " miss", f"{miss:.2e}")
-
-# prints: A shape: (3, 2)
-#         b_in  coefficients [ 1.5 -0.5]  miss 4.97e-16
-#         b_out coefficients [ 1.667 -0.333]  miss 8.16e-01
-`}</Code>
-      <p>
-        The first target was built as <M>{String.raw`1.5\,\mathbf{a}_1 - 0.5\,\mathbf{a}_2`}</M>, and <code>lstsq</code> recovers exactly those coefficients with a miss of about 5e-16, which is zero up to round-off. The second target was pushed one unit up, out of the plane. No coefficients reach it: the best combination still misses by 0.816, the distance from the target down to the plane. A residual near zero means &quot;in the span&quot;. A clearly nonzero residual means &quot;not in the span, and here is how far&quot;.
+        The first two entries fix c1 and c2, because only <code>a1</code> moves x and only <code>a2</code> moves y. Rebuilding with those values reproduces <code>b_in</code> exactly, but misses the third entry of <code>b_out</code> by 1: no slider setting reaches it. <Hi>A target is in the span exactly when the rebuilt combination matches it.</Hi>
       </p>
 
       <H3>Independence, basis and dimension</H3>
       <p>
-        In the 3D picture the third arrow, while it lay inside the plane, was wasted: it added no new reach. A set of arrows is <Term id="linear-independence">independent</Term> when none of them is already in the span of the others. Look at <M>{String.raw`(2, 1)`}</M> and <M>{String.raw`(4, 2)`}</M>. Since <M>{String.raw`2\cdot(2,1) - 1\cdot(4,2) = (0,0)`}</M>, the second is twice the first. The set is dependent, and the zero vector has a recipe with nonzero coefficients. Now try <M>{String.raw`(2,1)`}</M> and <M>{String.raw`(1,2)`}</M>. Setting <M>{String.raw`c_1(2,1) + c_2(1,2) = (0,0)`}</M> gives <M>{String.raw`2c_1 + c_2 = 0`}</M> and <M>{String.raw`c_1 + 2c_2 = 0`}</M>. The first gives <M>{String.raw`c_2 = -2c_1`}</M>, and the second becomes <M>{String.raw`c_1 - 4c_1 = 0`}</M>, so <M>{String.raw`c_1 = 0`}</M> and <M>{String.raw`c_2 = 0`}</M>. The only recipe for zero is the trivial one, so they are independent. That is the test: independent means the only combination equal to the zero vector has every coefficient 0.
+        In the 3D widget the third arrow, while it lay inside the plane, was wasted: it added no new reach. A set of arrows is <Term id="linear-independence">independent</Term> when none of them is already in the span of the others.
       </p>
+      <KeyIdea
+        id="no-wasted-arrow"
+        breaks={
+          <>
+            &quot;Wasted&quot; is all or nothing in exact arithmetic, but real data is never exactly dependent. A duplicated column with a little noise is independent on paper and nearly useless in practice (see the pitfall below).
+          </>
+        }
+      >
+        <p>
+          <b>Independent means no arrow is wasted: each one adds a direction the others cannot reach.</b> If one arrow lies in the span of the rest, some recipe with nonzero amounts adds up to the zero vector. Independent means the only recipe for zero is the trivial one, every amount 0.
+        </p>
+      </KeyIdea>
       <p>
-        A <Term id="basis">basis</Term> is an independent set that spans the space: enough arrows, none wasted. The pair <M>{String.raw`(2,1), (1,2)`}</M> is a basis of the plane. A basis of <M>{String.raw`\mathbb{R}^3`}</M> needs three arrows. The number of arrows in a basis is the <Term id="dimension">dimension</Term> of the space.
+        By hand: since <M>{String.raw`2\cdot(2,1) - 1\cdot(4,2) = (0,0)`}</M>, the arrows <M>{String.raw`(2,1)`}</M> and <M>{String.raw`(4,2)`}</M> are dependent. For <M>{String.raw`(2,1)`}</M> and <M>{String.raw`(1,2)`}</M>, the equations <M>{String.raw`2c_1 + c_2 = 0`}</M> and <M>{String.raw`c_1 + 2c_2 = 0`}</M> give <M>{String.raw`c_2 = -2c_1`}</M>, then <M>{String.raw`c_1 - 4c_1 = 0`}</M>, so both amounts are 0. They are independent.
       </p>
-      <p>
-        <b>Result.</b> Every basis of a given space has the same number of arrows, so dimension is well defined (we use this, we do not prove it). <b>Intuition.</b> A plane through the origin has dimension 2 whatever two arrows you pick to describe it, a line has dimension 1 even when it sits inside <M>{String.raw`\mathbb{R}^{100}`}</M>, and a plane can never hold three independent arrows, since the third would already be in the span of the first two.
-      </p>
-      <h4>Derivation: why a basis gives unique coordinates</h4>
-      <Math>{String.raw`\mathbf{v} = c_1\mathbf{b}_1 + \dots + c_n\mathbf{b}_n \quad\text{and}\quad \mathbf{v} = d_1\mathbf{b}_1 + \dots + d_n\mathbf{b}_n`}</Math>
-      <Math>{String.raw`\mathbf{0} = (c_1 - d_1)\mathbf{b}_1 + \dots + (c_n - d_n)\mathbf{b}_n`}</Math>
-      <Math>{String.raw`c_i = d_i \quad\text{for every } i`}</Math>
-      <p>
-        Step 1: suppose the same vector has two coefficient lists, <M>{String.raw`c`}</M> and <M>{String.raw`d`}</M>. Step 2: subtract the two recipes. Both sides of the subtraction equal <M>{String.raw`\mathbf{v} - \mathbf{v} = \mathbf{0}`}</M>, so you get a combination of the basis arrows that equals the zero vector. Step 3: the basis is independent, and independence says the only such combination has every coefficient zero. So <M>{String.raw`c_i - d_i = 0`}</M> for each <M>{String.raw`i`}</M>. The insight: independence is exactly what makes a list of coordinates well defined. Spanning supplies at least one list, and independence makes it only one.
-      </p>
-      <p>
-        Check it numerically. Stack three candidate arrows as the columns of a matrix <code>B</code> of shape <code>(3, 3)</code>, ask for its rank (the number of independent columns, a word <Link to="/course/05a-column-and-null-space">lesson 05A</Link> makes precise), and solve <M>{String.raw`B\mathbf{c} = \mathbf{v}`}</M> for the coordinates.
-      </p>
-      <Code lang="python" file="is_it_a_basis.py">{String.raw`
-import numpy as np
-
-# three candidate arrows in R^3, stacked as the columns of B (shape (3, 3))
-B = np.array([[2.0, 0.0, 1.0],
-              [0.0, 2.0, 1.0],
-              [1.0, 1.0, 3.0]])
-v = np.array([3.0, 1.0, 2.0])
-print("rank:", np.linalg.matrix_rank(B))          # 3: independent, so B is a basis of R^3
-c = np.linalg.solve(B, v)                          # the one and only coordinate list
-print("coordinates:", np.round(c, 4), " rebuilt:", B @ c)
-
-# make column 3 depend on columns 1 and 2: the third arrow now lies in their plane
-B_dep = B.copy()
-B_dep[:, 2] = 0.5 * B[:, 0] + 0.5 * B[:, 1]
-print("dependent rank:", np.linalg.matrix_rank(B_dep))   # 2
-
-# now nearly dependent: add 1e-10 noise to that column. Rank is a count decided by a tolerance
-rng = np.random.default_rng(0)
-B_near = B_dep + 1e-10 * rng.standard_normal(B_dep.shape)
-s = np.linalg.svd(B_near, compute_uv=False)
-tol = s.max() * max(B_near.shape) * np.finfo(B_near.dtype).eps
-print("singular values:", s)
-print("default tol:", f"{tol:.1e}", " rank:", np.linalg.matrix_rank(B_near))
-print("rank with tol=1e-6:", np.linalg.matrix_rank(B_near, tol=1e-6))
-
-# the symptom: solving with the nearly dependent matrix returns enormous coefficients
-v_out = np.array([3.0, 1.0, 5.0])                  # a target that is not in the plane of the first two arrows
-c_bad = np.linalg.solve(B_near, v_out)
-print("largest coefficient from solve:", f"{np.abs(c_bad).max():.1e}")
-
-# prints: rank: 3
-#         coordinates: [1.5 0.5 0. ]  rebuilt: [3. 1. 2.]
-#         dependent rank: 2
-#         singular values: [3.00000000e+00 2.00000000e+00 1.62638025e-10]
-#         default tol: 2.0e-15  rank: 3
-#         rank with tol=1e-6: 2
-#         largest coefficient from solve: 1.2e+10
-`}</Code>
-      <p>
-        The first matrix has rank 3, so its columns are a basis of <M>{String.raw`\mathbb{R}^3`}</M> and <M>{String.raw`\mathbf{v}`}</M> gets the unique coordinates (1.5, 0.5, 0). Replace the third column by the average of the first two and the rank drops to 2: the third arrow is wasted. Then add noise of size 1e-10 to that column. The smallest singular value (a measure of how much room the column adds) is now 1.6e-10, above the default tolerance of 2e-15, so <code>matrix_rank</code> reports 3.
-      </p>
+      <PyStep nb={spanNb} id="wasted">
+        <p>Guess first: a3 is the average of a1 and a2. Is there a nonzero recipe for the zero vector?</p>
+      </PyStep>
+      <KeyIdea
+        id="basis-is-recipe"
+        breaks={
+          <>
+            A recipe says what to mix but not how much of anything is &quot;a lot&quot;: there is no size or angle yet, so no basis is more natural than another until <Link to="/course/06-dot-products-and-projection">lesson 06</Link>. In function spaces a basis can even be infinite.
+          </>
+        }
+      >
+        <p>
+          A <Term id="basis">basis</Term> is an independent set that spans the space: enough arrows, none wasted. <b>Think of a basis as a recipe, and of the coordinates as the amounts of each ingredient.</b> Spanning guarantees every vector has a recipe, and independence guarantees it has only one.
+        </p>
+      </KeyIdea>
+      <Math>{String.raw`\cc{\mathbf{v}} = c_1\,\ca{\mathbf{b}_1} + c_2\,\cb{\mathbf{b}_2} + \dots + c_n\,\mathbf{b}_n`}</Math>
+      <p>In words: v is built from the basis arrows, and the coordinates (c1, ..., cn) are how much of each to use.</p>
+      <Algebra title="why a basis gives unique coordinates" kind="derivation">
+        <Math>{String.raw`\mathbf{v} = c_1\mathbf{b}_1 + \dots + c_n\mathbf{b}_n \quad\text{and}\quad \mathbf{v} = d_1\mathbf{b}_1 + \dots + d_n\mathbf{b}_n`}</Math>
+        <Math>{String.raw`\mathbf{0} = (c_1 - d_1)\mathbf{b}_1 + \dots + (c_n - d_n)\mathbf{b}_n`}</Math>
+        <Math>{String.raw`c_i = d_i \quad\text{for every } i`}</Math>
+        <p>
+          Step 1: suppose the same vector has two coefficient lists, c and d. Step 2: subtract the two recipes. Both sides equal <M>{String.raw`\mathbf{v} - \mathbf{v} = \mathbf{0}`}</M>, so you get a combination of the basis arrows that equals the zero vector. Step 3: the basis is independent, so the only such combination has every coefficient zero, and <M>{String.raw`c_i - d_i = 0`}</M> for each i. Independence is exactly what makes a list of coordinates well defined.
+        </p>
+      </Algebra>
+      <ExplainBack prompt={<>Why does a basis give each vector exactly one list of coordinates? Use the words &quot;spans&quot; and &quot;independent&quot;.</>}>
+        <p>
+          Because the basis spans the space, every vector can be built from it, so at least one list of amounts exists. Because it is independent, two different lists would give a nonzero recipe for the zero vector, and independence forbids that. So the list is unique.
+        </p>
+      </ExplainBack>
+      <KeyIdea
+        id="dimension-counts-directions"
+        breaks={
+          <>
+            Dimension is a count, not a size. Real data lies near a low-dimensional subspace, not exactly in one (<Link to="/course/13-pca-and-low-rank">lesson 13</Link>).
+          </>
+        }
+      >
+        <p>
+          The number of arrows in a basis is the <Term id="dimension">dimension</Term>, and every basis of a given space has the same number (we use this, we do not prove it). <b>Dimension counts independent directions, not numbers.</b> A plane through the origin has dimension 2 however you describe it, a line has dimension 1 even when it sits inside <M>{String.raw`\mathbb{R}^{100}`}</M>, and a plane can never hold three independent arrows, since the third would already be in the span of the first two.
+        </p>
+      </KeyIdea>
       <GoesWrong
         title="Rank is a count decided by a tolerance"
-        symptom={<>The rank of a feature matrix with a duplicated, slightly noisy column comes out full, and a later <code>solve</code> returns coefficients around 1e10.</>}
-        cause={<>Independence is an exact yes or no, but floating point and measurement noise make dependent columns only nearly dependent. <code>matrix_rank</code> counts singular values above <code>S.max() * max(M, N) * eps</code> (the default from the NumPy documentation), so a noise-level singular value of 1e-10 counts as a real direction.</>}
-        fix={<>Look at all the singular values (<Link to="/course/12a-svd">lesson 12A</Link>) instead of trusting one rank number, and pick the tolerance on purpose: <code>matrix_rank(B, tol=1e-6)</code> gives 2 here. Numerical rank comes back in <Link to="/course/17-numerics">lesson 17</Link>.</>}
+        symptom={<>The rank of a feature matrix with a duplicated, slightly noisy column comes out full, and a later <code>solve</code> returns coefficients near 1e10.</>}
+        cause={<>Independence is an exact yes or no, but measurement noise makes dependent columns only nearly dependent. For the dependent matrix with columns (2, 0, 1), (0, 2, 1) and their average, adding noise of size 1e-10 gives a smallest singular value of 1.6e-10. NumPy&apos;s default <code>matrix_rank</code> tolerance (about 2e-15 here) counts it as a real direction, so the rank reads 3.</>}
+        fix={<>Look at all the singular values (<Link to="/course/12a-svd">lesson 12A</Link>) instead of trusting one rank number, and choose the tolerance on purpose: <code>tol=1e-6</code> gives rank 2 here. Numerical rank comes back in <Link to="/course/17-numerics">lesson 17</Link>.</>}
       />
 
       <H3>Coordinates are a choice</H3>
       <p>
-        A vector is an arrow. The pair (3, 2) is not the arrow, it is directions for finding it: how many steps along each arrow of a chosen basis. Change the basis and the same arrow has a different pair. Those pairs are its coordinates in the basis, and writing <M>{String.raw`(3, 2)`}</M> silently means &quot;3 steps along <M>{String.raw`\mathbf{e}_1`}</M>, 2 along <M>{String.raw`\mathbf{e}_2`}</M>&quot;, the standard basis.
+        A vector is an arrow. The pair (3, 2) is not the arrow, it is directions for finding it: how many steps along each arrow of a chosen basis. Writing <M>{String.raw`(3, 2)`}</M> silently means &quot;3 steps along <M>{String.raw`\mathbf{e}_1`}</M>, 2 along <M>{String.raw`\mathbf{e}_2`}</M>&quot;, the standard basis.
       </p>
       <p>
-        Do one case by hand. Keep <M>{String.raw`\mathbf{v} = (3, 2)`}</M> and use the basis <M>{String.raw`\mathbf{b}_1 = (1, 0)`}</M>, <M>{String.raw`\mathbf{b}_2 = (1, 1)`}</M>. We want <M>{String.raw`c_1\mathbf{b}_1 + c_2\mathbf{b}_2 = \mathbf{v}`}</M>. The second entry reads <M>{String.raw`c_2 = 2`}</M> because only <M>{String.raw`\mathbf{b}_2`}</M> has any height. The first entry reads <M>{String.raw`c_1 + c_2 = 3`}</M>, so <M>{String.raw`c_1 = 1`}</M>. The check is <M>{String.raw`1\cdot(1,0) + 2\cdot(1,1) = (3, 2)`}</M>. Same arrow, new pair: (1, 2). Now stretch both basis arrows by 2, to (2, 0) and (2, 2). Each step is twice as long, so you need half as many: the coordinates become (0.5, 1).
+        Keep <M>{String.raw`\cc{\mathbf{v}} = (3, 2)`}</M> and use the basis <M>{String.raw`\ca{\mathbf{b}_1} = (1, 0)`}</M>, <M>{String.raw`\cb{\mathbf{b}_2} = (1, 1)`}</M>. We want <M>{String.raw`c_1\ca{\mathbf{b}_1} + c_2\cb{\mathbf{b}_2} = \cc{\mathbf{v}}`}</M>. The second entry reads <M>{String.raw`c_2 = 2`}</M>, because only <M>{String.raw`\cb{\mathbf{b}_2}`}</M> has any height. The first entry reads <M>{String.raw`c_1 + c_2 = 3`}</M>, so <M>{String.raw`c_1 = 1`}</M>. Same arrow, new pair: (1, 2). Stretch both basis arrows by 2, to (2, 0) and (2, 2): each step is twice as long, so you need half as many, and the pair becomes (0.5, 1).
       </p>
-      <TwoGrids />
+      <TwoGrids nb={coordsNb} />
       <p>
-        The widget draws the standard grid in grey and the grid of the second basis in color. Look at the dashed path (the standard walk: along x, then along y) and the solid path (the basis walk: along <M>{String.raw`\mathbf{b}_1`}</M>, then along <M>{String.raw`\mathbf{b}_2`}</M>). Both end on the same arrow. Drag the tips of <M>{String.raw`\mathbf{b}_1`}</M>, <M>{String.raw`\mathbf{b}_2`}</M> and <M>{String.raw`\mathbf{v}`}</M> (or focus one and use the arrow keys), choose another basis from the menu, and press Step to sweep the stretch from 0.5 to 3: the coordinates fall as the basis arrows grow. Drag <M>{String.raw`\mathbf{b}_2`}</M> onto the line of <M>{String.raw`\mathbf{b}_1`}</M> and the coordinate pair disappears, because two parallel arrows are not a basis.
+        Dashed path: the standard walk. Solid path: the basis walk. Both end on the same arrow. Drag the tips, press Step to stretch, or drag <M>{String.raw`\cb{\mathbf{b}_2}`}</M> onto the line of <M>{String.raw`\ca{\mathbf{b}_1}`}</M> and the pair disappears.
       </p>
-      <Note kind="question" label="Predict first">
+      <KeyIdea
+        id="coordinates-are-a-choice"
+        breaks={
+          <>
+            A list of numbers with no stated basis, or read in the wrong order such as (x, y) as [row, col], is ambiguous. And some bases are far worse than others: two nearly parallel arrows are a valid basis whose coordinates are huge and fragile.
+          </>
+        }
+      >
         <p>
-          If a vector has coordinates (3, 1) in the standard basis and we use <M>{String.raw`\mathbf{b}_1 = (1, 0)`}</M>, <M>{String.raw`\mathbf{b}_2 = (1, 1)`}</M>, is its first coordinate bigger or smaller than 3? Decide from the picture, then check it in the answer to the second question at the end.
+          <b>The arrow is fixed, and its numbers depend on the grid you measure with.</b> Change the basis and the same arrow gets a different pair. Stretch the basis arrows and the amounts shrink.
         </p>
-      </Note>
+      </KeyIdea>
+      <Math>{String.raw`\cc{\mathbf{v}} = B\mathbf{c} \quad\Longleftrightarrow\quad \mathbf{c} = B^{-1}\cc{\mathbf{v}}`}</Math>
       <p>
-        <b>Result.</b> Collect the basis arrows as the columns of a matrix <M>B</M>. Then <M>{String.raw`B\mathbf{c}`}</M> is the combination with coefficients <M>{String.raw`\mathbf{c}`}</M>, so the coordinates solve <M>{String.raw`B\mathbf{c} = \mathbf{v}`}</M>. <b>Intuition.</b> A basis is a recipe for building vectors, and coordinates are the amounts in the recipe.
+        In words: put the basis arrows in the columns of B, and Bc is the recipe with amounts c. Finding the coordinates means undoing B (<Link to="/course/04-solving-ax-b">lesson 04</Link>). Here we read c off by hand.
       </p>
-      <Math>{String.raw`\mathbf{v} = B\mathbf{c} \quad\Longleftrightarrow\quad \mathbf{c} = B^{-1}\mathbf{v}`}</Math>
-      <p>
-        The inverse is the subject of <Link to="/course/04-solving-ax-b">lesson 04</Link>. In code you rarely form it: <code>np.linalg.solve(B, v)</code> is faster and more accurate. A matrix is a map written in some basis, and a different basis gives a different matrix for the same map (<Link to="/course/09-change-of-basis">lesson 09</Link>). The best basis makes the matrix simple (<Link to="/course/10a-eigenvectors">lesson 10A</Link> and <Link to="/course/12a-svd">lesson 12A</Link>).
-      </p>
-      <Code lang="python" file="two_coordinate_lists.py">{String.raw`
-import numpy as np
-
-v = np.array([3.0, 2.0])                      # the arrow, in the standard basis
-E2 = np.eye(2)                                # columns e1, e2
-B = np.array([[1.0, 1.0],
-              [0.0, 1.0]])                    # columns b1 = (1, 0), b2 = (1, 1)
-
-for name, M in [("standard", E2), ("skewed  ", B), ("stretched x2", 2 * B)]:
-    c = np.linalg.solve(M, v)                 # solve M c = v
-    print(f"{name:12s} coordinates {np.round(c, 3)}   rebuilt {M @ c}   same arrow: {np.allclose(M @ c, v)}")
-
-# prints: standard     coordinates [3. 2.]   rebuilt [3. 2.]   same arrow: True
-#         skewed       coordinates [1. 2.]   rebuilt [3. 2.]   same arrow: True
-#         stretched x2 coordinates [0.5 1. ]   rebuilt [3. 2.]   same arrow: True
-`}</Code>
-      <p>
-        The three printed lists are the same arrow as written in three bases. The reconstruction <code>M @ c</code> returns (3, 2) every time, and the stretched basis halves the pair, as the picture said.
-      </p>
+      <PyStep nb={coordsNb} id="skew">
+        <p>Guess first: which coordinate is fixed by the height of v alone?</p>
+      </PyStep>
+      <PyStep nb={coordsNb} id="stretch">
+        <p>Guess first: you doubled both basis arrows. What happens to the coordinates? Run it and watch the widget above.</p>
+      </PyStep>
+      <ExplainBack prompt={<>What does it mean that coordinates are a choice? Answer with one arrow and two sets of numbers.</>}>
+        <p>
+          The arrow (3, 2) is a fixed thing. Written in the standard basis it is (3, 2), written in the basis (1, 0), (1, 1) it is (1, 2), and in a basis stretched by 2 it is (0.5, 1). The numbers describe a recipe, so they change with the ingredients, while the arrow stays the same.
+        </p>
+      </ExplainBack>
       <GoesWrong
         title="Pixel coordinates in the wrong order"
         symptom={<>Detections or keypoints drawn on an image appear mirrored across the diagonal, or land in the wrong place only when the image is not square.</>}
-        cause={<>A point is a list of numbers in a chosen order. OpenCV and drawing code use (x, y), which is (column, row). NumPy arrays index <code>[row, col]</code>. Swapping them is invisible on a square image with a centered object.</>}
-        fix={<>Name the order next to every variable (<code>xy</code> or <code>rc</code>) and test with a corner whose position you know, such as the top-right pixel of a non-square image: it is <code>(x, y) = (W - 1, 0)</code> and <code>img[0, W - 1]</code>.</>}
-      />
+        cause={<>A point is a list of numbers in a chosen order. OpenCV and drawing code use (x, y), which is (column, row). NumPy arrays index <code>[row, col]</code>. Swapping them is invisible on a square image with a centered object, and on a non-square one it raises an error or silently reads the wrong pixel.</>}
+        fix={<>Name the order next to every variable (<code>xy</code> or <code>rc</code>) and test with a corner whose position you know: the top-right pixel of a non-square image is <code>(x, y) = (W - 1, 0)</code> and <code>img[0, W - 1]</code>.</>}
+      >
+        <PyStep nb={coordsNb} id="pixel-order" />
+      </GoesWrong>
 
       <H3>Images, embeddings and functions as vectors</H3>
-      <p>
-        The vector idea is not only for arrows. An image is a vector: read the pixels row by row into one long list. A 224 by 224 color image has <M>{String.raw`224 \times 224 \times 3 = 150{,}528`}</M> numbers, so it is one point in <M>{String.raw`\mathbb{R}^{150528}`}</M>. Adding two images blends them, scaling one dims it, and a pixel-wise blend <M>{String.raw`0.5\,\mathbf{a} + 0.5\,\mathbf{b}`}</M> is a linear combination exactly like the arrow sums above. Almost every point in that space looks like static. Natural images fill a thin sliver of it, an idea that <Link to="/course/13-pca-and-low-rank">lesson 13</Link> turns into PCA.
-      </p>
-      <p>
-        An embedding is a vector a network produces for an image or a word, with the hope that nearby points mean similar content. &quot;Nearby&quot; needs a ruler, and a vector space does not have one yet. The ruler comes in <Link to="/course/06-dot-products-and-projection">lesson 06</Link>, where cosine similarity also turns out to have traps. Even then, picture-based intuition about distance fails in high dimension: the code below shows that from one random point, the nearest and farthest of 200 others differ by a factor of about 19 in the plane, but only by 1 percent in <M>{String.raw`\mathbb{R}^{150528}`}</M>.
-      </p>
-      <p>
-        Functions are vectors too. Polynomials of degree at most 2 can be added and scaled, and <M>{String.raw`a + bx + cx^2`}</M> is the combination of the three functions <M>{String.raw`1, x, x^2`}</M> with coefficients <M>{String.raw`(a, b, c)`}</M>. They form a space of dimension 3 with basis <M>{String.raw`1, x, x^2`}</M>, and the coefficient triple is the coordinate list. Add <M>{String.raw`1 + 2x + 3x^2`}</M> and <M>{String.raw`-x + 4x^2`}</M> by adding coordinates, <M>{String.raw`(1, 2, 3) + (0, -1, 4) = (1, 1, 7)`}</M>, and the function you get is the sum of the two functions at every x. A sampled signal is a vector of its samples, a use <Link to="/deep/fourier">deep dive D2</Link> builds on for the Fourier transform.
-      </p>
-      <Code lang="python" file="vectors_everywhere.py">{String.raw`
-import numpy as np
-
-# 1. a pose: 17 keypoints, each (x, y), flattened to one vector in R^34
-rng = np.random.default_rng(0)
-pose_a = rng.uniform(0, 1, size=(17, 2))
-pose_b = rng.uniform(0, 1, size=(17, 2))
-va, vb = pose_a.reshape(-1), pose_b.reshape(-1)          # shape (34,), row by row: x0, y0, x1, y1, ...
-mean_pose = (0.5 * va + 0.5 * vb).reshape(17, 2)
-print("pose vector:", va.shape, " u+v == v+u:", np.array_equal(va + vb, vb + va))
-
-# 2. an image: (224, 224, 3) array flattened to a vector in R^150528
-img_a = rng.uniform(0, 255, size=(224, 224, 3))
-img_b = rng.uniform(0, 255, size=(224, 224, 3))
-blend = 0.5 * img_a + 0.5 * img_b
-fa, fb = img_a.reshape(-1), img_b.reshape(-1)
-print("image vector:", fa.shape, " blend matches vector blend:", np.allclose(blend.reshape(-1), 0.5 * fa + 0.5 * fb))
-
-# 3. polynomials of degree <= 2 as coefficient vectors (c0, c1, c2) for c0 + c1 x + c2 x^2
-p = np.array([1.0, 2.0, 3.0])                 # 1 + 2x + 3x^2
-q = np.array([0.0, -1.0, 4.0])                # -x + 4x^2
-x = np.linspace(-1, 1, 5)
-ev = lambda c: np.polyval(c[::-1], x)         # polyval wants the highest power first
-print("p+q evaluates to ev(p)+ev(q):", np.allclose(ev(p + q), ev(p) + ev(q)))
-print("3p evaluates to 3 ev(p):    ", np.allclose(ev(3 * p), 3 * ev(p)))
-
-# 4. high-dimensional distances: from one random point, how different are the distances to 200 others?
-for d in (2, 150528):
-    pts = rng.uniform(0, 1, size=(201, d))
-    dist = np.linalg.norm(pts[1:] - pts[0], axis=1)           # shape (200,)
-    print(f"d = {d:6d}: nearest {dist.min():8.3f}  farthest {dist.max():8.3f}  ratio {dist.max() / dist.min():5.2f}")
-
-# prints: pose vector: (34,)  u+v == v+u: True
-#         image vector: (150528,)  blend matches vector blend: True
-#         p+q evaluates to ev(p)+ev(q): True
-#         3p evaluates to 3 ev(p):     True
-#         d =      2: nearest    0.042  farthest    0.796  ratio 18.83
-#         d = 150528: nearest  157.863  farthest  159.038  ratio  1.01
-`}</Code>
-      <InTheWild title="Mixup: training on blends of images" field="Vision">
+      <KeyIdea
+        id="data-is-a-point"
+        breaks={
+          <>
+            Adding two boxes <M>[x, y, w, h]</M> is a vector operation, but the sum may not be a box you want. Most points of image space look like static, and a blend of two photos is a double exposure, not a new photo. High-dimensional distances also concentrate (see below), so &quot;nearest&quot; carries less than your 2D intuition says.
+          </>
+        }
+      >
         <p>
-          Zhang, Cisse, Dauphin and Lopez-Paz (ICLR 2018) train a classifier on linear combinations of two training images and of their labels, with weights drawn at random. The blended image is the arrow sum of this lesson applied to 150,528 numbers, and the paper reports that this reduces the memorization of corrupt labels and increases robustness to adversarial examples.
+          <b>A pose, an image or an embedding is one point in a space with as many axes as it has numbers.</b> Adding, scaling and averaging such points means something: the midpoint of two poses is a pose, and a blend of two images is a mix of them.
         </p>
-      </InTheWild>
+      </KeyIdea>
+      <p>
+        A pose with 17 keypoints is 17 pairs, so 34 numbers, one vector in <M>{String.raw`\mathbb{R}^{34}`}</M>. A clip of T frames, stacked end to end, is one vector in <M>{String.raw`\mathbb{R}^{34T}`}</M>. When you average two poses you use the third face, add and scale. You reason about <M>{String.raw`\mathbb{R}^{34}`}</M> with the rules you saw in the plane.
+      </p>
+      <PyStep nb={dataNb} id="pose">
+        <p>Guess first: is the halfway pose the same as averaging each keypoint separately?</p>
+      </PyStep>
+      <p>
+        An image is the same kind of point: read the pixels row by row into one long list. The 224 by 224 color image has 150,528 numbers, so adding two images blends them and scaling one dims it. Natural images fill a thin sliver of it (PCA, <Link to="/course/13-pca-and-low-rank">lesson 13</Link>). <Hi>Almost every point in image space looks like static.</Hi>
+      </p>
+      <PyStep nb={dataNb} id="image">
+        <p>Guess first: in the mixed label, how much &quot;red shelf&quot; and how much &quot;blue shelf&quot; remain when lambda is 0.7?</p>
+      </PyStep>
+      <p>
+        An embedding is a vector a network produces for an image or a word, with the hope that nearby points mean similar content. &quot;Nearby&quot; needs a ruler, and a vector space does not have one yet; it comes in <Link to="/course/06-dot-products-and-projection">lesson 06</Link>, where cosine similarity also turns out to have traps. Even with a ruler, 2D intuition fails in high dimension: for 200 uniform random points, the farthest is about 14 times the nearest in the plane (one seeded run), but only 1.01 times in <M>{String.raw`\mathbb{R}^{150528}`}</M>.
+      </p>
+      <p>
+        Functions are vectors too. Polynomials of degree at most 2 can be added and scaled, and <M>{String.raw`a + bx + cx^2`}</M> is the combination of the three functions <M>{String.raw`1, x, x^2`}</M> with coefficients <M>{String.raw`(a, b, c)`}</M>. They form a space of dimension 3. Add <M>{String.raw`1 + 2x + 3x^2`}</M> and <M>{String.raw`-x + 4x^2`}</M> by adding coordinates, <M>{String.raw`(1, 2, 3) + (0, -1, 4) = (1, 1, 7)`}</M>, and the result is the sum of the two functions at every x. A sampled signal is a vector of samples (<Link to="/deep/fourier">deep dive D2</Link>).
+      </p>
       <InTheWild title="Embeddings: nearby means similar" field="Search">
         <p>
           CLIP (Radford et al., 2021) trains an image encoder and a text encoder so that matching pictures and captions land near each other in a shared vector space. Retrieval then reduces to finding the stored vectors closest to a query vector, which is why the question of what &quot;closest&quot; means matters so much in lesson 06.
@@ -277,6 +281,17 @@ for d in (2, 150528):
         </p>
         <RgbCubeFig />
       </InTheWild>
+
+      <PaperWrites
+        paper="Zhang, Cisse, Dauphin and Lopez-Paz, mixup: Beyond Empirical Risk Minimization, ICLR 2018"
+        href="https://arxiv.org/abs/1710.09412"
+        where="Section 2"
+        tex={String.raw`\tilde{x} = \lambda\, \ca{x_i} + (1 - \lambda)\, \cb{x_j}, \qquad \tilde{y} = \lambda\, \ca{y_i} + (1 - \lambda)\, \cb{y_j}`}
+      >
+        <p>
+          The paper says x_i, x_j are raw input vectors and y_i, y_j are one-hot label encodings, with lambda between 0 and 1. This is a linear combination whose two weights add to 1, so the result sits on the segment between the two images, the same arithmetic as the blend in the notebook above. The tilde means &quot;made up&quot;: a synthetic training example. The subscripts i and j index training examples, not coordinates, which is a common confusion with <M>{String.raw`c_1\mathbf{a}_1`}</M> in this lesson, where the subscript picks an arrow.
+        </p>
+      </PaperWrites>
 
       <FurtherReading
         items={[
@@ -295,9 +310,19 @@ for d in (2, 150528):
 
       <Note label="Practical takeaway">
         <p>
-          Before you trust a distance between embeddings or a regression on features, ask what the coordinates mean and how many independent directions they hold. Look at <code>np.linalg.svd(X, compute_uv=False)</code> rather than one <code>matrix_rank</code> number, since a tiny singular value means near-duplicate columns. Flatten images with <code>reshape(-1)</code> and keep a fixed order. Write the coordinate order (x, y or row, col) beside every point variable.
+          Before you trust a distance between embeddings or a regression on features, ask what the coordinates mean and how many independent directions they hold. Check the singular values of a feature matrix, not one rank number. Flatten images with <code>reshape(-1)</code> and keep a fixed order. Write the coordinate order (x, y or row, col) beside every point variable.
         </p>
       </Note>
+
+      <CanSay>
+        <li>A vector is an arrow, a list of numbers, and anything you can add and scale.</li>
+        <li>Adding is walking one arrow and then the other, and the order does not matter.</li>
+        <li>The span is every place you can reach with the sliders, and it is flat and contains the origin.</li>
+        <li>Independent means no arrow is wasted, and a dependent set has a nonzero recipe for zero.</li>
+        <li>A basis is a recipe, coordinates are the amounts, and independence makes them unique.</li>
+        <li>Coordinates are a choice: the arrow is fixed and its numbers depend on the basis.</li>
+        <li>Dimension counts independent directions, and a pose or an image is one point in a big space.</li>
+      </CanSay>
 
       <Checks>
         <Check q={<>Three arrows in <M>{String.raw`\mathbb{R}^3`}</M> all lie in one plane. Can they be a basis? What is the dimension of their span, and what does that say about independence?</>}>

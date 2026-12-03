@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Controls, Readout, Select, Widget, useSweep } from '../../../../components'
+import { Controls, Readout, Select, Widget, useNotebookValue, useSweep, type Notebook } from '../../../../components'
 import { BROADCAST_PRESETS, STATUS_TEXT, broadcast, formatShape, parseShape, prod, type AxisStatus } from './broadcastMath'
 
 const W = 480
@@ -10,13 +10,34 @@ const X0 = W - SLOTS * SLOT
 const cls = (s: AxisStatus) => (s === 'equal' ? 'm02t-b-eq' : s === 'error' ? 'm02t-b-err' : 'm02t-b-st')
 const short = (s: AxisStatus) => (s === 'equal' ? 'equal' : s === 'error' ? 'error' : s.startsWith('stretch') ? 'stretch' : 'pad 1')
 
-/** Two shapes, aligned from the right, one axis at a time. */
-export function BroadcastVisualizer() {
+/** The visualizer, following the shapes of two Python variables in a notebook once they exist. */
+export function LinkedBroadcast({ nb, a, b }: { nb: Notebook; a: string; b: string }) {
+  const va = useNotebookValue(nb, a)
+  const vb = useNotebookValue(nb, b)
+  const follow: [string, string] | undefined = va?.kind === 'ndarray' && vb?.kind === 'ndarray' ? [formatShape(va.shape), formatShape(vb.shape)] : undefined
+  return <BroadcastVisualizer follow={follow} names={[a, b]} />
+}
+
+/** Two shapes, aligned from the right, one axis at a time. `follow` replaces the shapes (for example from a notebook run). */
+export function BroadcastVisualizer({ follow, names }: { follow?: [string, string]; names?: [string, string] } = {}) {
   const [preset, setPreset] = useState('bug')
   const [ta, setTa] = useState('(8,)')
   const [tb, setTb] = useState('(8, 1)')
   const [t, setT] = useState(0)
   const anim = useSweep({ from: 0, to: SLOTS, steps: SLOTS, value: t, setValue: setT })
+  const [fa, fb] = follow ?? [undefined, undefined]
+  const [seen, setSeen] = useState<string>()
+  const key = fa === undefined || fb === undefined ? undefined : `${fa}|${fb}`
+  if (key !== seen) {
+    // adjust state during render when the followed shapes change (a new run of the cell)
+    setSeen(key)
+    if (fa !== undefined && fb !== undefined) {
+      setTa(fa)
+      setTb(fb)
+      setPreset('custom')
+      setT(0)
+    }
+  }
   const pick = (v: string) => {
     setPreset(v)
     const p = BROADCAST_PRESETS.find((q) => q.value === v)
@@ -65,8 +86,8 @@ export function BroadcastVisualizer() {
                 ['A op B', 160],
               ] as const
             ).map(([name, y]) => (
-              <text key={name} className="m02t-cap" x={8} y={y + 22} textAnchor="start">
-                {name === 'A op B' ? 'out' : name}
+              <text key={name} className={`m02t-cap ${name === 'A' ? 't-sym-a' : name === 'B' ? 't-sym-b' : 't-sym-c'}`} x={8} y={y + 22} textAnchor="start">
+                {name === 'A op B' ? 'out' : name === 'A' ? (names?.[0] ?? 'A') : name === 'B' ? (names?.[1] ?? 'B') : name}
               </text>
             ))}
             {res.rows.map((r, c) => {
@@ -101,7 +122,7 @@ export function BroadcastVisualizer() {
           </text>
         )}
       </svg>
-      <Readout live>{readout}</Readout>
+      <Readout live>{follow ? `Following your cell: ${names?.[0] ?? 'A'} and ${names?.[1] ?? 'B'}.\n${readout}` : readout}</Readout>
     </Widget>
   )
 }

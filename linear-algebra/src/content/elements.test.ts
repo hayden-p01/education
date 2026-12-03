@@ -23,6 +23,29 @@ function widgetUses(src: string): number {
   return names.reduce((n, name) => n + count(src, new RegExp(`<${name}\\b`, 'g')), 0)
 }
 
+const hasPython = (src: string) => count(src, /<Code lang="python"/g) + count(src, /<PyStep\b/g) > 0
+const derivations = (src: string) => count(src, /<h4>Derivation\b/g) + count(src, /<Algebra\b[^>]*\bkind="derivation"/g)
+/** A page is migrated to the intuition-first format once it uses stepped Pyodide cells. */
+const isMigrated = (src: string) => src.includes('<PyStep')
+
+/** Extra rules for migrated lessons: the intuition marks vocabulary. Returns the rules that fail. */
+export function migratedProblems(src: string): string[] {
+  const bad: string[] = []
+  if (count(src, /<KeyIdea\b/g) < 3) bad.push('at least 3 <KeyIdea>')
+  if (!/<KeyIdea\b[^>]*\bbreaks=/.test(src)) bad.push('at least one KeyIdea with breaks=')
+  const cs = count(src, /<CanSay\b/g)
+  if (cs !== 1) bad.push('exactly one <CanSay>')
+  else if (src.indexOf('<CanSay') > src.indexOf('<Checks')) bad.push('<CanSay> before <Checks>')
+  if (count(src, /<ExplainBack\b/g) < 1) bad.push('at least one <ExplainBack>')
+  if (count(src, /<PaperWrites\b/g) !== 1) bad.push('exactly one <PaperWrites>')
+  if (count(src, /<Hi>/g) < 1) bad.push('at least one <Hi>')
+  for (const m of src.matchAll(/<Note\b([^>]*)>/g)) {
+    const kind = m[1].match(/\bkind="([a-z]+)"/)?.[1]
+    if (kind === 'key' || (kind === undefined && !/label="Practical takeaway"/.test(m[1]))) bad.push(`no <Note kind="key"> for named intuitions: <Note${m[1]}>`)
+  }
+  return bad
+}
+
 describe('finished lessons', () => {
   const filled = Object.entries(pages).filter(([file]) => !outline.has(file))
   it('leaves no page in outline status', () => {
@@ -46,8 +69,8 @@ describe('finished lessons', () => {
         const h3 = count(src, /<H3\b/g)
         expect(h3).toBeGreaterThanOrEqual(3)
         expect(h3).toBeLessThanOrEqual(5)
-        const d = count(src, /<h4>Derivation\b/g)
-        expect(d, 'derivations as <h4>Derivation: ...</h4>').toBeGreaterThanOrEqual(1)
+        const d = derivations(src)
+        expect(d, 'derivations as <h4>Derivation: ...</h4> or <Algebra kind="derivation">').toBeGreaterThanOrEqual(1)
         expect(d).toBeLessThanOrEqual(2)
         const w = widgetUses(src)
         expect(w, 'widgets rendered from the widgets folder').toBeGreaterThanOrEqual(2)
@@ -58,8 +81,12 @@ describe('finished lessons', () => {
         const g = count(src, /<GoesWrong\b/g)
         expect(g).toBeGreaterThanOrEqual(1)
         expect(g).toBeLessThanOrEqual(3)
-        expect(count(src, /<Code lang="python"/g)).toBeGreaterThanOrEqual(1)
+        expect(hasPython(src), '<Code lang="python"> or <PyStep>').toBe(true)
       })
+      if (isMigrated(src))
+        it('follows the intuition marks rules of migrated lessons', () => {
+          expect(migratedProblems(src)).toEqual([])
+        })
       it('ends with further reading, an optional paper guide, the takeaway and three checks', () => {
         expect(count(src, /<FurtherReading\b/g)).toBe(1)
         expect(count(src.split('<FurtherReading')[1] ?? '', /href:/g)).toBeLessThanOrEqual(3)
@@ -91,5 +118,24 @@ describe('Go deeper callouts', () => {
   it('reach every advanced lesson', () => {
     const reached = new Set(targets.map((t) => t.to.split('#')[0]))
     expect(reached.size).toBe(8)
+  })
+})
+
+describe('migrated lesson rules', () => {
+  const good = `<KeyIdea id="a" breaks={<p>x</p>}>1</KeyIdea><KeyIdea id="b">2</KeyIdea><KeyIdea id="c">3</KeyIdea>
+    <p><Hi>aha</Hi></p><ExplainBack prompt="p">m</ExplainBack><PaperWrites paper="p" href="h" tex="x">d</PaperWrites>
+    <Note label="Practical takeaway">t</Note><Note kind="question" label="Predict first">q</Note><CanSay><li>x</li></CanSay><Checks></Checks>`
+  it('accepts a page that follows them', () => {
+    expect(migratedProblems(good)).toEqual([])
+  })
+  it('flags missing marks, key notes and a CanSay after the checks', () => {
+    expect(migratedProblems('<KeyIdea id="a">1</KeyIdea>').length).toBeGreaterThanOrEqual(6)
+    expect(migratedProblems(good + '<Note kind="key">x</Note>')).toHaveLength(1)
+    expect(migratedProblems(good.replace('<Note label="Practical takeaway">', '<Note label="Other">'))).toHaveLength(1)
+    expect(migratedProblems(good.replace('<CanSay><li>x</li></CanSay><Checks></Checks>', '<Checks></Checks><CanSay><li>x</li></CanSay>'))).toEqual(['<CanSay> before <Checks>'])
+  })
+  it('treats a page with <PyStep as migrated', () => {
+    expect(isMigrated('<PyStep')).toBe(true)
+    expect(isMigrated('<Code lang="python"')).toBe(false)
   })
 })
