@@ -53,6 +53,17 @@ This file is for AI agents (Claude Code, Codex, Cursor and others) that create o
   Start gently in core lessons and use it more in advanced ones. The aim is to make papers less intimidating, step by step.
 - **Glossary.** Each course keeps a glossary of its terms, searchable with ⌘K and linked from each term's first use.
 
+### The upgraded lesson format
+
+Lessons are being rebuilt in an intuition-first format, approved by the user on the linear algebra pilot (lessons 01, 02, 02T) and rolled out a few lessons per batch. The reference, with components, marks, notebook rules and tests, is "Upgraded lesson format" in `linear-algebra/docs/CONTENT_GUIDE.md`. In short:
+
+- **Intuition is the backbone.** Each lesson is built around named intuitions ("a matrix is a function", "the determinant is the area scale factor"), each in a Key idea box with a "Where the picture breaks" note. Numbers, code and formulas serve them.
+- **Every section runs picture → words → formula → code.** Read every formula in words. Give recurring symbols one colour in figures, prose, equations and code.
+- **Code runs in the page, in stepped cells** on data the learner recognizes, with a "Guess first" prompt per step, at least one bug cell tied to a "How this goes wrong" box, arrays drawn rather than printed, and only tools the course has already taught.
+- **A small, fixed vocabulary of marks**: bold for the one key claim of a paragraph, a rare highlighter for "aha" lines, Key idea boxes, warning boxes, and "Show the algebra" folds for derivations. Each lesson also has two "Explain it back" prompts, one verified "How a paper writes this" line, and a "You can now say" list before the checks.
+- **An intuitions page** collects every named intuition with its picture and a map of which builds on which (no links to later lessons).
+- Mark each rebuilt lesson `upgraded: true` (Process 0b).
+
 ## Structure and prerequisites
 
 - Order lessons so knowledge builds progressively. **No lesson may depend on a later one.** Enforce this with a test in each course.

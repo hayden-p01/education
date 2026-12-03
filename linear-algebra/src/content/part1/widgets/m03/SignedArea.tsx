@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Controls, Readout, Select, Widget, columns, det, fmt, useAnimation, useUid, type Mat2, type Vec2 } from '../../../../components'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Controls, Readout, Select, Widget, columns, det, fmt, useAnimation, useNotebookValue, useUid, type Mat2, type Notebook, type Vec2 } from '../../../../components'
 import { F_SHAPE, UNIT_SQUARE, VIEW_H, VIEW_W, XMAX, clampToView, fromSvg, mapPoly, placeLabels, polyPoints, setColumn, snap, toSvg } from '../gridTransformMath'
 import { CUBE, CUBE_EDGES, CUBE_FACES, PRESETS2, PRESETS3, apply3, det3, handedness, matches2, matches3, morph2, morph3, project, shoelace, type Mat3 } from './detMath'
 import { Entry } from './Entry'
@@ -16,7 +16,23 @@ const line = (a: Vec2, b: Vec2) => {
   return { x1: p[0], y1: p[1], x2: q[0], y2: q[1] }
 }
 
-export function SignedArea() {
+/** Follows a 2x2 matrix variable of a notebook, so editing a cell and running it moves the widget. */
+function NbSync({ nb, name, onMatrix }: { nb: Notebook; name: string; onMatrix: (m: Mat2) => void }) {
+  const v = useNotebookValue(nb, name)
+  useEffect(() => {
+    if (v && v.kind === 'ndarray' && v.shape.length === 2 && v.shape[0] === 2 && v.shape[1] === 2 && v.data.every((d) => d !== null)) {
+      onMatrix(v.data.map((d) => Math.max(-3, Math.min(3, d as number))) as unknown as Mat2)
+    }
+  }, [v, onMatrix])
+  return null
+}
+
+export type SignedAreaProps = {
+  /** Notebook and variable name of a 2x2 matrix the widget should follow (optional). Entries are clamped to [-3, 3]. */
+  follow?: { nb: Notebook; name: string }
+}
+
+export function SignedArea({ follow }: SignedAreaProps = {}) {
   const uid = useUid()
   const [mode, setMode] = useState<'2' | '3'>('2')
   const [A, setA] = useState<Mat2>([3, 1, 1, 2])
@@ -30,6 +46,14 @@ export function SignedArea() {
     setA(m)
     goto(STEPS)
   }
+  const fromNotebook = useCallback(
+    (m: Mat2) => {
+      setA(m)
+      setMode('2')
+      goto(STEPS)
+    },
+    [goto],
+  )
   const commit3 = (m: Mat3) => {
     setB(m)
     goto(STEPS)
@@ -103,6 +127,7 @@ export function SignedArea() {
 
   return (
     <Widget title="Signed area explorer" id="m03-signed-area" ref={anim.ref}>
+      {follow && <NbSync nb={follow.nb} name={follow.name} onMatrix={fromNotebook} />}
       <div className="m03-root">
         <div className="m03-top">
           <Select label="Mode" value={mode} options={[{ value: '2', label: '2×2 area' }, { value: '3', label: '3×3 volume' }]} onChange={(v) => { setMode(v); goto(STEPS) }} />
@@ -127,7 +152,7 @@ export function SignedArea() {
           <defs>
             <clipPath id={`${uid}clip`}><rect x={0} y={0} width={VIEW_W} height={VIEW_H} /></clipPath>
             <marker id={`${uid}a1`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto-start-reverse"><path className="m03-ah1" d="M0,0 L10,5 L0,10 z" /></marker>
-            <marker id={`${uid}a2`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto-start-reverse"><path className="m03-ah2" d="M0,0 L10,5 L0,10 z" /></marker>
+            <marker id={`${uid}a2`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto-start-reverse"><path className="m03-ah-b" d="M0,0 L10,5 L0,10 z" /></marker>
           </defs>
           <g clipPath={`url(#${uid}clip)`}>
             {unitTicks.map((k) => <line key={`v${k}`} {...line([k, -3], [k, 3])} className="m03-grid" />)}

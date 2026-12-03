@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { Controls, Readout, Select, Slider, Widget, columns, det, fmt, useSweep, useUid, type Vec2 } from '../../../../components'
+import { useEffect, useRef, useState } from 'react'
+import { Controls, Readout, Select, Slider, Widget, columns, det, fmt, useNotebookValue, useSweep, useUid, type Notebook, type Vec2 } from '../../../../components'
 import { MODES, VIEW_H, VIEW_W, XMAX, YMAX, clamp, fromSvg, lineEnds, matrixAt, modeOf, rowLines, snap, solve2, toSvg, type ModeKey } from './solveMath'
 
 const v2 = (v: Vec2) => `(${fmt(v[0], 2)}, ${fmt(v[1], 2)})`
@@ -15,7 +15,24 @@ const labelAt = (p: Vec2, dx: number, dy: number): { x: number; y: number } => (
   y: Math.max(34, Math.min(VIEW_H - 8, p[1] + dy)),
 })
 
-export function RowColumnPicture() {
+/** Follows a length-2 vector variable of a notebook, so editing b in a cell and running it moves the target. */
+function NbSync({ nb, name, onVec }: { nb: Notebook; name: string; onVec: (v: Vec2) => void }) {
+  const v = useNotebookValue(nb, name)
+  useEffect(() => {
+    if (v && v.kind === 'ndarray' && v.shape.length === 1 && v.shape[0] === 2 && v.data.every((d) => d !== null)) {
+      const [p, q] = v.data as unknown as number[]
+      onVec([clamp(snap(p), -XMAX, XMAX), clamp(snap(q), -YMAX, YMAX)])
+    }
+  }, [v, onVec])
+  return null
+}
+
+export type RowColumnPictureProps = {
+  /** Notebook and variable name of a length-2 vector the widget should use as b (optional). */
+  follow?: { nb: Notebook; name: string }
+}
+
+export function RowColumnPicture({ follow }: RowColumnPictureProps = {}) {
   const uid = useUid()
   const [s, setS] = useState(0)
   const [b, setB] = useState<Vec2>([3, 4])
@@ -67,6 +84,7 @@ export function RowColumnPicture() {
 
   return (
     <Widget title="Row picture versus column picture" id="m04-row-column" ref={anim.ref}>
+      {follow && <NbSync nb={follow.nb} name={follow.name} onVec={setB} />}
       <div className="m04-root">
         <Controls anim={anim} label="Squash the columns together">
           <Slider label="squash s" min={0} max={1} step={0.05} value={s} onChange={setS} />
@@ -155,7 +173,7 @@ export function RowColumnPicture() {
           </svg>
         </div>
         <p className="m04-legend">
-          <span className="m04-sw m04-sw1" /> a1 <span className="m04-sw m04-sw2" /> a2 <span className="m04-sw m04-sw3" /> b <span className="m04-sw m04-sw4" /> equation 1 <span className="m04-sw m04-sw5" /> equation 2
+          <span className="m04-sw m04-sw1" /> a1 <span className="m04-sw m04-sw2" /> a2 <span className="m04-sw m04-sw3" /> b <span className="m04-sw m04-sw7" /> x <span className="m04-sw m04-sw4" /> equation 1 <span className="m04-sw m04-sw5" /> equation 2
         </p>
         <Readout live>
           <div className="m04-pre">

@@ -1,6 +1,6 @@
 # linear-algebra: intuition-first pilot
 
-Status: **approved, in progress** (2026-12-03). Branch: `linear-algebra`. Pilot lessons: 01 Vectors and spaces, 02 Matrix as a function, 02T Arrays and tensors. The user reviews the pilot before anything merges to `main` or rolls out to other lessons and courses.
+Status: **pilot approved; rolling out two lessons per batch** (2026-12-03). Branch: `linear-algebra`. Pilot lessons: 01 Vectors and spaces, 02 Matrix as a function, 02T Arrays and tensors. The user reviewed the pilot on the live site and approved it ("looks good now"). Nothing merges to `main` without the user's word.
 
 ## What the user said (feedback after reading lesson 01)
 
@@ -51,7 +51,7 @@ Plus: shorter paragraphs and more subheadings, a margin mini-map of the lesson's
 
 ## After the pilot
 
-- Write the conventions into `AGENTS.md` and the LA `docs/CONTENT_GUIDE.md`, then roll out to the rest of linear algebra, then the other courses.
+- Write the conventions into `AGENTS.md` and the LA `docs/CONTENT_GUIDE.md` (done in batch 1: "Upgraded lesson format" in the content guide, a short summary under "How a lesson works" in `AGENTS.md`), then roll out to the rest of linear algebra, then the other courses.
 - Split the four LA lessons over 35 min under the shared rule: 13 PCA (36), random projections (36), randomized SVD (37), sparse and Schur (37). They are on `KNOWN_OVER` in `linear-algebra/scripts/readingTime.test.ts`.
 
 ## Pilot decisions (2026-12-03, overseer)
@@ -61,3 +61,17 @@ Plus: shorter paragraphs and more subheadings, a margin mini-map of the lesson's
 - **Reading time**: in the linear-algebra copy of `scripts/readingTime.ts`, each `<PyStep>` counts as one code block (1 minute) and its children (the predict prompt) count as prose. Other courses' copies are untouched; align them when the pilot rolls out.
 - **Fixed intuition ids** for the pilot are in `src/content/intuitions/lessons/m01.tsx`, `m02.tsx`, `m02t.tsx`; a test forbids `builds` links to later lessons.
 - **Migrated-lesson rules** (a page with `<PyStep>`): at least 3 KeyIdeas and one `breaks`, one CanSay before Checks, at least one ExplainBack, one PaperWrites, at least one `<Hi>` (see `elements.test.ts`).
+
+## Rollout log
+
+Two lessons per batch, one Sonnet writer per lesson, overseer review, integration of the shared registry and taught list, and the full gates plus headless checks. Nothing committed until the user says so.
+
+### Batch 1 (2026-12-03): 03 The determinant, 04 Solving Ax = b
+
+- **03** (30 min): 6 named intuitions (`det-is-area-scale`, `sign-is-orientation`, `zero-means-squashed`, `scale-factors-multiply`, `shears-keep-area`, `area-hides-shape`); 4 notebooks, 9 steps, 2 bug cells (a flip augmentation that forgets to swap left/right keypoint labels; a determinant used as a singularity alarm). SignedArea follows the `blob` cell's matrix. Paper line: Real NVP, Section 3.1, eq. (2).
+- **04** (32 min): 8 named intuitions (`solving-finds-the-recipe`, `lines-cross-columns-combine`, `one-none-or-infinite`, `inverse-undoes-the-map`, `elimination-keeps-the-crossing`, `pivots-count-new-directions`, `solutions-are-a-shifted-null-space`, `lu-is-saved-elimination`); 4 notebooks, 9 steps, 2 bug cells (an explicit inverse on the Hilbert matrix; three collinear shelf corners). RowColumnPicture follows the `which` cell's `b`. Paper line: Glow, Section 3.2, eqs. (10) and (11).
+- Taught names added: 03 `np.linalg.det, slogdet, cond, np.prod, np.roll, np.log, np.log10, np.sign`; 04 `np.linalg.solve, inv, matrix_rank, LinAlgError, np.indices, np.tril, np.triu`.
+- 04 now lists 03 under Builds on (it builds on 03's named intuitions); its old Related entry was 03.
+- No split: 04 fits at 32 minutes after cutting about 500 words of repetition. It is the densest Part 1 lesson; a split into 04A (pictures and the inverse) and 04B (elimination, rank, LU) stays an option if the user finds it long.
+- Browser Python finding: Pyodide's NumPy returns NaN instead of raising `LinAlgError` on an exactly singular `solve`; the 04 prose and the bug cell say so.
+

@@ -44,7 +44,7 @@ export function CollapseFig() {
   const e1 = R(-2.4, -1.2)
   const e2 = R(2.4, 1.2)
   return (
-    <Fig caption="Left: the input plane. The points (2, 0) and (0, 1) differ by (2, −1). Right: the output plane. The matrix with columns (1, 0.5) and (2, 1) squeezes the whole plane onto one line, so both inputs land on the single point (2, 1).">
+    <Fig caption="Left: the input plane. The points (2, 0) and (0, 1) differ by (2, −1). Right: the output plane. The matrix with columns (1, 0.5) and (2, 1) squeezes the whole plane onto the green line, so both inputs land on the single point (2, 1). The amber dashed segment is the crushed direction: everything along it goes to one point.">
       <svg viewBox="0 0 480 210" role="img" aria-label="Left, an input plane with two marked points. Right, an output plane where the whole plane has collapsed onto a line and both points land on the same spot.">
         <defs>
           <marker id={`${uid}ar`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto"><path className="m03-ah2" d="M0,0 L10,5 L0,10 z" /></marker>
@@ -56,11 +56,12 @@ export function CollapseFig() {
         <line className="m03-dash" x1={p.x} y1={p.y} x2={q.x} y2={q.y} />
         <circle className="m03-dot1" cx={p.x} cy={p.y} r={6} />
         <circle className="m03-dot2" cx={q.x} cy={q.y} r={6} />
-        <text className="t t-s" x={p.x + 4} y={p.y + 18} textAnchor="middle">p</text>
-        <text className="t t-s" x={q.x - 12} y={q.y - 4} textAnchor="end">q</text>
+        <text className="t t-s t-sym-d" x={p.x + 4} y={p.y + 18} textAnchor="middle">p</text>
+        <text className="t t-s t-sym-d" x={q.x - 12} y={q.y - 4} textAnchor="end">q</text>
+        <text className="t t-s t-sym-e" x={(p.x + q.x) / 2 + 8} y={(p.y + q.y) / 2 - 8}>crushed</text>
         <line className="m03-squash" x1={e1.x} y1={e1.y} x2={e2.x} y2={e2.y} />
         <circle className="m03-dot3" cx={out.x} cy={out.y} r={7} />
-        <text className="t t-s" x={out.x - 10} y={out.y - 12} textAnchor="end">Ap = Aq</text>
+        <text className="t t-s t-sym-c" x={out.x - 10} y={out.y - 12} textAnchor="end">Ap = Aq</text>
         <text className="t t-s" x={lx} y={14} textAnchor="middle">input plane</text>
         <text className="t t-s" x={rx} y={14} textAnchor="middle">output plane</text>
         <line className="m03-flow" x1={196} y1={cy} x2={250} y2={cy} markerEnd={`url(#${uid}ar)`} />

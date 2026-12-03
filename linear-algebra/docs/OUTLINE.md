@@ -21,8 +21,8 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 | `/course/01-vectors-and-spaces` | Lesson 01 | Vectors and spaces | 25 |
 | `/course/02-matrix-as-function` | Lesson 02 | A matrix is a function | 32 |
 | `/course/02t-arrays-and-tensors` | Lesson 02T | Arrays and tensors in code | 32 |
-| `/course/03-determinant` | Lesson 03 | The determinant | 20 |
-| `/course/04-solving-ax-b` | Lesson 04 | Solving Ax = b | 30 |
+| `/course/03-determinant` | Lesson 03 | The determinant | 30 |
+| `/course/04-solving-ax-b` | Lesson 04 | Solving Ax = b | 32 |
 | `/course/05a-column-and-null-space` | Lesson 05A | Column space and null space | 25 |
 | `/course/05b-four-subspaces` | Lesson 05B | The four fundamental subspaces | 25 |
 | `/course/06-dot-products-and-projection` | Lesson 06 | Dot products and projection | 25 |
@@ -276,91 +276,106 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 03 The determinant
 `/course/03-determinant` · Part 1 · chips: area scaling, orientation, singular
 **Goal:** Know the determinant as the factor by which a map scales area or volume, with a sign for flips, and see why zero means the map squashes space flat.
-**Time:** about 20 minutes
+**Time:** about 30 minutes (2 widgets, 9 notebook steps)
 **Builds on:** 02 A matrix is a function
 **Refresher:** (1) columns are where the basis arrows land, so the unit square lands on the parallelogram they span. (2) AB applies B first, a reflection flips the picture.
-**Used in the CV course:** 01.1 The camera model (det R = +1 separates rotations from reflections), 02.2 Features, homography and RANSAC (the local area change of a homography or affine warp)
+**Used in the CV course:** 01.1 The camera model (det R = +1 separates rotations from reflections), 02.2 Features, homography and RANSAC (local area change of a homography or affine warp)
 **Opening question:** Is there one number for how much area a map gains or loses, and what happens to it when the map flips the page?
+**Colour slots:** column 1 a1 = a (teal), column 2 a2 = b (pink), image region / output / area(AS) / det(AB) = c (green), input region S and points p, q = d (violet), the crushed direction n = e (amber). ad - bc is coloured by column.
+**Key ideas (ids in `intuitions/lessons/m03.tsx`):** `det-is-area-scale`, `sign-is-orientation`, `zero-means-squashed`, `scale-factors-multiply`, `shears-keep-area`, `area-hides-shape`, each with "Where the picture breaks".
 
 #### How much does a map scale area?
-- diag(2,3) by hand (area 6, circle to ellipse 6π), shear (area 1); same factor for every region; signed area; area(AS) = |det A| area(S).
-> Widget (built): **Signed area explorer (modes: 2×2 area, 3×3 volume).** Draggable column tips, entries, presets, F-shape area ratio, morph from identity with Step.
-> Running example: shelf counting, local linear part diag(4,3) vs diag(2,1.5), det 12 vs 3.
-> Code: **area_scale.py.** Shoelace area ratio equals det with sign for a gallery.
+- diag(2,3) by hand, Predict first (unit circle), shear; key idea det-is-area-scale (every tiny cell becomes the same parallelogram). area(AS) = |det A| area(S) with colours, read in words; signed area.
+> Widget (built, now followable): **Signed area explorer** (modes 2x2 area, 3x3 volume), optional `follow` prop reads the 2x2 matrix `A` of notebook `areaNb` step `blob` via useNotebookValue (entries clamped to [-3, 3]); arrows a1 teal and a2 pink, image parallelogram green.
+> Running example: shelf facings diag(4,3) vs diag(2,1.5) (prose), then food portion.
+> Notebook `areaNb` step `blob`: shoelace area of a food blob in cm and in pixels through a tilted-camera matrix, ratio = det, back to cm^2.
+- Aha: a circle, a cat and a food blob all grow by the same factor.
 
 #### The sign: orientation and flips
-- Reflection across y=x by hand (det −1); column swap negates; sign change passes through zero. Table of gallery dets.
-> Table: determinants of rotation, stretch, shear, reflection, column swap, projection.
-> How this goes wrong: **A reflection sneaks into a fitted rotation** (Kabsch correction).
-> Code: **signs_kabsch.py.** Naive fit det −1, error 0.017; fixed det +1, error 1.387.
+- Walk a1 to a2; reflection across y=x; key idea sign-is-orientation; column swap negates; sign change passes through zero. Table of gallery dets.
+> Notebook `areaNb` step `gallery`: five maps on the blob, signed area ratio = det.
+> Notebook `signNb` step `pose`: 4-point COCO-style skeleton, F = diag(-1, 1), torso triangle signed area.
+> How this goes wrong: **A mirror sneaks into the pipeline** (flip augmentation forgets the left/right labels; fitted rotation with det -1 and the Kabsch correction, prose only). Cites Detectron2 `builtin_meta.py` (keypoint flip pairs) and `detection_utils.py` (keypoints reordered after a flip).
+> Notebook `signNb` step `bug` (bug cell, AssertionError): flip the coordinates only, torso area turns negative; fix swaps rows with flip_idx.
 > In the wild (Graphics): **Back-face culling.**
 
 #### Zero means squashed
-- [[1,2],[.5,1]]: whole plane to one line, (2,0) and (0,1) both to (2,1); not invertible, not onto; det A = 0 ⇔ dependent ⇔ squashes.
-> Figure: collapse of the input plane onto a line (CollapseFig).
+- [[1,2],[.5,1]]: plane to one line, (2,0) and (0,1) both to (2,1). Figure CollapseFig (crushed direction amber, image green, inputs violet). Key idea zero-means-squashed; singular; det A = 0 iff dependent iff squashes.
+> Notebook `flatNb` step `grey`: colour-to-grey 3x3 matrix with equal rows (det 0), two different colours land on the same grey, crushed direction n.
+> Explain it back: why can a map with determinant zero never be undone?
 
 #### Products, and how to compute it
-- det(AB)=det A det B, det(A⁻¹)=1/det A; ad−bc; 3×3 by row expansion; pivots (3·5/3=5); n! cost; slogdet.
-> Widget (built): **Chain of two maps.** Editable A, B, swap order, sweep through the two phases, readouts of det B, det A, product, det(AB), det(BA).
-> Figure: bounding-rectangle picture for ad−bc.
-> Derivation: **Why ad − bc.** Rectangle minus two triangle pairs and two corner rectangles.
-> Code: **product_rule.py.** Product rule, pivots, slogdet.
-> In the wild (Generative models): **Normalizing flows** (Real NVP, triangular Jacobian).
+- Chain example (stretch then shear), key idea scale-factors-multiply, det(AB) = det A det B, inverse divides, AB != BA with the same area factor.
+> Widget (built): **Chain of two maps.**
+> Notebook `chainNb` step `chain`: level the photo (-10 degrees) then cm conversion, det 0.05 cm^2 per pixel in both orders, different maps.
+> Figure + formula: ad - bc as rectangle minus corners (coloured by column); derivation in an Algebra fold.
+- Key idea shears-keep-area: elimination is shears, triangular matrix has area base x height = product of diagonal. Aha: the area is waiting on the diagonal. Elimination costs about n^3 steps against n! terms for row expansion.
+> Notebook `chainNb` step `pivots`: shear E has det 1, U = E B, pivots product = det for 2x2 and 3x3 by a small loop.
+> Notebook `chainNb` step `big`: det of 0.1 I (500) underflows to 0, typical 500x500 overflows to -inf, slogdet gives sign and log.
+> Explain it back: why do area factors multiply even though AB != BA?
+> In the wild (Generative models): **Normalizing flows** (triangular Jacobian, product of the diagonal).
 
 #### What the determinant does not tell you
-- diag(1e6,1e-6) det 1; 0.1 I in 100D det 1e-100; |det| = product of singular values; κ = σ1/σn.
+- diag(1e6,1e-6) det 1; 0.1 I in 100D det 1e-100; key idea area-hides-shape; |det| = product of singular values, kappa = sigma_1/sigma_n (lesson 12A, 17); condition number named in prose.
 > How this goes wrong: **Using the determinant as a singularity alarm.**
-> Code: **flat_vs_conditioned.py.** Rank-1 matrix, same output from two inputs; det versus cond.
-> In the wild (Graphics): **Texture filtering looks at columns, not the determinant** (replaces the area-change-in-warping claim).
+> Notebook `flatNb` step `alarm` (bug cell, AssertionError): guard abs(det) > 1e-10 rejects healthy 0.1 I; fix uses np.linalg.cond, which flags only diag(1e6,1e-6).
+> In the wild (Graphics): **Texture filtering looks at columns, not the determinant.**
+> How a paper writes this: Real NVP (Dinh, Sohl-Dickstein, Bengio, ICLR 2017, arXiv 1605.08803, Section 3.1, eq. 2), p_X(x) = p_Z(f(x)) |det(df/dx^T)|, decoded as the local area scale; notation clash on x and x^T. Placed at the end of the lesson.
 
-**Further reading:** 3Blue1Brown ch. 6; MIT 18.06 lecture 18. **Go deeper:** none. **Reading the paper:** none.
-**Takeaway:** sign test and zero test, area factor; never a singularity alarm; cond/rank; slogdet.
-**Questions:** (1) three inputs to one output, (2) det −3 left hand and twice, (3) tiny det but well behaved.
+**Further reading:** 3Blue1Brown ch. 6; MIT 18.06 lecture 18. **Go deeper:** none.
+**Takeaway:** sign test and zero test, area factor; never a singularity alarm; cond; slogdet.
+**You can now say:** 6 plain claims, one per key idea.
+**Check yourself:** (1) three inputs to one output, (2) det -3 left hand and twice, (3) tiny det but well behaved.
 **Glossary:** parallelepiped, determinant, signed-area, shoelace-formula, orientation, singular-matrix.
 
 ### 04 Solving Ax = b
 `/course/04-solving-ax-b` · Part 1 · chips: inverse, elimination, rank, LU
 **Goal:** See Ax = b as "which input lands on b?", undo a map with its inverse, and know from the picture when there is one solution, none or infinitely many.
-**Time:** about 30 minutes
-**Builds on:** 02 A matrix is a function
-**Related:** 03 The determinant
-**Refresher:** columns combine to b; product applies right factor first, shear; det 0 squashes.
+**Time:** about 32 minutes (2 widgets, 9 notebook steps)
+**Builds on:** 02 A matrix is a function, 03 The determinant (the upgraded lesson builds on 03's named intuitions)
+**Related:** none
+**Refresher:** (1) lesson 02 Ax is a combination of columns. (2) lesson 02 a product applies its right factor first. (3) lesson 03 nonzero determinant means nothing is squashed.
 **Used in the CV course:** 01.2 Calibration, color and back-projection (calibration as solving for K), 02.2 Features, homography and RANSAC (a homography from point pairs), 03.1 Two-view geometry (linear estimation of F and triangulation)
-**Opening question:** I know what a map did to a point; which input produced it, how many, and how does a computer find it?
+**Opening question:** You click the four corners of a shelf face and know where they sit on the shelf plane: which matrix maps one to the other?
+**Colour slots:** column a1 = a (teal), column a2 = b (pink), target b = c (green), unknown x and xp = d (violet), null vector v = e (amber).
+**Key ideas (ids in `intuitions/lessons/m04.tsx`):** `solving-finds-the-recipe`, `lines-cross-columns-combine`, `one-none-or-infinite`, `inverse-undoes-the-map`, `elimination-keeps-the-crossing`, `pivots-count-new-directions`, `solutions-are-a-shifted-null-space`, `lu-is-saved-elimination`, each with "Where the picture breaks".
 
 #### Which input lands on b?
-- By hand A=[[2,-1],[1,2]], b=(3,4): rows 2x1-x2=3, x1+2x2=4 cross at (2,1); columns 2a1+a2=b. Three outcomes only. Predict: det != 0 gives exactly one solution for every b.
-> Widget (built): **Row picture versus column picture (modes: unique, none, infinite).** Squash slider sweep (Play/Step), case select, b sliders and draggable b tip; row panel (lines) and column panel (columns, tip-to-tail recipe, span band), readout of det and outcome.
-> Running example: shelf counting, four corners to an 8x8 homography system; three collinear corners make it singular.
-> Code: **solve_2x2.py.** solve, residual, columns rebuild b.
+- A = [[2,-1],[1,2]], b = (3,4). Row picture (two lines cross at (2,1)), column picture (x1 a1 + x2 a2 = b with colours, read in words). Key ideas: solving finds the recipe; rows cross, columns combine. Never exactly two answers; nonzero determinant gives exactly one for every b (key idea `one-none-or-infinite`).
+> Widget (kept, recoloured): **Row picture versus column picture** (`RowColumnPicture`): a1 teal, a2 pink, b green, solution violet; optional `follow` prop reads the length-2 variable `b` from notebook cell `which`.
+> Notebook `solveNb`: `which` (solve, residual, rebuild b from columns; edit b and the widget follows), `ycbcr` (undo lesson 02's JFIF conversion: (134.8, 74.5, 174.5) gives (200, 120, 40)).
+> Running example: **Shelf counting, four corners to a homography** (8x8 system).
 > In the wild (Vision): **Fitting a warp from point pairs** (getAffineTransform, getPerspectiveTransform).
+> Explain it back: why can a linear system never have exactly two solutions?
 
 #### The inverse undoes the map
-- Grid movie backwards; easy inverses; 1/(ad-bc) formula with hand check A^-1 b = (2,1); socks and shoes with diag(2,1) and shear; never form inv to solve.
-> Code: **inverse_checks.py.** Formula vs inv, (SH)^-1, Hilbert 12 solve vs inv.
-> How this goes wrong: **NaNs from an explicit inverse.**
+- Inverse as the movie backwards, exists exactly when nothing is squashed. 2x2 formula with the area-factor prediction, hand check on A. Socks and shoes (AB)^-1 = B^-1 A^-1 with S and H. Key idea: inverse plays the map backwards. Solve, do not invert (12x12 Hilbert).
+> Notebook `inverseNb`: `undo` (formula vs np.linalg.inv, socks and shoes), `bug` (inv(M) @ b on the Hilbert matrix, worst residual 4e-2, AssertionError; fix np.linalg.solve).
+> How this goes wrong: **An explicit inverse that loses the answer.**
 
 #### Elimination, pivots and rank
-- 2x2 by hand (R2 - R1/2), why the solution stays put, E as shear; 3x3 by hand (multipliers 2,4,3; pivots 2,1,2; x=(1,2,3)); free column example; rank = #pivots; r <= min(m,n); matrix_rank counts singular values.
-> Widget (built): **Elimination stepper.** Systems select (2x2, 3x3, row swap, rank 2 many, rank 2 none), Step through ops, lines pivot with fixed solution point (2x2), pivot/free column highlighting, multipliers, free-variable slider, Show L and U toggle.
-> In the wild (Physics simulation): **Implicit time stepping** (Baraff and Witkin 1998).
+- 2x2 by hand; why the crossing never moves (Hi); E as a shear. Key idea: elimination keeps the crossing. 3x3 (2,1,1|7), (4,3,3|19), (8,7,9|49): multipliers 2, 4, 3, pivots 2, 1, 2, x = (1,2,3). Rank-2 matrix with a wasted column. Key idea: pivots count new directions; r = #pivots = dim of reach; matrix_rank uses a tolerance.
+> Widget (kept): **Elimination stepper** (five systems, L and U toggle).
+> Notebook `elimNb`: `eliminate` (loop, multipliers, back-substitution).
+> In the wild (Physics simulation): **Implicit time stepping** (Baraff and Witkin, 1998).
 
 #### No solution or infinitely many
-- Hand 2x2 [[1,2],[2,4]]; elimination rows 0=c or 0=0; predict 3 eq in 2 unknowns vs 2 in 3.
-> Table: rank versus number of solutions.
-> Derivation: **Solutions are a shifted null space.**
-> Code: **elimination_singular.py.** Elimination loop, xp + t v, LinAlgError vs silent garbage, lstsq, shelf corner system rank 8 vs 7.
-> How this goes wrong: **A singular-matrix error from degenerate data.**
-> In the wild (Vision): **Calibration as the forward link** (findHomography least squares).
+- [[1,2],[2,4]] with b = (3,6) and (3,7); 0 = c versus 0 = 0; free variables n - r; three lines versus two planes; table of cases by rank. Key idea: x = xp + t v with xp violet, v amber; derivation in an Algebra fold; (1,2,0) + t(-1,-1,1).
+> Notebook `elimNb`: `rank` (zero row, pivots, matrix_rank, family residuals for several t, xp and v drawn), `bug` (three collinear shelf corners: 8x8 system rank 7; this browser's solve returns NaN, desktop NumPy may raise LinAlgError; the cell asserts rank 8 and raises AssertionError; fix: four generic corners).
+> How this goes wrong: **A singular-matrix error from degenerate data.** Inconsistent b = (3,8,12) on the rank-2 matrix: solve returns ~1e15 with no warning (stated in prose).
+> In the wild (Vision): **Calibration as the forward link** (findHomography).
+> Explain it back: why are all solutions one particular solution plus the vanishing inputs?
 
 #### LU: elimination saved as a matrix
-- A = LU with L from multipliers (hand 3x3), forward then back substitution, cost n^3/3 then n^2, det from diag U, P: SciPy A = P L U.
-> Code: **lu_factor_solve.py.** Hand L,U, SciPy lu, timing 300 rhs.
+- Multipliers go in L, pivots in U; A = LU for the 3x3; forward then back substitution (c = (7,5,6), x = (1,2,3)); det = product of pivots = 4; PA = LU, SciPy lu_factor / lu_solve (prose only, no SciPy in the browser). Key idea: LU is elimination written down once.
+> Notebook `luNb`: `lu` (hand loop, np.tril/np.triu checks, L @ U == A, det, forward and back substitution), `reuse` (one np.linalg.solve(A, B) with 100 columns vs 100 calls, timing printed).
+> How a paper writes this: Kingma and Dhariwal, Glow (NeurIPS 2018), Section 3.2, eqs. (10), (11): W = P L (U + diag(s)), log|det W| = sum log|s|; notation clash (their P L U order is SciPy's, their U has a zero diagonal).
 
-**Further reading:** MIT 18.06 lecture 2 (and 4); 3Blue1Brown ch. 7; Trefethen and Bau lecture 20. **Go deeper:** none. **Reading the paper:** none.
-**Takeaway:** solve not inv; lu_factor once; check rank, cond, residual; singular error means redundant or inconsistent.
-**Questions:** (1) unique for b1, none for b2 impossible; (2) 3x4 pivots 1,2,4; (3) 10,000 rhs with 500x500.
-**Glossary:** inverse, elimination, back-substitution, pivot, free-column, rank, lu-factorization.
+> Further reading: MIT 18.06 lecture 2; 3Blue1Brown chapter 7; Trefethen and Bau lecture 20.
+**Practical takeaway:** solve instead of inv; factor once for many right-hand sides; print matrix_rank, cond and the residual before trusting a solve.
+**You can now say:** 8 plain claims, one per key idea.
+**Check yourself:** (1) unique for b1 but none for b2 is impossible (independent columns reach everything). (2) pivots in columns 1, 2, 4 of 3x4: 1 free variable, solution line. (3) 10,000 right-hand sides: lu_factor once, lu_solve each; no inverse.
+**Glossary terms:** Inverse, Elimination, Back-substitution, Pivot, Free column, Rank, LU factorization
 
 ### 05A Column space and null space
 `/course/05a-column-and-null-space` · Part 1 · chips: column space, null space, rank-nullity

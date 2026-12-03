@@ -73,6 +73,7 @@ export const entries: RouteEntry[] = [
   },
   {
     path: '/course/03-determinant',
+    upgraded: true,
     group: 'course',
     order: 3,
     number: '03',
@@ -95,6 +96,7 @@ export const entries: RouteEntry[] = [
   },
   {
     path: '/course/04-solving-ax-b',
+    upgraded: true,
     group: 'course',
     order: 4,
     number: '04',
@@ -103,8 +105,8 @@ export const entries: RouteEntry[] = [
     goal:
       'See Ax = b as "which input lands on b?", undo a map with its inverse, and know from the picture when there is one solution, none or infinitely many.',
     part: 1,
-    prereqs: ['/course/02-matrix-as-function'],
-    related: ['/course/03-determinant'],
+    prereqs: ['/course/02-matrix-as-function', '/course/03-determinant'],
+    related: [],
     cv: ['/course/01-2-calibration-and-back-projection', '/course/02-2-features-and-homography', '/course/03-1-two-view-geometry'],
     headings: heads(
       'Which input lands on b?',

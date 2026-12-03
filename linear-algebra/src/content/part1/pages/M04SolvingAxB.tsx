@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Check, Checks, Code, FurtherReading, GoesWrong, H3, InTheWild, M, Math, Note, Refresher, Table, Term } from '../../../components'
+import { Algebra, CanSay, Check, Checks, ExplainBack, FurtherReading, GoesWrong, H3, Hi, InTheWild, KeyIdea, M, Math, Note, PaperWrites, PyStep, Refresher, Sym, Table, Term } from '../../../components'
+import { elimNb, inverseNb, luNb, solveNb } from '../notebooks/m04'
 import { EliminationStepper } from '../widgets/m04/EliminationStepper'
 import { RowColumnPicture } from '../widgets/m04/RowColumnPicture'
 import '../styles/m04.css'
@@ -10,138 +11,143 @@ export default function M04SolvingAxB() {
       <Refresher>
         <ul>
           <li>From <Link to="/course/02-matrix-as-function#columns-are-where-the-basis-vectors-land">lesson 02</Link>: <M>{String.raw`A\mathbf{x}`}</M> is a combination of the columns of <M>{String.raw`A`}</M>, so solving means finding the weights.</li>
-          <li>From <Link to="/course/02-matrix-as-function#multiplication-is-composition-and-order-matters">lesson 02</Link>: a product applies its right factor first, and a shear tilts the output grid without changing area.</li>
-          <li>From <Link to="/course/03-determinant#zero-means-squashed">lesson 03</Link>: a nonzero determinant means the map squashes nothing, and zero means it flattens space so that different inputs share one output.</li>
+          <li>From <Link to="/course/02-matrix-as-function#multiplication-is-composition-and-order-matters">lesson 02</Link>: a product applies its right factor first.</li>
+          <li>From <Link to="/course/03-determinant#zero-means-squashed">lesson 03</Link>: a nonzero determinant means the map squashes nothing, and zero means different inputs share one output.</li>
         </ul>
       </Refresher>
 
       <p>
-        You click the four corners of a shelf face in a photo, and you know where those corners sit on the shelf plane. Somewhere there is a matrix that maps one to the other, and you want it. That is a question of the form: I know what a map did, so which input produced it? Written as an equation it is <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M>: the matrix and the output are known, the input is not. This lesson asks when such an input exists, how many there are, and what a computer does to find it.
+        You click the four corners of a shelf face in a photo, and you know where they sit on the shelf plane. Somewhere there is a matrix that maps one to the other, and you want it: I know what a map did, so which input produced it? As an equation it is <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M>: the matrix and the output are known, the input is not. This lesson asks when such an input exists, how many there are, and how a computer finds it.
       </p>
 
       <H3>Which input lands on b?</H3>
       <p>
-        Start with a system small enough to do by hand. Let <M>{String.raw`A = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}`}</M> and <M>{String.raw`\mathbf{b} = (3, 4)`}</M>. We want <M>{String.raw`\mathbf{x} = (x_1, x_2)`}</M> with <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M>. There are two ways to read this one equation, and both are useful.
+        Take a system small enough to do by hand: <M>{String.raw`A = \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}`}</M> and <M>{String.raw`\mathbf{b} = (3, 4)`}</M>. We want <M>{String.raw`\mathbf{x} = (x_1, x_2)`}</M> with <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M>. This one equation can be read two ways.
       </p>
+      <h4>The row picture: lines that cross</h4>
       <p>
-        <b>The row picture.</b> Read the matrix a row at a time and you get two ordinary equations, <M>{String.raw`2x_1 - x_2 = 3`}</M> and <M>{String.raw`x_1 + 2x_2 = 4`}</M>. Each one is a straight line in the <M>{String.raw`(x_1, x_2)`}</M> plane, and a solution is a point on both lines. They cross at <M>{String.raw`(2, 1)`}</M>: check <M>{String.raw`2\cdot 2 - 1 = 3`}</M> and <M>{String.raw`2 + 2\cdot 1 = 4`}</M>.
+        Read the matrix a row at a time and you get two ordinary equations, <M>{String.raw`2x_1 - x_2 = 3`}</M> and <M>{String.raw`x_1 + 2x_2 = 4`}</M>. Each is a straight line in the <M>{String.raw`(x_1, x_2)`}</M> plane, and a solution is a point on both. They cross at <M>{String.raw`(2, 1)`}</M>: <M>{String.raw`2\cdot 2 - 1 = 3`}</M> and <M>{String.raw`2 + 2\cdot 1 = 4`}</M>.
       </p>
+      <h4>The column picture: a recipe</h4>
       <p>
-        <b>The column picture.</b> Read the matrix a column at a time, as in <Link to="/course/02-matrix-as-function#columns-are-where-the-basis-vectors-land">lesson 02</Link>. The columns are <M>{String.raw`\mathbf{a}_1 = (2, 1)`}</M> and <M>{String.raw`\mathbf{a}_2 = (-1, 2)`}</M>, and the equation says <M>{String.raw`x_1\mathbf{a}_1 + x_2\mathbf{a}_2 = \mathbf{b}`}</M>. Walk two steps along <M>{String.raw`\mathbf{a}_1`}</M>, then one step along <M>{String.raw`\mathbf{a}_2`}</M>: <M>{String.raw`2(2,1) + 1(-1,2) = (3, 4)`}</M>. The same <M>{String.raw`(2, 1)`}</M> appears, now as a recipe: the weights that build the target <M>{String.raw`\mathbf{b}`}</M> out of the columns. The map moved the grid, and <M>{String.raw`\mathbf{b}`}</M> is a spot on the moved grid. We are reading off which grid point it is.
+        Read it a column at a time, as in <Link to="/course/02-matrix-as-function#columns-are-where-the-basis-vectors-land">lesson 02</Link>. The columns are <Sym c="a">a1</Sym> = (2, 1) and <Sym c="b">a2</Sym> = (−1, 2), and the target is <Sym c="c">b</Sym> = (3, 4).
       </p>
+      <Math>{String.raw`\cd{x_1}\,\ca{\mathbf{a}_1} + \cd{x_2}\,\cb{\mathbf{a}_2} = \cc{\mathbf{b}}, \qquad \cd{2}\begin{bmatrix} 2 \\ 1 \end{bmatrix} + \cd{1}\begin{bmatrix} -1 \\ 2 \end{bmatrix} = \begin{bmatrix} 3 \\ 4 \end{bmatrix}`}</Math>
       <p>
-        How many answers can there be? Two straight lines in a plane do one of exactly three things. They cross at one point, they run parallel and never meet, or they lie on top of each other and meet everywhere. They cannot meet at exactly two points, because a straight line is determined by any two of its points. So a linear system has <b>one solution, none, or infinitely many</b>, and nothing in between. In the column picture the three cases read: the columns reach <M>{String.raw`\mathbf{b}`}</M> in exactly one way; they cannot reach <M>{String.raw`\mathbf{b}`}</M> at all; or they reach it in a whole family of ways.
+        In words: walk <Sym c="d">x1</Sym> steps along the first column, then <Sym c="d">x2</Sym> steps along the second, and you must land on <Sym c="c">b</Sym>. The same (2, 1) appears, now as a recipe.
+      </p>
+      <KeyIdea
+        id="solving-finds-the-recipe"
+        breaks={<>There may be no recipe, or many (the idea after next). And with noisy data you do not want an exact recipe but the best approximate one, which is least squares (<Link to="/course/07-least-squares#when-there-is-no-exact-answer">lesson 07</Link>).</>}
+      >
+        <p>Ax = b asks for <b>the recipe of columns that builds b</b>. The matrix is a map and b is an output we saw, so solving means running the map backwards: which input landed on b?</p>
+      </KeyIdea>
+      <KeyIdea
+        id="lines-cross-columns-combine"
+        breaks={<>Past three unknowns you cannot draw the hyperplanes the equations become, but the column picture still reads in words: a recipe of columns.</>}
+      >
+        <p>One system has two pictures: <b>the rows are lines that cross, and the columns are a recipe</b>. The crossing point and the recipe weights are the same numbers.</p>
+      </KeyIdea>
+      <PyStep nb={solveNb} id="which">
+        <p>Guess first: what weights does <code>solve</code> return, and what should <code>x1 a1 + x2 a2</code> rebuild? Then edit <code>b</code>, run again, and watch the widget below follow.</p>
+      </PyStep>
+      <p>
+        The residual <M>{String.raw`A\mathbf{x} - \mathbf{b}`}</M> is what is left when you plug the answer back in: about <M>{String.raw`10^{-16}`}</M> on general data, which is rounding, so compare floats with <code>np.allclose</code>, never <code>==</code>. The same question runs lesson 02&apos;s colour conversion backwards: a camera hands you (Y, Cb, Cr), so which (R, G, B) pixel produced it? That is <M>{String.raw`K\mathbf{x} = \mathbf{b}`}</M> with lesson 02&apos;s matrix <M>{String.raw`K`}</M>.
+      </p>
+      <PyStep nb={solveNb} id="ycbcr">
+        <p>Guess first: which pixel comes back for the orange label?</p>
+      </PyStep>
+
+      <h4>How many answers can there be?</h4>
+      <p>
+        Two lines in a plane do one of three things: cross at one point, run parallel and never meet, or lie on top of each other. They cannot meet at exactly two points, because a straight line is fixed by any two of its points. So a linear system has <b>one solution, none, or infinitely many</b>, and nothing in between.
       </p>
       <Note kind="question" label="Predict first">
-        <p>Take a square matrix with <M>{String.raw`\det A \ne 0`}</M>. Before you look at any <M>{String.raw`\mathbf{b}`}</M>, how many solutions must <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M> have, for every possible <M>{String.raw`\mathbf{b}`}</M>? Think about what a nonzero determinant says the map does to the plane (<Link to="/course/03-determinant#zero-means-squashed">lesson 03</Link>).</p>
+        <p>Take a square matrix with <M>{String.raw`\det A \ne 0`}</M>. How many solutions does <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M> have, for every possible <M>{String.raw`\mathbf{b}`}</M>? Think about what a nonzero determinant says the map does to the plane (<Link to="/course/03-determinant#zero-means-squashed">lesson 03</Link>).</p>
       </Note>
       <p>
-        <b>Result.</b> If <M>{String.raw`A`}</M> is square and <M>{String.raw`\det A \ne 0`}</M>, every <M>{String.raw`\mathbf{b}`}</M> has exactly one solution. <b>Intuition.</b> A nonzero determinant means nothing is squashed, so no two inputs share an output (at most one solution), and the columns span the whole plane, so every output is reached (at least one). The widget lets you break this on purpose. Press Play to slide the second column toward the first. The determinant falls to zero, the two lines become parallel, and the columns line up. Then the picture splits in two depending on where <M>{String.raw`\mathbf{b}`}</M> sits.
+        Exactly one, for every <M>{String.raw`\mathbf{b}`}</M>: nothing is squashed, so no two inputs share an output, and the columns span the plane, so every output is reached.
       </p>
-      <RowColumnPicture />
+      <KeyIdea
+        id="one-none-or-infinite"
+        breaks={<>Nearly parallel lines technically cross once, but the crossing jumps wildly when the data moves a little. That fragility is the condition number of <Link to="/course/17-numerics#condition-number-how-much-errors-grow">lesson 17</Link>.</>}
+      >
+        <p>A linear system has <b>one, none or infinitely many solutions, never exactly two</b>. The count is decided by two questions: does the map squash (determinant zero), and does b lie in the set the columns can reach?</p>
+      </KeyIdea>
       <p>
-        Try three things. Pick the case &quot;None&quot; and drag the magenta tip of <M>{String.raw`\mathbf{b}`}</M> onto the grey band, the line the columns span: the case flips to infinite, and the two lines in the left panel merge into one. Then pull <M>{String.raw`\mathbf{b}`}</M> off the band by one grid step and they separate into parallel lines again. Finally set the squash slider to 0.9 and look at the left panel: the lines still cross, but far from where they would cross for a healthy matrix. A nearly parallel pair of lines makes the crossing point jump wildly when the data moves a little. That fragility returns in <Link to="/course/17-numerics#condition-number-how-much-errors-grow">lesson 17</Link>.
+        Press Play to slide the second column toward the first: the determinant falls to zero and the lines turn parallel. Drag <Sym c="c">b</Sym> onto the grey band the columns span and the lines merge.
       </p>
+      <RowColumnPicture follow={{ nb: solveNb, name: 'b' }} />
       <h4>Running example: shelf counting, four corners to a homography</h4>
       <p>
-        A homography is the 3×3 matrix that warps the shelf plane into the photo. It has 9 entries but only 8 free numbers, because it acts on homogeneous coordinates and is defined up to scale. So we fix the last entry to 1 and look for 8 unknowns. One corner at <M>{String.raw`(x, y)`}</M> in the shelf plane that lands at pixel <M>{String.raw`(u, v)`}</M> gives two equations that are linear in the unknowns, one for <M>{String.raw`u`}</M> and one for <M>{String.raw`v`}</M>. Four corners give 8 equations in 8 unknowns: an 8×8 system <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M> where the unknown <M>{String.raw`\mathbf{x}`}</M> holds the eight entries. It has a unique solution exactly when that 8×8 matrix is invertible. If three of the four clicked corners lie on one line, the equations become dependent, the matrix is singular, and no unique warp exists. Section 4 checks this numerically.
-      </p>
-      <p>
-        First, the small check. Solve the 2×2 system above with NumPy, print the shapes, and confirm the answer both ways: the residual <M>{String.raw`A\mathbf{x} - \mathbf{b}`}</M> (what is left over when you plug the answer back in) should be zero up to rounding, and the weights should rebuild <M>{String.raw`\mathbf{b}`}</M> from the columns.
-      </p>
-      <Code lang="python" file="solve_2x2.py">{String.raw`
-import numpy as np
-
-A = np.array([[2.0, -1.0],
-              [1.0,  2.0]])
-b = np.array([3.0, 4.0])
-print("shapes", A.shape, b.shape)          # (2, 2) (2,)
-
-x = np.linalg.solve(A, b)
-print("x =", x)
-print("residual A @ x - b =", A @ x - b)
-
-# the column picture: the same x is the weights of a combination of the columns
-combo = x[0] * A[:, 0] + x[1] * A[:, 1]
-print("x1 * a1 + x2 * a2 =", combo, " equals b:", np.allclose(combo, b))
-`}</Code>
-      <p>
-        The answer is <code>[2. 1.]</code> and the residual is exactly zero here. On general data the residual is about <M>{String.raw`10^{-16}`}</M>, which is rounding, not error. Compare floats with <code>np.allclose</code>, never <code>==</code>.
+        A homography is the 3×3 matrix that warps the shelf plane into the photo, with 8 free numbers (9 entries, defined up to scale). Each corner gives two linear equations, so four corners give an 8×8 system with a unique answer exactly when that matrix is invertible. Three corners on one line make the equations dependent (section 4).
       </p>
       <InTheWild title="Fitting a warp from point pairs" field="Vision">
         <p>
-          OpenCV's <code>cv2.getAffineTransform</code> takes three pairs of points and returns the 2×3 affine matrix, and <code>cv2.getPerspectiveTransform</code> takes four pairs and returns the 3×3 perspective matrix. Each one builds exactly the kind of linear system above (6 equations for 6 unknowns, and 8 for 8) and solves it. The perspective version takes a <code>solveMethod</code> argument that defaults to LU decomposition, which is the last section of this lesson.
+          OpenCV&apos;s <code>cv2.getAffineTransform</code> takes three pairs of points and returns the 2×3 affine matrix, and <code>cv2.getPerspectiveTransform</code> takes four pairs and returns the 3×3 perspective matrix. Each builds a linear system like the one above (6 equations for 6 unknowns, and 8 for 8) and solves it. The perspective version&apos;s <code>solveMethod</code> defaults to LU decomposition, the last section of this lesson.
         </p>
       </InTheWild>
+      <ExplainBack prompt={<>Why can a linear system never have exactly two solutions? Answer in two sentences, without a formula.</>}>
+        <p>Two different solutions are two different points that both sit on every equation&apos;s line (or plane). A straight line through two points contains the whole line between and beyond them, so every point of it is a solution too, and two answers force infinitely many.</p>
+      </ExplainBack>
 
       <H3>The inverse undoes the map</H3>
       <p>
-        If <M>{String.raw`A`}</M> moves the grid, can we run the movie backwards? Yes, exactly when no two inputs share an output. The matrix that runs the movie backwards is the <Term id="inverse">inverse</Term>, written <M>{String.raw`A^{-1}`}</M>. It satisfies <M>{String.raw`A^{-1}A = I`}</M>: apply <M>{String.raw`A`}</M>, then <M>{String.raw`A^{-1}`}</M>, and every point returns home. Then the solution of <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M> is <M>{String.raw`\mathbf{x} = A^{-1}\mathbf{b}`}</M>, because applying <M>{String.raw`A^{-1}`}</M> to both sides undoes <M>{String.raw`A`}</M> on the left.
+        If <M>{String.raw`A`}</M> moves the grid, can we run the movie backwards? Yes, exactly when no two inputs share an output. The matrix that does it is the <Term id="inverse">inverse</Term>, <M>{String.raw`A^{-1}`}</M>, with <M>{String.raw`A^{-1}A = I`}</M>: apply <M>{String.raw`A`}</M>, then <M>{String.raw`A^{-1}`}</M>, and every point returns home. So <M>{String.raw`\mathbf{x} = A^{-1}\mathbf{b}`}</M>.
       </p>
       <p>
-        Easy cases first. To undo a rotation by 30°, rotate by −30°. To undo <M>{String.raw`\mathrm{diag}(2, 3)`}</M>, divide: <M>{String.raw`\mathrm{diag}(1/2, 1/3)`}</M>. To undo a shear that slides rows to the right, slide them to the left. A map that squashes the plane onto a line has no inverse, because after the squash you cannot tell which of the many inputs you started from. By <Link to="/course/03-determinant#zero-means-squashed">lesson 03</Link>, the inverse exists exactly when <M>{String.raw`\det A \ne 0`}</M>.
+        A map that squashes the plane onto a line has no inverse: afterwards you cannot tell which of many inputs you started from. By <Link to="/course/03-determinant#zero-means-squashed">lesson 03</Link>, the inverse exists exactly when <M>{String.raw`\det A \ne 0`}</M>.
       </p>
       <Note kind="question" label="Predict first">
-        <p>For the 2×2 matrix with entries <M>{String.raw`a, b, c, d`}</M>, the map scales area by <M>{String.raw`ad - bc`}</M>. Undoing it must scale area by the reciprocal. What factor must appear in front of the inverse?</p>
+        <p>For a 2×2 matrix with entries <M>{String.raw`a, b, c, d`}</M>, the map scales area by <M>{String.raw`ad - bc`}</M>. Undoing it must scale area by the reciprocal. What factor must appear in front of the inverse?</p>
       </Note>
       <p>
-        It must be <M>{String.raw`1/(ad - bc)`}</M>, and that is what the formula shows. Here it is, with a hand check on our matrix, where <M>{String.raw`ad - bc = 4 + 1 = 5`}</M>:
+        It must be <M>{String.raw`1/(ad - bc)`}</M>, and that is what the formula shows, with a hand check on our matrix, where <M>{String.raw`ad - bc = 5`}</M>:
       </p>
       <Math>{String.raw`\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad-bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}, \qquad \begin{bmatrix} 2 & -1 \\ 1 & 2 \end{bmatrix}^{-1} = \frac15\begin{bmatrix} 2 & 1 \\ -1 & 2 \end{bmatrix}`}</Math>
       <p>
-        Multiply it by <M>{String.raw`\mathbf{b} = (3, 4)`}</M>: <M>{String.raw`\frac15(2\cdot 3 + 1\cdot 4,\; -3 + 2\cdot 4) = \frac15(10, 5) = (2, 1)`}</M>, the same answer as before. To see why the formula works, multiply the matrix by the second one without its factor: the product is <M>{String.raw`\begin{bmatrix} ad - bc & 0 \\ 0 & ad - bc \end{bmatrix}`}</M>, which is <M>{String.raw`(ad - bc)I`}</M>, so dividing by <M>{String.raw`ad - bc`}</M> gives the identity. When <M>{String.raw`ad - bc = 0`}</M> the division is impossible, which is the formula's way of saying the map is flat.
+        In words: swap the diagonal, negate the off-diagonal, and scale by the reciprocal of the area factor. On <M>{String.raw`\mathbf{b} = (3, 4)`}</M> it gives <M>{String.raw`\frac15(10, 5) = (2, 1)`}</M>, as before. When <M>{String.raw`ad - bc = 0`}</M> the division is impossible, which is the formula&apos;s way of saying the map is flat.
       </p>
       <p>
-        <b>Result.</b> <M>{String.raw`(AB)^{-1} = B^{-1}A^{-1}`}</M>. <b>Intuition.</b> Socks and shoes: you put on socks, then shoes, and you undo it by taking off the shoes first. A product applies its right factor first (<Link to="/course/02-matrix-as-function#multiplication-is-composition-and-order-matters">lesson 02</Link>), so its inverse undoes the left factor first. Check with <M>{String.raw`S = \mathrm{diag}(2, 1)`}</M> and the shear <M>{String.raw`H = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}`}</M>. Then <M>{String.raw`SH = \begin{bmatrix} 2 & 2 \\ 0 & 1 \end{bmatrix}`}</M> has inverse <M>{String.raw`\begin{bmatrix} 1/2 & -1 \\ 0 & 1 \end{bmatrix}`}</M>. The product <M>{String.raw`H^{-1}S^{-1} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}\mathrm{diag}(\tfrac12, 1)`}</M> equals it, while <M>{String.raw`S^{-1}H^{-1}`}</M> has <M>{String.raw`-\tfrac12`}</M> in the corner instead of <M>{String.raw`-1`}</M>.
+        Now a product. You put on socks, then shoes, and you undo it by taking off the shoes first. A product applies its right factor first (<Link to="/course/02-matrix-as-function#multiplication-is-composition-and-order-matters">lesson 02</Link>), so its inverse undoes the left factor first: <M>{String.raw`(AB)^{-1} = B^{-1}A^{-1}`}</M>. Area factors multiply on the way in and divide on the way out.
       </p>
+      <KeyIdea
+        id="inverse-undoes-the-map"
+        breaks={<>Knowing the inverse exists does not mean you should compute it. To solve a system, call <code>solve</code>: it is less work and more accurate (below).</>}
+      >
+        <p>The inverse <b>plays the map backwards, and exists exactly when nothing is squashed</b>. The inverse of a product undoes the steps in reverse order, and its area factor is the reciprocal 1/det.</p>
+      </KeyIdea>
+      <PyStep nb={inverseNb} id="undo">
+        <p>Guess first: with a stretch <code>S</code> and a shear <code>H</code>, which of <code>H⁻¹S⁻¹</code> and <code>S⁻¹H⁻¹</code> equals <code>(SH)⁻¹</code>?</p>
+      </PyStep>
       <p>
-        Now the engineering rule: to solve a system, do not compute <M>{String.raw`A^{-1}`}</M>. It is more work, and it is less accurate, because the inverse of a nearly flat matrix has enormous entries that amplify rounding error. Call <code>np.linalg.solve(A, b)</code>, which eliminates directly (next section). The code below checks the 2×2 formula and the socks-and-shoes rule, then compares both methods on the 12×12 Hilbert matrix, a standard nearly singular matrix whose entries are <M>{String.raw`1/(i + j + 1)`}</M>. All arrays are float64.
-      </p>
-      <Code lang="python" file="inverse_checks.py">{String.raw`
-import numpy as np
-
-A = np.array([[2.0, -1.0], [1.0, 2.0]])
-a, b_, c, d = A.ravel()
-Ainv = np.array([[d, -b_], [-c, a]]) / (a * d - b_ * c)
-print("formula == np.linalg.inv:", np.allclose(Ainv, np.linalg.inv(A)))
-print("A^-1 b =", Ainv @ np.array([3.0, 4.0]))
-
-# socks and shoes: (SH)^-1 = H^-1 S^-1, not S^-1 H^-1
-S = np.diag([2.0, 1.0])
-H = np.array([[1.0, 1.0], [0.0, 1.0]])
-inv = np.linalg.inv
-print("(SH)^-1 == H^-1 S^-1:", np.allclose(inv(S @ H), inv(H) @ inv(S)))
-print("(SH)^-1 == S^-1 H^-1:", np.allclose(inv(S @ H), inv(S) @ inv(H)))
-
-# a nearly singular matrix: the 12 x 12 Hilbert matrix, H[i, j] = 1 / (i + j + 1)
-n = 12
-i, j = np.indices((n, n))
-Hil = 1.0 / (i + j + 1)
-x_true = np.ones(n)
-rhs = Hil @ x_true
-print("shape", Hil.shape, " cond = %.2e" % np.linalg.cond(Hil))
-for name, x in [("solve", np.linalg.solve(Hil, rhs)), ("inv @ b", inv(Hil) @ rhs)]:
-    print(f"{name:8s} residual {np.linalg.norm(Hil @ x - rhs):.2e}   error in x {np.linalg.norm(x - x_true):.2e}")
-`}</Code>
-      <p>
-        Both lines of the first part print <code>True</code> and <code>False</code> as predicted. In the second part the condition number is about <M>{String.raw`10^{16}`}</M>, the edge of what float64 can resolve. <code>solve</code> still leaves a residual near <M>{String.raw`10^{-16}`}</M>, while <code>inv(H) @ b</code> leaves a residual of about 0.1 and an error in <M>{String.raw`\mathbf{x}`}</M> of about 12. Neither recovers the true <M>{String.raw`\mathbf{x}`}</M> exactly (the matrix is too close to flat for that), but the explicit inverse is far worse, and it also costs more.
+        The engineering rule is <b>solve the system, do not form the inverse</b>. The inverse of a nearly flat matrix has enormous entries that amplify rounding error, and forming it costs more. <code>np.linalg.solve(A, b)</code> eliminates directly (next section). The standard test is the 12×12 Hilbert matrix, with entries <M>{String.raw`1/(i + j + 1)`}</M>, which is nearly singular.
       </p>
       <GoesWrong
-        title="NaNs from an explicit inverse"
-        symptom={<><code>inv(A) @ b</code> returns huge values, and a later step turns them into <code>inf</code> or NaN, while <code>solve(A, b)</code> stays sane or at least warns.</>}
+        title="An explicit inverse that loses the answer"
+        symptom={<><code>inv(A) @ b</code> returns an answer that does not satisfy the equations, or huge values that a later step turns into <code>inf</code> or NaN, while <code>solve(A, b)</code> stays sane.</>}
         cause={<>For a nearly singular <code>A</code> the explicit inverse amplifies rounding error, and forming it costs several times more than solving once.</>}
         fix={<>Call <code>solve</code>, print the residual <code>A @ x - b</code> and <code>np.linalg.cond(A)</code>, and treat a huge condition number as a modelling problem, not a numerical one (<Link to="/course/17-numerics#never-invert-explicitly">lesson 17</Link>).</>}
       />
+      <PyStep nb={inverseNb} id="bug">
+        <p>This cell has a bug and NumPy raises nothing. Guess first: will the residual of <code>inv(M) @ b</code> be near 1e-16, like a healthy solve?</p>
+      </PyStep>
 
       <H3>Elimination, pivots and rank</H3>
       <p>
-        How does <code>solve</code> actually find <M>{String.raw`\mathbf{x}`}</M>? It does what you do on paper: <Term id="elimination">elimination</Term>. Take the system <M>{String.raw`2x_1 + x_2 = 5`}</M> and <M>{String.raw`x_1 + 3x_2 = 10`}</M>. Subtract half of the first equation from the second. The second becomes <M>{String.raw`0\cdot x_1 + 2.5x_2 = 7.5`}</M>, so <M>{String.raw`x_2 = 3`}</M>. Put that into the first equation: <M>{String.raw`2x_1 + 3 = 5`}</M>, so <M>{String.raw`x_1 = 1`}</M>.
+        How does <code>solve</code> find <M>{String.raw`\mathbf{x}`}</M>? It does what you do on paper: <Term id="elimination">elimination</Term>. For <M>{String.raw`2x_1 + x_2 = 5`}</M> and <M>{String.raw`x_1 + 3x_2 = 10`}</M>, subtract half of the first equation from the second to get <M>{String.raw`2.5x_2 = 7.5`}</M>, so <M>{String.raw`x_2 = 3`}</M>, and then <M>{String.raw`x_1 = 1`}</M>.
       </p>
       <p>
-        Why is that allowed? In the row picture, replacing an equation by itself minus a multiple of another pivots its line about the crossing point. The point does not move, because it satisfies both equations, so it satisfies any combination of them. The step can also be reversed (add the multiple back), so no solution was gained or lost. In matrix terms the step multiplies both sides by <M>{String.raw`E = \begin{bmatrix} 1 & 0 \\ -\tfrac12 & 1 \end{bmatrix}`}</M>, a shear of the output space (<Link to="/course/02-matrix-as-function#multiplication-is-composition-and-order-matters">lesson 02</Link>). Since <M>{String.raw`E`}</M> can be undone, <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M> and <M>{String.raw`EA\mathbf{x} = E\mathbf{b}`}</M> have the same solutions. Repeat until the system is triangular, with zeros below the diagonal, and then <Term id="back-substitution">back-substitute</Term> from the last unknown up, as we just did.
+        Why is that allowed? Replacing an equation by itself minus a multiple of another pivots its line about the crossing point. <Hi>The crossing does not move, because it satisfies both equations, so it satisfies any combination of them.</Hi> In matrix terms it multiplies both sides by a shear <M>{String.raw`E = \begin{bmatrix} 1 & 0 \\ -\tfrac12 & 1 \end{bmatrix}`}</M> (<Link to="/course/03-determinant#idea-shears-keep-area">lesson 03</Link>), which can be undone.
       </p>
+      <KeyIdea
+        id="elimination-keeps-the-crossing"
+        breaks={<>If a pivot is tiny, dividing by it amplifies rounding error, so real code swaps the largest entry up first (partial pivoting).</>}
+      >
+        <p>Each row operation is a reversible shear of the equations, so <b>elimination moves the lines but never the crossing</b>. Repeat until the system is triangular (zeros below the diagonal), then <Term id="back-substitution">back-substitute</Term> from the last unknown up.</p>
+      </KeyIdea>
       <p>
-        The 3×3 case follows the same pattern. Take the system whose rows are <M>{String.raw`(2, 1, 1 \mid 7)`}</M>, <M>{String.raw`(4, 3, 3 \mid 19)`}</M> and <M>{String.raw`(8, 7, 9 \mid 49)`}</M>, where the last number is <M>{String.raw`\mathbf{b}`}</M>. Clear the first column, then the second:
+        The 3×3 rows are <M>{String.raw`(2, 1, 1 \mid 7)`}</M>, <M>{String.raw`(4, 3, 3 \mid 19)`}</M> and <M>{String.raw`(8, 7, 9 \mid 49)`}</M>, where the last number is <M>{String.raw`\mathbf{b}`}</M>. Clear the first column, then the second:
       </p>
       <Math>{String.raw`\begin{aligned}
 R_2 &\leftarrow R_2 - 2R_1: & (0, 1, 1 \mid 5) \\
@@ -149,37 +155,44 @@ R_3 &\leftarrow R_3 - 4R_1: & (0, 3, 5 \mid 21) \\
 R_3 &\leftarrow R_3 - 3R_2: & (0, 0, 2 \mid 6)
 \end{aligned}`}</Math>
       <p>
-        The last row says <M>{String.raw`2x_3 = 6`}</M>, so <M>{String.raw`x_3 = 3`}</M>. The second row gives <M>{String.raw`x_2 = 5 - 3 = 2`}</M>, and the first gives <M>{String.raw`x_1 = (7 - 2 - 3)/2 = 1`}</M>. The leading entries 2, 1 and 2 on the diagonal are the <Term id="pivot">pivots</Term>. The widget replays this system, and four others, one row operation at a time. In the 2×2 system the two lines pivot on screen and the green solution point never moves. If a pivot position holds a zero, elimination swaps in a row from below, as the &quot;row swap&quot; system shows. Real code also swaps to bring up the largest entry, to keep rounding error small.
+        Back-substitute: <M>{String.raw`x_3 = 3`}</M>, then <M>{String.raw`x_2 = 2`}</M>, then <M>{String.raw`x_1 = 1`}</M>. The leading entries 2, 1 and 2 are the <Term id="pivot">pivots</Term>. The widget replays this system and four others one row operation at a time: in the 2×2 system the lines pivot while the green solution point never moves.
       </p>
       <EliminationStepper />
+      <PyStep nb={elimNb} id="eliminate">
+        <p>Guess first: which multipliers will the loop record, and what will the diagonal of the triangular matrix be?</p>
+      </PyStep>
+      <h4>Pivots count the new directions</h4>
       <p>
-        Now the rank-2 systems. Take <M>{String.raw`A = \begin{bmatrix} 1 & 1 & 2 \\ 2 & 3 & 5 \\ 3 & 4 & 7 \end{bmatrix}`}</M>, where the third column is the sum of the first two. Eliminate: after clearing below the first pivot, rows 2 and 3 are <M>{String.raw`(0, 1, 1)`}</M> and <M>{String.raw`(0, 1, 1)`}</M>, so subtracting one from the other leaves a row of zeros. Column 3 never receives a pivot. Pick the &quot;rank 2&quot; systems in the widget and step through to see the pivot column headers light up and column 3 is marked as free. A column with a pivot brings a new direction that the earlier columns could not make. A column without one is a <Term id="free-column">free column</Term>: it is a combination of the earlier columns and adds nothing. Elimination tells you which columns are redundant before you solve anything.
+        Now a matrix with a wasted arrow: <M>{String.raw`\begin{bmatrix} 1 & 1 & 2 \\ 2 & 3 & 5 \\ 3 & 4 & 7 \end{bmatrix}`}</M>, whose third column is the sum of the first two. Eliminate, and rows 2 and 3 both become <M>{String.raw`(0, 1, 1)`}</M>, so one is wiped to zeros and column 3 never gets a pivot (try the &quot;rank 2&quot; systems in the widget).
       </p>
+      <KeyIdea
+        id="pivots-count-new-directions"
+        breaks={<>In floating point a pivot of <M>{String.raw`10^{-17}`}</M> is a zero in disguise, so <code>np.linalg.matrix_rank</code> does not count pivots: it counts singular values above a tolerance (<Link to="/course/12a-svd">lesson 12A</Link>).</>}
+      >
+        <p>A pivot column <b>brings a direction the earlier columns could not make</b>; a <Term id="free-column">free column</Term> is a wasted arrow. The <Term id="rank">rank</Term> is the number of pivots, which is the dimension of everything the map can reach.</p>
+      </KeyIdea>
+      <Math>{String.raw`r = \#\text{pivots} = \text{number of independent columns} = \dim(\text{outputs the map can reach})`}</Math>
       <p>
-        <b>Result.</b> The <Term id="rank">rank</Term> <M>{String.raw`r`}</M> of a matrix is its number of pivots, which equals its number of independent columns. <b>Intuition.</b> The rank counts how many genuinely different directions the columns provide, so it is the dimension of the set of outputs the map can reach: rank 2 in a 3×3 matrix means the image is a flat sheet in 3D. It always satisfies <M>{String.raw`r \le \min(m, n)`}</M> for an <M>{String.raw`m \times n`}</M> matrix. For a square matrix, <M>{String.raw`\det A \ne 0`}</M> is the same statement as <M>{String.raw`r = n`}</M> (<Link to="/course/03-determinant#products-and-how-to-compute-it">lesson 03</Link> showed the determinant is the product of the pivots, up to sign). The number of independent rows is the same number, which <Link to="/course/05b-four-subspaces">lesson 05B</Link> explains. In floating-point code, <code>np.linalg.matrix_rank</code> does not count pivots. It counts singular values above a tolerance, because a pivot of <M>{String.raw`10^{-17}`}</M> is a zero that rounding disguised (<Link to="/course/12a-svd">lesson 12A</Link>).
-      </p>
-      <Math>{String.raw`r = \#\text{pivots} = \text{number of independent columns}`}</Math>
-      <p>
-        The next section runs this elimination loop in NumPy on the rank-2 matrix and checks the pivots against <code>matrix_rank</code>.
+        In words: rank 2 in a 3×3 matrix means the outputs form a flat sheet. For a square matrix, <M>{String.raw`\det A \ne 0`}</M> says the same as <M>{String.raw`r = n`}</M>, since the determinant is the product of the pivots up to sign (<Link to="/course/03-determinant#products-and-how-to-compute-it">lesson 03</Link>).
       </p>
       <InTheWild title="Implicit time stepping" field="Physics simulation">
         <p>
-          Cloth simulation made large time steps stable with implicit integration, in the paper &quot;Large Steps in Cloth Simulation&quot; by David Baraff and Andrew Witkin (SIGGRAPH 1998). Each step of the simulation generates a large sparse linear system that must be solved for the next velocities, and the paper solves it with a modified conjugate gradient method. The idea is this lesson's question at scale: given where the forces push the cloth, which new velocities satisfy the equations?
+          &quot;Large Steps in Cloth Simulation&quot; (Baraff and Witkin, SIGGRAPH 1998) made big time steps stable with implicit integration: each step solves a large sparse linear system for the next velocities, this lesson&apos;s question at scale.
         </p>
       </InTheWild>
 
       <H3>No solution or infinitely many</H3>
       <p>
-        What does the failure look like in the simplest case? Take <M>{String.raw`A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}`}</M>. The second column is twice the first, so every output <M>{String.raw`x_1(1, 2) + x_2(2, 4)`}</M> lies on the line through <M>{String.raw`(1, 2)`}</M>. Choose <M>{String.raw`\mathbf{b} = (3, 6)`}</M>, which is on that line. The equations are <M>{String.raw`x_1 + 2x_2 = 3`}</M> and <M>{String.raw`2x_1 + 4x_2 = 6`}</M>: the same line twice, so every point on it works, for example <M>{String.raw`(3, 0)`}</M>, <M>{String.raw`(1, 1)`}</M> and <M>{String.raw`(-1, 2)`}</M>. Now choose <M>{String.raw`\mathbf{b} = (3, 7)`}</M>, off the line. Subtract twice the first equation from the second and you get <M>{String.raw`0 = 1`}</M>. No point satisfies that, so there is no solution. In the widget above, these are the &quot;infinite&quot; and &quot;none&quot; cases.
+        Take <M>{String.raw`A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}`}</M>: the second column is twice the first, so every output lies on the line through <M>{String.raw`(1, 2)`}</M>. For <M>{String.raw`\mathbf{b} = (3, 6)`}</M>, on that line, the equations <M>{String.raw`x_1 + 2x_2 = 3`}</M> and <M>{String.raw`2x_1 + 4x_2 = 6`}</M> are the same line twice, so every point on it works, such as <M>{String.raw`(3, 0)`}</M> and <M>{String.raw`(1, 1)`}</M>. With <M>{String.raw`\mathbf{b} = (3, 7)`}</M>, off the line, subtracting twice the first equation from the second gives <M>{String.raw`0 = 1`}</M>: no point works.
       </p>
       <p>
-        Elimination exposes both cases mechanically. A row that reduces to <M>{String.raw`0 = c`}</M> with <M>{String.raw`c \ne 0`}</M> means no solution. Rows that reduce to <M>{String.raw`0 = 0`}</M> are redundant, and they leave <M>{String.raw`n - r`}</M> free variables that you may choose, one per free column. The last two systems of the stepper show this: the same matrix with <M>{String.raw`\mathbf{b} = (3, 8, 11)`}</M> ends in <M>{String.raw`0 = 0`}</M>, and with <M>{String.raw`\mathbf{b} = (3, 8, 12)`}</M> it ends in <M>{String.raw`0 = 1`}</M>. Drag the free-variable slider on the first and watch the solution slide along a line.
+        Elimination exposes both cases mechanically. A row that reduces to <M>{String.raw`0 = c`}</M> with <M>{String.raw`c \ne 0`}</M> means no solution. Rows that reduce to <M>{String.raw`0 = 0`}</M> are redundant and leave <M>{String.raw`n - r`}</M> free variables, one per free column. The last two stepper systems show both.
       </p>
       <Note kind="question" label="Predict first">
-        <p>Three equations in two unknowns are three lines in a plane. Two equations in three unknowns are two planes in space. Which of these usually has no solution, and which usually has a whole line of them?</p>
+        <p>Three equations in two unknowns are three lines in a plane. Two equations in three unknowns are two planes in space. Which usually has no solution, and which usually has a whole line of them?</p>
       </Note>
       <p>
-        Three generic lines do not pass through one common point, so three equations in two unknowns usually have no solution. Two planes in space usually meet along a line, so two equations in three unknowns usually have a line of solutions. &quot;Usually&quot; is carried by the rank, as the table shows. Here <M>{String.raw`A`}</M> is <M>{String.raw`m \times n`}</M> with rank <M>{String.raw`r`}</M>.
+        Three generic lines share no point; two planes meet along a line. The rank <M>{String.raw`r`}</M> of an <M>{String.raw`m \times n`}</M> matrix decides the &quot;usually&quot;:
       </p>
       <Table>
         <thead>
@@ -192,151 +205,98 @@ R_3 &\leftarrow R_3 - 3R_2: & (0, 0, 2 \mid 6)
           <tr><td><M>{String.raw`r < m`}</M> and <M>{String.raw`r < n`}</M></td><td>flat and squashing</td><td>none or infinitely many</td></tr>
         </tbody>
       </Table>
-      <h4>Derivation: solutions are a shifted null space</h4>
       <p>
-        When there are infinitely many solutions, they are not scattered. They form a flat family with a clear shape, and two lines of algebra show it. Suppose <M>{String.raw`\mathbf{x}_p`}</M> is one solution, so <M>{String.raw`A\mathbf{x}_p = \mathbf{b}`}</M>, and <M>{String.raw`\mathbf{v}`}</M> is an input the map crushes to zero, so <M>{String.raw`A\mathbf{v} = \mathbf{0}`}</M> (such a <M>{String.raw`\mathbf{v}`}</M> exists whenever there is a free column; <Link to="/course/05a-column-and-null-space#null-space-every-input-that-vanishes">lesson 05A</Link> gives the set of all of them a name, the null space).
+        When there are infinitely many solutions they are not scattered: they form a flat family. <Hi>Every solution is one particular solution plus an input the map crushes to zero.</Hi>
       </p>
-      <Math>{String.raw`\begin{aligned}
-A(\mathbf{x}_p + t\mathbf{v}) &= A\mathbf{x}_p + t\,A\mathbf{v} = \mathbf{b} + t\,\mathbf{0} = \mathbf{b} \\
-A(\mathbf{x} - \mathbf{x}_p) &= A\mathbf{x} - A\mathbf{x}_p = \mathbf{b} - \mathbf{b} = \mathbf{0}
-\end{aligned}`}</Math>
+      <KeyIdea
+        id="solutions-are-a-shifted-null-space"
+        breaks={<>The set of all vanishing inputs gets its name, the null space, and its full picture in <Link to="/course/05a-column-and-null-space#null-space-every-input-that-vanishes">lesson 05A</Link>.</>}
+      >
+        <p>If <Sym c="d">xp</Sym> is one solution and <Sym c="e">v</Sym> is an input the map crushes to zero, then <b>every solution is xp plus something that vanishes</b>: a copy of the vanishing directions, shifted away from the origin. A free column is what gives you such a <Sym c="e">v</Sym>.</p>
+      </KeyIdea>
+      <Math>{String.raw`\cd{\mathbf{x}} = \cd{\mathbf{x}_p} + t\,\ce{\mathbf{v}}, \qquad A\cd{\mathbf{x}_p} = \cc{\mathbf{b}}, \quad A\ce{\mathbf{v}} = \mathbf{0}`}</Math>
       <p>
-        The first line says every point <M>{String.raw`\mathbf{x}_p + t\mathbf{v}`}</M> is a solution, for any number <M>{String.raw`t`}</M>, because the map ignores the <M>{String.raw`\mathbf{v}`}</M> part. The second line runs the argument backwards: if <M>{String.raw`\mathbf{x}`}</M> is any other solution, the difference <M>{String.raw`\mathbf{x} - \mathbf{x}_p`}</M> is killed by <M>{String.raw`A`}</M>, so it is a null vector. The insight: one particular solution plus the whole null space is every solution, a copy of the null space shifted away from the origin.
+        In words: start at one answer and slide in any direction the map ignores, by any amount <M>{String.raw`t`}</M>; the output never changes.
       </p>
+      <Algebra title="why xp + t v is every solution" kind="derivation">
+        <Math>{String.raw`A(\mathbf{x}_p + t\mathbf{v}) = A\mathbf{x}_p + t\,A\mathbf{v} = \mathbf{b} + t\,\mathbf{0} = \mathbf{b}`}</Math>
+        <p>So every <M>{String.raw`\mathbf{x}_p + t\mathbf{v}`}</M> is a solution: the map ignores the <M>{String.raw`\mathbf{v}`}</M> part.</p>
+        <Math>{String.raw`A(\mathbf{x} - \mathbf{x}_p) = A\mathbf{x} - A\mathbf{x}_p = \mathbf{b} - \mathbf{b} = \mathbf{0}`}</Math>
+        <p>Run it backwards: if <M>{String.raw`\mathbf{x}`}</M> is any other solution, the difference <M>{String.raw`\mathbf{x} - \mathbf{x}_p`}</M> is killed by <M>{String.raw`A`}</M>, so it is a vanishing input.</p>
+      </Algebra>
       <p>
-        Numbers for the rank-2 system with <M>{String.raw`\mathbf{b} = (3, 8, 11)`}</M>: setting the free variable <M>{String.raw`x_3 = t`}</M>, the second row gives <M>{String.raw`x_2 = 2 - t`}</M> and the first gives <M>{String.raw`x_1 = 1 - t`}</M>. So <M>{String.raw`\mathbf{x} = (1, 2, 0) + t(-1, -1, 1)`}</M>, with <M>{String.raw`\mathbf{x}_p = (1, 2, 0)`}</M> and <M>{String.raw`\mathbf{v} = (-1, -1, 1)`}</M>. Check <M>{String.raw`A\mathbf{v} = (-1 - 1 + 2,\; -2 - 3 + 5,\; -3 - 4 + 7) = \mathbf{0}`}</M>. The widget's last readout line shows the same <M>{String.raw`\mathbf{x}_p`}</M> and <M>{String.raw`\mathbf{v}`}</M>. This also settles an earlier claim: a square system with one solution for some <M>{String.raw`\mathbf{b}`}</M> has no null vector, since a null vector would give a second solution.
+        For the rank-2 matrix with <M>{String.raw`\mathbf{b} = (3, 8, 11)`}</M>, set the free variable <M>{String.raw`x_3 = t`}</M>. The second row gives <M>{String.raw`x_2 = 2 - t`}</M> and the first gives <M>{String.raw`x_1 = 1 - t`}</M>, so <M>{String.raw`\mathbf{x} = (1, 2, 0) + t(-1, -1, 1)`}</M>.
       </p>
+      <PyStep nb={elimNb} id="rank">
+        <p>Guess first: which columns hold pivots, and what is <code>R @ (xp + t v)</code> for any <code>t</code>?</p>
+      </PyStep>
       <p>
-        The code runs the elimination loop for this system, checks the shifted-null-space family, and then shows what a numerical library does with a singular matrix. It also returns to the shelf: the 8×8 corner system from section 1, built for four generic corners and for three corners on one line. The pixel values are made up for the example.
-      </p>
-      <Code lang="python" file="elimination_singular.py">{String.raw`
-import numpy as np
-
-def eliminate(Ab, tol=1e-12):
-    """Forward elimination on an augmented matrix [A | b]. Returns the echelon form and the pivot columns."""
-    M = Ab.astype(float).copy()
-    m, n = M.shape[0], M.shape[1] - 1
-    pivots, row = [], 0
-    for col in range(n):
-        if row == m:
-            break
-        nz = [r for r in range(row, m) if abs(M[r, col]) > tol]
-        if not nz:
-            continue                                  # no pivot in this column: a free column
-        M[[row, nz[0]]] = M[[nz[0], row]]             # swap a nonzero entry up
-        for r in range(row + 1, m):
-            M[r] -= (M[r, col] / M[row, col]) * M[row]
-        pivots.append(col)
-        row += 1
-    return M, pivots
-
-A = np.array([[1, 1, 2], [2, 3, 5], [3, 4, 7]], dtype=float)   # column 3 = column 1 + column 2
-b = np.array([3.0, 8.0, 11.0])
-U, pivots = eliminate(np.c_[A, b])
-print(U)
-print("pivot columns (0-based):", pivots, " rank:", len(pivots), " matrix_rank:", np.linalg.matrix_rank(A))
-
-# free column 2: x_p sets x3 = 0, and v is a null vector. Every x_p + t v solves the system.
-xp = np.array([1.0, 2.0, 0.0])
-v = np.array([-1.0, -1.0, 1.0])
-print("A @ v =", A @ v)
-for t in (-2.0, 0.5, 3.0):
-    print(f"t = {t:4}: A @ (xp + t v) - b =", A @ (xp + t * v) - b)
-
-# a singular matrix in floating point: sometimes solve raises, sometimes it returns garbage
-try:
-    np.linalg.solve(np.array([[1.0, 2.0], [2.0, 4.0]]), np.array([3.0, 6.0]))
-except np.linalg.LinAlgError as e:
-    print("exact zero pivot -> LinAlgError:", e)
-bad = np.array([3.0, 8.0, 12.0])                     # the inconsistent right-hand side: no solution exists
-x = np.linalg.solve(A, bad)
-print("solve on the rank-2 matrix: x =", x, " residual =", A @ x - bad, " cond = %.1e" % np.linalg.cond(A))
-x, _, rank, sv = np.linalg.lstsq(A, b, rcond=None)
-print("lstsq on the consistent system:", np.round(x, 4), " rank", rank, " x - xp parallel to v:", np.allclose(np.cross(x - xp, v), 0))
-
-# shelf corners: the 8 x 8 system for a homography with h33 = 1
-def corner_system(src, dst):
-    rows, rhs = [], []
-    for (x, y), (u, w) in zip(src, dst):
-        rows += [[x, y, 1, 0, 0, 0, -u * x, -u * y], [0, 0, 0, x, y, 1, -w * x, -w * y]]
-        rhs += [u, w]
-    return np.array(rows, float), np.array(rhs, float)
-
-pixels = [(102, 80), (511, 95), (498, 402), (90, 380)]
-for name, src in [("generic corners", [(0, 0), (4, 0), (4, 3), (0, 3)]), ("three collinear", [(0, 0), (2, 0), (4, 0), (0, 3)])]:
-    D, r = corner_system(src, pixels)
-    print(f"{name:16s} matrix {D.shape} rank {np.linalg.matrix_rank(D)}")
-`}</Code>
-      <p>
-        Read the output in four parts. The elimination ends in a row of zeros with pivots in columns 0 and 1 (counting from 0), so rank 2, matching <code>matrix_rank</code>. Every <M>{String.raw`\mathbf{x}_p + t\mathbf{v}`}</M> leaves a zero residual. The singular-matrix part is the surprise: an exactly zero pivot raises <code>LinAlgError</code>, but the rank-2 float matrix has a condition number near <M>{String.raw`10^{17}`}</M> and a rounding error can leave a tiny nonzero pivot, so <code>solve</code> returns numbers around <M>{String.raw`10^{15}`}</M> with a residual of order 1 and no warning at all. Last, four generic corners give rank 8, so a unique warp exists, and three collinear corners give rank 7, so none does.
+        Now the failure. If <M>{String.raw`\mathbf{b}`}</M> is off the reachable sheet, no recipe exists, yet a numerical library still has to answer. With <M>{String.raw`\mathbf{b} = (3, 8, 12)`}</M> on this rank-2 matrix, <code>solve</code> returns numbers around <M>{String.raw`10^{15}`}</M> with no warning, on a laptop as in this page: rounding left a tiny nonzero pivot where a zero belongs. Desktop NumPy raises <code>LinAlgError: Singular matrix</code> only when elimination meets an exact zero pivot (this browser build returns NaN instead), so the error is luck, not a check.
       </p>
       <GoesWrong
         title="A singular-matrix error from degenerate data"
-        symptom={<><code>LinAlgError: Singular matrix</code> when fitting a warp or a calibration from point pairs, but only on some images. On other degenerate inputs there is no error at all, just absurd output values.</>}
-        cause={<>The chosen points are dependent (three on one line, or duplicated), so the columns of the system are dependent and the equations are redundant or inconsistent. Whether you get an exception depends on whether rounding leaves an exact zero pivot, so the error is not a reliable alarm.</>}
-        fix={<>Check <code>np.linalg.matrix_rank</code> (or <code>cond</code>) before solving, reject or resample degenerate point sets, and use more points with least squares (<Link to="/course/07-least-squares#when-there-is-no-exact-answer">lesson 07</Link>). Read the error as &quot;these equations are redundant or inconsistent&quot;, not as a bug to silence.</>}
+        symptom={<><code>LinAlgError: Singular matrix</code> when fitting a warp or a calibration from point pairs, but only on some images. On other degenerate inputs there is no error at all, just NaN or absurd values.</>}
+        cause={<>The chosen points are dependent (three on one line, or duplicated), so the equations are redundant or inconsistent. Whether you get an exception depends on rounding, so the error is not a reliable alarm.</>}
+        fix={<>Check <code>np.linalg.matrix_rank</code> (or <code>cond</code>) before solving, reject or resample degenerate point sets, and use more points with least squares (<Link to="/course/07-least-squares#when-there-is-no-exact-answer">lesson 07</Link>).</>}
       />
+      <PyStep nb={elimNb} id="bug">
+        <p>This cell has a bug. Guess first: with three corners on one line, what rank will the 8×8 corner matrix have?</p>
+      </PyStep>
       <InTheWild title="Calibration as the forward link" field="Vision">
         <p>
-          Practical homography fitting uses more point pairs than the minimum of four. OpenCV's <code>cv2.findHomography</code> accepts any number of pairs and, with its default method, uses all of them in a least-squares fit that minimizes the back-projection error. With more equations than unknowns an exact solution usually does not exist, so the best fit of <Link to="/course/07-least-squares#when-there-is-no-exact-answer">lesson 07</Link> takes over. Its robust modes (RANSAC and others) fit random subsets of four pairs and discard collinear ones, which is the singular case above.
+          OpenCV&apos;s <code>cv2.findHomography</code> accepts any number of pairs and, by default, fits all of them by least squares. With more equations than unknowns an exact solution usually does not exist, so the best fit of <Link to="/course/07-least-squares#when-there-is-no-exact-answer">lesson 07</Link> takes over. Its RANSAC mode fits random subsets of four pairs and discards collinear ones, the singular case above.
         </p>
       </InTheWild>
+      <ExplainBack prompt={<>Why are all the solutions of a system one particular solution plus the inputs that vanish? Answer in two sentences, without a formula.</>}>
+        <p>Moving from one solution to another leaves the output at b, so the change in the input contributed nothing: it is an input the map crushes to zero. Conversely, adding any such input to a solution changes nothing.</p>
+      </ExplainBack>
 
       <H3>LU: elimination saved as a matrix</H3>
       <p>
-        Suppose the same camera setup gives you thousands of right-hand sides <M>{String.raw`\mathbf{b}`}</M> with one matrix <M>{String.raw`A`}</M>. Elimination on <M>{String.raw`[A \mid \mathbf{b}]`}</M> repeats all the work on <M>{String.raw`A`}</M> for every new <M>{String.raw`\mathbf{b}`}</M>. The fix is to record what elimination did to <M>{String.raw`A`}</M> instead of throwing it away. That record is the <Term id="lu-factorization">LU factorization</Term>: <M>{String.raw`A = LU`}</M>, where <M>{String.raw`U`}</M> is the triangular matrix elimination ends with and <M>{String.raw`L`}</M> holds the multipliers.
+        One camera setup can give thousands of right-hand sides <M>{String.raw`\mathbf{b}`}</M> for one matrix <M>{String.raw`A`}</M>, and elimination on <M>{String.raw`[A \mid \mathbf{b}]`}</M> repeats all the work on <M>{String.raw`A`}</M> each time. So record what elimination did. That record is the <Term id="lu-factorization">LU factorization</Term>: <M>{String.raw`A = LU`}</M>, where <M>{String.raw`U`}</M> is the triangular matrix elimination ends with and <M>{String.raw`L`}</M> holds the multipliers.
       </p>
       <Note kind="question" label="Predict first">
-        <p>In the 3×3 example above, the multipliers were 2 (row 2 minus 2 times row 1), 4 (row 3 minus 4 times row 1) and 3 (row 3 minus 3 times the new row 2). Where would you put them in a lower triangular matrix with ones on the diagonal?</p>
+        <p>In the 3×3 example the multipliers were 2 (row 2 minus 2 times row 1), 4 (row 3 minus 4 times row 1) and 3 (row 3 minus 3 times the new row 2). Where would you put them in a lower triangular matrix with ones on the diagonal?</p>
       </Note>
       <p>
-        Each multiplier goes in the position it eliminated: 2 at row 2, column 1, 4 at row 3, column 1, and 3 at row 3, column 2. With the pivots in <M>{String.raw`U`}</M>:
+        Each multiplier goes in the position it cleared: 2 at row 2 column 1, 4 at row 3 column 1, 3 at row 3 column 2.
       </p>
       <Math>{String.raw`\underbrace{\begin{bmatrix} 2 & 1 & 1 \\ 4 & 3 & 3 \\ 8 & 7 & 9 \end{bmatrix}}_{A} = \underbrace{\begin{bmatrix} 1 & 0 & 0 \\ 2 & 1 & 0 \\ 4 & 3 & 1 \end{bmatrix}}_{L}\underbrace{\begin{bmatrix} 2 & 1 & 1 \\ 0 & 1 & 1 \\ 0 & 0 & 2 \end{bmatrix}}_{U}`}</Math>
       <p>
-        Check the third row of the product: <M>{String.raw`4(2, 1, 1) + 3(0, 1, 1) + 1(0, 0, 2) = (8, 7, 9)`}</M>. This is what <M>{String.raw`L`}</M> means: each row of <M>{String.raw`A`}</M> is rebuilt from the rows of <M>{String.raw`U`}</M>, using the multipliers as weights. Elimination subtracted those multiples to get <M>{String.raw`U`}</M>, and <M>{String.raw`L`}</M> adds them back. Turn on &quot;Show L and U&quot; in the stepper and press Step: the multiplier appears in <M>{String.raw`L`}</M> exactly as it is used, and the product <M>{String.raw`LU`}</M> equals <M>{String.raw`A`}</M> at every step. <b>Result.</b> <M>{String.raw`A = LU`}</M>, and the multipliers drop into <M>{String.raw`L`}</M> without mixing, so you can write <M>{String.raw`L`}</M> straight from your elimination record. <b>Intuition.</b> Each elimination step is a shear that is undone by the opposite shear, and the undoing steps compose into a lower triangular matrix whose entries are the multipliers themselves.
+        In words: each row of <M>{String.raw`A`}</M> is rebuilt from the rows of <M>{String.raw`U`}</M> using the multipliers as weights. Row 3 is <M>{String.raw`4(2, 1, 1) + 3(0, 1, 1) + 1(0, 0, 2) = (8, 7, 9)`}</M>. Elimination subtracted those multiples, and <M>{String.raw`L`}</M> adds them back (turn on &quot;Show L and U&quot; in the stepper).
       </p>
+      <KeyIdea
+        id="lu-is-saved-elimination"
+        breaks={<>With row swaps it becomes <M>{String.raw`PA = LU`}</M>, and the LU of a nearly singular matrix is still only as good as its condition number allows.</>}
+      >
+        <p><b>LU is elimination written down once</b>: U is where elimination ends, and L is the undo record of its multipliers. A new b then costs two cheap triangular sweeps instead of a fresh elimination.</p>
+      </KeyIdea>
       <p>
-        With the factors saved, a new <M>{String.raw`\mathbf{b}`}</M> takes two cheap steps, since <M>{String.raw`A\mathbf{x} = L(U\mathbf{x}) = \mathbf{b}`}</M>. First solve <M>{String.raw`L\mathbf{c} = \mathbf{b}`}</M> from the top down (forward substitution): for <M>{String.raw`\mathbf{b} = (7, 19, 49)`}</M> that gives <M>{String.raw`c_1 = 7`}</M>, <M>{String.raw`c_2 = 19 - 2\cdot 7 = 5`}</M>, <M>{String.raw`c_3 = 49 - 4\cdot 7 - 3\cdot 5 = 6`}</M>, the right-hand column of the elimination above. Then solve <M>{String.raw`U\mathbf{x} = \mathbf{c}`}</M> by back-substitution and get <M>{String.raw`(1, 2, 3)`}</M>. Factoring costs about <M>{String.raw`n^3/3`}</M> multiply-adds, and each triangular solve costs about <M>{String.raw`n^2/2`}</M>, so about <M>{String.raw`n^2`}</M> for the pair. For <M>{String.raw`n = 500`}</M> that is about <M>{String.raw`4\times 10^7`}</M> for the factor and <M>{String.raw`2.5\times 10^5`}</M> per right-hand side: after the first, a new <M>{String.raw`\mathbf{b}`}</M> costs well under 1% of a fresh solve. The determinant also comes free as the product of the diagonal of <M>{String.raw`U`}</M>, with a sign flip per row swap (<Link to="/course/03-determinant#products-and-how-to-compute-it">lesson 03</Link>): here <M>{String.raw`2\cdot 1\cdot 2 = 4`}</M>.
+        With the factors saved, <M>{String.raw`A\mathbf{x} = L(U\mathbf{x}) = \mathbf{b}`}</M> splits in two. First solve <M>{String.raw`L\mathbf{c} = \mathbf{b}`}</M> from the top down (forward substitution): for <M>{String.raw`\mathbf{b} = (7, 19, 49)`}</M> that gives <M>{String.raw`\mathbf{c} = (7, 5, 6)`}</M>, the right-hand column of the elimination above. Then back-substitution on <M>{String.raw`U\mathbf{x} = \mathbf{c}`}</M> gives <M>{String.raw`(1, 2, 3)`}</M>. The determinant is the product of the diagonal of <M>{String.raw`U`}</M>, up to a sign per row swap: <M>{String.raw`2\cdot 1\cdot 2 = 4`}</M>.
       </p>
-      <Math>{String.raw`A = LU \qquad\text{(with row swaps: } PA = LU\text{)}`}</Math>
+      <PyStep nb={luNb} id="lu">
+        <p>Guess first: will <code>L @ U</code> rebuild <code>A</code> exactly, and what is the product of the pivots?</p>
+      </PyStep>
       <p>
-        When rows are swapped, the swaps are recorded in a permutation matrix <M>{String.raw`P`}</M>. SciPy's <code>scipy.linalg.lu</code> returns <code>P, L, U</code> with <M>{String.raw`A = PLU`}</M>, so its <code>P</code> is the transpose of the <M>{String.raw`P`}</M> in <M>{String.raw`PA = LU`}</M>. SciPy always swaps the largest entry up, so for our example it swaps even though no zero appears, and its <code>L</code> and <code>U</code> differ from the hand ones. The code builds the hand factors with a no-swap loop, then calls SciPy and times the saving, with float64 data.
+        Factoring costs about <M>{String.raw`n^3/3`}</M> multiply-adds and each sweep about <M>{String.raw`n^2`}</M>, so for <M>{String.raw`n = 500`}</M> a new <M>{String.raw`\mathbf{b}`}</M> costs well under 1% of a fresh solve. Row swaps go into a permutation matrix <M>{String.raw`P`}</M>: SciPy&apos;s <code>scipy.linalg.lu</code> returns <M>{String.raw`A = PLU`}</M>, and <code>lu_factor</code> with <code>lu_solve</code> is the pair for a real project (this page has no SciPy). NumPy&apos;s <code>solve</code> factors once when you pass many right-hand sides as columns.
       </p>
-      <Code lang="python" file="lu_factor_solve.py">{String.raw`
-import time
-import numpy as np
-from scipy.linalg import lu, lu_factor, lu_solve
-
-A = np.array([[2.0, 1.0, 1.0], [4.0, 3.0, 3.0], [8.0, 7.0, 9.0]])
-n = 3
-L, U = np.eye(n), A.copy()
-for col in range(n - 1):                          # elimination without swaps, recording the multipliers
-    for r in range(col + 1, n):
-        L[r, col] = U[r, col] / U[col, col]
-        U[r] -= L[r, col] * U[col]
-print("L =\n", L, "\nU =\n", U)
-print("A == L U:", np.allclose(A, L @ U), "  det A =", round(np.linalg.det(A), 6), "  prod(diag U) =", np.prod(np.diag(U)))
-
-P, L2, U2 = lu(A)                                 # SciPy swaps the largest entry up: A = P L U
-print("SciPy swapped rows:", not np.allclose(P, np.eye(n)), "  A == P L U:", np.allclose(A, P @ L2 @ U2))
-
-rng = np.random.default_rng(0)
-n, k = 500, 300
-A = rng.normal(size=(n, n))
-B = rng.normal(size=(n, k))                       # k right-hand sides, one per column
-t0 = time.perf_counter()
-X1 = np.column_stack([np.linalg.solve(A, B[:, i]) for i in range(k)])    # re-eliminates for every b
-t1 = time.perf_counter()
-lu_piv = lu_factor(A)                                                    # factor once
-X2 = np.column_stack([lu_solve(lu_piv, B[:, i]) for i in range(k)])      # then two triangular solves each
-t2 = time.perf_counter()
-print(f"solve x{k}: {t1 - t0:.2f} s   lu_factor + lu_solve x{k}: {t2 - t1:.2f} s")
-print("same answers:", np.allclose(X1, X2), " max residual", np.abs(A @ X2 - B).max())
-`}</Code>
-      <p>
-        The hand loop reproduces the matrices above and confirms the determinant 4. The timing line depends on your machine, but <code>lu_solve</code> should come out roughly an order of magnitude or more faster than calling <code>solve</code> every time, with identical answers. You can also pass all the right-hand sides to <code>lu_solve</code> as the columns of one matrix, which is faster still.
-      </p>
+      <PyStep nb={luNb} id="reuse">
+        <p>Guess first: is one <code>solve(A, B)</code> with 100 columns faster than 100 separate calls, and by roughly how much?</p>
+      </PyStep>
+      <PaperWrites
+        paper="Kingma and Dhariwal, Glow: Generative Flow with Invertible 1×1 Convolutions (NeurIPS 2018)"
+        href="https://arxiv.org/abs/1807.03039"
+        tex={String.raw`\mathbf{W} = \mathbf{P}\mathbf{L}(\mathbf{U} + \operatorname{diag}(\mathbf{s})), \qquad \log|\det(\mathbf{W})| = \operatorname{sum}(\log|\mathbf{s}|)`}
+        where="Section 3.2, eqs. (10) and (11)"
+      >
+        <p>The paper says the determinant cost &quot;can be reduced from O(c^3) to O(c) by parameterizing W directly in its LU decomposition&quot;. Decoded:</p>
+        <ul>
+          <li><M>{String.raw`\mathbf{W}`}</M> is a <M>{String.raw`c\times c`}</M> matrix (<M>{String.raw`c`}</M> channels), applied at every pixel by a 1×1 convolution. The flow needs its log-determinant (<Link to="/course/03-determinant">lesson 03</Link>).</li>
+          <li><M>{String.raw`\mathbf{P}\mathbf{L}(\mathbf{U} + \operatorname{diag}(\mathbf{s}))`}</M> is this lesson&apos;s LU with row swaps: <M>{String.raw`\mathbf{L}`}</M> holds multipliers with ones on the diagonal, <M>{String.raw`\mathbf{P}`}</M> records the swaps, and <M>{String.raw`\mathbf{s}`}</M> holds the pivots on the diagonal.</li>
+          <li>Both <M>{String.raw`\mathbf{P}`}</M> (a reordering) and <M>{String.raw`\mathbf{L}`}</M> (ones on the diagonal) keep area, so <M>{String.raw`|\det| = 1`}</M> for them. A triangular matrix&apos;s area factor is the product of its diagonal (lesson 03), so <M>{String.raw`\log|\det\mathbf{W}| = \sum_i \log|s_i|`}</M>: a sum of <M>{String.raw`c`}</M> numbers. <M>{String.raw`\mathbf{W}`}</M> stays invertible while no <M>{String.raw`s_i`}</M> is zero, which is &quot;no zero pivot&quot;.</li>
+                  </ul>
+        <p>Notation clash: the paper&apos;s order <M>{String.raw`\mathbf{P}\mathbf{L}\mathbf{U}`}</M> matches SciPy&apos;s <M>{String.raw`A = PLU`}</M>, not the textbook <M>{String.raw`PA = LU`}</M>, and the paper&apos;s <M>{String.raw`\mathbf{U}`}</M> has zeros on its diagonal, unlike this lesson&apos;s.</p>
+      </PaperWrites>
 
       <FurtherReading
         items={[
@@ -347,18 +307,29 @@ print("same answers:", np.allclose(X1, X2), " max residual", np.abs(A @ X2 - B).
       />
 
       <Note label="Practical takeaway">
-        <p>Call <code>np.linalg.solve(A, b)</code> instead of <code>inv(A) @ b</code>, and when you have many right-hand sides for one matrix, call <code>lu_factor</code> once and <code>lu_solve</code> for each. Before you trust a solve on data you did not construct, print <code>matrix_rank(A)</code> and <code>cond(A)</code> and the residual <code>A @ x - b</code>. Read a singular-matrix error as &quot;these equations are redundant or inconsistent&quot;, not as a bug to silence, and prefer more data with least squares to the bare minimum number of points.</p>
+        <p>Call <code>np.linalg.solve(A, b)</code>, not <code>inv(A) @ b</code>, and factor once when one matrix has many right-hand sides. Before you trust a solve on data you did not construct, print <code>matrix_rank(A)</code>, <code>cond(A)</code> and the residual <code>A @ x - b</code>, and prefer more points with least squares to the bare minimum.</p>
       </Note>
+
+      <CanSay>
+        <li>Solving Ax = b means finding the recipe of columns that builds b, which is running the map backwards.</li>
+        <li>The rows are lines that cross, the columns are a recipe, and both give the same answer.</li>
+        <li>A linear system has one solution, none or infinitely many, never exactly two.</li>
+        <li>The inverse plays the map backwards and exists exactly when nothing is squashed.</li>
+        <li>Elimination moves the lines but never the crossing, because each row operation is reversible.</li>
+        <li>Pivots count the new directions: the rank is the dimension of what the map can reach.</li>
+        <li>All solutions are one particular solution plus anything the map crushes to zero.</li>
+        <li>LU is elimination written down once, so each new b costs two cheap sweeps.</li>
+      </CanSay>
 
       <Checks>
         <Check q={<>A 3×3 system has a unique solution for one right-hand side <M>{String.raw`\mathbf{b}_1`}</M> but no solution for another, <M>{String.raw`\mathbf{b}_2`}</M>. Is that possible? Argue from the columns.</>}>
-          <p>No. A unique solution for <M>{String.raw`\mathbf{b}_1`}</M> means the null space holds only <M>{String.raw`\mathbf{0}`}</M>: a null vector <M>{String.raw`\mathbf{v} \ne \mathbf{0}`}</M> would give a second solution <M>{String.raw`\mathbf{x} + \mathbf{v}`}</M>. No null vector means the three columns are independent, so there are 3 pivots, the rank is 3 and <M>{String.raw`\det A \ne 0`}</M>. Three independent columns in 3D span all of 3D, so every <M>{String.raw`\mathbf{b}`}</M>, including <M>{String.raw`\mathbf{b}_2`}</M>, is reachable, in exactly one way.</p>
+          <p>No. A unique solution for <M>{String.raw`\mathbf{b}_1`}</M> means no nonzero input vanishes: one would give a second solution <M>{String.raw`\mathbf{x} + \mathbf{v}`}</M>. So the three columns are independent, there are 3 pivots, the rank is 3 and <M>{String.raw`\det A \ne 0`}</M>. Three independent columns span 3D, so <M>{String.raw`\mathbf{b}_2`}</M> is reachable, in exactly one way.</p>
         </Check>
         <Check q={<>After elimination, a 3×4 system has pivots in columns 1, 2 and 4. How many free variables does it have, and what shape is the solution set when a solution exists?</>}>
-          <p>There are 4 columns and 3 pivots, so column 3 is free and <M>{String.raw`n - r = 4 - 3 = 1`}</M> variable can be chosen freely. The rank equals the number of rows, so there is no row of the form <M>{String.raw`0 = c`}</M> and a solution always exists. The solution set is <M>{String.raw`\mathbf{x}_p + t\mathbf{v}`}</M>: a line in <M>{String.raw`\mathbb{R}^4`}</M>, a shifted copy of the one-dimensional null space.</p>
+          <p>There are 4 columns and 3 pivots, so column 3 is free and <M>{String.raw`n - r = 4 - 3 = 1`}</M> variable can be chosen freely. The rank equals the number of rows, so no row reads <M>{String.raw`0 = c`}</M> and a solution exists. The solutions are <M>{String.raw`\mathbf{x}_p + t\mathbf{v}`}</M>: a line in <M>{String.raw`\mathbb{R}^4`}</M>.</p>
         </Check>
         <Check q={<>You must solve <M>{String.raw`A\mathbf{x} = \mathbf{b}`}</M> for 10,000 different <M>{String.raw`\mathbf{b}`}</M> with the same 500×500 matrix <M>{String.raw`A`}</M>. What do you do, and why not compute <M>{String.raw`A^{-1}`}</M>?</>}>
-          <p>Factor once with <code>lu_factor(A)</code>, about <M>{String.raw`500^3/3 \approx 4\times 10^7`}</M> multiply-adds, then call <code>lu_solve</code> for each <M>{String.raw`\mathbf{b}`}</M> at about <M>{String.raw`500^2 = 2.5\times 10^5`}</M> each, so about <M>{String.raw`2.5\times 10^9`}</M> in total against about <M>{String.raw`4\times 10^{11}`}</M> for 10,000 fresh solves. Computing <M>{String.raw`A^{-1}`}</M> costs about as much as the factorization several times over, and applying it costs the same <M>{String.raw`n^2`}</M> per right-hand side as the two triangular solves, so it saves nothing. It is also less accurate when <M>{String.raw`A`}</M> is close to singular, as the Hilbert example showed.</p>
+          <p>Factor once with <code>lu_factor(A)</code> (about <M>{String.raw`4\times 10^7`}</M> multiply-adds), then call <code>lu_solve</code> for each <M>{String.raw`\mathbf{b}`}</M> (about <M>{String.raw`2.5\times 10^5`}</M> each): roughly <M>{String.raw`2.5\times 10^9`}</M> in total, against <M>{String.raw`4\times 10^{11}`}</M> for 10,000 fresh solves. Forming <M>{String.raw`A^{-1}`}</M> costs more than the factorization and is less accurate near singular (the Hilbert cell).</p>
         </Check>
       </Checks>
     </div>
