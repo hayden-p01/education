@@ -1,26 +1,173 @@
 [
   {
-    "slug": "hpc-course",
-    "title": "From SISD to Silicon",
-    "tagline": "High-performance computing for AI engineers, in C++.",
-    "description": "From one scalar core to GPU clusters: caches and the roofline, SIMD, threads, MPI, CUDA, Triton and AI silicon, plus deep dives on the thread/warp/tile mindset, matmul kernel by kernel, and FlashAttention.",
-    "tags": ["C++", "SIMD", "CUDA", "Triton", "TPU"],
-    "status": "live"
+    "slug": "linear-algebra",
+    "title": "Grids to Gradients",
+    "tagline": "Linear algebra for AI engineers, from the picture to the formula.",
+    "description": "What a matrix does to space, determinants, Ax = b and the four subspaces, projections and least squares, orthogonal bases, eigenvectors, the SVD and PCA, then Jacobians, backprop, curvature and numerics, plus deep dives on the camera matrix, Fourier as a change of basis and a neural network as linear maps.",
+    "tags": [
+      "Python",
+      "NumPy",
+      "PyTorch",
+      "SVD",
+      "Jacobians"
+    ],
+    "blurb": "What a matrix does to space, through the SVD, PCA and backprop.",
+    "status": "live",
+    "stage": "foundations",
+    "track": "main",
+    "optional": false,
+    "map": {
+      "row": 1
+    }
+  },
+  {
+    "slug": "calculus-optimization",
+    "title": "Calculus and optimization",
+    "blurb": "Gradients, Jacobians and the optimizers that train networks, worked by hand first.",
+    "status": "planned",
+    "stage": "foundations",
+    "track": "main",
+    "optional": false,
+    "map": {
+      "row": 2
+    }
+  },
+  {
+    "slug": "prob-stats",
+    "title": "Probability and statistics",
+    "blurb": "Gaussians, likelihood, Bayes' rule and expectation, pitched at engineering.",
+    "status": "planned",
+    "stage": "foundations",
+    "track": "main",
+    "optional": false,
+    "map": {
+      "row": 3
+    }
+  },
+  {
+    "slug": "signals-fourier",
+    "title": "Signals and Fourier",
+    "blurb": "Sampling, frequency and filters, with a picture for every term.",
+    "status": "planned",
+    "stage": "foundations",
+    "track": "main",
+    "optional": true,
+    "map": {
+      "row": 4
+    }
+  },
+  {
+    "slug": "ml-dl",
+    "title": "Machine learning and deep learning",
+    "blurb": "Losses, optimization, generalization and the standard deep architectures.",
+    "status": "planned",
+    "stage": "core",
+    "track": "main",
+    "optional": false,
+    "requires": [
+      "linear-algebra",
+      "calculus-optimization",
+      "prob-stats"
+    ],
+    "map": {
+      "row": 1,
+      "span": 3
+    }
   },
   {
     "slug": "cv-course",
     "title": "Pixels to Worlds",
     "tagline": "Computer vision for AI engineers, from the camera matrix to world models.",
     "description": "Image formation, classical and multi-view geometry, detection, segmentation, video and pose, depth and 3D, vision-language models, generative and world models, and shipping vision systems, plus three case studies: shelf product counting, fall detection and food portion estimation.",
-    "tags": ["Python", "PyTorch", "OpenCV", "3D", "VLMs"],
-    "status": "live"
+    "tags": [
+      "Python",
+      "PyTorch",
+      "OpenCV",
+      "3D",
+      "VLMs"
+    ],
+    "blurb": "From the camera matrix to detection, 3D, vision-language models and world models.",
+    "status": "live",
+    "stage": "applications",
+    "track": "main",
+    "optional": false,
+    "requires": [
+      "ml-dl"
+    ],
+    "recommends": [
+      "signals-fourier"
+    ],
+    "map": {
+      "row": 3
+    }
   },
   {
-    "slug": "linear-algebra",
-    "title": "Grids to Gradients",
-    "tagline": "Linear algebra for AI engineers, from the picture to the formula.",
-    "description": "What a matrix does to space, determinants, Ax = b and the four subspaces, projections and least squares, orthogonal bases, eigenvectors, the SVD and PCA, then Jacobians, backprop, curvature and numerics, plus deep dives on the camera matrix, Fourier as a change of basis and a neural network as linear maps.",
-    "tags": ["Python", "NumPy", "PyTorch", "SVD", "Jacobians"],
-    "status": "live"
+    "slug": "llms",
+    "title": "LLMs and language",
+    "blurb": "Tokens, transformers, and how language models are trained and used.",
+    "status": "planned",
+    "stage": "applications",
+    "track": "main",
+    "optional": true,
+    "requires": [
+      "ml-dl"
+    ],
+    "map": {
+      "row": 1
+    }
+  },
+  {
+    "slug": "reading-papers",
+    "title": "Reading ML papers",
+    "blurb": "Read research with confidence, using the ideas from the courses before it.",
+    "status": "planned",
+    "stage": "capstone",
+    "track": "main",
+    "optional": false,
+    "requires": [
+      "ml-dl",
+      "cv-course",
+      "llms"
+    ],
+    "map": {
+      "row": 1,
+      "span": 3
+    }
+  },
+  {
+    "slug": "hpc-course",
+    "title": "From SISD to Silicon",
+    "tagline": "High-performance computing for AI engineers, in C++.",
+    "description": "From one scalar core to GPU clusters: caches and the roofline, SIMD, threads, MPI, CUDA, Triton and AI silicon, plus deep dives on the thread/warp/tile mindset, matmul kernel by kernel, and FlashAttention.",
+    "tags": [
+      "C++",
+      "SIMD",
+      "CUDA",
+      "Triton",
+      "TPU"
+    ],
+    "blurb": "Caches, SIMD, threads, CUDA, Triton and AI silicon, in C++.",
+    "status": "live",
+    "stage": "systems",
+    "track": "systems",
+    "optional": false,
+    "map": {
+      "col": 1
+    }
+  },
+  {
+    "slug": "shipping-ml",
+    "title": "Shipping ML",
+    "blurb": "Export, runtimes, edge deployment and monitoring.",
+    "status": "planned",
+    "stage": "systems",
+    "track": "systems",
+    "optional": false,
+    "requires": [
+      "hpc-course"
+    ],
+    "map": {
+      "col": 2
+    }
   }
 ]

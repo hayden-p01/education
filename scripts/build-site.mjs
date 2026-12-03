@@ -2,6 +2,8 @@
 //   node scripts/build-site.mjs                 # base /education/ (GitHub Pages project site)
 //   SITE_BASE=/ node scripts/build-site.mjs     # base / (local preview: npx serve _site)
 //   SKIP_INSTALL=1 node scripts/build-site.mjs  # reuse existing node_modules
+//   SKIP_COURSES=1 node scripts/build-site.mjs  # assemble the landing page only (no course builds)
+// Only "live" courses are built. "draft" and "planned" entries appear on the landing page as cards without links.
 import { execSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -15,10 +17,26 @@ const esc = (s) =>
 
 const courses = JSON.parse(readFileSync(join(root, 'courses.json'), 'utf8'))
 const live = courses.filter((c) => c.status === 'live')
+const STATUSES = { live: 'Live', draft: 'In progress', planned: 'Not developed yet' }
+const STAGES = {
+  foundations: ['Foundations', 'Math. Take these side by side.'],
+  core: ['Core', ''],
+  applications: ['Applications', ''],
+  capstone: ['Capstone', ''],
+  systems: ['Systems track', 'Needs only programming. Start any time. Pays off most alongside ML and deep learning and computer vision.'],
+}
+const ids = new Set(courses.map((c) => c.slug))
+if (ids.size !== courses.length) throw new Error('courses.json: duplicate slug')
+for (const c of courses) {
+  if (!STATUSES[c.status]) throw new Error(`${c.slug}: bad status ${c.status}`)
+  if (!STAGES[c.stage]) throw new Error(`${c.slug}: bad stage ${c.stage}`)
+  for (const r of [...(c.requires ?? []), ...(c.recommends ?? [])])
+    if (!ids.has(r)) throw new Error(`${c.slug}: unknown prerequisite ${r}`)
+}
 
 rmSync(out, { recursive: true, force: true })
 
-for (const c of live) {
+for (const c of process.env.SKIP_COURSES ? [] : live) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(c.slug)) throw new Error(`bad slug: ${c.slug}`)
   const dir = join(root, c.slug)
   if (!existsSync(join(dir, 'package.json'))) throw new Error(`${c.slug}: no package.json`)
@@ -33,25 +51,54 @@ for (const c of live) {
 // Landing page and site-wide 404.
 for (const f of readdirSync(join(root, 'home'))) cpSync(join(root, 'home', f), join(out, f), { recursive: true })
 
-const cards = live
-  .map(
-    (c) => `<a class="course-card" href="./${c.slug}/">
-  <div class="course-head"><h2 class="course-title">${esc(c.title)}</h2><span class="course-status">${esc(c.status)}</span></div>
-  <p class="course-tagline">${esc(c.tagline ?? '')}</p>
-  <p class="course-desc">${esc(c.description ?? '')}</p>
-  <ul class="course-tags">${(c.tags ?? []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-</a>`,
-  )
-  .join('\n')
+const titleOf = Object.fromEntries(courses.map((c) => [c.slug, c.title]))
+const node = (c) => {
+  const m = c.map ?? {}
+  const style = [m.row && `--row:${m.row}`, m.col && `--col:${m.col}`, m.span && `--span:${m.span}`].filter(Boolean).join(';')
+  const needs = [
+    (c.requires ?? []).length ? `Needs: ${c.requires.map((r) => esc(titleOf[r])).join(', ')}.` : '',
+    (c.recommends ?? []).length ? `Helps: ${c.recommends.map((r) => esc(titleOf[r])).join(', ')}.` : '',
+  ].filter(Boolean)
+  const inner = `${c.slug === 'linear-algebra' ? '<span class="start">Start here</span>' : ''}
+    <div class="card-top"><h4 class="title">${esc(c.title)}</h4></div>
+    <p class="blurb">${esc(c.blurb ?? c.tagline ?? '')}</p>
+    ${needs.length ? `<p class="needs">${needs.join(' ')}</p>` : ''}
+    <div class="card-foot"><span class="badge badge-${c.status}">${STATUSES[c.status]}</span>${c.optional ? '<span class="badge badge-optional">Optional</span>' : ''}<span class="progress" hidden></span></div>`
+  const cls = `card${c.status === 'live' ? ' is-live' : ''}`
+  const card =
+    c.status === 'live'
+      ? `<a class="${cls}" href="./${c.slug}/" aria-label="${esc(c.title)}, ${STATUSES[c.status]}">${inner}</a>`
+      : `<div class="${cls}">${inner}</div>`
+  return `<li class="node${c.optional ? ' optional' : ''}" id="n-${c.slug}" style="${style}" data-id="${c.slug}"${(c.requires ?? []).length ? ` data-requires="${c.requires.join(' ')}"` : ''}${(c.recommends ?? []).length ? ` data-recommends="${c.recommends.join(' ')}"` : ''}${c.status === 'live' ? ` data-progress-key="${c.slug}-progress-v1"` : ''}>${card}</li>`
+}
+const stage = (key) => {
+  const [label, note] = STAGES[key]
+  const items = courses.filter((c) => c.stage === key)
+  return `<section class="stage stage-${key}" aria-labelledby="h-${key}">
+  <div class="stage-head"><h3 id="h-${key}">${label}</h3>${note ? `<p>${note}</p>` : ''}</div>
+  <ol>
+${items.map(node).join('\n')}
+  </ol>
+</section>`
+}
+const progression = `<div class="map" id="map">
+<svg class="arrows" id="arrows" aria-hidden="true"></svg>
+<div class="grid main">
+${['foundations', 'core', 'applications', 'capstone'].map(stage).join('\n')}
+</div>
+<div class="grid lane">
+${stage('systems')}
+</div>
+</div>`
 
 const home = join(out, 'index.html')
 const html = readFileSync(home, 'utf8')
-if (!html.includes('<!--COURSES-->')) throw new Error('home/index.html is missing the <!--COURSES--> marker')
-writeFileSync(home, html.replace('<!--COURSES-->', cards))
+if (!html.includes('<!--PROGRESSION-->')) throw new Error('home/index.html is missing the <!--PROGRESSION--> marker')
+writeFileSync(home, html.replace('<!--PROGRESSION-->', progression))
 
 // The 404 page is served at any depth, so its links use the absolute base.
 const nf = join(out, '404.html')
 if (existsSync(nf) && base !== '/education/') writeFileSync(nf, readFileSync(nf, 'utf8').replaceAll('"/education/', `"${base}`))
 
 writeFileSync(join(out, '.nojekyll'), '')
-console.log(`\nSite ready in _site/ (${live.length} course${live.length === 1 ? '' : 's'}, base ${base})`)
+console.log(`\nSite ready in _site/ (${live.length} live course${live.length === 1 ? '' : 's'}, base ${base})`)
