@@ -59,9 +59,9 @@ export function NearlyParallel() {
           <circle className="m07-foot" r={4} {...foot(t.p)} />
           {showNudge && <circle className="m07-foot m07-foot-n" r={4} {...foot(t.pNudged)} />}
         </g>
-        {label(sx(1) + 6, sy(0) + 20, 'a₁', 'm07-lab-a')}
-        {label(sx(a2[0]) - 4, sy(a2[1]) - 12, 'a₂', 'm07-lab-a')}
-        {label(sx(t.p[0]) + 22, sy(t.p[1]) + 22, 'p', 'm07-lab-p')}
+        {label(sx(1) + 6, sy(0) + 20, 'a₁', 'm07-lab-c')}
+        {label(sx(a2[0]) - 4, sy(a2[1]) - 12, 'a₂', 'm07-lab-c')}
+        {label(sx(t.p[0]) + 22, sy(t.p[1]) + 22, 'p', 'm07-lab-c')}
       </svg>
       <Readout live>
         <div className="m07-pre">

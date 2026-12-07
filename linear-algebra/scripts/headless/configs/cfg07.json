@@ -1,0 +1,5 @@
+{ "route": "/course/07-least-squares",
+  "later": ["m07-boxes", "pyth", ["boxes", "normal"]],
+  "bugs": [["m07-depth", "noshift", "AssertionError"], ["m07-cond", "float32", "AssertionError"]],
+  "follows": [
+    { "nb": "m07-boxes", "step": "pyth", "find": "x = np.array([1.0, 1.0])", "replace": "x = np.array([1.5, 0.5])", "widget": "#m07-two-views svg" } ] }

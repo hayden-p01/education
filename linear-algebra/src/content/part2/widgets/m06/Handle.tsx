@@ -7,7 +7,7 @@ export type HandleProps = {
   /** accessible name, e.g. "tip of b" */
   label: string
   valueText: string
-  tone: 'a' | 'b' | 'c'
+  tone: 'a' | 'b' | 'c' | 'd'
   /** called with the pointer position in svg user units */
   onDrag: (x: number, y: number) => void
   /** called with an arrow-key step in svg units (right is +x, down is +y) */

@@ -104,16 +104,16 @@ export function LineFit() {
           {showHu && <path className="m07-fit-hu" d={curve(hu.fit)} />}
         </g>
         {pts.map((p, i) => (
-          <Handle key={i} svgRef={svgRef} cx={px(p[0])} cy={py(p[1])} tone={i === LAST ? 'b' : 'a'} label={`Point ${i + 1}`} valueText={`x ${f2(p[0])}, y ${f2(p[1])}`} onDrag={drag(i)} onNudge={nudge(i)} />
+          <Handle key={i} svgRef={svgRef} cx={px(p[0])} cy={py(p[1])} tone="a" label={`Point ${i + 1}`} valueText={`x ${f2(p[0])}, y ${f2(p[1])}`} onDrag={drag(i)} onNudge={nudge(i)} />
         ))}
       </svg>
       <Readout live>
         <div className="m07-pre">
-          {showSq && `squared : ${deg === 1 ? line(sq) : `degree ${deg}`},  sum r² = ${f2(sumSquares(rSq))},  sum |r| = ${f2(sumAbs(rSq))}\n`}
+          {showSq && `squared (green) : ${deg === 1 ? line(sq) : `degree ${deg}`},  sum r² = ${f2(sumSquares(rSq))},  sum |r| = ${f2(sumAbs(rSq))}\n`}
           {showSq && `          Aᵀr = ${vec(atWr(xs, rSq, deg))}  (zero: r is perpendicular to every column)\n`}
-          {showHu && `Huber   : ${deg === 1 ? line(hu.fit) : `degree ${deg}`},  sum r² = ${f2(sumSquares(rHu))},  sum |r| = ${f2(sumAbs(rHu))}\n`}
+          {showHu && `Huber (dashed) : ${deg === 1 ? line(hu.fit) : `degree ${deg}`},  sum r² = ${f2(sumSquares(rHu))},  sum |r| = ${f2(sumAbs(rHu))}\n`}
           {showHu && `          Aᵀr = ${vec(atWr(xs, rHu, deg))}  but AᵀWr = ${vec(atWr(xs, rHu, deg, hu.w))}\n`}
-          {`dashed line: the truth, y = 1 + 0.75 x`}
+          {`green: squared fit.  dashed: Huber fit.  dotted grey: the truth, y = 1 + 0.75 x.  pink bars: residuals`}
         </div>
       </Readout>
     </Widget>

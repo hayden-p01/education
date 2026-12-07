@@ -22,8 +22,14 @@ describe('lesson 06 widgets', () => {
     expect(snapshot(container)).not.toBe(mid)
     expect(container.querySelector('.readout')!.textContent).toContain('Aᵀe')
     const m2 = snapshot(container)
-    fireEvent.change(screen.getByLabelText('b₃'), { target: { value: '4' } })
+    fireEvent.change(screen.getByLabelText('b₃'), { target: { value: '1' } })
     expect(snapshot(container)).not.toBe(m2)
+  })
+  it('ProjectionPlayground: a locked mode hides the selector and starts in that mode', () => {
+    const { container } = wrap(<ProjectionPlayground only="plane" />)
+    expect(screen.queryByLabelText('Mode')).toBeNull()
+    expect(container.querySelector('.readout')!.textContent).toContain('Aᵀe')
+    expect(container.querySelector('.readout')!.textContent).toMatch(/b = \(2(\.0+)?, 3(\.0+)?, 4/)
   })
   it('RowVectorContours: Step and the ramp toggle change the picture', () => {
     const { container } = wrap(<RowVectorContours />)

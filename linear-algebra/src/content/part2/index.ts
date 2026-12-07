@@ -8,6 +8,7 @@ export const entries: RouteEntry[] = [
     group: 'course',
     order: 7,
     number: '06',
+    upgraded: true,
     title: 'Dot products and projection',
     chips: ['dot product', 'projection', 'duality'],
     goal: "Read the dot product as length times length times cosine, project onto lines and subspaces, and see a row vector as a linear map that turns a vector into a number.",
@@ -31,6 +32,7 @@ export const entries: RouteEntry[] = [
     related: ['/course/04-solving-ax-b', '/course/17-numerics'],
     cv: ['/course/01-2-calibration-and-back-projection', '/course/02-2-features-and-homography', '/course/03-1-two-view-geometry', '/course/07-1-motion-and-tracking', '/course/08-1-depth-and-point-clouds', '/deep/food/03-metric-scale', '/deep/food/04-volume', '/course/07a-optical-flow', '/course/07b-tracking-and-3d-from-motion'],
     headings: heads("When there is no exact answer", "The error is perpendicular: the normal equations", "Why squared error, and what it costs", "Fitting curves, and living with outliers", "Solving it well"),
+    upgraded: true,
     Component: lazy(() => import('./pages/M07LeastSquares')),
   },
   {

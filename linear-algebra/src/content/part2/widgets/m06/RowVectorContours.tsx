@@ -17,7 +17,7 @@ export function RowVectorContours() {
   const uid = useUid()
   const svgRef = useRef<SVGSVGElement>(null)
   const [wBase, setWBase] = useState<Vec2>([2, 1])
-  const [x, setX] = useState<Vec2>([1.5, 1])
+  const [x, setX] = useState<Vec2>([2.5, 2])
   const [s, setS] = useState(1)
   const [ramp, setRamp] = useState(true)
   const anim = useSweep({ from: 0.5, to: 1.5, steps: 10, value: s, setValue: setS })
@@ -84,8 +84,9 @@ export function RowVectorContours() {
             <line key={c} className={c === 0 ? 'm06-level m06-level0' : 'm06-level'} {...line(c)} />
           ))}
           <line className="m06-level m06-levelx" {...line(v)} />
-          <line className="m06-arrow-p" x1={C} y1={C} x2={X(foot[0])} y2={Y(foot[1])} />
           <line className="m06-arrow-a" x1={C} y1={C} x2={wTip[0]} y2={wTip[1]} markerEnd={`url(#${uid}ma)`} />
+          <line className="m06-drop" x1={xPt[0]} y1={xPt[1]} x2={X(foot[0])} y2={Y(foot[1])} />
+          <line className="m06-arrow-p" x1={C} y1={C} x2={X(foot[0])} y2={Y(foot[1])} />
         </g>
         {cs
           .filter((c) => c % stride === 0 && c !== 0)
@@ -100,11 +101,11 @@ export function RowVectorContours() {
         <text className="m06-lab m06-lab-a" x={inside(wTip[0] + (w[0] >= 0 ? 16 : -16))} y={inside(wTip[1] + (w[1] >= 0 ? 20 : -10))} textAnchor="middle">
           w
         </text>
-        <text className="m06-lab m06-lab-b" x={inside(xPt[0] + 16)} y={inside(xPt[1] - 12)} textAnchor="middle">
+        <text className="m06-lab m06-lab-d" x={inside(xPt[0] + 16)} y={inside(xPt[1] - 12)} textAnchor="middle">
           x
         </text>
         <Handle svgRef={svgRef} cx={wTip[0]} cy={wTip[1]} tone="a" label="Tip of w" valueText={`w = (${f(w[0])}, ${f(w[1])})`} onDrag={(px, py) => setW(toMath(px, py))} onNudge={(dx, dy) => setW(toMath(wTip[0] + dx, wTip[1] + dy))} />
-        <Handle svgRef={svgRef} cx={xPt[0]} cy={xPt[1]} tone="b" label="Test point x" valueText={`x = (${f(x[0])}, ${f(x[1])})`} onDrag={(px, py) => setPoint(toMath(px, py))} onNudge={(dx, dy) => setPoint(toMath(xPt[0] + dx, xPt[1] + dy))} />
+        <Handle svgRef={svgRef} cx={xPt[0]} cy={xPt[1]} tone="d" label="Test point x" valueText={`x = (${f(x[0])}, ${f(x[1])})`} onDrag={(px, py) => setPoint(toMath(px, py))} onNudge={(dx, dy) => setPoint(toMath(xPt[0] + dx, xPt[1] + dy))} />
       </svg>
       <Readout live>
         <div className="m06-pre">

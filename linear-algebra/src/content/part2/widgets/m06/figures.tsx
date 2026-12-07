@@ -12,7 +12,7 @@ export function ThreeSigns() {
   const bLen = 70
   const unit = 40 // px per length unit: a has length 2, b has length 1.75
   return (
-    <Fig caption="The same a (cyan) with b (magenta) at three angles. The green segment is the shadow of b on the line through a, with a sign: forward along a is positive, backward is negative. The dot product is the length of a times that signed shadow.">
+    <Fig caption="The same a (teal) with b (dark) at three angles. The green segment is the shadow of b on the line through a, with a sign: forward along a is positive, backward is negative. The dot product is the length of a times that signed shadow.">
       <svg className="m06-fig" viewBox="0 0 480 180" role="img" aria-label="Three panels. With an acute angle the shadow of b on a points the same way as a and a·b is +2.25. At a right angle the shadow is a point and a·b is 0. With an obtuse angle the shadow points backward and a·b is -2.25.">
         <defs>
           <marker id={`${uid}a`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
@@ -113,7 +113,7 @@ export function LevelSets() {
           const y = planeY(c)
           return (
             <g key={c}>
-              <polygon className={c === 0 ? 'm06-plane m06-plane0' : 'm06-plane'} points={`300,${y} 410,${y} 440,${y - 30} 330,${y - 30}`} />
+              <polygon className={c === 0 ? 'm06-plane m06-plane0' : 'm06-plane-n'} points={`300,${y} 410,${y} 440,${y - 30} 330,${y - 30}`} />
               <text className="m06-tick" x={290} y={y - 8} textAnchor="end">
                 {c}
               </text>

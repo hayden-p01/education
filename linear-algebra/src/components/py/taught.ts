@@ -20,6 +20,8 @@ export const INTRODUCES: Record<string, string[]> = {
   '/course/04-solving-ax-b': ['np.linalg.solve', 'np.linalg.inv', 'np.linalg.matrix_rank', 'np.linalg.LinAlgError', 'np.indices', 'np.tril', 'np.triu'],
   '/course/05a-column-and-null-space': [],
   '/course/05b-four-subspaces': [],
+  '/course/06-dot-products-and-projection': ['np.linalg.norm', 'np.outer', 'np.arccos', 'np.degrees', 'np.std', 'np.argmax', 'np.trace'],
+  '/course/07-least-squares': ['np.linalg.lstsq', 'np.median', 'np.argmin'],
 }
 
 /** Module aliases scanned for: `np.name`, `np.linalg.name`, `np.random.name`, `np.fft.name`. */

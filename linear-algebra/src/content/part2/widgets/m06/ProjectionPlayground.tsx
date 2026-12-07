@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { Controls, Readout, Select, Slider, Toggle, Widget, fmt, useSweep, useUid, type Vec2 } from '../../../../components'
+import { Controls, Readout, Select, Slider, Toggle, Widget, fmt, useSweep, useUid, type Notebook, type Vec2 } from '../../../../components'
+import { NbFollow } from './NbFollow'
 import { Handle } from './Handle'
 import { clamp, projectLine, projectPlane, rot2, rotZ, snap, view3, type Vec3 } from './m06Math'
 
@@ -17,16 +18,25 @@ const f = (x: number) => fmt(x, 2)
 const f3 = (v: readonly number[]) => `(${v.map(f).join(', ')})`
 const inside = (v: number) => clamp(v, 14, W - 14)
 
-/** Projection playground: line mode in 2D, plane mode in 3D. */
-export function ProjectionPlayground() {
+export type ProjectionPlaygroundProps = {
+  /** Lock the widget to one mode (hides the mode selector). */
+  only?: Mode
+  /** Notebook variables to follow: `a` and `b` (length 2, line mode) and `report` (length 3, plane mode). All optional. */
+  follow?: { nb: Notebook; a?: string; b?: string; report?: string }
+}
+
+const snapTo = (x: number, lo: number, hi: number, step: number) => clamp(Math.round(x / step) * step, lo, hi)
+
+/** Projection playground: line mode in 2D, plane mode in 3D. Colours: a teal, b neutral, p green, e pink. */
+export function ProjectionPlayground({ only, follow }: ProjectionPlaygroundProps = {}) {
   const uid = useUid()
   const svgRef = useRef<SVGSVGElement>(null)
-  const [mode, setMode] = useState<Mode>('line')
+  const [mode, setMode] = useState<Mode>(only ?? 'line')
   const [a, setA] = useState<Vec2>([3, 1])
   const [bBase, setBBase] = useState<Vec2>([1, 3])
   const [phi, setPhi] = useState(0)
   const [showP, setShowP] = useState(false)
-  const [b3, setB3] = useState<Vec3>([2, -1, 3])
+  const [b3, setB3] = useState<Vec3>([2, 3, 4])
   const [yaw, setYaw] = useState(25)
   const anim = useSweep({ from: 0, to: 360, steps: 24, value: phi, setValue: setPhi })
 
@@ -109,15 +119,17 @@ export function ProjectionPlayground() {
   return (
     <Widget title="Projection playground" id="m06-projection" ref={anim.ref}>
       <Controls anim={anim} label="Turn b around the origin">
-        <Select<Mode>
-          label="Mode"
-          value={mode}
-          options={[
-            { value: 'line', label: 'Line in 2D' },
-            { value: 'plane', label: 'Plane in 3D' },
-          ]}
-          onChange={setMode}
-        />
+        {!only && (
+          <Select<Mode>
+            label="Mode"
+            value={mode}
+            options={[
+              { value: 'line', label: 'Line in 2D' },
+              { value: 'plane', label: 'Plane in 3D' },
+            ]}
+            onChange={setMode}
+          />
+        )}
         <Slider label="Turn b by" min={0} max={360} step={15} value={phi} onChange={setPhi} unit="deg" />
         {mode === 'line' ? (
           <Toggle label="Show P and P²" checked={showP} onChange={setShowP} />
@@ -204,6 +216,28 @@ export function ProjectionPlayground() {
           </>
         )}
       </svg>
+      {follow?.a && (
+        <NbFollow nb={follow.nb} name={follow.a} shape={[2]} onValue={(d) => {
+          if (Math.hypot(d[0], d[1]) > 0.3) {
+            setA([snapTo(d[0], -LIM, LIM, 0.1), snapTo(d[1], -LIM, LIM, 0.1)])
+            if (!only) setMode('line')
+          }
+        }} />
+      )}
+      {follow?.b && (
+        <NbFollow nb={follow.nb} name={follow.b} shape={[2]} onValue={(d) => {
+          setBBase([snapTo(d[0], -LIM, LIM, 0.1), snapTo(d[1], -LIM, LIM, 0.1)])
+          setPhi(0)
+          if (!only) setMode('line')
+        }} />
+      )}
+      {follow?.report && (
+        <NbFollow nb={follow.nb} name={follow.report} shape={[3]} onValue={(d) => {
+          setB3([snapTo(d[0], -3, 3, 0.5), snapTo(d[1], -3, 3, 0.5), snapTo(d[2], -1, 5, 0.5)])
+          setPhi(0)
+          if (!only) setMode('plane')
+        }} />
+      )}
       <Readout live>
         <div className="m06-pre">
           {mode === 'line' ? (

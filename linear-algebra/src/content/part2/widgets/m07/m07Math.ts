@@ -109,3 +109,58 @@ export function tilt(thetaDeg: number, s: number): Tilt {
   const kappaA = sv[0] / sv[1]
   return { A, p, pNudged, x: apply(inv, p), xNudged: apply(inv, pNudged), kappaA, kappaAtA: kappaA * kappaA, digitsLost: Math.log10(kappaA * kappaA) }
 }
+
+// ---- one fit, two views: three boxes at t = 0, 1, 2 with heights b
+export type V3 = readonly [number, number, number]
+export const BOXES_T: V3 = [0, 1, 2]
+export const BOXES_B: V3 = [1, 3, 2]
+/** The two columns of A: the column of ones and the positions. They span the sheet. */
+export const SHEET_COLS: readonly [V3, V3] = [[1, 1, 1], [0, 1, 2]]
+
+/** Ax for coefficients (c, m): the heights of the line c + m t at the three boxes. */
+export const ax3 = (c: number, m: number): V3 => [c, c + m, c + 2 * m]
+const sub3 = (u: V3, v: V3): V3 => [u[0] - v[0], u[1] - v[1], u[2] - v[2]]
+const dot3 = (u: V3, v: V3): number => u[0] * v[0] + u[1] * v[1] + u[2] * v[2]
+
+/** Best fit by the normal equations [[3, 3], [3, 5]] x = (sum b, sum t b), solved by hand (determinant 6). */
+export function bestFit3(b: V3): [number, number] {
+  const s0 = b[0] + b[1] + b[2]
+  const s1 = b[1] + 2 * b[2]
+  return [(5 * s0 - 3 * s1) / 6, (3 * s1 - 3 * s0) / 6]
+}
+
+export type TwoViewsState = {
+  xhat: [number, number]
+  /** Ax: the point of the sheet your line reaches. */
+  ax: V3
+  /** p = A xhat: the foot, the closest point of the sheet. */
+  foot: V3
+  /** b - Ax: your miss. */
+  miss: V3
+  /** e = b - p: the best miss. */
+  e: V3
+  /** A (xhat - x): the step along the sheet from Ax to the foot. */
+  bill: V3
+  sqMiss: number
+  sqE: number
+  sqBill: number
+  /** A^T (b - A x). */
+  atMiss: [number, number]
+}
+
+export function twoViews(c: number, m: number, b: V3 = BOXES_B): TwoViewsState {
+  const xhat = bestFit3(b)
+  const ax = ax3(c, m)
+  const foot = ax3(xhat[0], xhat[1])
+  const miss = sub3(b, ax)
+  const e = sub3(b, foot)
+  const bill = sub3(foot, ax)
+  return { xhat, ax, foot, miss, e, bill, sqMiss: dot3(miss, miss), sqE: dot3(e, e), sqBill: dot3(bill, bill), atMiss: [miss[0] + miss[1] + miss[2], miss[1] + 2 * miss[2]] }
+}
+
+/** Oblique projection of a point of R^3 (heights of the three boxes) onto a 400 by 300 drawing: box 1 toward the viewer, box 2 right, box 3 up. */
+export const SCREEN3 = { ox: 90, oy: 205, u: 70, ex: [-0.5, 0.35], ey: [1, 0], ez: [0, -0.6] } as const
+export function project3(p: V3): [number, number] {
+  const { ox, oy, u, ex, ey, ez } = SCREEN3
+  return [ox + u * (p[0] * ex[0] + p[1] * ey[0] + p[2] * ez[0]), oy + u * (p[0] * ex[1] + p[1] * ey[1] + p[2] * ez[1])]
+}

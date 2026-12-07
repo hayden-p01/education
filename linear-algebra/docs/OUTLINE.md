@@ -469,115 +469,107 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 06 Dot products and projection
 `/course/06-dot-products-and-projection` · Part 2 · chips: dot product, projection, duality
 **Goal:** Read the dot product as length times length times cosine, project onto lines and subspaces, and see a row vector as a linear map that turns a vector into a number.
-**Time:** about 25 minutes
+**Time:** about 32 minutes (3 widgets, 3 figures, 8 notebook steps)
 **Builds on:** 05A Column space and null space
 **Related:** 05B The four fundamental subspaces, 14 The derivative is a linear map
-**Refresher:** (1) From 05A: C(A) is every combination of the columns, and Ax = b is solvable exactly when b lies in it. (2) From 02: a matrix times a vector is a set of row-by-vector sums of products, which this lesson names the dot product.
-**Used in the CV course:** 02.1 Filters and edges (template matching and gradient filters as dot products), 04.2 Transformers and pretraining (attention scores, CLIP-style similarity), 09 Vision-language models (image-text similarity), Shelf 03 Recognizing the SKU (cosine match against a product gallery); advanced track, listed only when advanced mode is on: 04B Representation learning, 10D 3D from generative priors, 10E.2 Diffusion, VLA and video policies
-**Opening question:** A crop's embedding scores 0.8 against a gallery vector. Is that a match, and what is a row of weights doing to its input?
+**Refresher:** (1) lesson 02: entry i of Ax is row i times x, so each row is a measurement of the input. (2) lesson 05B: a b off the column-space sheet splits into a reachable part and a left-null part no input can fix; projection computes that split.
+**Used in the CV course:** 02.1 Filters and edges (template matching and gradient filters as dot products), 04.2 Transformers and pretraining (attention scores, CLIP-style similarity), 09 Vision-language models (image-text similarity), Shelf 03 Recognizing the SKU (cosine match against a product gallery); advanced track, listed only when advanced mode is on: 04B Representation learning, 10D 3D from generative priors
+**Opening question:** A crop's embedding scores 0.8 against a gallery vector. Is that a match? One idea underneath: a dot product is a measurement, how far one arrow goes along another.
+**Colour slots (Part 2 projection scheme):** the direction measured along (a, u, a row w, a gallery vector) = a (teal); b neutral; projection p and the column-space sheet = c (green); error e = b (pink); coefficient c, x̂ and an input x read by a row = d (violet); the zero level set of a row = e (amber).
+**Key ideas (ids in `intuitions/lessons/m06.tsx`):** `dot-is-shadow-times-length`, `unit-vector-is-a-ruler`, `projection-is-the-closest-point`, `projecting-twice-changes-nothing`, `best-miss-is-perpendicular`, `projection-computes-the-split`, `row-is-a-stack-of-level-lines`, `cosine-keeps-only-direction`, `unrelated-is-nearly-perpendicular`, each with "Where the picture breaks".
 
 #### What the dot product measures
-- Worked by hand: a=(3,1), b=(1,3): sum 6, lengths sqrt(10) each, cos 0.6. Shadow picture, sign reads the angle, rotation invariance. Result: sum of products = ‖a‖‖b‖cos θ (law of cosines).
-- Central equation: `a·b = Σ aᵢbᵢ = ‖a‖‖b‖ cos θ`
-> Figure: **Three signs of the dot product.** Same a, b at 50, 90 and 130 degrees with the signed shadow and a·b = +2.25, 0, -2.25.
+- Shadow picture first: the shadow of b on the line through a, its sign reading the angle. Key idea dot-is-shadow-times-length. Worked: a = (3, 1), b = (1, 3): sum 6, lengths √10, cos 0.6, 53.13 degrees. a·b = Σ aᵢbᵢ = ‖a‖‖b‖cos θ read in words; law-of-cosines derivation in an Algebra fold.
+- Key idea unit-vector-is-a-ruler (coordinates are readings with e1, e2; turning the drawing changes nothing). Running example **fall detection**: uprightness = torso·up/‖torso‖ with up = (0, −1) because image y points down.
+> Figure (recoloured): **Three signs of the dot product.**
+> Notebook `dotNb` (`m06-dot`): `twoways` (two recipes, one number; law of cosines check), `torso` (standing 1.00, leaning 0.91, lying 0.06, head down −0.11).
 #### Projection onto a line
-- Solve a·(b − c a) = 0 by hand (c = 0.6, p = (1.8, 0.6), e = (-0.8, 2.4)). Closest point by Pythagoras. P = aaᵀ/aᵀa, rank 1, P² = P, symmetric.
-- Central equation: `p = (aᵀb / aᵀa) a`
-> Widget (built): **Projection playground (modes: line in 2D, plane in 3D).** Line: drag a and b (or Step to turn b by 15 degrees), shadow, residual, right-angle mark, a·b both ways, c, p, e, toggle for P and P². Plane: sliders for b, view angle, foot p, error e, Aᵀe stays zero.
-> Code: **dot_and_projection.py.** Two definitions agree to 2e-15; P checked (rank, P²−P, P−Pᵀ, eigenvalues 0 and 1).
+- Closest point by a right triangle; key idea projection-is-the-closest-point. p = (aᵀb/aᵀa) a read in words; c = 0.6, p = (1.8, 0.6), e = (−0.8, 2.4). Key idea projecting-twice-changes-nothing (P = aaᵀ/aᵀa, rank 1, P² = P, symmetric; an oblique projection breaks the picture).
+> Widget (recoloured, now followable): **Projection playground (line in 2D, plane in 3D).** Plane mode now uses the shelf-counter columns (1, 0, 1), (0, 1, 1) with b = (2, 3, 4), like 05B's SplitB. Optional `follow` reads `a`, `b` (step `line`, line mode) and `report` (step `sheet`, plane mode), snapped and clamped.
+> Notebook `line`: c, p, e, a·e = 0, P = np.outer(a, a)/(a @ a), P @ P == P, rank 1.
+> Explain it back: why is the foot of the perpendicular the closest point?
 #### Projection onto a subspace
-- Plane in R³, b = p + e, orthogonal complement, dim V + dim V⊥ = n. Strang example A = [[1,0],[1,1],[1,2]], b = (6,0,0): x̂ = (5,−3), p = (5,2,−1), e = (1,−2,1). Independent columns ⇔ AᵀA invertible; P = QQᵀ for orthonormal Q; I−P. N(A) = C(Aᵀ)^⊥, N(Aᵀ) = C(A)^⊥.
-> Derivation: **The normal equations from a right angle.** Aᵀ(b − Ax̂) = 0 gives AᵀAx̂ = Aᵀb, x̂ and P.
-- Central equation: `Aᵀ(b − Ax̂) = 0 ⇒ x̂ = (AᵀA)⁻¹Aᵀb; P = A(AᵀA)⁻¹Aᵀ`
-> Code: **project_onto_column_space.py.** Random 5×2 A: Aᵀe ~ 1e-16, P² = P, trace 2, null_space(Aᵀ) perpendicular to the columns, worked example.
+- Running example: **05A/05B's shelf counter**, impossible report b = (2, 3, 4). Key idea best-miss-is-perpendicular (Aᵀe = 0, one dot product per column); normal-equations derivation in an Algebra fold (lesson 07 links here). By hand: AᵀA = [[2, 1], [1, 2]], Aᵀb = (6, 7), x̂ = (5/3, 8/3), p = (5/3, 8/3, 13/3), e = (1/3, 1/3, −1/3), along 05B's left null vector (1, 1, −1). Key idea projection-computes-the-split (p = b_col, e = b_left, P and I − P); Hi: the error is exactly 05B's left-null part. P = QQᵀ for orthonormal columns (lesson 08).
+> Notebook `sheet`: AᵀA, Aᵀb, x̂, p, e, Aᵀe = 0, e / y constant, P @ P == P, trace 2, (I − P) b = e.
 #### A row vector is a function
-- w = (2,1): level lines wᵀx = c are parallel lines perpendicular to w, spacing 1/‖w‖ = 0.447. Duality (arrow vs stack of sheets). Every linear f: Rⁿ→R is a row, wᵢ = f(eᵢ); nn.Linear(n,1); gradient forward pointer to lesson 14.
-> Figure: **Level sets of a row vector.** Plane (lines at -1,0,1,2) and space (stacked planes).
-> Widget (built): **Contour lines of a row vector.** Drag w and x, scale sweep (Step), color-ramp toggle; readout wᵀx, sheets crossed, distance from the 0 line.
-> Code: **row_vector_black_box.py.** Recover w from a black box, distance 0.4472 = 1/‖w‖, shape bug (5,5).
-> How this goes wrong: **A row vector that is secretly a column.** (N,1) − (N,) broadcasts to (N,N).
-> Quick refreshers: NumPy shapes (n,), (n,1), (1,n).
+- w = (2, 1): level lines perpendicular to w, spacing 1/‖w‖ = 0.447. Key idea row-is-a-stack-of-level-lines (a dual vector; the zero sheet is its null space, amber; Ax is a stack of readings, one per row; nn.Linear(n, 1) is one row). Running example **images**: grayscale is one row (0.299, 0.587, 0.114) (OpenCV color conversions); a red and a green of equal gray differ by a null vector of the row.
+> Figure (recoloured): **Level sets of a row vector.**
+> Widget (recoloured): **Contour lines of a row vector.**
+> Notebook `gray`: two colours with gray 95.88, drawn as an image and the gray heatmap.
+> How this goes wrong: **A row vector that is secretly a column.**
+> Notebook `graybug` (bug cell, AssertionError): weights saved as (3, 1); (5, 1) − (5,) broadcasts to (5, 5); fix keeps w as (3,).
 #### Cosine similarity and its traps
-- Normalize: cos θ = 0.6 for the example; ‖â−b̂‖² = 2−2cos θ = 0.8. Trap 1: spread 1/√d (quick refresher: variances add). Trap 2: narrow cone, centering (Ethayarajh; Mu and Viswanath). Trap 3: the norm carries information.
-- Central equation: `cos θ = aᵀb / (‖a‖‖b‖)`
-> Widget (built): **How wide are random cosines?** Step through d = 2 to 768, shared-offset slider, subtract-the-mean toggle; histogram with ±1/√d marks.
-> Code: **random_cosines.py.** std(cos) vs 1/√d, std(dot) vs √d, offset cone, centering, distance identity. Quick refresher: einsum "ij,ij->i".
-> Running example: **Shelf counting, matching a crop to the SKU gallery.** Cosines are rankings, calibrate a reject threshold.
+- cos θ = aᵀb/(‖a‖‖b‖) read in words. Key idea cosine-keeps-only-direction (after L2 normalization ‖a − b‖² = 2 − 2 cos θ, so dot, cosine and distance rank alike). Key idea unrelated-is-nearly-perpendicular (spread 1/√d: 0.58 in 3-d, 0.036 in 768-d; breaks: real embeddings share a direction, subtract the mean). Quick refresher fold: variances add. Ethayarajh (2019) anisotropy and Mu and Viswanath (2018) mean removal, quoted from their abstracts.
+> Widget (recoloured): **How wide are random cosines?**
+> Notebook `spread`: std of cosines against 1/√d for d = 3, 64, 768 (einsum from 02T); a shared offset gives mean cosine 0.49; mean removal brings it to 0.
 > How this goes wrong: **Cosine on unnormalized embeddings.**
-> In the wild (Search): **Cosine similarity in vector search and RAG** (FAISS normalize_L2 + IndexFlatIP).
-> In the wild (LLMs): **Attention scores and the square root of d** (Vaswani et al. 2017).
-> In the wild (Vision): **Template matching is a cosine** (cv2.matchTemplate), with figure **A template sliding over an image** (template, image, score map).
+> Notebook `gallery` (bug cell, AssertionError): 5 SKUs, d = 16, SKU 4 four times longer; the raw dot product picks SKU 4 for a crop of SKU 2; fix L2-normalizes and asserts unit norms.
+> In the wild (Search and vision): **Cosine similarity in vector search and template matching** (FAISS normalize_L2 + IndexFlatIP; cv2.matchTemplate TM_CCORR_NORMED and TM_CCOEFF_NORMED), with the figure **A template sliding over an image**.
+> Explain it back: why does a cosine of 0.3 mean a lot in 768 dimensions and almost nothing in 3?
+> How a paper writes this: Vaswani et al., Attention Is All You Need (NeurIPS 2017, arXiv 1706.03762), Section 3.2.1, eq. (1): softmax(QKᵀ/√d_k)V; QKᵀ is the table of every query-key dot product, √d_k is this lesson's spread (the paper's footnote); notation clash: vectors as rows.
 > Go deeper (advanced): A1 Random projections, "The Johnson-Lindenstrauss lemma".
-> Further reading: 3Blue1Brown ch. 9; MIT 18.06 lecture 15 (and 14); FAISS wiki MetricType and distances.
+> Further reading: 3Blue1Brown ch. 9; MIT 18.06 lecture 15; FAISS wiki MetricType and distances.
 
-**Practical takeaway:** Normalize embeddings once at ingest, assert norms are 1, use an inner-product index; compare scores only within one model, calibrate a threshold on unrelated pairs, center if in a narrow cone; keep weights as (n,) and assert shapes.
-
+**Practical takeaway:** Normalize embeddings once at ingest, assert norms are 1, use an inner-product index; compare scores only within one model, calibrate on unrelated pairs, center if in a narrow cone; when a fit leaves error, project; keep weights as (n,) and assert shapes.
+**You can now say:** one plain claim per key idea (8 lines; the two cosine ideas share one).
 **Check yourself**
 1. Cosine 0.82 in 768-d versus 0.82 in a narrow-cone model: which to trust, what to compute?
-2. w = (3,4): where is wᵀx = 10, how far from wᵀx = 0, direction of fastest increase?
-3. e not perpendicular to a column of A: what went wrong, which equation is violated?
+2. w = (3, 4): where is wᵀx = 10, how far from wᵀx = 0, direction of fastest increase?
+3. A colleague says the closest consistent report to (2, 3, 4) is (2, 3, 5). Test the claim.
 
 **Glossary terms:** Dot product, Norm, Orthogonal, Projection, Residual, Projection matrix, Dual vector, Cosine similarity, Orthogonal complement, Level set, L2 normalization
 
 ### 07 Least squares
 `/course/07-least-squares` · Part 2 · chips: residual, normal equations, regression
 **Goal:** When Ax = b has no solution, find the closest reachable b, and see why the best error is perpendicular to the column space.
-**Time:** about 30 minutes
+**Time:** about 32 minutes (3 widgets, 1 figure, 8 notebook steps)
 **Builds on:** 06 Dot products and projection
 **Related:** 04 Solving Ax = b, 17 Numerics
-**Refresher:** (1) From 06: the projection p of b onto the column space has an error e = b − p that is perpendicular to every column, so Aᵀe = 0; a dot product of zero means perpendicular. (2) From 05A: Ax = b is solvable exactly when b is in the column space C(A).
-**Used in the CV course:** 01.2 Calibration, color and back-projection (calibration refines K by least squares), 02.2 Features, homography and RANSAC (homography from more than four matches), 03.1 Two-view geometry (linear triangulation and pose estimation), 07.1 Motion and tracking (Lucas-Kanade flow), 08.1 Depth and point clouds (fitting scale and shift to relative depth), Food 03 Metric scale (aligning a relative depth map to anchors), Food 04 From depth to volume (plane fit); advanced track, listed only when advanced mode is on: 07A Optical flow, 07B Tracking and 3D from motion
-**Opening question:** You have 200 noisy measurements and 3 unknowns. No exact solution exists, so which answer do you pick, and why does picking the one with the smallest sum of squared errors turn out to be a right-angle problem?
+**Refresher:** (1) lesson 06: the best miss is perpendicular to the whole sheet, and projection computes 05B's split of b. (2) lesson 05B: b = b_col + b_left, and the left-null part is error no input can fix; lesson 05A: solvable means on the sheet.
+**Used in the CV course:** 01.2 Calibration, color and back-projection, 02.2 Features, homography and RANSAC, 03.1 Two-view geometry, 07.1 Motion and tracking, 08.1 Depth and point clouds, Food 03 Metric scale, Food 04 From depth to volume; advanced track, listed only when advanced mode is on: 07A Optical flow, 07B Tracking and 3D from motion
+**Opening question:** 200 noisy measurements, 3 unknowns, no exact solution: which answer do you pick? The closest one: b is off the sheet, so take the closest point on it.
+**Colour slots (Part 2 projection scheme):** column-space sheet, fitted values p = Ax̂ and the fitted line or curve = c (green); residual e and residual bars = b (pink); coefficients x̂ = d (violet); data b neutral; a second (Huber) fit dashed neutral with a legend.
+**Key ideas (ids in `intuitions/lessons/m07.tsx`):** `off-the-sheet-take-the-closest`, `normal-equations-are-dot-products`, `misses-balance-with-an-intercept`, `any-other-fit-pays-extra`, `squares-are-the-gaussian-guess`, `squares-let-one-point-shout`, `linear-in-the-coefficients`, `parallel-columns-swing-coefficients`, each with "Where the picture breaks".
 
 #### When there is no exact answer
-- Picture: A is tall (m > n), so its columns span only an n-dimensional plane inside ℝᵐ. A measured b almost never lies on that plane, so `Ax=b` has no solution (lesson 05A). Worked by hand: four boxes at t = 0, 1, 2, 3 with heights b = (1, 2, 2, 5); rows 1 and 2 force c = 1, m = 1, and row 3 then fails (3 ≠ 2).
-- Reframe: ask for the reachable point closest to b. The miss is the residual `r = b-Ax`, and least squares picks the x that makes ‖r‖² smallest. It is the projection of lesson 06 with a purpose.
-> Running example: **Shelf counting.** Dozens of box bottoms on one shelf row give a tall system in an intercept and a tilt; the fitted slope says how far to rotate the photo before grouping boxes into facings. The four-box case is the same problem at checkable size.
-> Predict first (Note): which miss should we accept, and why?
+- Four boxes at t = 0, 1, 2, 3 with heights b = (1, 2, 2, 5): rows 1 and 2 force c = 1, m = 1, row 3 fails. Key idea off-the-sheet-take-the-closest; Hi: the leftover is 05B's left-null part, error no input can fix. Shelf counting at scale: the slope says how far to rotate the photo.
+> Notebook `boxesNb` (`m07-boxes`): `boxes` (rank A = 2, rank [A | b] = 3; rows 1 and 2 force (1, 1)).
 #### The error is perpendicular: the normal equations
-- Lesson 06 already derived Aᵀ(b − Ax̂) = 0 from a right angle; this lesson links to it and uses it. Worked by hand: AᵀA = [[4,6],[6,14]] (dot products of columns), Aᵀb = (10,21), det 20, x̂ = (0.7, 1.2), p = (0.7, 1.9, 3.1, 4.3), e = (0.3, 0.1, −1.1, 0.7), ‖e‖² = 1.8, with both dot products with the columns equal to 0. With an intercept column the residuals sum to zero.
-- Result: AᵀA is n×n, symmetric, invertible exactly when the columns are independent; e lives in N(Aᵀ) (lesson 05B); dependent columns need the pseudo-inverse (lesson 12B). The gradient of ‖b − Ax‖² is −2Aᵀ(b − Ax), so calculus gives the same equations.
-- Central equation: `Aᵀ A x̂ = Aᵀb`
-> Figure: **The four boxes and the fit.** Four points, the line 0.7 + 1.2 t and the vertical residuals 0.3, 0.1, −1.1, 0.7.
-> Figure: **b, p and e (side view).** The column space edge-on, b above it, the perpendicular e to the foot p, and a second point q = Ax with the longer slanted miss b − Ax.
-> Derivation: **No other point does better (Pythagoras).** b − Ax = e + A(x̂ − x), the two pieces are perpendicular, so ‖b − Ax‖² = ‖e‖² + ‖A(x̂ − x)‖² ≥ ‖e‖². Check with x = (1,1): 2 = 1.8 + 0.2. The minimum is unique when the columns are independent.
-> Code: **least_squares_four_points.py.** Ranks of A (2) and [A | b] (3), normal equations vs lstsq (gap 2e-16), Aᵀe about 1e-15, ‖e‖² = 1.8, and the Pythagoras identity for ten random x (gap 6e-14).
+- One fit, two views: three boxes b = (1, 3, 2); Hi: the three bars on the left are the three entries of the one pink vector on the right. Key idea any-other-fit-pays-extra with the Pythagoras derivation fold (x̂ = (1.5, 0.5), ‖e‖² = 1.5; at x = (1, 1): 2 = 1.5 + 0.5; the gradient gives the same equations).
+- Normal equations from lesson 06's right angle, read in words. Key idea normal-equations-are-dot-products; by hand on the four boxes: AᵀA = [[4, 6], [6, 14]], Aᵀb = (10, 21), x̂ = (0.7, 1.2), p = (0.7, 1.9, 3.1, 4.3), e = (0.3, 0.1, −1.1, 0.7), ‖e‖² = 1.8. Key idea misses-balance-with-an-intercept.
+- Running example **food portion**: align a relative depth map to metric anchors, z ≈ s d + t (MiDaS-style scale and shift).
+> Widget (new, followable): **One fit, two views** (`TwoViews`): data view (line, pink residual bars) beside the R³ view (green sheet, b, Ax, the pink miss); sliders c and m, a sweep and Best fit; readout ‖b − Ax‖² = ‖e‖² + ‖A(x̂ − x)‖² and Aᵀ(b − Ax); optional `follow` reads `x` of step `pyth`. Replaces the static four-points and residual-triangle figures.
+> Notebook `boxesNb`: `pyth` (three boxes; lstsq introduced; the Pythagoras identity; edit x and the widget follows), `normal` (AᵀA and Aᵀb as column dot products, solve, Aᵀe = 0, sum of e = 0, lstsq agrees).
+> Notebook `depthNb` (`m07-depth`): `depth` (five anchors, s = 0.787, t = 0.307, three food depths).
+> How this goes wrong: **A fit with no intercept.**
+> Notebook `noshift` (bug cell, AssertionError): scale only; the residuals sum to 0.234; fix adds the column of ones.
+> Explain it back: why must the best residual be perpendicular to every column?
 #### Why squared error, and what it costs
-- Why squares: only the 2-norm has right angles, so only it gives a projection and a linear solve; absolute error is a linear program with no closed form.
-- Refresher (Note): the Gaussian density, ±σ holds about 68 percent, relative density e⁻² = 0.135 at a miss of 2σ = 2 with σ = 1, likelihood, independent densities multiply, the log turns the product into a sum.
-> Derivation: **Squared error is Gaussian maximum likelihood.** log L = −m log(σ√2π) − (1/2σ²) Σ rᵢ², so maximizing the likelihood minimizes Σ rᵢ², and σ drops out. Laplace noise would give absolute error; a 5σ miss has density about 4e-6 of the peak, which is why a squared fit bends to chase it.
-- Predict first: fit one constant to 4, 5, 5, 6, 100: 5c = 120, so c = 24, the mean; absolute error gives the median, 5.
-- The cost: a miss of size d costs d², so one far point outweighs many near ones. Quieter assumptions: errors only in b (total least squares uses the SVD, lesson 12B), and units matter (rescale each equation by its noise).
-> Code: **mean_vs_median.py.** Mean 24 and median 5 with the outlier; 5.2 and 5 without it; least squares and least absolute deviation via scipy.optimize.minimize_scalar.
+- Geometric reason (only squares have right angles); Quick refresher fold: the Gaussian and likelihood. Derivation fold: squared error is Gaussian maximum likelihood (σ drops out). Key idea squares-are-the-gaussian-guess. Fit one constant to 4, 5, 5, 6, 100: mean 24 against median 5; key idea squares-let-one-point-shout.
+> Notebook `robustNb` (`m07-robust`): `outlier` (lstsq on a column of ones gives 24; least absolute error by a scan gives 5; after the repair 5.2 and 5).
+> Explain it back: why does one bad value move the mean so much but not the median?
 #### Fitting curves, and living with outliers
-- Picture: same machinery, different columns; "linear" means linear in the coefficients. The fitted curve is the projection of the data onto the span of the columns. Degree m − 1 hits every point and wiggles, so judge by held-out data.
-- Predict first: a measurement with ten times less noise counts a hundred times more, weight 1/σ². Worked: readings 10 (σ = 1) and 12 (σ = 0.1) give (10 + 1200)/101 = 11.98. Weighted LS equals ordinary LS after scaling row i by √wᵢ.
-- Huber loss (squared up to δ, linear beyond) by iteratively reweighted least squares with wᵢ = min(1, δ/|rᵢ|); RANSAC with the arithmetic (30 points, 3 outliers: pair is clean with probability 0.81, 20 trials all fail with probability about 4e-15), used for homographies in 02.2 Features, homography and RANSAC.
-- Do not delete outliers by eye. Look at the residuals, ask what produced the bad points, choose a loss that matches the noise.
-- Central equation: `min Σ wᵢ (bᵢ − aᵢᵀx)²; AᵀW A x̂ = AᵀW b`
-> Table: **Design-matrix columns.** Line (1, t), parabola (1, t, t²), plane (1, x, y), periodic signal (1, cos ωt, sin ωt).
-> Widget (built): **Fit a curve to points (modes: degree 1, 2, 3 or 7; loss Squared, Huber or Both).** Eight draggable points, a dashed truth line, vertical residuals, and a sweep that pulls the last point down. The readout shows Σr², Σ|r|, Aᵀr (zero for the squared fit) and AᵀWr (zero for the Huber fit).
-> Figure: **The cost of a miss.** Loss against residual for squared, absolute and Huber loss, with the influence (slope) of each below.
-> Code: **polynomials_and_outliers.py.** Degrees 1, 3, 9 on ten points (degree 9 has train error 0 and test error 0.249, worse than degree 3 at 0.176); a line through 30 points with 3 gross outliers gives slope 2.152 with polyfit and 1.981 with scipy least_squares(loss="huber"), truth 2.0.
-> In the wild (Training): **Linear regression is this lesson.** scikit-learn LinearRegression is plain ordinary least squares, scipy.linalg.lstsq, wrapped as a predictor object.
+- Design-matrix columns (1, t; 1, t, t²; 1, x, y; 1, cos ωt, sin ωt) in prose. Key idea linear-in-the-coefficients. Weighted least squares (w = 1/σ², 10 and 12 give 11.98; scale rows by √w) and Huber by iteratively reweighted least squares, in prose. RANSAC arithmetic (0.81 per pair, 0.19^20 ≈ 4e-15) and the 02.2 link.
+> Widget (recoloured): **Fit a curve to points** (degree 1, 2, 3 or 7; Squared, Huber or Both; Huber dashed).
+> Figure (recoloured): **The cost of a miss.**
+> Notebook `huber`: 30 points, 3 gross outliers: squared slope 2.128, Huber slope 1.985 (truth 2.0); rows 5, 12, 25 end with weight below 0.5.
+> In the wild (Training): **Linear regression is this lesson** (scikit-learn LinearRegression wraps scipy.linalg.lstsq).
 #### Solving it well
-- Picture: when two columns are almost parallel, tiny changes in b swing x̂ while the fitted point barely moves.
-- Predict first: forming AᵀA squares the condition number (lesson 17). Worked by hand: A = [[1,1],[ε,0],[0,ε]] with ε = 1e-4 has cond ≈ 1.4e4, but in float32 1 + ε² rounds to 1, so the stored AᵀA is all ones and singular.
-- Recipes, in order: np.linalg.lstsq (SVD), QR (lesson 08: substituting A = QR leaves Rx̂ = Qᵀb, and R has the condition number of A), normal equations only for small well-scaled problems. Cheap fixes: center and scale columns, orthogonal bases, ridge AᵀA + λI, drop near-duplicate features.
-> Widget (built): **Nearly parallel columns (modes: angle, nudge, show nudged fit).** Top view of two columns, the coefficient walk for b and for the nudged b, with cond(A), cond(AᵀA) and the digits lost. At 5 degrees a nudge of 0.1 moves the coefficients by 1.15.
-> Code: **normal_equations_digits.py.** The float32 example (normal equations fail, lstsq and QR recover (1, 1)) and a degree-10 Vandermonde fit in float64 with cond(V) 2e7 and cond(VᵀV) 4e14 (errors 1.5e-3 normal, 1.4e-10 QR, 1.6e-12 lstsq).
-> How this goes wrong: **Normal equations square the condition number.** Symptom: a degree-10 fit returns coefficients that change in the third digit when one point moves, or solve raises a singular-matrix error. Cause: AᵀA squares the condition number. Fix: lstsq or QR, scale the columns, print cond(A) next to cond(AᵀA).
-> How this goes wrong: **Fitting a homography to unnormalized points.** Symptom: points far from the fitted ones are warped and the result changes with the image origin. Cause: coordinates near 1000, their squares and the constant 1 differ by six orders of magnitude. Fix: Hartley normalization, centroid at the origin and average distance √2, then undo the transform.
-> In the wild (Navigation): **GPS positioning.** More than four satellites make the system overdetermined; position and clock error come from a least-squares or weighted fit, iterating on a linearized form (Gauss-Newton).
-> In the wild (Vision): **Lucas-Kanade optical flow.** Lucas and Kanade (1981) solve the 2×2 system AᵀA v = Aᵀb per window; AᵀA is the structure tensor.
-> Further reading: (1) MIT 18.06 Spring 2010, lecture 16, Projection matrices and least squares (Strang). The right-angle argument worked live on three points. (2) *Numerical Linear Algebra*, Trefethen and Bau (SIAM 1997). The lectures on QR and least squares compare normal equations, QR and the SVD. (3) *Multiple View Geometry in Computer Vision*, Hartley and Zisserman (2nd ed., 2004). The chapter on estimating 2D projective transformations explains why point normalization is not optional.
+- Key idea parallel-columns-swing-coefficients (at 5 degrees a nudge of 0.1 moves the coefficients by 1.15). Forming AᵀA squares the condition number; the float32 example A = [[1, 1], [ε, 0], [0, ε]], ε = 1e-4. Use lstsq or QR (lesson 08, prose only); center and scale, orthogonal bases, ridge, drop near-duplicates.
+> Widget (recoloured): **Nearly parallel columns.**
+> How this goes wrong: **Normal equations square the condition number.**
+> Notebook `condNb` (`m07-cond`) step `float32` (bug cell, AssertionError): in the browser NumPy, solve on the all-ones float32 AᵀA returns NaN instead of raising; the assert on (1, 1) catches it; fix uses lstsq and prints cond(A) 1.41e4 and cond(AᵀA) 2e8.
+> In the wild (Vision): **Lucas-Kanade optical flow** (2×2 normal equations per window).
+> How a paper writes this: Ranftl et al., MiDaS (IEEE TPAMI 2022, arXiv 1907.01341), Section V, paragraph "Scale- and shift-invariant losses", eqs. (2) to (4): h_opt = (Σ dᵢdᵢᵀ)⁻¹(Σ dᵢdᵢ*) with dᵢ = (dᵢ, 1)ᵀ; the sum of row outer products is AᵀA and Σ dᵢdᵢ* is Aᵀb; notation clashes: arrow versus bold d, t is the shift, disparity space.
+> Further reading: MIT 18.06 lecture 16; Trefethen and Bau; Hartley and Zisserman.
 
-**Practical takeaway:** Call np.linalg.lstsq (or QR) and never form AᵀA in float32; print cond(A) and center and scale the columns first. After every fit look at the residuals. With outliers, switch to Huber or RANSAC before trusting a squared fit.
-
+**Practical takeaway:** Call lstsq (or QR), never form AᵀA in float32, center and scale the columns; read the residuals after every fit (with an intercept they sum to zero; a few huge ones call for Huber or RANSAC); a leftover no loss shrinks is 05B's left-null part, so change the features, not the solver.
+**You can now say:** one plain claim per key idea (8 lines).
 **Check yourself**
-1. You fit a line with an intercept to 50 measurements and the residual vector is not perpendicular to the column of ones. What does that tell you about the fit, and what would be the practical symptom?
-2. A teammate says "squared error is arbitrary, let's use absolute error". Name one thing you lose in the solution and one thing you gain when outliers are present.
-3. Two features in your regression are nearly copies of each other. What happens to the coefficients, to the predictions and to AᵀA, and what is the cheapest fix?
+1. Residual not perpendicular to the column of ones: what it says about the fit, the practical symptom.
+2. "Squared error is arbitrary, use absolute error": one thing lost, one gained with outliers.
+3. Two near-copy features: coefficients, predictions and AᵀA, and the cheapest fix.
+**Dropped in the upgrade (time):** the homography-normalization warning box and the GPS callout (the Hartley and Zisserman further-reading line still covers normalization); `weight-is-trust` stays prose.
 
 **Glossary terms:** Least squares, Normal equations, Total least squares, Huber loss, RANSAC, Maximum likelihood, Design matrix, Weighted least squares
 

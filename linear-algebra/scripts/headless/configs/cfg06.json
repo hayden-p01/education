@@ -1,0 +1,6 @@
+{ "route": "/course/06-dot-products-and-projection",
+  "later": ["m06-dot", "spread", ["twoways", "torso", "line", "sheet", "gray"]],
+  "bugs": [["m06-dot", "graybug", "AssertionError"], ["m06-dot", "gallery", "AssertionError"]],
+  "follows": [
+    { "nb": "m06-dot", "step": "line", "find": "b = np.array([1.0, 3.0])                            # edit me", "replace": "b = np.array([-1.0, 2.0])                           # edit me", "widget": "#m06-projection svg" },
+    { "nb": "m06-dot", "step": "sheet", "find": "report = np.array([2.0, 3.0, 4.0])", "replace": "report = np.array([1.0, 1.0, 4.0])", "widget": "#m06-projection svg" } ] }
