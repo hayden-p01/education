@@ -9,12 +9,14 @@ import { intuitions as m05a } from './lessons/m05a'
 import { intuitions as m05b } from './lessons/m05b'
 import { intuitions as m06 } from './lessons/m06'
 import { intuitions as m07 } from './lessons/m07'
+import { intuitions as m08 } from './lessons/m08'
+import { intuitions as m09 } from './lessons/m09'
 
 export type { Intuition } from './types'
 
 /** Every named intuition, in lesson reading order (see `allEntries`), then in file order. */
 const lessonRank = (route: string) => allEntries.findIndex((e) => e.path === route)
-export const INTUITIONS: Intuition[] = [...m01, ...m02, ...m02t, ...m03, ...m04, ...m05a, ...m05b, ...m06, ...m07]
+export const INTUITIONS: Intuition[] = [...m01, ...m02, ...m02t, ...m03, ...m04, ...m05a, ...m05b, ...m06, ...m07, ...m08, ...m09]
   .map((x, i) => ({ x, i }))
   .sort((a, b) => lessonRank(a.x.lesson) - lessonRank(b.x.lesson) || a.i - b.i)
   .map((r) => r.x)

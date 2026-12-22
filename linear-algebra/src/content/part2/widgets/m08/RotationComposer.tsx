@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Controls, Readout, Select, Slider, Widget, fmt, useSweep } from '../../../../components'
+import { Controls, Readout, Select, Slider, Widget, fmt, useSweep, type Notebook } from '../../../../components'
+import { NbFollowNumber } from './NbFollow'
 import { apply3, axisGap, camera, defect3, det3, eulerNudge, fromEuler, mul3, rotX, rotY, rotZ, toQuat, visibleFaces, type Mat3, type Vec3 } from './m08Math'
 
 type Mode = 'order' | 'gimbal'
@@ -29,8 +30,18 @@ function Book({ r, cx, cy, k, axes, tag }: { r: Mat3; cx: number; cy: number; k:
   )
 }
 
-/** A book turned by two rotations in either order, and the three Euler angles with a quaternion beside them. */
-export function RotationComposer() {
+export type RotationComposerProps = {
+  /** Notebook variables holding the turn about x and the turn about z in degrees (plain numbers); the widget switches to the order view and follows them (optional). */
+  follow?: { nb: Notebook; x: string; z: string }
+}
+
+const snap15 = (v: number) => Math.min(180, Math.max(0, Math.round(v / 15) * 15))
+
+/**
+ * A book turned by two rotations in either order, and the three Euler angles with a quaternion beside them.
+ * Every line and shading here is neutral: the book is not one of the lesson's named symbols.
+ */
+export function RotationComposer({ follow }: RotationComposerProps = {}) {
   const [mode, setMode] = useState<Mode>('order')
   const [p, setP] = useState(1) // progress 0..1: order mode plays both turns, gimbal mode is pitch / 90
   const [alpha, setAlpha] = useState(90)
@@ -38,6 +49,13 @@ export function RotationComposer() {
   const [yaw, setYaw] = useState(30)
   const [roll, setRoll] = useState(20)
   const anim = useSweep({ from: 0, to: 1, steps: mode === 'order' ? 8 : 9, value: p, setValue: setP })
+
+  const followers = follow && (
+    <>
+      <NbFollowNumber nb={follow.nb} name={follow.x} onValue={(v) => { setMode('order'); setP(1); setAlpha(snap15(v)) }} />
+      <NbFollowNumber nb={follow.nb} name={follow.z} onValue={(v) => { setMode('order'); setP(1); setBeta(snap15(v)) }} />
+    </>
+  )
 
   const u1 = Math.min(1, 2 * p)
   const u2 = Math.max(0, 2 * p - 1)
@@ -51,10 +69,11 @@ export function RotationComposer() {
     const diff = Math.max(...left.flatMap((row, i) => row.map((x, j) => Math.abs(x - right[i][j]))))
     return (
       <Widget title="3D rotation composer" id="m08-rotation-3d" ref={anim.ref}>
+        {followers}
         <Controls anim={anim} label="Play the two turns">
           <Select<Mode> label="Mode" value={mode} options={[{ value: 'order', label: 'Order of two turns' }, { value: 'gimbal', label: 'Gimbal lock' }]} onChange={(m) => { setMode(m); anim.reset() }} />
-          <Slider label="Turn about x (cyan line)" min={0} max={180} step={15} value={alpha} onChange={setAlpha} unit="deg" />
-          <Slider label="Turn about z (magenta line)" min={0} max={180} step={15} value={beta} onChange={setBeta} unit="deg" />
+          <Slider label="Turn about x (solid line)" min={0} max={180} step={15} value={alpha} onChange={setAlpha} unit="deg" />
+          <Slider label="Turn about z (dashed line)" min={0} max={180} step={15} value={beta} onChange={setBeta} unit="deg" />
         </Controls>
         <svg className="m08-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Two books turned by the same two rotations in opposite orders: ${alpha} degrees about x and ${beta} degrees about z. The final matrices differ by up to ${f2(diff)} in some entry.`}>
           <Book r={left} cx={115} cy={130} k={50} axes={[ax, az]} tag="xz" />
@@ -69,7 +88,7 @@ export function RotationComposer() {
             {`largest entry difference: ${f2(diff)}   (det ${f2(det3(left))} and ${f2(det3(right))}: both are rotations)`}
           </div>
         </Readout>
-        <p className="m08-note">Both books follow the same two turns, with the order swapped. The final pictures agree only when one of the angles is 0 or 180.</p>
+        <p className="m08-note">Both books follow the same two turns, with the order swapped. The final pictures agree only when one of the turns is 0 (or both are 180). The solid line is the x axis and the dashed line the z axis, and both stay fixed in the room.</p>
       </Widget>
     )
   }
@@ -85,6 +104,7 @@ export function RotationComposer() {
   const locked = gap < 8
   return (
     <Widget title="3D rotation composer" id="m08-rotation-3d" ref={anim.ref}>
+      {followers}
       <Controls anim={anim} label="Raise the pitch">
         <Select<Mode> label="Mode" value={mode} options={[{ value: 'order', label: 'Order of two turns' }, { value: 'gimbal', label: 'Gimbal lock' }]} onChange={(m) => { setMode(m); anim.reset() }} />
         <Slider label="Pitch" min={0} max={90} step={5} value={Math.round(pitch)} onChange={(v) => setP(v / 90)} unit="deg" />
@@ -93,7 +113,7 @@ export function RotationComposer() {
       </Controls>
       <svg className="m08-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`A book at yaw ${yaw}, pitch ${f1(pitch)} and roll ${roll} degrees. The yaw axis and the roll axis are ${f1(gap)} degrees apart${locked ? ', nearly the same line, so one degree of freedom is lost' : ''}.`}>
         <Book r={R} cx={230} cy={130} k={62} axes={[az, { v: rollAxis, cls: 'm08-ax-x' }]} tag="euler" />
-        <text className="m08-tick" x={230} y={H - 14} textAnchor="middle">{locked ? 'locked: the two lines nearly coincide' : 'yaw line (magenta), roll line (cyan)'}</text>
+        <text className="m08-tick" x={230} y={H - 14} textAnchor="middle">{locked ? 'locked: the two lines nearly coincide' : 'yaw line (dashed), roll line (solid)'}</text>
       </svg>
       <Readout live>
         <div className="m08-pre">

@@ -188,15 +188,24 @@ export function gramSchmidt(a: readonly Vec3[]): GS {
   return { q, v, r, p }
 }
 
-/** The vectors of the stepper at "squash" t (0 = far from parallel, near 1 = nearly dependent). */
-export function stepperVectors(space: boolean, t: number): Vec3[] {
-  const lerp = (a: Vec3, b: Vec3): Vec3 => add3(scale3(a, 1 - t), scale3(b, t))
-  if (!space) return [[3, 1, 0], lerp([-0.6, 2.6, 0], [2.95, 1.05, 0])]
-  const a1: Vec3 = [2.4, 0.6, 0.2]
-  const a2 = lerp([-0.4, 2.2, 0.5], [2.3, 0.8, 0.3])
-  const a3 = lerp([0.5, 0.6, 2.4], add3(add3(scale3(a1, 0.4), scale3(a2, 0.5)), [0, 0.05, 0.15]))
-  return [a1, a2, a3]
+export const PLANE_BASE: readonly Vec3[] = [
+  [3, 4, 0],
+  [1, 3, 0],
+]
+export const SPACE_BASE: readonly Vec3[] = [
+  [2.4, 0.6, 0.2],
+  [-0.4, 2.2, 0.5],
+  [0.5, 0.6, 2.4],
+]
+
+/** Move every vector toward its shadow on the span of the earlier ones. t = 0 keeps `base`; t near 1 leaves each leftover (1 - t) times as long, so the set is nearly dependent. */
+export function squashVectors(base: readonly Vec3[], t: number): Vec3[] {
+  const gs = gramSchmidt(base)
+  return base.map((v, k) => (k === 0 ? v : add3(v, scale3(sub3(gs.p[k], v), t))))
 }
+
+/** The vectors of the stepper at "squash" t: the hand example (3, 4), (1, 3) in the plane, three slanted arrows in space. */
+export const stepperVectors = (space: boolean, t: number): Vec3[] => squashVectors(space ? SPACE_BASE : PLANE_BASE, t)
 
 export type Stage = { k: number; kind: 'show' | 'normalize' | 'shadow' | 'leftover' }
 

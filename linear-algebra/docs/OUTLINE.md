@@ -576,12 +576,16 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 08 Orthogonal matrices
 `/course/08-orthogonal-matrices` · Part 2 · chips: rotation, reflection, Gram-Schmidt, QR
 **Goal:** Recognize maps that keep lengths and angles, see why their inverse is their transpose, and build orthonormal bases with Gram-Schmidt and QR.
-**Time:** about 25 minutes
+**Time:** about 32 minutes (upgraded format: 9 named intuitions, 3 widgets, 8 steps)
 **Builds on:** 06 Dot products and projection
 **Related:** 07 Least squares
 **Refresher:** (1) From 06: shadow length, projection onto a unit vector. (2) From 02: columns are where the basis vectors land.
 **Used in the CV course:** 01.1 The camera model (R in [R | t] is orthogonal, and C = −Rᵀt uses its inverse), 03.1 Two-view geometry (rotation recovered from the SVD of E, checks that R is a valid rotation), 08.1 Depth and point clouds (rigid alignment of point clouds with ICP); advanced track, listed only when advanced mode is on: 04A Symmetry and equivariance, 07B Tracking and 3D from motion, 10E.2 Diffusion, VLA and video policies
 **Opening question:** A rotation matrix undoes itself with a transpose. What property of its columns makes inverting free, and how do you build such columns from vectors not at right angles? Running example: a handheld camera panning along a shelf, R per frame.
+
+**Named intuitions (upgraded):** orthogonal-is-a-rigid-move, columns-are-a-perpendicular-ruler-set, turn-or-mirror, transpose-reads-the-coordinates, straighten-by-removing-shadows, qr-is-the-bookkeeping, qr-makes-least-squares-a-back-substitution, turn-order-matters, three-numbers-are-enough.
+**Notebooks (upgraded):** m08-rigid (rigid, mirror), m08-ruler, m08-gs (classical Gram-Schmidt, then np.linalg.qr), m08-ls (QR versus the normal equations in float32), m08-order, bug cells m08-degrees (degrees where radians were expected) and m08-drift (float32 drift after 10,000 updates; fix: QR every 100 frames). Widgets follow `angle`, `A` and `turn_x`/`turn_z`.
+**Paper line:** Zhou et al. 2019, eq. (16): the 6D representation, a Gram-Schmidt map from two 3-vectors to a rotation matrix.
 
 #### Maps that keep lengths and angles
 - Rigid turn; columns orthonormal; QᵀQ = I (hand check with the 0.6/0.8 matrix, x = (2,1) -> (0.4, 2.2)). Equivalences with lengths and dot products (polarization identity). Tall Q keeps lengths but QQᵀ ≠ I; condition number 1 (lesson 17).
@@ -620,12 +624,16 @@ This file is the spec for the course. Every page in the app mirrors one entry be
 ### 09 Change of basis
 `/course/09-change-of-basis` · Part 2 · chips: coordinates, similarity, frames
 **Goal:** Translate coordinates between bases, see that one map has a different matrix in each basis, and use this to keep camera, world and object frames straight.
-**Time:** about 25 minutes
-**Builds on:** 04 Solving Ax = b
-**Related:** 08 Orthogonal matrices
+**Time:** about 33 minutes (upgraded format: 8 named intuitions, 3 widgets, 8 steps)
+**Builds on:** 04 Solving Ax = b, 08 Orthogonal matrices
+**Related:** (none)
 **Refresher:** (1) From 04: if B is square and invertible, Bc = x has exactly one solution c = B⁻¹x. (2) From 02: Bc is the combination of the columns of B weighted by the entries of c. (3) From 01: a basis is a set of independent vectors that span the space, so every vector has one set of coordinates.
 **Used in the CV course:** 01.1 The camera model (world, camera and image frames, [R | t]), 03.1 Two-view geometry (relative pose between two camera frames), 08.1 Depth and point clouds (camera to world point clouds, frame conventions), Shelf 04 Shelf geometry (image plane to shelf-plane coordinates); advanced track, listed only when advanced mode is on: 02A.1 Fourier and aliasing, 04A Symmetry and equivariance
 **Opening question:** A robot arm reports a point as (0.2, 0.0, 0.5) and a camera reports the same point as (−0.1, 0.3, 1.4). Both are right. What is the matrix that connects the two numbers, and how do you decide which way it goes?
+
+**Named intuitions (upgraded):** coordinates-describe-one-arrow, b-turns-b-coordinates-into-standard, change-matrices-chain-right-to-left, one-map-many-matrices, a-good-basis-makes-a-map-simple (the good basis is handed over; eigenvectors wait for 10A), a-frame-is-a-basis-plus-an-origin, labels-cancel, camera-center-is-not-t.
+**Notebooks (upgraded):** m09-coords (shelf, chain, direction bug), m09-map (similar, powers), m09-dct (8-point DCT matrix from np.cos), m09-frames (pose, tbug: t read as the camera position). Widgets follow `x`/`B` and `A`; the frames playground is a 2D top view and does not follow the 3D cell.
+**Paper line:** Kerbl et al. 2023 (3D Gaussian Splatting), eqs. (5) and (6).
 
 #### Same vector, different coordinates
 - Picture: coordinates were introduced in lesson 01 (Coordinates are a choice). Here the recipe becomes a matrix: the basis vectors are the columns of B, so x = Bc, and `[x]_B = B⁻¹x`.

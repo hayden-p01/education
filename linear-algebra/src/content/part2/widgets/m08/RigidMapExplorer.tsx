@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Controls, Readout, Select, Slider, Widget, apply, det, dot, fmt, fmtMat, norm, useSweep, useUid, type Mat2, type Vec2 } from '../../../../components'
+import { Controls, Readout, Select, Slider, Sym, Widget, apply, det, dot, fmt, fmtMat, norm, useSweep, useUid, type Mat2, type Notebook, type Vec2 } from '../../../../components'
+import { NbFollowNumber } from './NbFollow'
 import { colsOf, gram2, rigidMatrix, type RigidMode } from './m08Math'
 
 const W = 440
@@ -19,8 +20,16 @@ const MODES: { value: RigidMode; label: string }[] = [
 const cosBetween = (u: Vec2, v: Vec2) => dot(u, v) / (norm(u) * norm(v))
 const edge = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v))
 
-/** Rotation, reflection and a "slanted" map side by side: watch lengths, angles, QᵀQ and the determinant. */
-export function RigidMapExplorer() {
+export type RigidMapExplorerProps = {
+  /** Notebook variable holding the turn angle in degrees (a plain number); the widget switches to Rotation and follows it (optional). */
+  follow?: { nb: Notebook; name: string }
+}
+
+/**
+ * Rotation, reflection and a "slanted" map side by side: watch lengths, angles, QᵀQ and the determinant.
+ * Colours: the columns q1 and q2 of Q (the ruler set) are a (teal); x, y and Qx, Qy are neutral.
+ */
+export function RigidMapExplorer({ follow }: RigidMapExplorerProps = {}) {
   const uid = useUid()
   const [mode, setMode] = useState<RigidMode>('rotation')
   const [angle, setAngle] = useState(30)
@@ -60,6 +69,16 @@ export function RigidMapExplorer() {
 
   return (
     <Widget title="Rotation, reflection and a map that is neither" id="m08-rigid-map" ref={anim.ref}>
+      {follow && (
+        <NbFollowNumber
+          nb={follow.nb}
+          name={follow.name}
+          onValue={(v) => {
+            setMode('rotation')
+            setAngle(edge(Math.round((((v % 360) + 360) % 360) / 5) * 5, 0, 360))
+          }}
+        />
+      )}
       <Controls anim={anim} label={mode === 'reflection' ? 'Turn the mirror line' : 'Turn the map'}>
         <Select<RigidMode>
           label="Map"
@@ -80,7 +99,7 @@ export function RigidMapExplorer() {
         aria-label={`The plane after the map. Column 1 lands at (${g(c1[0])}, ${g(c1[1])}) and column 2 at (${g(c2[0])}, ${g(c2[1])}). The test vector (2, 1) has length ${g(norm(X))} before and ${g(norm(xs))} after. Determinant ${g(d)}.`}
       >
         <defs>
-          {(['a', 'b', 'x', 'y'] as const).map((id) => (
+          {(['q', 'ghost', 'out'] as const).map((id) => (
             <marker key={id} id={`${uid}${id}`} viewBox="0 0 10 10" refX={8} refY={5} markerWidth={6} markerHeight={6} orient="auto">
               <path className={`m08-ah-${id}`} d="M0,0 L10,5 L0,10 z" />
             </marker>
@@ -99,19 +118,28 @@ export function RigidMapExplorer() {
         )}
         <polygon className="m08-unit0" points={unit} />
         <polygon className="m08-unit" points={square} />
-        <line className="m08-ghost" x1={CX} y1={CY} x2={sx(X)} y2={sy(X)} />
-        <line className="m08-ghost" x1={CX} y1={CY} x2={sx(Y)} y2={sy(Y)} />
-        {arrow(xs, 'm08-arrow-x', 'x')}
-        {arrow(ys, 'm08-arrow-y', 'y')}
-        {arrow(c1, 'm08-arrow-a', 'a')}
-        {arrow(c2, 'm08-arrow-b', 'b')}
-        <text className="m08-lab m08-lab-a" x={edge(sx(c1) + 12, 14, W - 14)} y={edge(sy(c1) - 8, 16, H - 8)} textAnchor="middle">
+        <line className="m08-ghost" x1={CX} y1={CY} x2={sx(X)} y2={sy(X)} markerEnd={`url(#${uid}ghost)`} />
+        <line className="m08-ghost" x1={CX} y1={CY} x2={sx(Y)} y2={sy(Y)} markerEnd={`url(#${uid}ghost)`} />
+        {arrow(xs, 'm08-arrow-out', 'out')}
+        {arrow(ys, 'm08-arrow-out', 'out')}
+        {arrow(c1, 'm08-arrow-q', 'q')}
+        {arrow(c2, 'm08-arrow-q', 'q')}
+        <text className="m08-lab m08-lab-fg" x={edge(sx(xs) + 14, 14, W - 14)} y={edge(sy(xs) - 6, 16, H - 8)} textAnchor="middle">
+          Qx
+        </text>
+        <text className="m08-lab m08-lab-fg" x={edge(sx(ys) + 14, 14, W - 14)} y={edge(sy(ys) - 6, 16, H - 8)} textAnchor="middle">
+          Qy
+        </text>
+        <text className="m08-lab m08-lab-q" x={edge(sx(c1) + 12, 14, W - 14)} y={edge(sy(c1) + 16, 16, H - 8)} textAnchor="middle">
           q₁
         </text>
-        <text className="m08-lab m08-lab-b" x={edge(sx(c2) + 12, 14, W - 14)} y={edge(sy(c2) - 8, 16, H - 8)} textAnchor="middle">
+        <text className="m08-lab m08-lab-q" x={edge(sx(c2) + 12, 14, W - 14)} y={edge(sy(c2) + 16, 16, H - 8)} textAnchor="middle">
           q₂
         </text>
       </svg>
+      <p className="m08-note">
+        <Sym c="a">q₁ and q₂</Sym> are the two columns of Q (where the grid arrows land). Dashed grey: the test vectors x = (2, 1) and y = (−1, 1.5) and the unit square before. Black: Qx and Qy and the image of the square after.
+      </p>
       <Readout live>
         <div className="m08-pre">
           {`Q = ${fmtMat(M)[0]}   QᵀQ = ${fmtMat(G)[0]}\n`}
@@ -121,9 +149,6 @@ export function RigidMapExplorer() {
           {`cos(x, y) = ${g(cosBetween(X, Y))} → ${g(cosBetween(xs, ys))}`}
         </div>
       </Readout>
-      <p className="m08-note">
-        Gray: the original unit square and the vectors x = (2, 1) and y = (−1, 1.5). Cyan and magenta are the columns q₁ and q₂, the shaded square is the image of the unit square, and the green and yellow arrows are Qx and Qy.
-      </p>
     </Widget>
   )
 }

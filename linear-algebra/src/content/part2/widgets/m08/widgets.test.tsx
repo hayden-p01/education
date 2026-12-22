@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GramSchmidtStepper } from './GramSchmidtStepper'
 import { RigidMapExplorer } from './RigidMapExplorer'
 import { RotationComposer } from './RotationComposer'
-import { RigidTurnFig, RopeFig } from './figures'
+import { MirrorFig, RopeFig, RulersFig } from './figures'
 
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
 const snapshot = (c: HTMLElement) => c.querySelector('svg')!.innerHTML + c.querySelector('.readout')!.textContent
@@ -62,10 +62,11 @@ describe('lesson 08 widgets', () => {
   it('static figures render', () => {
     const { container } = wrap(
       <>
-        <RigidTurnFig />
+        <MirrorFig />
+        <RulersFig />
         <RopeFig />
       </>,
     )
-    expect(container.querySelectorAll('svg').length).toBe(2)
+    expect(container.querySelectorAll('svg').length).toBe(3)
   })
 })

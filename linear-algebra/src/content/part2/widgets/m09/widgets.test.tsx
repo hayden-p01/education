@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { BasisPath } from './BasisPath'
 import { FramesPlayground } from './FramesPlayground'
 import { SameMap } from './SameMap'
-import { DctBasisFig } from './figures'
+import { DctBasisFig, OneArrowFig } from './figures'
+import { notebook } from '../../../../components/py/notebook'
 
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>)
 const snapshot = (c: HTMLElement) => c.querySelector('svg')!.innerHTML + c.querySelector('.readout')!.textContent
@@ -45,8 +46,25 @@ describe('lesson 09 widgets', () => {
     fireEvent.click(screen.getByLabelText(/wrong guess/))
     expect(snapshot(container)).not.toBe(m2)
   })
-  it('DCT figure renders', () => {
-    const { container } = wrap(<DctBasisFig />)
-    expect(container.querySelectorAll('svg').length).toBe(1)
+  it('DCT figure and the one-arrow figure render', () => {
+    expect(wrap(<DctBasisFig />).container.querySelectorAll('svg').length).toBe(1)
+    cleanup()
+    expect(wrap(<OneArrowFig />).container.querySelectorAll('svg').length).toBe(1)
+  })
+  it('legends name the colour roles, and nothing says eigen', () => {
+    for (const ui of [<BasisPath key="a" />, <SameMap key="b" />, <FramesPlayground key="c" />]) {
+      const { container } = wrap(ui)
+      expect(container.querySelectorAll('.m09-legend li').length).toBeGreaterThanOrEqual(3)
+      expect(container.textContent?.toLowerCase()).not.toContain('eigen')
+      cleanup()
+    }
+  })
+  it('followers render without a run (no value yet) and offer their own option', () => {
+    const nb = notebook({ id: 'm09-test', title: 't', lesson: '/course/09-change-of-basis', steps: [{ id: 's', title: 's', code: 'x = 1' }] })
+    const a = wrap(<BasisPath follow={{ nb, x: 'x', B: 'B' }} />)
+    expect(screen.getByLabelText('Basis B').innerHTML).toContain('From the cell')
+    a.unmount()
+    wrap(<SameMap follow={{ nb, name: 'A' }} />)
+    expect(screen.getByLabelText('Map').innerHTML).toContain('from the cell')
   })
 })
