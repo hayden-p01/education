@@ -58,9 +58,16 @@
   },
   {
     "slug": "ml-dl",
-    "title": "Machine learning and deep learning",
-    "blurb": "Losses, optimization, generalization and the standard deep architectures.",
-    "status": "planned",
+    "title": "Lines to Layers",
+    "tagline": "Machine learning and deep learning, from drawing a line to deep networks.",
+    "blurb": "Machine learning and deep learning: losses, optimization, generalization and the standard architectures. The beginner track is ready; the detailed lessons come later.",
+    "status": "live",
+    "beginner": {
+      "title": "Lines to Layers",
+      "blurb": "How a computer learns to tell things apart, and when to believe it. Drag, click and try.",
+      "lessons": 7,
+      "only": true
+    },
     "stage": "core",
     "track": "main",
     "optional": false,

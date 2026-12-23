@@ -11,6 +11,7 @@ Live site: <https://hayden-p01.github.io/education/>
 | `hpc-course`: From SISD to Silicon | [/education/hpc-course/](https://hayden-p01.github.io/education/hpc-course/) | HPC for AI engineers in a C++ context. Ten modules (the map, single core, memory and the roofline, SIMD, threads, MPI, CUDA, Triton, AI silicon, putting it together) plus three deep dives: Thinking in Threads and Tiles, Matmul Kernel by Kernel, and FlashAttention Step by Step. 47 pages with animated widgets, progress tracking, ⌘K search and a light "Daylight" theme by default with a dark "Neon silicon" toggle. | live |
 | `cv-course`: Pixels to Worlds | [/education/cv-course/](https://hayden-p01.github.io/education/cv-course/) | Computer vision for AI engineers in Python. Twelve modules (the map, image formation, classical vision, multi-view geometry, learning to see, detection and counting, segmentation, video and pose, depth and 3D, vision-language models, generative and world models, shipping), taught in 20 lessons of one sitting each, plus three case studies: shelf product counting, fall detection and food portion estimation. 36 pages with KaTeX math, runnable Python examples and 23 interactive widgets, plus an optional advanced track (off by default) of 13 lessons: signals and frequency (in two parts), symmetry and equivariance, representation learning, optical flow, tracking and 3D from motion, differentiable rendering, diffusion and flow matching, diffusion at scale, sequence generation, 3D from generative priors and vision for embodied agents (in two parts). A glossary with ⌘K search covers both. | live |
 | `linear-algebra`: Grids to Gradients | [/education/linear-algebra/](https://hayden-p01.github.io/education/linear-algebra/) | Linear algebra for AI engineers, intuition first, in Python. 24 core lessons (vectors and spaces, a matrix as a function, arrays and tensors in code, determinants, Ax = b and the four subspaces, projections and least squares, orthogonal matrices, change of basis, eigenvectors, symmetric matrices, the SVD and PCA, derivatives as linear maps, matrix calculus and backprop, curvature and optimization, numerics), three deep dives (the camera matrix, Fourier as a change of basis, a neural network as linear maps) and an optional advanced track of 8 lessons (random projections, why the spectral theorem and SVD are true, matrix norms, randomized SVD, Kronecker products, Lie groups for rotations, sparse matrices and the Schur complement, iterative solvers). 103 interactive widgets, runnable NumPy examples, "In the wild" applications and a glossary with ⌘K search. | live |
+| `ml-dl`: Lines to Layers | [/education/ml-dl/](https://hayden-p01.github.io/education/ml-dl/) | Machine learning and deep learning. So far it holds the **Ms. Snowman** beginner track: seven short lessons for readers with no programming or AI background (learning from examples, things as numbers, drawing the line, getting better, learned or memorized, neural networks, when "95% right" is not good enough), each with interactive activities. The detailed lessons come later. | live (beginner track) |
 
 The CUDA and Triton snippets in `hpc-course` are teaching code. They are not compiled or tested on a GPU.
 
@@ -26,6 +27,7 @@ education/
   hpc-course/          course 1: "From SISD to Silicon" (Vite + React + TS app)
   cv-course/           course 2: "Pixels to Worlds" (Vite + React + TS app)
   linear-algebra/      course 3: "Grids to Gradients" (Vite + React + TS app)
+  ml-dl/               course 4: "Lines to Layers" (Vite + React + TS app)
 ```
 
 `courses.json` is an array of entries like this:
@@ -55,6 +57,8 @@ education/
 - **Progress on the landing page.** Each live card reads `localStorage["<slug>-progress-v1"]` (the courses write `{done: {route: true}, last}`) and shows "N / M lessons done" (M from the course's `meta.json`, below), or "Not started". It ignores missing or corrupt storage.
 - **Development progress on the landing page.** Each live card also shows a muted "Upgraded U / M" line with a thin bar: how many of the course's lessons are rebuilt in the new lesson format (runnable stepped Python cells, named intuitions in Key idea boxes, marks and folds, Explain it back). It is the course's own note of how polished it is, not the learner's progress. A live course without a valid `meta.json` shows nothing.
 
+- `beginner` (optional) marks a course that has a Ms. Snowman beginner track at `/<slug>/snowman`: `{ "title", "blurb", "lessons" }`. Live courses with it get a card in the Ms. Snowman lane above the map, with the learner's progress from `localStorage["<slug>-snowman-progress-v1"]`. Add `"only": true` while the course has no detailed lessons; its map card then says "Beginner track only".
+
 **New courses must be added to `courses.json`** (planned first, with stage, prerequisites and a one-line blurb), so they appear on the map.
 
 ## How hosting works
@@ -65,7 +69,7 @@ The site is a GitHub Pages project site. Each course lives at `/education/<slug>
 2. The workflow runs `node scripts/build-site.mjs`.
 3. For each live course, the script runs `npm ci` in the course folder, then `npm run build` with `VITE_BASE=/<repo>/<slug>/`. It reads the repo prefix from `SITE_BASE` (default `/education/`).
 4. The script copies `<slug>/dist` to `_site/<slug>/`.
-5. The script copies `home/*` to `_site/` and replaces the `<!--PROGRESSION-->` marker in `_site/index.html` with the progression map built from every entry in `courses.json`. Arrows and progress are drawn by a small script on the page.
+5. The script copies `home/*` to `_site/` and replaces the `<!--PROGRESSION-->` marker in `_site/index.html` with the progression map built from every entry in `courses.json`, and the `<!--BEGINNERS-->` marker with the Ms. Snowman lane. Arrows and progress are drawn by a small script on the page.
 6. The workflow deploys `_site` to Pages.
 
 **Base paths.** Every course must build for a sub-path, so no asset URL may start with a hardcoded `/`.

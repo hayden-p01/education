@@ -1,5 +1,7 @@
 # linear-algebra: intuition-first pilot
 
+**Paused 2026-12-22** at the end of Part 2 (lessons 01 to 09 are upgraded and live) so work can focus on the Ms. Snowman tracks for CV and LLMs. Resume at Part 3, starting with 10A. See `plans/ms-snowman.md`.
+
 Status: **pilot approved; rolling out two lessons per batch** (2026-12-03). Branch: `linear-algebra`. Pilot lessons: 01 Vectors and spaces, 02 Matrix as a function, 02T Arrays and tensors. The user reviewed the pilot on the live site and approved it ("looks good now"). Nothing merges to `main` without the user's word.
 
 ## What the user said (feedback after reading lesson 01)

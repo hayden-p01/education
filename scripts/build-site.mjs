@@ -32,6 +32,8 @@ for (const c of courses) {
   if (!STAGES[c.stage]) throw new Error(`${c.slug}: bad stage ${c.stage}`)
   for (const r of [...(c.requires ?? []), ...(c.recommends ?? [])])
     if (!ids.has(r)) throw new Error(`${c.slug}: unknown prerequisite ${r}`)
+  if (c.beginner && !(c.beginner.title && c.beginner.blurb && Number.isInteger(c.beginner.lessons) && c.beginner.lessons > 0))
+    throw new Error(`${c.slug}: beginner needs a title, a blurb and a lesson count`)
 }
 
 rmSync(out, { recursive: true, force: true })
@@ -61,6 +63,10 @@ for (const c of live) {
   } catch {}
 }
 
+// A live course whose only lessons so far are its beginner track: linked, but not shown as finished.
+const onlyBeginner = (c) => c.status === 'live' && c.beginner?.only === true
+const statusOf = (c) => (onlyBeginner(c) ? ['draft', 'Beginner track only'] : [c.status, STATUSES[c.status]])
+
 const titleOf = Object.fromEntries(courses.map((c) => [c.slug, c.title]))
 const node = (c) => {
   const m = c.map ?? {}
@@ -77,14 +83,14 @@ const node = (c) => {
     <div class="card-top"><h4 class="title">${esc(c.title)}</h4></div>
     <p class="blurb">${esc(c.blurb ?? c.tagline ?? '')}</p>
     ${needs.length ? `<p class="needs">${needs.join(' ')}</p>` : ''}
-    <div class="card-foot"><span class="badge badge-${c.status}">${STATUSES[c.status]}</span>${c.optional ? '<span class="badge badge-optional">Optional</span>' : ''}<span class="progress" hidden></span></div>
+    <div class="card-foot"><span class="badge badge-${statusOf(c)[0]}">${statusOf(c)[1]}</span>${c.optional ? '<span class="badge badge-optional">Optional</span>' : ''}<span class="progress" hidden></span></div>
     ${upgrade}`
   const cls = `card${c.status === 'live' ? ' is-live' : ''}`
   const card =
     c.status === 'live'
-      ? `<a class="${cls}" href="./${c.slug}/" aria-label="${esc(c.title)}, ${STATUSES[c.status]}">${inner}</a>`
+      ? `<a class="${cls}" href="./${c.slug}/" aria-label="${esc(c.title)}, ${statusOf(c)[1]}">${inner}</a>`
       : `<div class="${cls}">${inner}</div>`
-  return `<li class="node${c.optional ? ' optional' : ''}" id="n-${c.slug}" style="${style}" data-id="${c.slug}"${(c.requires ?? []).length ? ` data-requires="${c.requires.join(' ')}"` : ''}${(c.recommends ?? []).length ? ` data-recommends="${c.recommends.join(' ')}"` : ''}${c.status === 'live' ? ` data-progress-key="${c.slug}-progress-v1"` : ''}${meta ? ` data-lessons="${meta.lessons}"` : ''}>${card}</li>`
+  return `<li class="node${c.optional ? ' optional' : ''}" id="n-${c.slug}" style="${style}" data-id="${c.slug}"${(c.requires ?? []).length ? ` data-requires="${c.requires.join(' ')}"` : ''}${(c.recommends ?? []).length ? ` data-recommends="${c.recommends.join(' ')}"` : ''}${c.status === 'live' && !onlyBeginner(c) ? ` data-progress-key="${c.slug}-progress-v1"` : ''}${meta ? ` data-lessons="${meta.lessons}"` : ''}>${card}</li>`
 }
 const stage = (key) => {
   const [label, note] = STAGES[key]
@@ -106,10 +112,28 @@ ${stage('systems')}
 </div>
 </div>`
 
+// The Ms. Snowman lane: every live course with a beginner track, for readers with no background.
+const beginners = live.filter((c) => c.beginner)
+const beginnerLane = beginners.length
+  ? `<section class="snowman" aria-labelledby="h-snowman">
+  <h2 id="h-snowman">Ms. Snowman</h2>
+  <p>No background needed: no programming, and no math beyond percentages and a simple chart.</p>
+  <ul>
+${beginners
+  .map(
+    ({ slug, beginner: b }) =>
+      `<li data-progress-key="${slug}-snowman-progress-v1" data-lessons="${b.lessons}"><a class="card is-live" href="./${slug}/snowman"><h3 class="snowman-title">${esc(b.title)}</h3><p class="blurb">${esc(b.blurb)}</p><div class="card-foot"><span class="badge badge-live">${b.lessons} short lessons</span><span class="progress" hidden></span></div></a></li>`,
+  )
+  .join('\n')}
+  </ul>
+</section>`
+  : ''
+
 const home = join(out, 'index.html')
 const html = readFileSync(home, 'utf8')
 if (!html.includes('<!--PROGRESSION-->')) throw new Error('home/index.html is missing the <!--PROGRESSION--> marker')
-writeFileSync(home, html.replace('<!--PROGRESSION-->', progression))
+if (!html.includes('<!--BEGINNERS-->')) throw new Error('home/index.html is missing the <!--BEGINNERS--> marker')
+writeFileSync(home, html.replace('<!--BEGINNERS-->', () => beginnerLane).replace('<!--PROGRESSION-->', () => progression))
 
 // The 404 page is served at any depth, so its links use the absolute base.
 const nf = join(out, '404.html')

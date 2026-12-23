@@ -29,6 +29,15 @@ This file is for AI agents (Claude Code, Codex, Cursor and others) that create o
 - **Not a goal: implement everything from scratch.** Show the core logic in short code, but don't make the learner build the nitty gritty. They hand implementation details to AI coding assistants.
 - **Ultimate goal: read research papers** with confidence. Every course should move the learner toward that.
 
+### The Ms. Snowman reader
+
+The machine learning, computer vision and LLM courses also have a beginner track called **Ms. Snowman**, written for a different reader. Everything above and the lesson rules below describe the full courses; for this track, `plans/ms-snowman.md` takes precedence.
+
+- A graduate (bachelor's or master's) from outside computer science and AI. Comfortable with percentages, averages and reading a simple chart.
+- Doesn't program, and has forgotten or never took linear algebra and calculus.
+- Smart and curious. Explain from zero, but never talk down.
+- **Done** means they can explain the idea to a friend, and know what the technology can and can't be trusted to do.
+
 ## How a lesson works
 
 - **One sitting.** A lesson takes about 20 to 30 minutes, reading plus widgets. If a page grows past that, split it into smaller lessons (for example 12A and 12B) rather than packing it in.
