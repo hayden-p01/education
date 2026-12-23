@@ -1,0 +1,31 @@
+// The planned lessons of the full course (docs/OUTLINE.md). A track lesson's `deeper` may only name these,
+// so typos fail a test now and each link appears when its lesson is added to the registry.
+import type { FullRef } from '../track/types'
+
+export const FULL_PLAN: FullRef[] = [
+  ['00-the-map', '00', 'The map'],
+  ['01-fitting-a-line', '01', 'Fitting a line'],
+  ['02-gradient-descent', '02', 'Gradient descent'],
+  ['03-where-losses-come-from', '03', 'Where losses come from'],
+  ['04-logistic-regression', '04', 'Logistic regression and softmax'],
+  ['04a-entropy-and-kl', '04A', 'Entropy and KL divergence'],
+  ['05-generalization', '05', 'Generalization'],
+  ['05a-double-descent', '05A', 'Double descent'],
+  ['06-regularization', '06', 'Regularization'],
+  ['07-measuring-classifiers', '07', 'Measuring classifiers'],
+  ['08-calibration', '08', 'Calibration'],
+  ['08a-conformal-prediction', '08A', 'Conformal prediction'],
+  ['09-data-goes-wrong', '09', 'Data goes wrong'],
+  ['10-neighbors-trees-ensembles', '10', 'Neighbors, trees and ensembles'],
+  ['11-learning-without-labels', '11', 'Learning without labels'],
+  ['12-layers-and-activations', '12', 'Layers and activations'],
+  ['13-backpropagation', '13', 'Backpropagation and autograd'],
+  ['14-trainable-deep-networks', '14', 'Keeping deep networks trainable'],
+  ['15-optimizers', '15', 'Optimizers and schedules'],
+  ['15a-optimizer-preferences', '15A', 'What optimizers prefer'],
+  ['16-debugging-training', '16', 'Debugging a training run'],
+  ['17-architectures', '17', 'Architectures as assumptions'],
+  ['18-representations', '18', 'Representations and transfer'],
+  ['19-experiments', '19', 'Experiments you can trust'],
+  ['20-case-study-shelf-alerts', '20', 'Which shelf-count alerts are real?'],
+].map(([slug, number, title]) => ({ path: `/course/${slug}`, number, title }))

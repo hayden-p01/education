@@ -1,0 +1,58 @@
+.l07-task { margin: 0 0 8px; font-size: 15px; }
+.l07-tag { margin: 0 0 8px; padding: 4px 10px; border: 1px dashed var(--line-strong); border-radius: 8px; font-size: 13px; font-weight: 600; }
+.l07-label { margin: 0; font-size: 14px; font-weight: 700; }
+.widget[data-widget="sort-the-clips"] .btn, .widget[data-widget="who-pays"] .btn { min-height: 44px; min-width: 48px; }
+.l07-slide { display: flex; align-items: center; gap: 8px; max-width: 520px; }
+.l07-slide input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.l07-slide .btn { font-size: 20px; }
+.l07-acc { margin: 6px 0; font-size: 15px; min-height: 3.2em; }
+.l07-acc b { font-family: var(--display); font-size: 22px; font-variant-numeric: tabular-nums; }
+.l07-head { margin: 8px 0 2px; font-size: 15px; font-weight: 600; }
+.l07-head b { font-family: var(--display); font-size: 30px; color: var(--heat); margin-right: 4px; font-variant-numeric: tabular-nums; }
+
+.l07-scores { display: block; width: 100%; max-width: 480px; height: auto; margin: 0 auto; font-family: var(--sans); }
+.l07-zone { fill: color-mix(in oklab, var(--warn) 16%, transparent); }
+.l07-text { font-size: 14px; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; }
+.l07-bar { fill: var(--muted); }
+.l07-bar.is-alarm { fill: var(--warn); }
+.l07-dot { fill: var(--ok); stroke: var(--surface); stroke-width: 1.5; }
+.l07-dot.is-missed { fill: var(--surface); stroke: var(--heat); stroke-width: 3; }
+.l07-axis { stroke: var(--line-strong); stroke-width: 1.5; fill: none; }
+.l07-cut { stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 5 3; fill: none; }
+
+.l07-people { display: block; width: 100%; max-width: 420px; height: auto; }
+.l07-person { fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; }
+.l07-person circle { fill: var(--ok); stroke: none; }
+.l07-person .l07-floor { stroke: var(--line-strong); stroke-width: 1.5; }
+.l07-person.is-missed { stroke: var(--heat); }
+.l07-person.is-missed circle { fill: var(--heat); }
+.l07-nights { display: block; width: 100%; max-width: 360px; height: auto; margin: 0 0 8px; fill: var(--warn); }
+.l07-costs { margin: 10px 0 0; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--sunk); font-size: 15px; }
+.l07-costs p { margin: 0 0 8px; }
+.l07-q { font-weight: 600; }
+
+.l07-table { width: 100%; max-width: 520px; margin: 0 0 8px; border-collapse: collapse; font-size: 14px; }
+.l07-table th, .l07-table td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; text-transform: none; letter-spacing: normal; font-size: 14px; font-family: var(--sans); white-space: normal; overflow-wrap: break-word; vertical-align: top; }
+.l07-table { table-layout: fixed; }
+.l07-table th:first-child { width: 44%; }
+.l07-buttons { margin-bottom: 8px; }
+.l07-next { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.l07-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 4px 0; font-size: 14px; font-weight: 600; }
+.l07-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.l07-k-fall { color: var(--heat); }
+.l07-k-frame { width: 13px; height: 13px; border: 2px solid var(--accent); border-radius: 3px; }
+.l07-k-zone { width: 18px; height: 14px; border: 1px solid var(--line-strong); border-radius: 3px; background: color-mix(in oklab, var(--warn) 25%, var(--surface)); }
+.l07-chart { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto 8px; font-family: var(--sans); }
+.l07-plot { fill: var(--surface); stroke: var(--line-strong); }
+.l07-area { fill: color-mix(in oklab, var(--warn) 24%, transparent); }
+.l07-line { stroke: var(--accent); stroke-width: 3.5; fill: none; }
+.l07-fall { fill: none; stroke: var(--heat); stroke-width: 3; stroke-linecap: round; }
+.l07-calm { fill: none; stroke: var(--fg); stroke-width: 2; }
+.l07-frame { fill: none; stroke: var(--accent); stroke-width: 2; }
+.l07-axis-text { font-size: 16px; fill: var(--fg); }
+
+@media (max-width: 520px) {
+  .widget[data-widget="sort-the-clips"], .widget[data-widget="who-pays"] { padding: 12px 8px; }
+  .l07-text { font-size: 15px; }
+  .l07-axis-text { font-size: 17px; }
+}

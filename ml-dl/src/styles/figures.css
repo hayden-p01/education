@@ -1,0 +1,10 @@
+/* Figures and SVG classes. Names are unchanged from the source pages so ported markup works as is. */
+
+figure.fig { margin: 24px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; max-width: var(--col-wide); box-shadow: var(--shadow); }
+.fig-scroll { overflow-x: auto; }
+.fig-scroll svg { min-width: 560px; }
+.fig-scroll svg.wide, .fig-scroll.wide svg { min-width: 680px; }
+figure.fig svg { width: 100%; height: auto; display: block; color: var(--fg); overflow: visible; }
+figure.fig .readout { margin-top: 12px; min-height: 3.4em; }
+figcaption { font-size: 14px; color: var(--muted); margin-top: 12px; max-width: 72ch; }
+figcaption strong { color: var(--fg); }

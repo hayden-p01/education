@@ -1,0 +1,33 @@
+.l04-ask { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.l04-task { margin: 10px 0 8px; font-size: 15px; }
+.l04-slider { display: grid; grid-template-columns: 6em minmax(0, 1fr) auto; align-items: center; gap: 10px; max-width: 520px; font-size: 15px; }
+.l04-slider input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); }
+.l04-step-name { min-width: 4.5em; font-family: var(--mono); font-size: 14px; }
+.l04-buttons { margin-bottom: 8px; }
+.widget[data-widget="turn-the-dials"] .btn, .widget[data-widget="nudge-the-dials"] .btn { min-height: 44px; }
+
+.l04-meter { max-width: 520px; margin: 8px 0; }
+.l04-numbers { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin: 0 0 4px; font-size: 15px; }
+.l04-numbers b { font-family: var(--display); font-size: 28px; font-variant-numeric: tabular-nums; }
+.l04-numbers > span:first-child b { color: var(--heat); }
+.l04-bar { height: 16px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.l04-bar span { display: block; height: 100%; background: var(--heat); }
+.l04-note { min-height: 3.2em; margin: 6px 0; font-size: 15px; }
+.l04-count { margin: 0; font-size: 15px; }
+
+.l04-halo { fill: color-mix(in oklab, var(--heat) 26%, transparent); pointer-events: none; }
+.l04-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px; margin: 4px 0 10px; font-size: 13px; color: var(--muted); }
+.l04-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.l04-key-halo { flex: none; width: 14px; height: 14px; border-radius: 50%; background: color-mix(in oklab, var(--heat) 40%, transparent); }
+
+.l04-history { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 0 8px; font-family: var(--sans); }
+.l04-h-title { font-size: 14px; fill: var(--fg); }
+.l04-h-tick { font-size: 14px; fill: var(--muted); }
+.l04-h-axis { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.l04-h-line { fill: none; stroke: var(--heat); stroke-width: 2.5; stroke-linejoin: round; }
+.l04-h-dot { fill: var(--heat); stroke: var(--surface); stroke-width: 1.5; }
+
+@media (max-width: 520px) {
+  .widget[data-widget="turn-the-dials"], .widget[data-widget="nudge-the-dials"] { padding: 12px 8px; }
+  .l04-slider { grid-template-columns: 4.8em minmax(0, 1fr) auto; }
+}

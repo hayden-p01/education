@@ -1,0 +1,72 @@
+.lab-tabs { margin-bottom: 10px; }
+.lab-task { margin: 0 0 8px; font-size: 15px; min-height: 3.2em; }
+.lab-score { margin: 0 0 6px; font-size: 15px; }
+.lab-score b { font-family: var(--display); font-size: 30px; color: var(--heat); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.ring-key { display: inline-block; width: 14px; height: 14px; margin-left: 4px; vertical-align: -2px; border: 2px dashed var(--heat); border-radius: 50%; }
+.lab-verdict { margin: 8px 0; font-size: 15px; min-height: 3.2em; }
+.lab-best { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; max-width: 520px; }
+.lab-best div { border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); padding: 4px 8px; }
+.lab-best dt { font-size: 12px; color: var(--muted); }
+.lab-best dd { margin: 0; font-family: var(--mono); font-size: 18px; font-weight: 600; }
+.lab-best-title { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.lab-best .untried { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--muted); }
+.measure-text { font-size: 16px; font-weight: 600; fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.lab-note { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.lab-drop { margin-bottom: 8px; }
+
+.chart-box { max-width: 520px; margin: 0 auto; }
+.plot-wrap { position: relative; }
+.side-key { display: flex; justify-content: center; gap: 18px; margin: 4px 0 0; font-size: 14px; font-weight: 600; }
+.side-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 18px; height: 14px; border: 1px solid var(--line-strong); border-radius: 3px; }
+.swatch.side-apple { background: color-mix(in oklab, var(--fruit-red) 28%, var(--surface)); }
+.swatch.side-banana { background: color-mix(in oklab, var(--fruit-yellow) 45%, var(--surface)); }
+.fruit-chart { display: block; width: 100%; height: auto; font-family: var(--sans); }
+.plot-bg { fill: var(--surface); }
+.side-apple { fill: color-mix(in oklab, var(--fruit-red) 15%, transparent); }
+.side-banana { fill: color-mix(in oklab, var(--fruit-yellow) 24%, transparent); }
+.fruit-chart .grid { stroke: var(--line); stroke-width: 1; fill: none; }
+.tick-text { font-size: 14px; fill: var(--muted); }
+.axis-text { font-size: 15px; fill: var(--fg); }
+.divider { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; fill: none; }
+.wrong-ring { fill: none; stroke: var(--heat); stroke-width: 2.6; stroke-dasharray: 5 3.5; }
+.fruit-body { stroke: var(--fruit-edge); stroke-width: 1.6; stroke-linejoin: round; }
+.fruit-stem { fill: none; stroke: var(--fruit-edge); stroke-width: 2; stroke-linecap: round; }
+.fruit-leaf { fill: var(--fruit-leaf); stroke: var(--fruit-edge); stroke-width: 1; }
+.fruit-lemon { fill: var(--fruit-lemon); }
+.fruit-cucumber { fill: var(--fruit-cucumber); }
+.fruit-shine { fill: none; stroke: var(--fruit-shine); stroke-width: 1.8; stroke-linecap: round; }
+
+/* A real button over each end of the line: 44px to touch, focusable, and it never scrolls the page while dragged. */
+.handle { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; border: 0; background: transparent; cursor: grab; touch-action: none; }
+.handle::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 4px solid var(--accent); background: color-mix(in oklab, var(--surface) 35%, transparent); box-shadow: 0 0 0 2px var(--surface); }
+.handle:active { cursor: grabbing; }
+.stem { stroke: var(--accent); stroke-width: 4; fill: none; }
+.handle:focus-visible { box-shadow: var(--focus-ring); border-radius: 50%; }
+.handle-length::after, .handle-yellow::after { content: "↔"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--fg); pointer-events: none; }
+.handle-yellow::after { content: "↕"; }
+
+.verdict { min-height: 8.6em; margin: 0 0 8px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--sunk); }
+.verdict.is-empty { min-height: 0; padding: 0; border: 0; background: none; }
+.verdict p { margin: 0; font-size: 15px; max-width: 60ch; }
+.verdict .verdict-said { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+.verdict .verdict-empty { color: var(--muted); }
+.measure { stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 4 4; fill: none; }
+.measure-halo { stroke: var(--surface); stroke-width: 7; stroke-linecap: round; fill: none; }
+.arrival-ring { fill: color-mix(in oklab, var(--surface) 75%, transparent); stroke: var(--muted); stroke-width: 1.5; }
+.arrival.is-latest .arrival-ring { stroke: var(--fg); stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .arrival.is-latest { animation: arrive 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+  .verdict-said { animation: said 0.35s 0.35s ease-out both; }
+}
+@keyframes arrive { from { transform: translateY(-70px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes said { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* Narrow screens: give the chart the width, and keep its numbers readable. */
+@media (max-width: 520px) {
+  .widget[data-widget="draw-the-line"], .widget[data-widget="new-arrivals"] { padding: 12px 8px; }
+  .chart-box { margin: 0 -2px; }
+  .tick-text { font-size: 17px; }
+  .axis-text { font-size: 18px; }
+  .lab-tabs .btn { padding: 5px 8px; }
+}

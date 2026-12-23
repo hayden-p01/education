@@ -1,0 +1,90 @@
+/* Content building blocks: callouts, code, tables, widgets, details, headings, math. */
+
+/* ---------- callouts ---------- */
+.note { position: relative; border: 1px solid var(--line); border-left: 3px solid var(--accent); background: linear-gradient(90deg, var(--accent-soft), var(--surface) 38%); padding: 12px 16px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; max-width: 70ch; box-shadow: var(--shadow); }
+.note.warn { border-left-color: var(--heat); background: linear-gradient(90deg, var(--heat-soft), var(--surface) 38%); }
+.note.mac { border-left-color: var(--line-strong); background: var(--surface); }
+.note .lab { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+.note.warn .lab { color: var(--heat); }
+.note.mac .lab { color: var(--muted); }
+.note p:last-child, .note ul:last-child, .note ol:last-child { margin-bottom: 0; }
+
+/* ---------- code ---------- */
+.code { margin: 20px 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--code-bg); max-width: var(--col-wide); min-width: 0; overflow: hidden; box-shadow: var(--shadow); }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 8px 6px 14px; border-bottom: 1px solid var(--line); background: color-mix(in oklab, var(--sunk) 55%, var(--code-bg)); font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.code-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code-head span::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--accent); box-shadow: var(--glow-accent); vertical-align: 0.5px; }
+.copy { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); border-radius: 5px; padding: 3px 10px; cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s; }
+.copy:hover { border-color: var(--accent); box-shadow: 0 0 10px -3px var(--accent); }
+.code pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.58; tab-size: 4; }
+.code pre code { background: none; border: 0; padding: 0; font-size: inherit; color: var(--fg); }
+/* Long inline identifiers wrap instead of widening the page at 400px. */
+.prose :not(pre) > code { overflow-wrap: anywhere; }
+.hljs-keyword, .hljs-built_in.hljs-keyword, .hljs-selector-tag { color: var(--syn-kw); }
+.hljs-type, .hljs-built_in, .hljs-class .hljs-title, .hljs-title.class_ { color: var(--syn-type); }
+.hljs-string, .hljs-subst { color: var(--syn-str); }
+.hljs-number, .hljs-literal { color: var(--syn-num); }
+.hljs-comment, .hljs-quote { color: var(--syn-com); font-style: italic; }
+.hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--syn-meta); }
+.hljs-title.function_ { color: var(--fg); font-weight: 600; }
+.hljs-variable, .hljs-params { color: var(--fg); }
+
+/* ---------- tables ---------- */
+.tbl { overflow-x: auto; margin: 20px 0; max-width: var(--col-wide); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--sunk); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in oklab, var(--accent) 5%, transparent); }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- widgets and controls ---------- */
+.widget { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 24px 0; max-width: var(--col-wide); box-shadow: var(--shadow); position: relative; }
+.widget::before { content: ""; position: absolute; left: 16px; right: 16px; top: -1px; height: 2px; background: var(--grad-line); opacity: 0.7; border-radius: 2px; }
+.widget h4 { margin-top: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin-bottom: 12px; font-size: 14px; }
+.controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.controls select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.controls input[type="range"] { width: 200px; max-width: 100%; accent-color: var(--accent); }
+.controls select, .btn, .anim-ctl select { font-family: var(--mono); font-size: 12.5px; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); cursor: pointer; transition: border-color 0.15s, box-shadow 0.15s, background 0.15s; }
+.btn:hover { border-color: var(--accent); box-shadow: 0 0 12px -4px var(--accent); }
+.btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; border-color: var(--line-strong); }
+.btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); box-shadow: 0 0 12px -4px var(--accent); }
+.btnrow { display: flex; flex-wrap: wrap; gap: 6px; }
+.readout { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-top: 10px; line-height: 1.6; }
+.readout b { color: var(--accent); font-weight: 600; }
+.readout .hot { color: var(--heat); font-weight: 600; }
+.val { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 60px; display: inline-block; }
+
+.anim-ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 0 0 12px; font-size: 14px; }
+.anim-ctl label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; min-width: 0; }
+.anim-ctl select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.anim-ctl input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }
+.anim-ctl input[type="range"] { width: 170px; max-width: 100%; accent-color: var(--accent); }
+
+/* ---------- check yourself, details ---------- */
+.check { margin: 28px 0 8px; max-width: 72ch; }
+.check h4 { margin-top: 0; }
+details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: 10px 14px; margin-bottom: 8px; }
+details summary { cursor: pointer; font-weight: 500; }
+details[open] { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+details[open] summary { margin-bottom: 8px; }
+details .ans > :last-child, details p:last-child { margin-bottom: 0; }
+
+/* H3 deep links */
+h3.h3 { position: relative; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+h3.h3 .anchor { position: absolute; left: -1.1em; top: 0; width: 1em; text-align: center; color: var(--accent); text-decoration: none; opacity: 0; font-family: var(--mono); font-weight: 400; transition: opacity 0.15s; }
+h3.h3:hover .anchor, h3.h3 .anchor:focus-visible { opacity: 0.9; }
+@media (hover: none) { h3.h3 .anchor { opacity: 0.35; } }
+@media (max-width: 700px) { h3.h3 .anchor { position: static; margin-left: 0.4em; display: inline-block; } }
+
+/* ---------- KaTeX ---------- */
+.katex { color: inherit; font-size: 1.05em; }
+/* Pin KaTeX's hidden MathML copy to the start of its formula, so it never widens the page at 400px. */
+.katex:not(.katex-display > .katex) { position: relative; }
+.katex .katex-mathml { left: 0; top: 0; }
+.math-block { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--fg); }
+.math-scroll { flex: 1; min-width: 0; overflow-x: auto; overflow-y: hidden; text-align: center; padding: 4px 0; }
+.math-block .katex-display { margin: 0; }
+.math-tag { font-family: var(--mono); font-size: 12.5px; color: var(--muted); white-space: nowrap; margin-left: auto; }
+.katex-error { color: var(--heat); font-family: var(--mono); font-size: 0.9em; }

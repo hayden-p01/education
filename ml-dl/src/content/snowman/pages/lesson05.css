@@ -1,0 +1,35 @@
+.l05-slider { max-width: 520px; margin: 0 auto 8px; }
+.l05-slider label { display: block; font-size: 15px; font-weight: 600; }
+.l05-row { display: flex; align-items: center; gap: 8px; }
+.l05-row .btn { min-width: 48px; font-size: 20px; }
+.l05-row input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.l05-ends { display: flex; justify-content: space-between; margin: 0; padding: 0 56px; font-size: 13px; color: var(--muted); }
+.l05-asks { margin: 2px 0 0; font-size: 14px; min-height: 2.9em; }
+
+.l05-scores { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.l05-scores div { flex: 1 1 130px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); padding: 4px 10px; }
+.l05-scores div.l05-new { border-color: var(--accent); background: var(--accent-soft); }
+.l05-scores dt { font-size: 13px; }
+.l05-scores dd { margin: 0; font-family: var(--display); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.l05-scores dd span { font-size: 16px; font-weight: 400; }
+
+.widget[data-widget="full-marks"] .btn, .widget[data-widget="green-crate"] .btn { min-height: 44px; }
+.l05-say { margin: 0 0 8px; padding: 10px 12px; border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent-soft); font-size: 15px; }
+.l05-say p { margin: 0 0 8px; }
+.l05-say p:last-child { margin-bottom: 0; }
+.l05-fair { border-top: 1px solid var(--line-strong); padding-top: 8px; }
+.l05-go { margin-bottom: 8px; }
+
+.l05-faded { opacity: 0.35; }
+.l05-box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.8; }
+.l05-box-missed { stroke: var(--heat); stroke-width: 3.5; }
+.l05-badge { fill: var(--heat); }
+.l05-cross { stroke: var(--surface); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+
+.l05-crate { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 8px; }
+.l05-wood-back { fill: color-mix(in oklab, var(--warn) 45%, var(--surface)); stroke: var(--fruit-edge); stroke-width: 1.5; }
+.l05-wood { fill: color-mix(in oklab, var(--warn) 25%, var(--surface)); stroke: var(--fruit-edge); stroke-width: 1.5; }
+
+@media (max-width: 520px) {
+  .widget[data-widget="full-marks"], .widget[data-widget="green-crate"] { padding: 12px 8px; }
+}

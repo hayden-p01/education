@@ -1,0 +1,60 @@
+/* Ms. Snowman track. Theme tokens only. */
+.track-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; margin-right: 4px; }
+.track-switch a { padding: 5px 11px; font-size: 13px; text-decoration: none; color: var(--muted); white-space: nowrap; }
+.track-switch a[aria-current] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+@media (max-width: 560px) { .track-switch a { padding: 4px 7px; font-size: 12px; } }
+
+.nav-item.is-soon { color: var(--muted); }
+
+.track-home h1 { margin-bottom: 14px; }
+.track-home .track-lede { font-size: 18px; color: var(--muted); }
+.track-start { margin: 22px 0 34px; }
+.track-list { list-style: none; padding: 0; display: grid; gap: 10px; max-width: var(--col-text); }
+.track-list li { margin: 0; }
+.track-card { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); text-decoration: none; color: var(--fg); }
+.track-card:hover { border-color: var(--accent); }
+.track-card .n { font-family: var(--mono); color: var(--accent); }
+.track-card .body { display: grid; gap: 3px; font-size: 14.5px; line-height: 1.45; }
+.track-card .body > span { color: var(--muted); }
+.track-card strong { font-family: var(--display); font-size: 19px; line-height: 1.2; }
+.track-card .meta { font-family: var(--mono); font-size: 11.5px; }
+.track-card.is-soon { border-style: dashed; box-shadow: none; }
+
+.reminder { margin: 20px 0; padding: 10px 14px; border-left: 3px solid var(--line-strong); background: var(--sunk); border-radius: 0 var(--radius) var(--radius) 0; max-width: 68ch; }
+.reminder p { margin: 0; }
+.reminder .reminder-k, .soon-k, .dated-k, .new-word-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.reminder .reminder-links { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px; font-size: 14px; }
+
+.soon { margin: 24px 0; padding: 18px 20px; border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--surface); }
+.soon p:last-child { margin: 0; }
+.soon .soon-idea { font-size: 20px; }
+.soon-tag { display: inline-block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; border: 1px solid var(--warn); color: var(--warn); border-radius: 999px; padding: 0 8px; margin-right: 6px; }
+
+.analogy { margin: 18px 0; }
+.analogy-main { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 var(--radius) var(--radius) 0; max-width: 68ch; }
+.analogy-main > :last-child { margin-bottom: 0; }
+
+.new-word { padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); max-width: 68ch; }
+.new-word-k { display: block; }
+.new-word a { font-weight: 600; }
+
+.trust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+@media (max-width: 640px) { .trust { grid-template-columns: minmax(0, 1fr); } }
+.trust > div { border: 1px solid var(--line); border-top: 3px solid var(--ok); border-radius: var(--radius); background: var(--surface); padding: 12px 16px; }
+.trust > div.trust-careful { border-top-color: var(--heat); }
+.trust h4 { margin: 0 0 6px; }
+.trust ul { margin: 0; padding-left: 18px; font-size: 15px; }
+
+.tell { margin: 20px 0; max-width: 68ch; }
+.tell .tell-q { font-weight: 600; }
+.peek { margin: 24px 0; border-style: dashed; }
+.dated { margin: 20px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+
+.crosslinks { margin-top: 32px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.crosslinks h4 { margin: 0 0 6px; }
+.crosslinks ul { margin: 0; }
+
+/* the eyebrow and reading time above a lesson title */
+.eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.eyebrow-row .eyebrow { margin: 0; }
+.minutes { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line-strong); }

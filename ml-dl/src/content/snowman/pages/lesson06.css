@@ -1,0 +1,39 @@
+.l06-tabs { margin-bottom: 8px; }
+.l06-task { margin: 0 0 8px; font-size: 15px; }
+.l06-score { margin: 0 0 4px; font-size: 15px; }
+.l06-score b { font-family: var(--display); font-size: 30px; color: var(--heat); margin-right: 4px; font-variant-numeric: tabular-nums; }
+.l06-nudges { color: var(--muted); font-size: 13px; }
+.l06-done { display: block; color: var(--ok); }
+.l06-result, .l06-own { font-size: 15px; margin: 0 0 8px; min-height: 3.2em; }
+.widget[data-widget="build-a-fence"] .btn, .widget[data-widget="train-a-network"] .btn { min-height: 44px; min-width: 44px; }
+.l06-train { border-color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.l06-key { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; margin: 4px 0; font-size: 14px; font-weight: 600; }
+.l06-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.l06-swatch { width: 18px; height: 14px; border: 1px solid var(--line-strong); border-radius: 3px; background: color-mix(in oklab, var(--ok) 30%, var(--surface)); }
+
+.l06-swatch.is-own { background: color-mix(in oklab, var(--accent) 22%, var(--surface)); }
+
+.l06-chart { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto 8px; font-family: var(--sans); }
+.l06-axis { font-size: 16px; fill: var(--fg); }
+.l06-inside { fill: color-mix(in oklab, var(--ok) 30%, transparent); }
+.l06-good { stroke: var(--fruit-edge); stroke-width: 1.3; }
+.l06-crease { fill: none; stroke: var(--fruit-edge); stroke-width: 1.3; stroke-linecap: round; }
+.l06-leaf { fill: var(--fruit-leaf); stroke: var(--fruit-edge); stroke-width: 1; }
+.l06-bad { fill: none; stroke: var(--fg); stroke-width: 3; stroke-linecap: round; }
+.l06-line path { stroke: var(--accent); stroke-width: 2.5; fill: none; }
+.l06-line circle { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+.l06-line text { font-size: 13px; font-weight: 700; fill: var(--fg); }
+.l06-line.is-on path { stroke-width: 5; }
+.l06-line.is-on circle { fill: var(--accent); }
+.l06-line.is-on text { fill: var(--surface); }
+.l06-own-side { fill: color-mix(in oklab, var(--accent) 22%, transparent); }
+.l06-own-line { stroke: var(--accent); stroke-width: 4; fill: none; }
+
+.l06-slide { display: grid; grid-template-columns: 3em auto minmax(0, 1fr) auto; align-items: center; gap: 8px; max-width: 520px; margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+.l06-slide input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.l06-slide .btn { font-size: 20px; }
+
+@media (max-width: 520px) {
+  .widget[data-widget="build-a-fence"], .widget[data-widget="train-a-network"] { padding: 12px 8px; }
+  .l06-axis { font-size: 17px; }
+}

@@ -1,0 +1,52 @@
+/* Lesson 01 only. Theme tokens only. */
+.l01-rule { margin: 0 0 6px; font-weight: 600; }
+.l01-slider { display: block; max-width: 420px; margin: 0 0 4px; font-size: 15px; }
+.l01-slider b { font-family: var(--mono); }
+.l01-slider input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.l01-btn { min-height: 44px; }
+.l01-score { margin: 10px 0 8px; font-size: 15px; min-height: 2.2em; }
+.l01-score b { font-family: var(--display); font-size: 28px; margin-right: 2px; font-variant-numeric: tabular-nums; }
+.l01-best { color: var(--muted); }
+.l01-status { margin: 12px 0 0; font-size: 15px; min-height: 3em; }
+
+.l01-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; max-width: 520px; margin: 0 0 10px; padding: 0; list-style: none; }
+.l01-grid > li { margin: 0; }
+.l01-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 3px; border: 2px solid var(--line); border-radius: 8px; background: var(--surface); text-align: center; line-height: 1.25; }
+.l01-name { font-size: 12.5px; font-weight: 600; min-height: 2.5em; display: grid; place-items: center; }
+.l01-nums { font-size: 12px; color: var(--muted); }
+.l01-say { font-size: 12.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.l01-right .l01-say { color: var(--ok); }
+.l01-wrong .l01-say { color: var(--heat); }
+.l01-wrong { border-color: var(--heat); border-style: dashed; background: var(--heat-soft); }
+.l01-marked { outline: 3px solid var(--fg); outline-offset: -1px; }
+
+.l01-num { position: absolute; top: 2px; left: 6px; font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.l01-crate { width: 100%; min-height: 44px; padding-inline: 2px; }
+.l01-sort .l01-card { justify-content: flex-end; }
+.l01-in-apple { border-color: var(--fruit-red); background: color-mix(in oklab, var(--fruit-red) 14%, var(--surface)); }
+.l01-in-banana { border-color: var(--fruit-yellow); background: color-mix(in oklab, var(--fruit-yellow) 20%, var(--surface)); }
+
+.l01-next { margin-top: 10px; }
+.l01-next > p { margin: 0 0 8px; font-size: 15px; }
+.l01-why { margin-top: 10px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--sunk); font-size: 15px; }
+.l01-why p { margin: 0 0 6px; }
+.l01-why p:last-child { margin: 0; }
+.l01-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+
+/* The fruit drawings: FruitIcon's classes, styled here so this page stands on its own. */
+.l01-pic { display: block; width: 100%; max-width: 76px; height: auto; }
+.l01-pic .fruit-body { stroke: var(--fruit-edge); stroke-width: 1.4; stroke-linejoin: round; }
+.l01-pic .fruit-stem { fill: none; stroke: var(--fruit-edge); stroke-width: 1.8; stroke-linecap: round; }
+.l01-pic .fruit-leaf { fill: var(--fruit-leaf); stroke: var(--fruit-edge); stroke-width: 1; }
+
+@media (max-width: 520px) {
+  .widget[data-widget="write-the-rule"], .widget[data-widget="sort-only"] { padding: 12px 8px; }
+  .l01-grid { gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .l01-right .l01-say, .l01-wrong .l01-say { animation: l01-in 0.3s ease-out both; }
+  .l01-card:nth-child(4n + 2) .l01-say { animation-delay: 0.08s; }
+  .l01-card:nth-child(4n + 3) .l01-say { animation-delay: 0.16s; }
+  .l01-card:nth-child(4n) .l01-say { animation-delay: 0.24s; }
+}
+@keyframes l01-in { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: none; } }

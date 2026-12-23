@@ -1,0 +1,34 @@
+import { useCallback, useEffect, useState } from 'react'
+
+export type Theme = 'dark' | 'light'
+const KEY = 'ml-dl-theme'
+
+function stored(): Theme {
+  try {
+    return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light'
+  } catch {
+    return 'light'
+  }
+}
+
+export function useTheme(): [Theme, () => void] {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const attr = document.documentElement.getAttribute('data-theme')
+    return attr === 'light' || attr === 'dark' ? attr : stored()
+  })
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+  }, [theme])
+  const toggle = useCallback(() => {
+    setTheme((t) => {
+      const next = t === 'dark' ? 'light' : 'dark'
+      try {
+        localStorage.setItem(KEY, next)
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }, [])
+  return [theme, toggle]
+}
